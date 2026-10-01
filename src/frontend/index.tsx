@@ -248,8 +248,8 @@ function App() {
         return next;
       });
     }
-    previousBalanceRef.current = currentBreakBalance;
-  }, [currentBreakBalance]);
+    previousBalanceRef.current = isLoading ? null : currentBreakBalance;
+  }, [currentBreakBalance, isLoading]);
 
   const handleBreakFractionChange = useCallback((fraction: number) => {
     setState((prev) => {
