@@ -1,0 +1,271 @@
+﻿import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
+
+const STORAGE_KEY = "thirdtimer_productivity_v1";
+
+export interface ProductivityStore {
+  tasks: TaskRecord[];
+  segments: TaskFocusSegment[];
+  activeTaskId: string | null;
+  openTaskStartedAt: number | null;
+  dailyGoalMinutes: number;
+  appearance: AppearanceMode;
+  checkInDates: string[];
+  pendingCategoryMigrationIds: string[];
+  timelineEvents: ProductivityEvent[];
+  checkpointMinutes: number[];
+}
+
+const DEFAULT_STORE: ProductivityStore = {
+  tasks: [],
+  segments: [],
+  activeTaskId: null,
+  openTaskStartedAt: null,
+  dailyGoalMinutes: 120,
+  appearance: "system",
+  checkInDates: [],
+  pendingCategoryMigrationIds: [],
+  timelineEvents: [],
+  checkpointMinutes: [15, 30, 45, 60, 90],
+};
+
+export const TASK_CATEGORIES: TaskCategory[] = ["School", "Work", "Personal"];
+export const TASK_PRIORITIES: TaskPriority[] = ["Low", "Medium", "High"];
+
+export interface DurationParseResult {
+  minutes: number | null;
+  error: string | null;
+}
+
+export function parseDurationInput(value: string): DurationParseResult {
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return { minutes: null, error: null };
+  if (/^\d+(?:\.\d+)?$/.test(normalized)) return { minutes: Number(normalized), error: null };
+  const tokenPattern = /(\d+(?:\.\d+)?)\s*(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)/g;
+  let cursor = 0;
+  let totalSeconds = 0;
+  let match: RegExpExecArray | null;
+  while ((match = tokenPattern.exec(normalized)) !== null) {
+    if (normalized.slice(cursor, match.index).trim() !== "") return { minutes: null, error: `Could not understand "${value}". Try something like 1h 30m.` };
+    const amount = Number(match[1]);
+    const unit = match[2];
+    const multiplier = unit.startsWith("h") ? 3600 : unit.startsWith("m") ? 60 : 1;
+    totalSeconds += amount * multiplier;
+    cursor = tokenPattern.lastIndex;
+  }
+  if (cursor !== normalized.length || totalSeconds < 0 || !Number.isFinite(totalSeconds)) {
+    return { minutes: null, error: `Could not understand "${value}". Try something like 1h 30m.` };
+  }
+  return { minutes: totalSeconds / 60, error: null };
+}
+
+function isTask(value: unknown): value is TaskRecord {
+  if (!value || typeof value !== "object") return false;
+  const task = value as Partial<TaskRecord>;
+  return typeof task.id === "string" && typeof task.title === "string" &&
+    (task.status === "open" || task.status === "completed") &&
+    typeof task.actualFocusMinutes === "number";
+}
+
+function isSegment(value: unknown): value is TaskFocusSegment {
+  if (!value || typeof value !== "object") return false;
+  const segment = value as Partial<TaskFocusSegment>;
+  return (typeof segment.taskId === "string" || segment.taskId === null) &&
+    typeof segment.startedAt === "string" && typeof segment.endedAt === "string";
+}
+
+export function loadProductivity(): ProductivityStore {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_STORE, tasks: [], segments: [] };
+    const parsed = JSON.parse(raw) as Partial<ProductivityStore>;
+    const rawTasks = Array.isArray(parsed.tasks) ? parsed.tasks.filter(isTask) : [];
+    const pendingCategoryMigrationIds: string[] = [];
+    const tasks = rawTasks.map((task) => {
+      const category = TASK_CATEGORIES.includes(task.category as TaskCategory) ? task.category as TaskCategory : null;
+      if (task.category && category === null) pendingCategoryMigrationIds.push(task.id);
+      return {
+        ...task,
+        category,
+        legacyCategory: category === null ? task.category ?? task.legacyCategory ?? null : task.legacyCategory ?? null,
+        dueDate: task.dueDate ?? null,
+        dueTime: task.dueTime ?? null,
+        completedAt: task.completedAt ?? null,
+        priority: TASK_PRIORITIES.includes(task.priority as TaskPriority) ? task.priority as TaskPriority : "Medium",
+        subtasks: Array.isArray(task.subtasks) ? task.subtasks : [],
+      };
+    });
+    const segments = Array.isArray(parsed.segments) ? parsed.segments.filter(isSegment) : [];
+    const timelineEvents = Array.isArray(parsed.timelineEvents)
+      ? parsed.timelineEvents.filter((event): event is ProductivityEvent => Boolean(event && typeof event === "object" && typeof (event as ProductivityEvent).id === "string" && typeof (event as ProductivityEvent).type === "string" && typeof (event as ProductivityEvent).timestamp === "string"))
+      : [];
+    return {
+      tasks,
+      segments,
+      activeTaskId: typeof parsed.activeTaskId === "string" && tasks.some((task) => task.id === parsed.activeTaskId)
+        ? parsed.activeTaskId
+        : null,
+      openTaskStartedAt: typeof parsed.openTaskStartedAt === "number" ? parsed.openTaskStartedAt : null,
+      dailyGoalMinutes: typeof parsed.dailyGoalMinutes === "number" && parsed.dailyGoalMinutes >= 0
+        ? parsed.dailyGoalMinutes
+        : DEFAULT_STORE.dailyGoalMinutes,
+      appearance: parsed.appearance === "light" || parsed.appearance === "dark" || parsed.appearance === "system"
+        ? parsed.appearance
+        : DEFAULT_STORE.appearance,
+      checkInDates: Array.isArray(parsed.checkInDates) ? parsed.checkInDates.filter((date): date is string => typeof date === "string") : [],
+      pendingCategoryMigrationIds: Array.from(new Set([
+        ...pendingCategoryMigrationIds,
+        ...(Array.isArray(parsed.pendingCategoryMigrationIds) ? parsed.pendingCategoryMigrationIds : []),
+      ])),
+      timelineEvents,
+      checkpointMinutes: Array.isArray(parsed.checkpointMinutes) ? parsed.checkpointMinutes.filter((value): value is number => typeof value === "number" && value > 0).sort((a, b) => a - b) : DEFAULT_STORE.checkpointMinutes,
+    };
+  } catch {
+    return { ...DEFAULT_STORE, tasks: [], segments: [] };
+  }
+}
+
+export function saveProductivity(store: ProductivityStore): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+}
+
+export function resetProductivity(keepAppearance = false): ProductivityStore {
+  const appearance = keepAppearance
+    ? loadProductivity().appearance
+    : DEFAULT_STORE.appearance;
+
+  const next = {
+    ...DEFAULT_STORE,
+    appearance,
+    tasks: [],
+    segments: [],
+    checkInDates: [],
+    pendingCategoryMigrationIds: [],
+    timelineEvents: [],
+    checkpointMinutes: DEFAULT_STORE.checkpointMinutes,
+  };
+
+  saveProductivity(next);
+  return next;
+}
+
+export function createTask(title: string, category: TaskCategory, estimateMinutes: number | null, options: Partial<Pick<TaskRecord, "dueDate" | "dueTime" | "priority">> = {}): TaskRecord {
+  const now = new Date().toISOString();
+  return {
+    id: crypto.randomUUID(),
+    title: title.trim(),
+    category,
+    estimateMinutes: estimateMinutes == null ? null : Math.max(0, estimateMinutes),
+    actualFocusMinutes: 0,
+    status: "open",
+    createdAt: now,
+    completedAt: null,
+    dueDate: options.dueDate ?? null,
+    dueTime: options.dueTime ?? null,
+    priority: options.priority ?? "Medium",
+    subtasks: [],
+  };
+}
+
+export function logCheckIn(store: ProductivityStore, date = new Date()): ProductivityStore {
+  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return store.checkInDates.includes(key) ? store : {
+    ...appendProductivityEvent(store, "check_in_logged", date.getTime(), { date: key }),
+    checkInDates: [...store.checkInDates, key].sort(),
+  };
+}
+
+export function appendProductivityEvent(store: ProductivityStore, type: ProductivityEventType, timestamp = Date.now(), metadata?: ProductivityEvent["metadata"]): ProductivityStore {
+  const event: ProductivityEvent = { id: crypto.randomUUID(), type, timestamp: new Date(timestamp).toISOString(), metadata };
+  return { ...store, timelineEvents: [...store.timelineEvents, event] };
+}
+
+export function hasCheckedInToday(store: ProductivityStore, date = new Date()): boolean {
+  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return store.checkInDates.includes(key);
+}
+
+export function manualStreakLength(store: ProductivityStore, date = new Date()): number {
+  const dates = new Set(store.checkInDates);
+  const cursor = new Date(date);
+  cursor.setHours(0, 0, 0, 0);
+  let result = 0;
+  while (dates.has(`${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`)) {
+    result++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return result;
+}
+
+export function longestManualStreak(store: ProductivityStore): number {
+  let longest = 0;
+  let current = 0;
+  let previous: number | null = null;
+  for (const value of [...store.checkInDates].sort()) {
+    const day = Date.parse(`${value}T00:00:00`);
+    current = previous != null && day - previous === 86400000 ? current + 1 : 1;
+    longest = Math.max(longest, current);
+    previous = day;
+  }
+  return longest;
+}
+
+export function commitFocus(store: ProductivityStore, endedAt: number): ProductivityStore {
+  if (store.openTaskStartedAt == null || endedAt <= store.openTaskStartedAt) {
+    return { ...store, openTaskStartedAt: null };
+  }
+  const segment: TaskFocusSegment = {
+    taskId: store.activeTaskId,
+    startedAt: new Date(store.openTaskStartedAt).toISOString(),
+    endedAt: new Date(endedAt).toISOString(),
+  };
+  const minutes = (endedAt - store.openTaskStartedAt) / 60000;
+  return {
+    ...store,
+    segments: [...store.segments, segment],
+    tasks: store.tasks.map((task) => task.id === store.activeTaskId
+      ? { ...task, actualFocusMinutes: task.actualFocusMinutes + minutes }
+      : task),
+    openTaskStartedAt: null,
+  };
+}
+
+export function beginFocus(store: ProductivityStore, startedAt: number): ProductivityStore {
+  return { ...store, openTaskStartedAt: startedAt };
+}
+
+export function switchTask(store: ProductivityStore, taskId: string | null, at: number, isWorking: boolean): ProductivityStore {
+  const committed = isWorking ? commitFocus(store, at) : store;
+  return {
+    ...committed,
+    activeTaskId: taskId,
+    openTaskStartedAt: isWorking ? at : null,
+  };
+}
+
+export function actualFocusMinutes(store: ProductivityStore, taskId: string, now = Date.now()): number {
+  const committed = store.tasks.find((task) => task.id === taskId)?.actualFocusMinutes ?? 0;
+  if (store.activeTaskId !== taskId || store.openTaskStartedAt == null) return committed;
+  return committed + Math.max(0, now - store.openTaskStartedAt) / 60000;
+}
+
+export function focusSegmentsWithOpen(store: ProductivityStore, now = Date.now()): TaskFocusSegment[] {
+  if (store.openTaskStartedAt == null || now <= store.openTaskStartedAt) {
+    return store.segments;
+  }
+  return [...store.segments, {
+    taskId: store.activeTaskId,
+    startedAt: new Date(store.openTaskStartedAt).toISOString(),
+    endedAt: new Date(now).toISOString(),
+  }];
+}
+
+export function stopOpenFocus(store: ProductivityStore, state: TimerState, at = Date.now()): ProductivityStore {
+  return state.mode === "working" ? commitFocus(store, at) : { ...store, openTaskStartedAt: null };
+}
+
+export function taskById(store: ProductivityStore, taskId: string | null): TaskRecord | null {
+  return taskId ? store.tasks.find((task) => task.id === taskId) ?? null : null;
+}
+
+export { DEFAULT_STORE, STORAGE_KEY };
+

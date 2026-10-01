@@ -1,0 +1,201 @@
+export interface TimerState {
+  mode: "idle" | "working" | "breaking" | "paused" | "off_duty";
+  workStartTime: number | null;
+  breakStartTime: number | null;
+  savedBreakMinutes: number;
+  breakFraction: number;
+  totalWorkTime: number;
+  totalBreakTime: number;
+  sessionStartedAt: number | null;
+}
+
+export interface SessionStats { 
+  workTime: number;
+  breakTime: number;
+  efficiency: number; 
+}
+
+export interface TaskRecord {
+  id: string;
+  title: string;
+  category: TaskCategory | null;
+  legacyCategory?: string | null;
+  estimateMinutes: number | null;
+  actualFocusMinutes: number;
+  status: "open" | "completed";
+  createdAt: string;
+  completedAt: string | null;
+  dueDate: string | null;
+  dueTime: string | null;
+  priority: TaskPriority;
+  subtasks: SubtaskRecord[];
+}
+
+export type TaskCategory = "School" | "Work" | "Personal";
+export type TaskPriority = "Low" | "Medium" | "High";
+
+export interface SubtaskRecord {
+  id: string;
+  title: string;
+  completed: boolean;
+  order: number;
+}
+
+export interface TaskFocusSegment {
+  taskId: string | null;
+  startedAt: string;
+  endedAt: string;
+  focusRating?: 1 | 2 | 3 | 4 | 5;
+  tags?: string[];
+}
+
+export type ProductivityEventType =
+  | "focus_started"
+  | "focus_stopped"
+  | "break_started"
+  | "break_ended"
+  | "pause_started"
+  | "away_started"
+  | "resume_started"
+  | "task_changed"
+  | "task_completed"
+  | "task_reopened"
+  | "estimate_changed"
+  | "goal_reached"
+  | "check_in_logged"
+  | "break_balance_changed"
+  | "debt_began"
+  | "debt_repaid"
+  | "off_duty_started"
+  | "active_period_started"
+  | "checkpoint_reached";
+
+export interface ProductivityEvent {
+  id: string;
+  type: ProductivityEventType;
+  timestamp: string;
+  metadata?: Record<string, string | number | null>;
+}
+
+export type AwayReason = "Food" | "Bathroom" | "Ibadah" | "Gym" | "School" | "Interruption" | "Needed to step away" | "Other" | "Skip";
+export type BreakActivity = "Leisure" | "Food" | "Gym" | "Other" | "Skip";
+
+export type AppearanceMode = "light" | "dark" | "system";
+//hi there
+export type BreakFraction = {
+  value: number;
+  label: string;
+  description: string;
+};
+
+export interface GroupMemberState {
+  mode: "idle" | "working" | "breaking" | "paused";
+  workStartTime: number | null;
+  breakStartTime: number | null;
+  displayName: string | null;
+  sessionIntent: string | null;
+  breakFraction: number;
+}
+
+export type TimerEventType =
+  | "work_started"
+  | "break_started"
+  | "work_resumed"
+  | "pause_started"
+  | "big_break_started"
+  | "session_reset"
+  | "break_fraction_changed"
+  | "intent_set"
+  | "intent_cleared"
+  | "nudge"
+  | "tagtime_ping";
+
+export interface TimerEvent {
+  eventType: TimerEventType;
+  timestamp: number;
+  metadata?: Record<string, unknown>;
+}
+
+export interface TimerEventLog extends TimerEvent {
+  id: number;
+  userId: string;
+  displayName: string;
+}
+
+export type NotificationTypes = "success" | "info" | "warning" | "default";
+
+export interface IntentSummary {
+  intent: string;
+  sessionCount: number;
+  totalWorkTime: number;
+  avgSessionLength: number;
+  daysWorked: number;
+  lastWorked: string;
+}
+
+export interface PeriodSummary {
+  period: string;
+  totalWorkTime: number;
+  totalBreakTime: number;
+  sessionCount: number;
+}
+
+export interface SessionRecord {
+  id: number;
+  intent: string | null;
+  workTime: number;       // minutes
+  breakTime: number;      // minutes
+  startedAt: string;      // ISO string
+  endedAt: string;        // ISO string
+  breakFraction: number;
+}
+
+export interface SessionPage {
+  sessions: SessionRecord[];
+  nextCursor: string | null;  // started_at of last item, null if no more pages
+}
+
+export interface VersionedTimerState extends TimerState {
+  version: number;
+  displayName?: string | null;
+  sessionIntent?: string | null;
+}
+
+export interface IntentEvent {
+  eventType: "intent_set" | "intent_cleared";
+  timestamp: number;
+  intent: string | null;
+}
+
+export interface GlobalAggregate {
+  totalSessions: number;
+  totalWorkTime: number;    // minutes
+  totalBreakTime: number;   // minutes
+  avgSessionLength: number; // minutes
+  distinctIntents: number;
+  firstSessionDate: string | null;
+}
+
+export type RecommendationAction =
+  | { kind: "merge_intents"; sourceIntents: string[]; targetIntent: string };
+
+export interface GoalRecommendation {
+  type: "dormant_intent" | "declining_sessions" | "streak" | "suggestion" | "merge_intents";
+  title: string;
+  detail: string;
+  intentName?: string | null;
+  action?: RecommendationAction | null;
+}
+
+export interface WeeklyDigest {
+  topIntents: Array<{ intent: string; totalMinutes: number }>;
+  totalHoursWorked: number;
+  totalSessions: number;
+  patterns: string[];
+}
+
+export interface InsightsResponse {
+  recommendations: GoalRecommendation[];
+  weeklyDigest: WeeklyDigest;
+  generatedAt: string;
+}

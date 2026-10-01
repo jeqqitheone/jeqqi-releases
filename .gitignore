@@ -1,0 +1,5 @@
+node_modules/
+src-tauri/target/
+src/frontend/dist/
+.claude/settings.local.json
+.vt/state.json
