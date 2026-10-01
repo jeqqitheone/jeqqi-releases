@@ -1,7 +1,7 @@
 ﻿/** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import type { TimerState } from "../shared/types.ts";
 import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
@@ -18,7 +18,6 @@ import { useOnboarding } from "./hooks/useOnboarding.ts";
 import { useFocusMode } from "./hooks/useFocusMode.ts";
 import { getSessionIntent } from "./utils/passphrase.ts";
 import { logEvent } from "./utils/event-log.ts";
-import { debouncedSaveState } from "./utils/state-persistence.ts";
 import { initialTimerState, loadLocalTimerState } from "./utils/local-startup.ts";
 import { getAuthUser } from "./utils/auth.ts";
 import { getPreferences } from "./utils/settings-api.ts";
@@ -47,18 +46,29 @@ function formatMinutesForFocusMode(minutes: number): string {
 }
 
 function App() {
-  const [state, setState] = useState<TimerState>(initialTimerState);
+  // Polls must wait for queued timer/productivity updates to reach a render.
+  const revision = useRef(0);
+  const [state, dispatchState] = useState<TimerState>(initialTimerState);
+  const setState = useCallback((update: SetStateAction<TimerState>) => {
+    revision.current++;
+    dispatchState(update);
+  }, []);
 
   const [authUser] = useState(() => getAuthUser());
   const onboarding = useOnboarding();
   const focusMode = useFocusMode();
 
   const [isLoading, setIsLoading] = useState(true);
-  const [productivity, setProductivity] = useState<ProductivityStore>(() => loadProductivity());
+  const [productivity, dispatchProductivity] = useState<ProductivityStore>(() => loadProductivity());
+  const setProductivity = useCallback((update: SetStateAction<ProductivityStore>) => {
+    revision.current++;
+    dispatchProductivity(update);
+  }, []);
   const [clock, setClock] = useState(Date.now());
   const [pauseReasonOpen, setPauseReasonOpen] = useState(false);
   const [breakActivityOpen, setBreakActivityOpen] = useState(false);
-  const behaviorError = useBehaviorDay(() => ({ state, store: productivity, loading: isLoading }), async (nextState, nextStore, cutoff) => {
+  const renderedRevision = revision.current;
+  const behaviorError = useBehaviorDay(() => ({ state, store: productivity, loading: isLoading || revision.current !== renderedRevision }), async (nextState, nextStore, cutoff) => {
     saveProductivity(nextStore);
     setProductivity(nextStore);
     if (cutoff !== undefined) {
@@ -174,7 +184,7 @@ function App() {
 
   useEffect(() => {
     if (!isLoading) {
-      debouncedSaveState(state);
+      void saveState(state).then(result => assertLocal(result.success));
     }
   }, [state, isLoading]);
 
