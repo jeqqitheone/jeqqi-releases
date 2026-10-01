@@ -17,7 +17,7 @@ import {
 } from "./utils/passphrase.ts";
 import { getPreferences, setPreferences } from "./utils/settings-api.ts";
 import { setFocusModeConfig } from "./utils/passphrase.ts";
-import { exportFullBackup, wipeAllData } from "./utils/data-management.ts";
+import { exportFullBackup, restoreFullBackup, wipeAllData } from "./utils/data-management.ts";
 import { getNotificationPreferences, setNotificationPreference, type NotificationKind } from "./utils/notification-service.ts";
 import yaml from "js-yaml";
 import { loadLocalTimerState } from "./utils/local-startup.ts";
@@ -152,6 +152,21 @@ function TimerSection() {
 }
 
 function DataManagementSection() {
+  const [backupError, setBackupError] = useState("");
+  const exportBackup = () => {
+    setBackupError("");
+    // TODO: human review of backup diagnostic copy.
+    void exportFullBackup().catch(() => setBackupError("Copia integra exportari non potest; data localia inspice."));
+  };
+  const restoreBackup = async (file: File) => {
+    try {
+      restoreFullBackup(await file.text());
+      window.location.assign("/");
+    } catch {
+      // TODO: human review of restore diagnostic copy.
+      setBackupError("Copia restitui non potest; data localia inspice.");
+    }
+  };
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
   const [keepAppearance, setKeepAppearance] = useState(false);
@@ -181,6 +196,15 @@ function DataManagementSection() {
   return (
     <section id="data-management" className="bg-white rounded-lg border border-red-200 p-6">
       <h2 className="text-lg font-semibold mb-2">Data Management</h2>
+      {/* TODO: human review of backup/restore copy. */}
+      <div className="mb-4 space-y-2">
+        <button type="button" onClick={exportBackup} className="text-sm text-blue-600 hover:underline">Exporta copiam integram</button>
+        <label className="block text-sm">Restitue copiam integram
+          <input type="file" accept="application/json" aria-label="Restitue copiam integram" className="block mt-1" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void restoreBackup(file); event.currentTarget.value = ""; }} />
+        </label>
+        <p className="text-xs text-gray-500">Restitutio data praesentia substituit. Prius copiam integram exporta.</p>
+        {backupError && <p role="alert" className="text-sm text-red-600">{backupError}</p>}
+      </div>
       <p className="text-sm text-gray-600 mb-3">
         Permanently remove your tasks, focus records, timer state, history, streaks, analytics, and saved settings.
       </p>
@@ -198,9 +222,10 @@ function DataManagementSection() {
             <p className="text-sm text-gray-700 mt-2">
               This permanently erases tasks, subtasks, estimates, focus records, ratings, tags, timer state, break balance, session history, streaks, analytics caches, and saved settings. The application itself will remain installed.
             </p>
-            <button type="button" onClick={() => void exportFullBackup()} className="mt-4 text-sm text-blue-600 hover:underline">
+            <button type="button" onClick={exportBackup} className="mt-4 text-sm text-blue-600 hover:underline">
               Export Backup First
             </button>
+            {backupError && <p role="alert" className="text-sm text-red-600 mt-2">{backupError}</p>}
             <label className="flex items-center gap-2 mt-4 text-sm text-gray-700">
               <input type="checkbox" checked={keepAppearance} onChange={(event) => setKeepAppearance(event.currentTarget.checked)} />
               Keep appearance preferences

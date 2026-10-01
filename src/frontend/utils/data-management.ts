@@ -4,9 +4,12 @@
   saveProductivity,
 } from "./productivity.ts";
 
-import { loadState } from "./state-persistence.ts";
+import type { TimerState } from "../../shared/types.ts";
+import { BACKUP_KEYS, createFullBackup } from "./data-backup.ts";
+export { createFullBackup, restoreFullBackup } from "./data-backup.ts";
 
 const USER_DATA_KEYS = [
+  ...BACKUP_KEYS,
   // New J.E.Q.Q.I. local data
   "jeqqi.timerState",
   "jeqqi.timerStateVersion",
@@ -98,18 +101,8 @@ export async function wipeAllData(
 /**
  * Export a complete local backup.
  */
-export async function exportFullBackup(): Promise<void> {
-  const state = await loadState();
-  const productivity = loadProductivity();
-
-  const content = JSON.stringify(
-    {
-      productivity,
-      timerState: state,
-    },
-    null,
-    2,
-  );
+export async function exportFullBackup(timerSnapshot?: TimerState): Promise<void> {
+  const content = JSON.stringify(createFullBackup(timerSnapshot), null, 2);
 
   const url = URL.createObjectURL(
     new Blob([content], { type: "application/json" }),

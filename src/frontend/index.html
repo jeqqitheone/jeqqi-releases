@@ -3,12 +3,11 @@
    <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link rel="icon" type="image/x-icon" href="/favicon.svg" />
-      <link rel="manifest" href="/manifest.json" />
+      <link rel="icon" type="image/x-icon" href="./icons/icon.svg" />
       <meta name="theme-color" content="#000000" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-      <link rel="apple-touch-icon" href="/icons/icon.svg" />
+      <link rel="apple-touch-icon" href="./icons/icon.svg" />
 
       <title>Third Timer</title>
 
@@ -22,32 +21,7 @@
       <meta name="googlebot" content="index, follow" />
       <meta name="google" content="notranslate" />
 
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-      <link
-         href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Fira+Code:wght@300..700&family=Recursive:wght@300..1000&display=swap"
-         rel="stylesheet"
-      />
-
-      <script type="module" src="https://cdn.skypack.dev/twind/shim"></script>
-      <script src="https://esm.town/v/std/catch"></script>
-      <script type="twind-config">
-         {
-                 "theme": {
-                    "fontFamily": {
-                       "sans": [ "Recursive", "Figtree", "Arial", "sans-serif"],
-                       "mono": [
-                          "Fira Code",
-                          "SF Mono",
-                          "Monaco",
-                          "Inconsolata",
-                          "Roboto Mono",
-                          "monospace"
-                       ]
-                    }
-                 }
-              }
-      </script>
+      <script type="module" src="./local-styles.ts"></script>
 
       <link rel="stylesheet" href="./style.css" />
    </head>
@@ -55,11 +29,6 @@
    <body class="min-h-screen font-sans bg-gray-50">
       <div id="root"></div>
       <script type="module" src="./index.tsx"></script>
-      <script>
-         if ("serviceWorker" in navigator) {
-            navigator.serviceWorker.register("/sw.js");
-         }
-      </script>
    </body>
 </html>
 

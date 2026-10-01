@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { AppearanceMode, TaskCategory, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
 import { formatMinutes, formatTaskDate, formatTaskTime, taskDeadlineTimestamp } from "../../shared/utils.ts";
 import { buildAnalyticsSummary, buildAnalysisLines } from "../utils/analytics-engine.ts";
-import { readLocalRecords } from "../utils/local-records.ts";
+import { exportFullBackup, restoreFullBackup } from "../utils/data-management.ts";
 import { Card, CardHeader } from "./Card.tsx";
 import { Button } from "./Button.tsx";
 import { Input } from "./ui/index.ts";
@@ -133,7 +133,7 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance }: P
       {view === "analytics" && <><AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} /><DataAnalysisPanel store={store} breakBalance={breakBalance} now={now} /></>}
       {view === "history" && <TaskHistoryView store={store} setStore={setStore} now={now} />}
       {view === "timeline" && <LocalTimelineView store={store} />}
-      {view === "export" && <ExportView store={store} setStore={setStore} timerState={timerState} />}
+      {view === "export" && <ExportView store={store} timerState={timerState} />}
       {view === "appearance" && <AppearanceView store={store} setStore={setStore} />}
     </section>
   );
@@ -415,14 +415,22 @@ function longestStreakLength(segments: ReturnType<typeof focusSegmentsWithOpen>,
   return longest;
 }
 
-function ExportView({ store, setStore, timerState }: { store: ProductivityStore; setStore: React.Dispatch<React.SetStateAction<ProductivityStore>>; timerState: TimerState }) {
+function ExportView({ store, timerState }: { store: ProductivityStore; timerState: TimerState }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState("");
   const download = (content: string, name: string, type: string) => { const url = URL.createObjectURL(new Blob([content], { type })); const link = document.createElement("a"); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url); };
-  const exportJson = () => download(JSON.stringify({ productivity: { ...store, ...readLocalRecords() }, timerState }, null, 2), "thirdtimer-backup.json", "application/json");
+  const exportJson = () => { void exportFullBackup(timerState).catch(() => setImportError("Copia integra exportari non potest; data localia inspice.")); }; // TODO: human review of diagnostic copy.
   const exportCsv = () => { const rows = ["task,title,category,startedAt,endedAt,minutes", ...store.segments.map((segment) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return [segment.taskId ?? "", task?.title ?? "No task", task?.category ?? "", segment.startedAt, segment.endedAt, minutes.toFixed(2)].map((value) => `"${String(value).replaceAll('"', '""')}"`).join(","); })]; download(rows.join("\n"), "thirdtimer-focus.csv", "text/csv"); };
-  const importJson = (file: File) => { const reader = new FileReader(); reader.onload = () => { try { const raw = JSON.parse(String(reader.result)) as any; const parsed = (raw.productivity ?? raw) as ProductivityStore; if (!parsed || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.segments) || typeof parsed.dailyGoalMinutes !== "number") throw new Error("Invalid backup"); saveProductivity(parsed); setStore(parsed); setImportError(""); } catch { setImportError("Invalid backup file; existing data was kept."); } }; reader.readAsText(file); };
-  return <Card><CardHeader>Export and backup</CardHeader><div className="flex flex-wrap gap-2"><Button type="button" onClick={exportCsv}>Export focus CSV</Button><Button type="button" onClick={exportJson}>Export app JSON</Button><Button type="button" onClick={() => inputRef.current?.click()}>Import JSON backup</Button></div><input ref={inputRef} type="file" accept="application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) importJson(file); event.currentTarget.value = ""; }} /><p className="text-xs text-gray-500 mt-3">The JSON backup includes tasks, estimates, focus segments, timer state, break balance, goal, active task, and appearance.</p>{importError && <p className="text-sm text-red-600 mt-2">{importError}</p>}</Card>;
+  const importJson = async (file: File) => {
+    try {
+      restoreFullBackup(await file.text());
+      window.location.reload();
+    } catch {
+      // TODO: human review of diagnostic copy.
+      setImportError("Copia restitui non potest; data localia inspice.");
+    }
+  };
+  return <Card><CardHeader>Export and backup</CardHeader><div className="flex flex-wrap gap-2"><Button type="button" onClick={exportCsv}>Export focus CSV</Button><Button type="button" onClick={exportJson}>Export app JSON</Button><Button type="button" onClick={() => inputRef.current?.click()}>Import JSON backup</Button></div><input ref={inputRef} type="file" accept="application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) importJson(file); event.currentTarget.value = ""; }} />{/* TODO: human review of restore copy. */}<p className="text-xs text-gray-500 mt-3">Restitutio data praesentia substituit. Prius copiam integram exporta.</p><p className="text-xs text-gray-500 mt-3">The JSON backup includes tasks, estimates, focus segments, timer state, break balance, goal, active task, and appearance.</p>{importError && <p className="text-sm text-red-600 mt-2">{importError}</p>}</Card>;
 }
 
 function AppearanceView({ store, setStore }: { store: ProductivityStore; setStore: React.Dispatch<React.SetStateAction<ProductivityStore>> }) {
