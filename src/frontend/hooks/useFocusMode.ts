@@ -1,5 +1,5 @@
 ﻿import { useCallback, useEffect, useState } from "react";
-import yaml from "js-yaml";
+import { loadFocusYaml } from "../utils/focus-yaml.ts";
 import {
   getFocusModeEnabled,
   setFocusModeEnabled,
@@ -44,7 +44,7 @@ export const DEFAULT_YAML = `sections:
 
 function parseConfig(raw: string): FocusModeConfig | null {
   try {
-    const parsed = yaml.load(raw) as FocusModeConfig;
+    const parsed = loadFocusYaml(raw) as FocusModeConfig;
     if (parsed && typeof parsed === "object" && parsed.sections && typeof parsed.sections === "object") {
       return parsed;
     }

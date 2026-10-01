@@ -19,7 +19,7 @@ import { getPreferences, setPreferences } from "./utils/settings-api.ts";
 import { setFocusModeConfig } from "./utils/passphrase.ts";
 import { exportFullBackup, restoreFullBackup, wipeAllData } from "./utils/data-management.ts";
 import { getNotificationPreferences, setNotificationPreference, type NotificationKind } from "./utils/notification-service.ts";
-import yaml from "js-yaml";
+import { loadFocusYaml } from "./utils/focus-yaml.ts";
 import { loadLocalTimerState } from "./utils/local-startup.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
@@ -487,7 +487,7 @@ function FocusModeSection() {
 
     // Validate YAML
     try {
-      const parsed = yaml.load(yamlText);
+      const parsed = loadFocusYaml(yamlText);
       if (!parsed || typeof parsed !== "object" || !(parsed as Record<string, unknown>).sections) {
         setFeedback({ type: "error", message: "YAML must have a 'sections' key" });
         return;
