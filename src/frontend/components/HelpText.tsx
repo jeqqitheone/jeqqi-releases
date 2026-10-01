@@ -27,7 +27,7 @@ export const HelpText = React.memo(function HelpText() {
         className="text-lg font-semibold cursor-pointer select-none flex items-center gap-1"
         onClick={toggle}
       >
-        <span className="text-sm">{open ? "â–¼" : "â–¶"}</span> How it works
+        <span className="text-sm">{open ? "▼" : "▶"}</span> How it works
       </h3>
       {open && (
         <>

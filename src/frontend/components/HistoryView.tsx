@@ -138,7 +138,7 @@ function PeriodRow({ summary }: { summary: PeriodSummary }) {
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-sm py-1 border-b border-gray-50">
       <span className="text-gray-700 font-medium">{summary.period}</span>
       <span className="text-gray-500">
-        {formatMinutes(summary.totalWorkTime)} work Â· {summary.sessionCount} session{summary.sessionCount !== 1 ? "s" : ""} Â· {efficiency}% eff
+        {formatMinutes(summary.totalWorkTime)} work · {summary.sessionCount} session{summary.sessionCount !== 1 ? "s" : ""} · {efficiency}% eff
       </span>
     </div>
   );

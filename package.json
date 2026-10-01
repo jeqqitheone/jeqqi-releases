@@ -8,6 +8,7 @@
   },
   "scripts": {
     "quals": "vitest run",
+    "typecheck": "tsc -p tsconfig.frontend.json",
     "test": "npm run quals"
   },
   "keywords": [],

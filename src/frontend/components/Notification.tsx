@@ -1,7 +1,8 @@
 ﻿/** @jsxImportSource react */
 
 import { useEffect, useRef, useState } from "react";
-import { getAsset, type NotificationTypes } from "./Icons.tsx";
+import { getAsset } from "./Icons.tsx";
+import type { NotificationTypes } from "../../shared/types.ts";
 
 interface NotificationProps {
   message: string;
@@ -35,7 +36,7 @@ export function Notification({ message, type, onClose }: NotificationProps) {
 
   const icon = getAsset(type);
 
-  const notificationColors = {
+  const notificationColors: Partial<Record<NotificationTypes, string>> = {
     success: "bg-[#ecfdf3] border border-[#bffcd9] text-[#008a2e]",
     info: "bg-[#f0f8ff] border border-[#dde7fd] text-[#0973dc]",
     warning: "bg-[#fffcf0] border border-[#fbeeb1] text-[#dc7609]",

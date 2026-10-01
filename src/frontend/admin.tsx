@@ -1,7 +1,7 @@
 ﻿/** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Container, Input, Label, Table, Tabs } from "./components/ui/index.ts";
 import type { Column } from "./components/ui/index.ts";
 
@@ -51,7 +51,7 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: Event) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -77,10 +77,10 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
   };
 
   return (
-    <div class="flex items-center justify-center min-h-screen">
-      <form onSubmit={handleSubmit} class="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
-        <h1 class="text-xl font-bold mb-6 text-center">Admin Login</h1>
-        {error && <div class="bg-red-100 text-red-700 p-2 rounded mb-4 text-sm">{error}</div>}
+    <div className="flex items-center justify-center min-h-screen">
+      <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
+        <h1 className="text-xl font-bold mb-6 text-center">Admin Login</h1>
+        {error && <div className="bg-red-100 text-red-700 p-2 rounded mb-4 text-sm">{error}</div>}
         <Input
           type="password"
           value={password}
@@ -92,7 +92,7 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
         <button
           type="submit"
           disabled={loading}
-          class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
         >
           {loading ? "Logging in..." : "Log in"}
         </button>
@@ -110,7 +110,7 @@ function EditableNameCell({ value, onSave }: { value: string | null; onSave: (na
   if (!editing) {
     return (
       <span
-        class="text-xs cursor-pointer hover:underline"
+        className="text-xs cursor-pointer hover:underline"
         onClick={() => { setDraft(value ?? ""); setEditing(true); }}
       >
         {value || "â€”"}
@@ -121,7 +121,7 @@ function EditableNameCell({ value, onSave }: { value: string | null; onSave: (na
   return (
     <input
       type="text"
-      class="text-xs border rounded px-1 py-0.5 w-full"
+      className="text-xs border rounded px-1 py-0.5 w-full"
       value={draft}
       autoFocus
       onInput={(e) => setDraft((e.target as HTMLInputElement).value)}
@@ -204,7 +204,7 @@ function SessionsTab() {
         />
       ),
     },
-    { key: "userId", header: "User ID", render: (s) => <span class="font-mono text-xs max-w-[140px] truncate block" title={s.userId}>{s.userId}</span> },
+    { key: "userId", header: "User ID", render: (s) => <span className="font-mono text-xs max-w-[140px] truncate block" title={s.userId}>{s.userId}</span> },
     { key: "displayName", header: "Name", render: (s) => (
       <EditableNameCell
         value={s.displayName}
@@ -220,16 +220,16 @@ function SessionsTab() {
     )},
     { key: "mode", header: "Mode" },
     { key: "sessionIntent", header: "Intent", render: (s) => s.sessionIntent || "â€”" },
-    { key: "passphrase", header: "Passphrase", render: (s) => <span class="font-mono text-xs">{s.passphrase || "â€”"}</span> },
-    { key: "workStartTime", header: "Work Start", render: (s) => <span class="text-xs">{formatTimestamp(s.workStartTime)}</span> },
-    { key: "sessionStartedAt", header: "Session Start", render: (s) => <span class="text-xs">{formatTimestamp(s.sessionStartedAt)}</span> },
+    { key: "passphrase", header: "Passphrase", render: (s) => <span className="font-mono text-xs">{s.passphrase || "â€”"}</span> },
+    { key: "workStartTime", header: "Work Start", render: (s) => <span className="text-xs">{formatTimestamp(s.workStartTime)}</span> },
+    { key: "sessionStartedAt", header: "Session Start", render: (s) => <span className="text-xs">{formatTimestamp(s.sessionStartedAt)}</span> },
     {
       key: "_actions", header: "", render: (s) => (
-        <span class="flex gap-2">
+        <span className="flex gap-2">
           {s.mode !== "idle" && (
-            <button onClick={() => handleStop(s.userId)} class="text-yellow-600 hover:text-yellow-800 text-xs">Stop</button>
+            <button onClick={() => handleStop(s.userId)} className="text-yellow-600 hover:text-yellow-800 text-xs">Stop</button>
           )}
-          <button onClick={() => handleDelete(s.userId)} class="text-red-600 hover:text-red-800 text-xs">Delete</button>
+          <button onClick={() => handleDelete(s.userId)} className="text-red-600 hover:text-red-800 text-xs">Delete</button>
         </span>
       ),
     },
@@ -238,14 +238,14 @@ function SessionsTab() {
   return (
     <div>
       {checked.length >= 2 && (
-        <div class="px-4 pt-4">
+        <div className="px-4 pt-4">
           <button
             onClick={handleMerge}
-            class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
+            className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
           >
             Merge sessions
           </button>
-          <span class="ml-3 text-xs text-gray-500">
+          <span className="ml-3 text-xs text-gray-500">
             First checked is the winner; rest will be merged into it.
           </span>
         </div>
@@ -284,12 +284,12 @@ function GroupsTab() {
   };
 
   const columns: Column<any>[] = [
-    { key: "passphrase", header: "Passphrase", render: (g) => <span class="font-mono">{g.passphrase}</span> },
+    { key: "passphrase", header: "Passphrase", render: (g) => <span className="font-mono">{g.passphrase}</span> },
     { key: "memberCount", header: "Members" },
-    { key: "members", header: "Member Names", render: (g) => <span class="text-xs max-w-[300px] truncate block" title={g.members}>{g.members}</span> },
+    { key: "members", header: "Member Names", render: (g) => <span className="text-xs max-w-[300px] truncate block" title={g.members}>{g.members}</span> },
     {
       key: "_actions", header: "", render: (g) => (
-        <button onClick={() => handleDissolve(g.passphrase)} class="text-red-600 hover:text-red-800 text-xs">Dissolve</button>
+        <button onClick={() => handleDissolve(g.passphrase)} className="text-red-600 hover:text-red-800 text-xs">Dissolve</button>
       ),
     },
   ];
@@ -328,15 +328,15 @@ function HistoryTab() {
   };
 
   const columns: Column<any>[] = [
-    { key: "id", header: "ID", render: (h) => <span class="text-xs">{h.id}</span> },
+    { key: "id", header: "ID", render: (h) => <span className="text-xs">{h.id}</span> },
     { key: "intent", header: "Intent", render: (h) => h.intent || "â€”" },
     { key: "workTime", header: "Work", render: (h) => formatMinutes(h.workTime) },
     { key: "breakTime", header: "Break", render: (h) => formatMinutes(h.breakTime) },
-    { key: "startedAt", header: "Started", render: (h) => <span class="text-xs">{formatTimestamp(h.startedAt)}</span> },
-    { key: "endedAt", header: "Ended", render: (h) => <span class="text-xs">{formatTimestamp(h.endedAt)}</span> },
+    { key: "startedAt", header: "Started", render: (h) => <span className="text-xs">{formatTimestamp(h.startedAt)}</span> },
+    { key: "endedAt", header: "Ended", render: (h) => <span className="text-xs">{formatTimestamp(h.endedAt)}</span> },
     {
       key: "_actions", header: "", render: (h) => (
-        <button onClick={() => handleDelete(h.id)} class="text-red-600 hover:text-red-800 text-xs">Delete</button>
+        <button onClick={() => handleDelete(h.id)} className="text-red-600 hover:text-red-800 text-xs">Delete</button>
       ),
     },
   ];
@@ -407,22 +407,22 @@ function UsersTab() {
         />
       ),
     },
-    { key: "email", header: "Email", render: (u) => <span class="text-sm">{u.email}</span> },
-    { key: "createdAt", header: "Created", render: (u) => <span class="text-xs">{formatTimestamp(u.createdAt)}</span> },
-    { key: "tokenCount", header: "Owner Tokens", render: (u) => <span class="text-xs">{u.tokenCount}</span> },
+    { key: "email", header: "Email", render: (u) => <span className="text-sm">{u.email}</span> },
+    { key: "createdAt", header: "Created", render: (u) => <span className="text-xs">{formatTimestamp(u.createdAt)}</span> },
+    { key: "tokenCount", header: "Owner Tokens", render: (u) => <span className="text-xs">{u.tokenCount}</span> },
   ];
 
   return (
     <div>
       {checked.length === 2 && (
-        <div class="px-4 pt-4">
+        <div className="px-4 pt-4">
           <button
             onClick={handleMerge}
-            class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
+            className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
           >
             Merge selected
           </button>
-          <span class="ml-3 text-xs text-gray-500">
+          <span className="ml-3 text-xs text-gray-500">
             First checked is the winner; second checked will be deleted.
           </span>
         </div>
@@ -474,15 +474,15 @@ function EventLogTab() {
   };
 
   const columns: Column<any>[] = [
-    { key: "id", header: "ID", render: (e) => <span class="text-xs">{e.id}</span> },
-    { key: "displayName", header: "User", render: (e) => <span class="text-xs">{e.displayName || e.userId.slice(0, 12)}</span> },
-    { key: "eventType", header: "Event", render: (e) => <span class="text-xs">{eventLabels[e.eventType] ?? e.eventType}</span> },
-    { key: "timestamp", header: "Time", render: (e) => <span class="text-xs">{formatTimestamp(e.timestamp)}</span> },
-    { key: "metadata", header: "Metadata", render: (e) => <span class="text-xs font-mono max-w-[200px] truncate block" title={e.metadata || ""}>{e.metadata || "â€”"}</span> },
-    { key: "passphrase", header: "Group", render: (e) => <span class="text-xs font-mono">{e.passphrase || "â€”"}</span> },
+    { key: "id", header: "ID", render: (e) => <span className="text-xs">{e.id}</span> },
+    { key: "displayName", header: "User", render: (e) => <span className="text-xs">{e.displayName || e.userId.slice(0, 12)}</span> },
+    { key: "eventType", header: "Event", render: (e) => <span className="text-xs">{eventLabels[e.eventType] ?? e.eventType}</span> },
+    { key: "timestamp", header: "Time", render: (e) => <span className="text-xs">{formatTimestamp(e.timestamp)}</span> },
+    { key: "metadata", header: "Metadata", render: (e) => <span className="text-xs font-mono max-w-[200px] truncate block" title={e.metadata || ""}>{e.metadata || "â€”"}</span> },
+    { key: "passphrase", header: "Group", render: (e) => <span className="text-xs font-mono">{e.passphrase || "â€”"}</span> },
     {
       key: "_actions", header: "", render: (e) => (
-        <button onClick={() => handleDelete(e.id)} class="text-red-600 hover:text-red-800 text-xs">Delete</button>
+        <button onClick={() => handleDelete(e.id)} className="text-red-600 hover:text-red-800 text-xs">Delete</button>
       ),
     },
   ];
@@ -500,7 +500,7 @@ function EventLogTab() {
 
 // --- TagTime Tab ---
 
-import { nextPingAfter, resetCache, gap, lcg } from "../shared/tagtime.ts";
+import { nextPingAfter, resetCache } from "../shared/tagtime.ts";
 
 function TagTimeTab() {
   const TEST_VECTORS = [1533748817, 1533754341, 1533758980, 1533759940];
@@ -528,7 +528,6 @@ function TagTimeTab() {
   // Find last ping (ping before now)
   resetCache();
   let lastPingTime = TEST_VECTORS[0];
-  let lastPingState = 11193462;
   {
     let cur = nextPingAfter(nowSec - 86400); // start from 1 day ago
     let prev = cur;
@@ -537,7 +536,6 @@ function TagTimeTab() {
       cur = nextPingAfter(cur.time + 1);
     }
     lastPingTime = prev.time;
-    lastPingState = prev.state;
   }
 
   // Recent past pings (last 5)
@@ -567,20 +565,20 @@ function TagTimeTab() {
   const fmtTime = (unixSec: number) => new Date(unixSec * 1000).toLocaleString();
 
   return (
-    <div class="p-4 space-y-6">
+    <div className="p-4 space-y-6">
       <div>
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Schedule Verification (rimple test vectors)</h3>
-        <div class="space-y-1 text-sm">
-          <div class="flex items-center gap-2">
-            <span class={initPass ? "text-green-600" : "text-red-600"}>{initPass ? "PASS" : "FAIL"}</span>
-            <span class="font-mono text-xs">init({TEST_VECTORS[0]}) = {initResult.time}</span>
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Schedule Verification (rimple test vectors)</h3>
+        <div className="space-y-1 text-sm">
+          <div className="flex items-center gap-2">
+            <span className={initPass ? "text-green-600" : "text-red-600"}>{initPass ? "PASS" : "FAIL"}</span>
+            <span className="font-mono text-xs">init({TEST_VECTORS[0]}) = {initResult.time}</span>
           </div>
           {verificationResults.map((r, i) => (
-            <div key={i} class="flex items-center gap-2">
-              <span class={r.pass ? "text-green-600" : "text-red-600"}>{r.pass ? "PASS" : "FAIL"}</span>
-              <span class="font-mono text-xs">
+            <div key={i} className="flex items-center gap-2">
+              <span className={r.pass ? "text-green-600" : "text-red-600"}>{r.pass ? "PASS" : "FAIL"}</span>
+              <span className="font-mono text-xs">
                 nextPingAfter({r.input} + 1) = {r.got}
-                {!r.pass && <span class="text-red-500"> (expected {r.expected})</span>}
+                {!r.pass && <span className="text-red-500"> (expected {r.expected})</span>}
               </span>
             </div>
           ))}
@@ -588,28 +586,28 @@ function TagTimeTab() {
       </div>
 
       <div>
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Current Schedule</h3>
-        <div class="text-sm space-y-1">
-          <div><span class="text-gray-500">Next ping:</span> {fmtTime(nextPing.time)} <span class="text-xs text-gray-400">({nextPing.time})</span></div>
-          <div><span class="text-gray-500">Last ping:</span> {fmtTime(lastPingTime)} <span class="text-xs text-gray-400">({lastPingTime})</span></div>
-          <div><span class="text-gray-500">LCG state:</span> <span class="font-mono text-xs">{nextPing.state}</span></div>
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Current Schedule</h3>
+        <div className="text-sm space-y-1">
+          <div><span className="text-gray-500">Next ping:</span> {fmtTime(nextPing.time)} <span className="text-xs text-gray-400">({nextPing.time})</span></div>
+          <div><span className="text-gray-500">Last ping:</span> {fmtTime(lastPingTime)} <span className="text-xs text-gray-400">({lastPingTime})</span></div>
+          <div><span className="text-gray-500">LCG state:</span> <span className="font-mono text-xs">{nextPing.state}</span></div>
         </div>
       </div>
 
       <div>
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Recent Pings</h3>
-        <div class="text-sm space-y-0.5">
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Recent Pings</h3>
+        <div className="text-sm space-y-0.5">
           {pastPings.map((t) => (
-            <div key={t} class="font-mono text-xs text-gray-600">{fmtTime(t)} <span class="text-gray-400">({t})</span></div>
+            <div key={t} className="font-mono text-xs text-gray-600">{fmtTime(t)} <span className="text-gray-400">({t})</span></div>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Upcoming Pings</h3>
-        <div class="text-sm space-y-0.5">
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Upcoming Pings</h3>
+        <div className="text-sm space-y-0.5">
           {futurePings.map((t) => (
-            <div key={t} class="font-mono text-xs text-gray-600">{fmtTime(t)} <span class="text-gray-400">({t})</span></div>
+            <div key={t} className="font-mono text-xs text-gray-600">{fmtTime(t)} <span className="text-gray-400">({t})</span></div>
           ))}
         </div>
       </div>
@@ -694,7 +692,7 @@ function SettingsTab() {
     setSaving(false);
   };
 
-  if (loading) return <p class="p-4 text-gray-500">Loading...</p>;
+  if (loading) return <p className="p-4 text-gray-500">Loading...</p>;
 
   const groups = [...new Set(STALENESS_FIELDS.map((f) => f.group))];
 
@@ -705,23 +703,23 @@ function SettingsTab() {
   };
 
   return (
-    <div class="p-4 space-y-6">
-      <p class="text-sm text-gray-600">
+    <div className="p-4 space-y-6">
+      <p className="text-sm text-gray-600">
         Staleness measures how likely it is that a user's stated intent has gone stale.
         It combines break count and elapsed time via{" "}
-        <code class="text-xs bg-gray-100 px-1 rounded">staleness = wBreaks * (1 âˆ’ e<sup>âˆ’breaks/tauBreaks</sup>) + wTime * (1 âˆ’ e<sup>âˆ’minutes/tauTime</sup>)</code>.
+        <code className="text-xs bg-gray-100 px-1 rounded">staleness = wBreaks * (1 âˆ’ e<sup>âˆ’breaks/tauBreaks</sup>) + wTime * (1 âˆ’ e<sup>âˆ’minutes/tauTime</sup>)</code>.
         When staleness crosses a display threshold, the app shows a "still working on â€¦?" hint.
       </p>
 
       <div>
-        <h3 class="text-sm font-semibold text-gray-700 mb-2">Presets</h3>
-        <div class="flex gap-2">
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Presets</h3>
+        <div className="flex gap-2">
           {Object.entries(PRESETS).map(([key, preset]) => (
             <button
               key={key}
               onClick={() => applyPreset(key)}
               title={preset.description}
-              class="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50"
+              className="px-3 py-1.5 text-sm border border-gray-300 rounded hover:bg-gray-50"
             >
               {preset.label}
             </button>
@@ -731,8 +729,8 @@ function SettingsTab() {
 
       {groups.map((group) => (
         <div key={group}>
-          <h3 class="text-sm font-semibold text-gray-700 mb-2">{group}</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <h3 className="text-sm font-semibold text-gray-700 mb-2">{group}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {STALENESS_FIELDS.filter((f) => f.group === group).map((field) => (
               <div key={field.key}>
                 <Label hint={field.help}>{field.label}</Label>
@@ -751,16 +749,16 @@ function SettingsTab() {
         </div>
       ))}
 
-      <div class="flex items-center gap-3">
+      <div className="flex items-center gap-3">
         <button
           onClick={handleSave}
           disabled={saving || !hasChanges}
-          class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+          className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save"}
         </button>
         {feedback && (
-          <span class={`text-sm ${feedback.type === "success" ? "text-green-600" : "text-red-600"}`}>
+          <span className={`text-sm ${feedback.type === "success" ? "text-green-600" : "text-red-600"}`}>
             {feedback.message}
           </span>
         )}
@@ -792,9 +790,9 @@ function AdminDashboard() {
 
   return (
     <Container size="lg">
-      <div class="flex items-center justify-between mb-6">
-        <h1 class="text-xl font-bold">Admin Dashboard</h1>
-        <button onClick={handleLogout} class="text-sm text-gray-500 hover:text-gray-700">Log out</button>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-xl font-bold">Admin Dashboard</h1>
+        <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-gray-700">Log out</button>
       </div>
 
       <Tabs
@@ -805,7 +803,7 @@ function AdminDashboard() {
         className="mb-4"
       />
 
-      <div class="bg-white rounded-lg shadow">
+      <div className="bg-white rounded-lg shadow">
         {tab === "sessions" && <SessionsTab />}
         {tab === "groups" && <GroupsTab />}
         {tab === "history" && <HistoryTab />}

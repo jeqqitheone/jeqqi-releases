@@ -1,7 +1,7 @@
 ﻿/** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Container, Input, Label } from "./components/ui/index.ts";
 import { getAuthUser, getOnlineAuthStatus } from "./utils/auth.ts";
 import { getLocalProfile, saveLocalProfile, type LocalProfile } from "./utils/local-profile.ts";
@@ -41,12 +41,12 @@ function AccountSection(
 ) {
   if (!authUser) {
     return (
-      <section class="bg-white rounded-lg border border-gray-200 p-6">
-        <h2 class="text-lg font-semibold mb-3">Account</h2>
-        <p class="text-sm text-gray-600">
+      <section className="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 className="text-lg font-semibold mb-3">Account</h2>
+        <p className="text-sm text-gray-600">
           You are not logged in. Settings are saved to the server for
           authenticated users.{" "}
-          <a href="/" class="text-blue-500 hover:underline">
+          <a href="/" className="text-blue-500 hover:underline">
             Go back to the app
           </a>{" "}
           to log in.
@@ -56,9 +56,9 @@ function AccountSection(
   }
 
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-3">Account</h2>
-      <p class="text-sm text-gray-700">
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-3">Account</h2>
+      <p className="text-sm text-gray-700">
         Logged in as <strong>{authUser.email}</strong>
       </p>
     </section>
@@ -69,13 +69,13 @@ function LocalProfileSection() {
   const [profile, setProfile] = useState<LocalProfile>(() => getLocalProfile());
   const [saved, setSaved] = useState(false);
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-2">Local Profile</h2>
-      <p class="text-xs text-gray-500 mb-3">This profile is stored on this device and does not require an online account.</p>
-      <p class="text-xs text-gray-500 mb-2">Profile ID: {profile.id}</p>
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-2">Local Profile</h2>
+      <p className="text-xs text-gray-500 mb-3">This profile is stored on this device and does not require an online account.</p>
+      <p className="text-xs text-gray-500 mb-2">Profile ID: {profile.id}</p>
       <Input value={profile.displayName} onChange={(displayName) => setProfile((current) => ({ ...current, displayName }))} placeholder="Display name" className="w-full max-w-sm" />
-      <button type="button" onClick={() => { saveLocalProfile(profile); setSaved(true); }} class="mt-3 bg-gray-100 border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-sm">Save local profile</button>
-      {saved && <span class="text-xs text-green-600 ml-2">Saved locally</span>}
+      <button type="button" onClick={() => { saveLocalProfile(profile); setSaved(true); }} className="mt-3 bg-gray-100 border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-sm">Save local profile</button>
+      {saved && <span className="text-xs text-green-600 ml-2">Saved locally</span>}
     </section>
   );
 }
@@ -84,9 +84,9 @@ function OnlineAccountSection({ authUser }: { authUser: ReturnType<typeof getAut
   const [configured, setConfigured] = useState<boolean | null>(null);
   useEffect(() => { getOnlineAuthStatus().then(({ emailConfigured }) => setConfigured(emailConfigured)); }, []);
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-2">Online Account / Cloud Sync</h2>
-      {authUser ? <p class="text-sm text-gray-700">Signed in as <strong>{authUser.email}</strong>.</p> : configured === false ? <p class="text-sm text-gray-600">Not configured in this deployment. Online sign-in is optional; local timer data remains available offline.</p> : <p class="text-sm text-gray-600">Email magic-link sign-in is available when the deployment email provider is configured.</p>}
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-2">Online Account / Cloud Sync</h2>
+      {authUser ? <p className="text-sm text-gray-700">Signed in as <strong>{authUser.email}</strong>.</p> : configured === false ? <p className="text-sm text-gray-600">Not configured in this deployment. Online sign-in is optional; local timer data remains available offline.</p> : <p className="text-sm text-gray-600">Email magic-link sign-in is available when the deployment email provider is configured.</p>}
     </section>
   );
 }
@@ -116,19 +116,19 @@ function TimerSection() {
   };
 
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-3">Timer</h2>
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-3">Timer</h2>
       <Label>Break Fraction</Label>
-      {loading ? <p class="text-sm text-gray-500">Loading...</p> : (
+      {loading ? <p className="text-sm text-gray-500">Loading...</p> : (
         <>
-          <div class="flex gap-2 mt-1">
+          <div className="flex gap-2 mt-1">
             {BREAK_FRACTIONS.map((f) => (
               <button
                 key={f.value}
                 onClick={() => handleChange(f.value)}
                 disabled={saving}
                 title={f.description}
-                class={`px-3 py-1.5 text-sm border rounded font-semibold transition-colors disabled:opacity-50 ${
+                className={`px-3 py-1.5 text-sm border rounded font-semibold transition-colors disabled:opacity-50 ${
                   currentFraction === f.value
                     ? "bg-blue-300 border-blue-400 hover:bg-blue-400"
                     : "bg-gray-100 border-gray-300 hover:bg-gray-200"
@@ -139,7 +139,7 @@ function TimerSection() {
             ))}
           </div>
           {currentFraction != null && (
-            <p class="text-sm text-gray-600 mt-2">
+            <p className="text-sm text-gray-600 mt-2">
               Current:{" "}
               {BREAK_FRACTIONS.find((f) => f.value === currentFraction)
                 ?.description ?? `1/${Math.round(1 / currentFraction)}`}
@@ -179,41 +179,41 @@ function DataManagementSection() {
   };
 
   return (
-    <section id="data-management" class="bg-white rounded-lg border border-red-200 p-6">
-      <h2 class="text-lg font-semibold mb-2">Data Management</h2>
-      <p class="text-sm text-gray-600 mb-3">
+    <section id="data-management" className="bg-white rounded-lg border border-red-200 p-6">
+      <h2 className="text-lg font-semibold mb-2">Data Management</h2>
+      <p className="text-sm text-gray-600 mb-3">
         Permanently remove your tasks, focus records, timer state, history, streaks, analytics, and saved settings.
       </p>
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        class="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
+        className="bg-red-600 text-white px-4 py-2 rounded text-sm hover:bg-red-700"
       >
         Wipe All Data
       </button>
       {confirming && (
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
-          <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <h3 id="wipe-title" class="text-lg font-semibold text-red-700">Wipe all data?</h3>
-            <p class="text-sm text-gray-700 mt-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="wipe-title">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 id="wipe-title" className="text-lg font-semibold text-red-700">Wipe all data?</h3>
+            <p className="text-sm text-gray-700 mt-2">
               This permanently erases tasks, subtasks, estimates, focus records, ratings, tags, timer state, break balance, session history, streaks, analytics caches, and saved settings. The application itself will remain installed.
             </p>
-            <button type="button" onClick={() => void exportFullBackup()} class="mt-4 text-sm text-blue-600 hover:underline">
+            <button type="button" onClick={() => void exportFullBackup()} className="mt-4 text-sm text-blue-600 hover:underline">
               Export Backup First
             </button>
-            <label class="flex items-center gap-2 mt-4 text-sm text-gray-700">
+            <label className="flex items-center gap-2 mt-4 text-sm text-gray-700">
               <input type="checkbox" checked={keepAppearance} onChange={(event) => setKeepAppearance(event.currentTarget.checked)} />
               Keep appearance preferences
             </label>
-            <p class="text-xs text-gray-500 mt-1">By default, the selected appearance is wiped too.</p>
-            <label class="block text-sm font-medium mt-4 text-gray-700">
+            <p className="text-xs text-gray-500 mt-1">By default, the selected appearance is wiped too.</p>
+            <label className="block text-sm font-medium mt-4 text-gray-700">
               Type DELETE to enable permanent deletion
-              <input value={typed} onInput={(event) => setTyped((event.target as HTMLInputElement).value)} class="block w-full mt-1 border border-gray-300 rounded px-3 py-2" autoComplete="off" />
+              <input value={typed} onInput={(event) => setTyped((event.target as HTMLInputElement).value)} className="block w-full mt-1 border border-gray-300 rounded px-3 py-2" autoComplete="off" />
             </label>
-            {error && <p class="text-sm text-red-600 mt-2">{error}</p>}
-            <div class="flex justify-end gap-2 mt-5">
-              <button type="button" onClick={close} disabled={working} class="px-3 py-2 text-sm text-gray-600">Cancel</button>
-              <button type="button" onClick={() => void wipe()} disabled={typed !== "DELETE" || working} class="px-3 py-2 rounded text-sm bg-red-700 text-white disabled:opacity-40">{working ? "Wiping..." : "Permanently Wipe Data"}</button>
+            {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+            <div className="flex justify-end gap-2 mt-5">
+              <button type="button" onClick={close} disabled={working} className="px-3 py-2 text-sm text-gray-600">Cancel</button>
+              <button type="button" onClick={() => void wipe()} disabled={typed !== "DELETE" || working} className="px-3 py-2 rounded text-sm bg-red-700 text-white disabled:opacity-40">{working ? "Wiping..." : "Permanently Wipe Data"}</button>
             </div>
           </div>
         </div>
@@ -262,45 +262,45 @@ function NotificationSection() {
   };
 
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-3">Notifications</h2>
-      <p class="text-xs text-gray-500 mb-3">
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-3">Notifications</h2>
+      <p className="text-xs text-gray-500 mb-3">
         Get a browser notification when your timer has been running for a long time.
       </p>
       {permission === "unavailable" ? (
-        <p class="text-sm text-gray-500">
+        <p className="text-sm text-gray-500">
           Notifications are not supported in this browser.
         </p>
       ) : (
-        <div class="space-y-3 max-w-sm">
+        <div className="space-y-3 max-w-sm">
           {permission === "denied" ? (
-            <p class="text-sm text-amber-600">
+            <p className="text-sm text-amber-600">
               Notifications are blocked. Please allow notifications for this site in your browser settings.
             </p>
           ) : permission !== "granted" ? (
             <button
               onClick={handleEnableTest}
-              class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
+              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
             >
               Enable & Test
             </button>
           ) : (
             <>
-              <div class="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   id="notifications-enabled"
                   checked={enabled}
                   onChange={handleToggle}
-                  class="rounded"
+                  className="rounded"
                 />
-                <label for="notifications-enabled" class="text-sm text-gray-700">
+                <label htmlFor="notifications-enabled" className="text-sm text-gray-700">
                   Enabled
                 </label>
               </div>
               <button
                 onClick={handleEnableTest}
-                class="text-sm text-blue-600 hover:underline"
+                className="text-sm text-blue-600 hover:underline"
               >
                 Send test notification
               </button>
@@ -317,10 +317,10 @@ function NotificationSection() {
               size="sm"
             />
           </div>
-          <div class="border-t border-gray-100 pt-3 space-y-2">
-            <p class="text-xs font-semibold text-gray-600">Notification types</p>
+          <div className="border-t border-gray-100 pt-3 space-y-2">
+            <p className="text-xs font-semibold text-gray-600">Notification types</p>
             {notificationLabels.map(([kind, label]) => (
-              <label key={kind} class="flex items-center gap-2 text-sm text-gray-700">
+              <label key={kind} className="flex items-center gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={notificationPreferences[kind]} onChange={(event) => { const enabled = event.currentTarget.checked; setNotificationPreference(kind, enabled); setNotificationPreferences((previous) => ({ ...previous, [kind]: enabled })); }} />
                 {label}
               </label>
@@ -367,40 +367,40 @@ function TagTimeSection() {
   };
 
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-3">TagTime Pings</h2>
-      <p class="text-xs text-gray-500 mb-3">
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-3">TagTime Pings</h2>
+      <p className="text-xs text-gray-500 mb-3">
         Stochastic time-tracking pings at random intervals (Poisson process).
         Requires browser notification permission. Changes take effect on next page load.
       </p>
       {permission === "unavailable" ? (
-        <p class="text-sm text-gray-500">
+        <p className="text-sm text-gray-500">
           Notifications are not supported in this browser.
         </p>
       ) : (
-        <div class="space-y-3 max-w-sm">
+        <div className="space-y-3 max-w-sm">
           {permission === "denied" ? (
-            <p class="text-sm text-amber-600">
+            <p className="text-sm text-amber-600">
               Notifications are blocked. Please allow notifications for this site in your browser settings.
             </p>
           ) : permission !== "granted" ? (
             <button
               onClick={handleRequestPermission}
-              class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
+              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
             >
               Enable Notifications
             </button>
           ) : (
             <>
-              <div class="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   id="tagtime-enabled"
                   checked={enabled}
                   onChange={handleToggle}
-                  class="rounded"
+                  className="rounded"
                 />
-                <label for="tagtime-enabled" class="text-sm text-gray-700">
+                <label htmlFor="tagtime-enabled" className="text-sm text-gray-700">
                   Enabled
                 </label>
               </div>
@@ -414,7 +414,7 @@ function TagTimeSection() {
                   className="w-full"
                   size="sm"
                 />
-                <p class="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-gray-400 mt-1">
                   Default: 45 minutes. Use a small value (e.g. 0.5) for testing.
                 </p>
               </div>
@@ -485,37 +485,37 @@ function FocusModeSection() {
   };
 
   return (
-    <section class="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 class="text-lg font-semibold mb-3">Focus Mode</h2>
-      <p class="text-xs text-gray-500 mb-3">
+    <section className="bg-white rounded-lg border border-gray-200 p-6">
+      <h2 className="text-lg font-semibold mb-3">Focus Mode</h2>
+      <p className="text-xs text-gray-500 mb-3">
         Configure which UI sections are visible when focus mode is enabled.
         Toggle focus mode on/off from the main timer page.
       </p>
       {loading
-        ? <p class="text-sm text-gray-500">Loading...</p>
+        ? <p className="text-sm text-gray-500">Loading...</p>
         : (
-          <div class="space-y-3 max-w-sm">
+          <div className="space-y-3 max-w-sm">
             <div>
               <Label>YAML Configuration</Label>
               <textarea
                 value={yamlText}
                 onInput={(e) => setYamlText((e.target as HTMLTextAreaElement).value)}
                 rows={10}
-                class="w-full mt-1 px-3 py-2 text-sm font-mono border border-gray-300 rounded bg-white disabled:opacity-50 disabled:bg-gray-50"
-                spellcheck={false}
+                className="w-full mt-1 px-3 py-2 text-sm font-mono border border-gray-300 rounded bg-white disabled:opacity-50 disabled:bg-gray-50"
+                spellCheck={false}
               />
             </div>
-            <div class="flex items-center gap-3">
+            <div className="flex items-center gap-3">
               <button
                 onClick={handleSave}
                 disabled={saving}
-                class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+                className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save"}
               </button>
               {feedback && (
                 <span
-                  class={`text-sm ${
+                  className={`text-sm ${
                     feedback.type === "success"
                       ? "text-green-600"
                       : "text-red-600"
@@ -538,13 +538,13 @@ function SettingsPage() {
 
   return (
     <Container size="md">
-      <div class="flex items-center justify-between mb-6">
-        <h1 class="text-xl font-bold">Settings</h1>
-        <a href="/" class="text-sm text-gray-500 hover:text-gray-700">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-xl font-bold">Settings</h1>
+        <a href="/" className="text-sm text-gray-500 hover:text-gray-700">
           &larr; Back to app
         </a>
       </div>
-      <div class="space-y-4">
+      <div className="space-y-4">
         <AccountSection authUser={authUser} />
         <LocalProfileSection />
         <OnlineAccountSection authUser={authUser} />

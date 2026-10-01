@@ -10,8 +10,7 @@ import React, {
 import { formatTime, formatMinutes } from "../../shared/utils.ts";
 import type { SessionStats, TaskRecord, TimerState } from "../../shared/types.ts";
 import { logEvent } from "../utils/event-log.ts";
-import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getSessionIntent, getNotificationsEnabled, getNotificationThresholdHours, getTagTimeEnabled } from "../utils/passphrase.ts";
-import { archiveSession } from "../utils/history-api.ts";
+import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getNotificationsEnabled, getNotificationThresholdHours, getTagTimeEnabled } from "../utils/passphrase.ts";
 import { startTagTimeScheduler } from "../utils/tagtime-scheduler.ts";
 
 // Component imports
@@ -155,39 +154,6 @@ export const TimerContainer = React.memo(function TimerContainer({
       setCurrentTime(result.currentTime);
       onFocusBoundary?.("start", result.currentTime);
       onProductivityEvent?.("resume_started", result.currentTime);
-    }
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, setState, showNotification, onFocusBoundary]);
-
-  const takeBigBreak = useCallback(() => {
-    logEvent("big_break_started");
-    // Archive current session (intent survives â€” staleness model handles relevance)
-    if (state.sessionStartedAt) {
-      const now = Date.now();
-      let workTime = state.totalWorkTime;
-      if (state.mode === "working" && state.workStartTime) {
-        workTime += (now - state.workStartTime) / 1000 / 60;
-      }
-      archiveSession({
-        intent: getSessionIntent(),
-        workTime,
-        breakTime: state.totalBreakTime,
-        breakFraction: state.breakFraction,
-        sessionStartedAt: state.sessionStartedAt,
-      });
-    }
-
-    const result = TimerActions.takeBigBreak(state);
-    setState({
-      ...result.newState,
-      sessionStartedAt: null,
-      totalWorkTime: 0,
-      totalBreakTime: 0,
-    });
-    if (result.currentTime) {
-      onFocusBoundary?.("stop", result.currentTime);
     }
     if (result.notification) {
       showNotification(result.notification.message, result.notification.type);

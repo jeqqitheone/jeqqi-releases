@@ -31,49 +31,13 @@ function FocusModeStatus({ store, timerState, breakBalance, now }: { store: Prod
   const checkpoints = store.checkpointMinutes;
   const elapsed = store.openTaskStartedAt == null ? 0 : (now - store.openTaskStartedAt) / 60000;
   const nextCheckpoint = checkpoints.find((checkpoint) => checkpoint > elapsed);
-  return <div className="focus-mode-status" aria-live="polite"><div><strong>{activeTask?.title ?? "No task"}</strong> Â· {timerState.mode}</div><div>Break balance: {formatMinutesForFocusMode(breakBalance)}</div><div>{nextCheckpoint ? `Next checkpoint: ${nextCheckpoint}m` : "No checkpoint pending"}</div></div>;
+  return <div className="focus-mode-status" aria-live="polite"><div><strong>{activeTask?.title ?? "No task"}</strong> · {timerState.mode}</div><div>Break balance: {formatMinutesForFocusMode(breakBalance)}</div><div>{nextCheckpoint ? `Next checkpoint: ${nextCheckpoint}m` : "No checkpoint pending"}</div></div>;
 }
 
 function formatMinutesForFocusMode(minutes: number): string {
   const absolute = Math.abs(Math.round(minutes));
   const sign = minutes < 0 ? "-" : "+";
   return `${sign}${absolute}m`;
-}
-
-function PauseReasonPrompt({ onSelect }: { onSelect: (reason: string, reasonDetail?: string) => void }) {
-  const reasons = ["Food", "Bathroom", "Ibadah", "Gym", "School", "Interruption", "Needed to step away", "Other", "Skip"];
-  const [customDetail, setCustomDetail] = useState("");
-  const [showCustom, setShowCustom] = useState(false);
-
-  const handleSelect = (reason: string) => {
-    if (reason === "Other") {
-      setShowCustom(true);
-      return;
-    }
-    setShowCustom(false);
-    setCustomDetail("");
-    onSelect(reason);
-  };
-
-  return <div className="pause-reason-prompt" role="dialog" aria-label="Optional Away reason"><span>Why are you Away? (optional)</span>{reasons.map((reason) => <button key={reason} type="button" onClick={() => handleSelect(reason)}>{reason}</button>)}{showCustom && <input value={customDetail} onChange={(event) => setCustomDetail(event.target.value)} placeholder="Details" onKeyDown={(event) => { if (event.key === "Enter") { onSelect("Other", customDetail.trim()); setShowCustom(false); setCustomDetail(""); } }} />}{showCustom && <button type="button" onClick={() => { onSelect("Other", customDetail.trim()); setShowCustom(false); setCustomDetail(""); }}>Save</button>}</div>;
-}
-
-function BreakActivityPrompt({ onSelect }: { onSelect: (activity: string, labelDetail?: string) => void }) {
-  const activities = ["Leisure", "Food", "Gym", "Other", "Skip"];
-  const [customDetail, setCustomDetail] = useState("");
-  const [showCustom, setShowCustom] = useState(false);
-
-  const handleSelect = (activity: string) => {
-    if (activity === "Other") {
-      setShowCustom(true);
-      return;
-    }
-    setShowCustom(false);
-    setCustomDetail("");
-    onSelect(activity);
-  };
-
-  return <div className="pause-reason-prompt" role="dialog" aria-label="Optional Break activity"><span>Break activity (optional)</span>{activities.map((activity) => <button key={activity} type="button" onClick={() => handleSelect(activity)}>{activity}</button>)}{showCustom && <input value={customDetail} onChange={(event) => setCustomDetail(event.target.value)} placeholder="Details" onKeyDown={(event) => { if (event.key === "Enter") { onSelect("Other", customDetail.trim()); setShowCustom(false); setCustomDetail(""); } }} />}{showCustom && <button type="button" onClick={() => { onSelect("Other", customDetail.trim()); setShowCustom(false); setCustomDetail(""); }}>Save</button>}</div>;
 }
 
 function App() {
@@ -334,7 +298,7 @@ function App() {
               ? "bg-blue-100 border-blue-300 text-blue-700"
               : "bg-gray-100 border-gray-300 text-gray-500"
           }`}
-          title={focusMode.enabled ? "Focus mode ON â€” click to show all sections" : "Focus mode OFF â€” click to hide sections"}
+          title={focusMode.enabled ? "Focus mode ON — click to show all sections" : "Focus mode OFF — click to hide sections"}
         >
           {focusMode.enabled ? "Focus ON" : "Focus"}
         </button>
@@ -374,7 +338,7 @@ function App() {
           {onboarding.isTipVisible("seen_break_fraction") && (
             <div className="mb-4">
               <OnboardingTip onDismiss={() => { onboarding.dismissTip("seen_break_fraction"); onboarding.complete("seen_reset_session"); }}>
-                <p>The <strong>break fraction</strong> controls how much break you earn per work time â€” e.g. 1/3 means 20 minutes of work earns ~7 minutes of break.</p>
+                <p>The <strong>break fraction</strong> controls how much break you earn per work time — e.g. 1/3 means 20 minutes of work earns ~7 minutes of break.</p>
               </OnboardingTip>
             </div>
           )}

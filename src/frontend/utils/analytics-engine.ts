@@ -269,11 +269,10 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
   const completed = store.tasks.filter((task) => task.status === "completed" && task.estimateMinutes != null);
   const completedOverEstimate = completed.filter((task) => task.actualFocusMinutes > (task.estimateMinutes ?? 0)).length;
   const completedUnderEstimate = completed.filter((task) => task.actualFocusMinutes < (task.estimateMinutes ?? 0)).length;
-  const sessionDays = new Set(segments.map((segment) => new Date(segment.startedAt).toLocaleDateString()));
   const comparisonLength = rangeStart == null ? null : rangeEnd - rangeStart;
-  const comparisonStart = comparisonLength == null ? null : rangeStart - comparisonLength;
-  const comparisonSegments = comparisonStart == null ? [] : focusSegmentsWithOpen(store, comparisonStart).filter((segment) => inRange(Date.parse(segment.startedAt), comparisonStart, rangeStart));
-  const comparisonEvents = comparisonStart == null ? [] : buildRangeEvents(store, comparisonStart, rangeStart);
+  const comparisonStart = comparisonLength == null ? null : rangeStart! - comparisonLength;
+  const comparisonSegments = comparisonStart == null ? [] : focusSegmentsWithOpen(store, comparisonStart).filter((segment) => inRange(Date.parse(segment.startedAt), comparisonStart, rangeStart!));
+  const comparisonEvents = comparisonStart == null ? [] : buildRangeEvents(store, comparisonStart, rangeStart!);
   const comparisonFocus = comparisonSegments.reduce((sum, segment) => sum + segmentMinutes(segment), 0);
   const comparisonPauses = comparisonEvents.filter((event) => event.type === "pause_started" || event.type === "away_started").length;
   const comparisonSwitches = comparisonEvents.filter((event) => event.type === "task_changed").length;
