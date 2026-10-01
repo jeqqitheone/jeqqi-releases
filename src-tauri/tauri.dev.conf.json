@@ -1,0 +1,26 @@
+{
+  "productName": "J.E.Q.Q.I. Dev",
+  "identifier": "com.jeqqi.desktop.dev",
+  "mainBinaryName": "jeqqi-dev",
+  "build": {
+    "devUrl": "http://127.0.0.1:1421",
+    "beforeDevCommand": "npm.cmd run dev -- --port 1421"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "J.E.Q.Q.I. Dev",
+        "width": 1000,
+        "height": 760,
+        "resizable": true,
+        "fullscreen": false,
+        "label": "main",
+        "minWidth": 640,
+        "minHeight": 560
+      }
+    ],
+    "security": {
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1421; object-src 'none'; base-uri 'self'"
+    }
+  }
+}

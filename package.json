@@ -13,7 +13,9 @@
     "dev": "vite --config vite.config.mts",
     "build": "vite build --config vite.config.mts",
     "tauri:dev": "cargo tauri dev",
-    "tauri:build": "cargo tauri build"
+    "tauri:build": "cargo tauri build",
+    "tauri:dev:isolated": "node scripts/tauri-isolated.mts dev",
+    "tauri:build:isolated": "node scripts/tauri-isolated.mts build"
   },
   "keywords": [],
   "author": "",
