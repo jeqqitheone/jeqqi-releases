@@ -2,28 +2,36 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "J.E.Q.Q.I.",
   "version": "0.1.0",
-  "identifier": "com.tauri.dev",
+  "identifier": "com.jeqqi.desktop",
   "build": {
-    "frontendDist": "../src/frontend",
-    "devUrl": "http://127.0.0.1:1420"
+    "frontendDist": "../src/frontend/dist",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeDevCommand": "npm.cmd run dev",
+    "beforeBuildCommand": "npm.cmd run build"
   },
   "app": {
     "windows": [
       {
         "title": "J.E.Q.Q.I. — Jeqqi's Efficient Quiet Quality Intervals",
-        "width": 800,
-        "height": 600,
+        "width": 1000,
+        "height": 760,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "label": "main",
+        "minWidth": 640,
+        "minHeight": 560
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'",
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1420; object-src 'none'; base-uri 'self'"
     }
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -33,6 +41,15 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "offlineInstaller"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      }
     }
-  }
+  },
+  "mainBinaryName": "jeqqi"
 }

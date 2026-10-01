@@ -9,7 +9,11 @@
   "scripts": {
     "quals": "vitest run",
     "typecheck": "tsc -p tsconfig.frontend.json",
-    "test": "npm run quals"
+    "test": "npm run quals",
+    "dev": "vite --config vite.config.mts",
+    "build": "vite build --config vite.config.mts",
+    "tauri:dev": "cargo tauri dev",
+    "tauri:build": "cargo tauri build"
   },
   "keywords": [],
   "author": "",

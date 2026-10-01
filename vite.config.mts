@@ -1,0 +1,20 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+
+const frontend = fileURLToPath(new URL("./src/frontend/", import.meta.url));
+
+export default defineConfig({
+  root: frontend,
+  base: "./",
+  clearScreen: false,
+  server: { host: "127.0.0.1", port: 1420, strictPort: true },
+  build: {
+    outDir: "dist",
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL("./src/frontend/index.html", import.meta.url)),
+        settings: fileURLToPath(new URL("./src/frontend/settings.html", import.meta.url)),
+      },
+    },
+  },
+});
