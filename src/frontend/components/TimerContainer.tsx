@@ -10,8 +10,7 @@ import React, {
 import { formatTime, formatMinutes } from "../../shared/utils.ts";
 import type { SessionStats, TaskRecord, TimerState } from "../../shared/types.ts";
 import { logEvent } from "../utils/event-log.ts";
-import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getNotificationsEnabled, getNotificationThresholdHours, getTagTimeEnabled } from "../utils/passphrase.ts";
-import { startTagTimeScheduler } from "../utils/tagtime-scheduler.ts";
+import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getNotificationsEnabled, getNotificationThresholdHours } from "../utils/passphrase.ts";
 
 // Component imports
 import { SessionStatsDisplay } from "./SessionStats.tsx";
@@ -223,21 +222,12 @@ export const TimerContainer = React.memo(function TimerContainer({
     const thresholdMinutes = getNotificationThresholdHours() * 60;
     if (stats.workTime + stats.breakTime >= thresholdMinutes) {
       const hours = getNotificationThresholdHours();
-      notificationService.notify("focusCheckpoint", "Third Timer", `Your timer has been running for over ${hours} hour${hours === 1 ? "" : "s"}`);
+      notificationService.notify("focusCheckpoint", "J.E.Q.Q.I.", `Your timer has been running for over ${hours} hour${hours === 1 ? "" : "s"}`);
       notifiedRef.current = true;
     }
   }, [stats.workTime, stats.breakTime, state.sessionStartedAt]);
 
   // TagTime ping scheduler
-  const stateRef = useRef(state);
-  stateRef.current = state;
-
-  useEffect(() => {
-    if (!getTagTimeEnabled()) return;
-    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-    return startTagTimeScheduler(() => stateRef.current.mode);
-  }, []);
-
   // Auto-complete "seen_stats" when session stats first become visible
   useEffect(() => {
     if (

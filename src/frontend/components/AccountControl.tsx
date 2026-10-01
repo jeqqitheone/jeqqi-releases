@@ -1,20 +1,16 @@
 ﻿/** @jsxImportSource react */
 
 import { useState } from "react";
-import type { TimerState } from "../../shared/types.ts";
 import type { StudioKareUser } from "../../shared/auth-types.ts";
 import { logout, requestEmailChange } from "../utils/auth.ts";
 import { LoginForm } from "./LoginForm.tsx";
-import { Link } from "./Link.tsx";
 import { Input } from "./ui/index.ts";
 
-interface FooterProps {
-  timerState: TimerState;
+interface AccountControlProps {
   authUser?: StudioKareUser | null;
-  showNotification?: (message: string, type: "success" | "info" | "warning") => void;
 }
 
-export const Footer = function Footer({ authUser }: FooterProps) {
+export const AccountControl = function AccountControl({ authUser }: AccountControlProps) {
   const [showLogin, setShowLogin] = useState(false);
   const [showChangeEmail, setShowChangeEmail] = useState(false);
   const [changeEmailValue, setChangeEmailValue] = useState("");
@@ -22,14 +18,7 @@ export const Footer = function Footer({ authUser }: FooterProps) {
   const [changeEmailError, setChangeEmailError] = useState("");
 
   return (
-    <footer className="flex flex-col gap-4 items-center p-4 mx-auto my-0 max-w-5xl text-xs">
-      <a
-        href="/settings.html"
-        className="text-gray-400 hover:text-gray-600 underline"
-        aria-label="Open Settings"
-      >
-        Settings
-      </a>
+    <div className="text-xs">
       {authUser ? (
         <div className="flex flex-col items-center gap-1 text-gray-500">
           <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -102,12 +91,6 @@ export const Footer = function Footer({ authUser }: FooterProps) {
           Log in
         </button>
       )}
-      <div className="text-gray-400">
-        <Link href="https://studiokare.nl">Studio Kare</Link>, based on{" "}
-        <Link href="https://val.town/x/nbbaier/thirdTimer">nbbaier's work</Link>
-      </div>
-    </footer>
+    </div>
   );
 };
-
-

@@ -29,19 +29,19 @@ export function BehaviorScorePanel({ days }: { days: BehaviorDay[] }) {
   // TODO: human review of specification-provided score copy and Latin explanatory copy.
   return <section className="mt-5 space-y-3" aria-label="Recent Behavior Score">
     <h4 className="text-base font-semibold">Recent Behavior Score</h4>
-    {recent.total == null ? <p className="text-sm text-gray-500">Aestimatio morum post Work nativum diei apparebit.</p> : <>
+    {recent.total == null ? <p className="text-sm text-gray-500">Behavior Score will appear after your first Work period in the desktop app.</p> : <>
       <div><strong className="text-lg">Recent Behavior: {points(recent.total)} / 100 — {behaviorLabel(recent.total)}</strong><div className="text-sm text-gray-500">{recent.count} days analyzed</div></div>
       {recent.components && <ComponentBreakdown values={recent.components} />}
-      {recent.trend != null && <div className="text-sm text-gray-600">{recent.trend > 0 ? "↑" : recent.trend < 0 ? "↓" : "↔"} {points(Math.abs(recent.trend))} puncta contra decem dies anteriores</div>}
-      <p className="text-xs text-gray-500">Scala heuristica propria J.E.Q.Q.I.; mensura scientifica productivitatis humanae non est. Decem dies recentes pari pondere aestimantur.</p>
-      <details className="text-sm"><summary className="cursor-pointer font-semibold">Dies aestimati</summary><div className="mt-2 space-y-3">{completed.map(session => {
+      {recent.trend != null && <div className="text-sm text-gray-600">{recent.trend > 0 ? "↑" : recent.trend < 0 ? "↓" : "↔"} {points(Math.abs(recent.trend))} points vs. the previous 10 days</div>}
+      <p className="text-xs text-gray-500">J.E.Q.Q.I. uses a personal heuristic, not a scientific measure of productivity. The most recent 10 scoreable days have equal weight.</p>
+      <details className="text-sm"><summary className="cursor-pointer font-semibold">Scored days</summary><div className="mt-2 space-y-3">{completed.map(session => {
         assertLocal(session.behaviorScore);
         const score = session.behaviorScore;
         const metrics = score.metrics;
         return <details className="border border-gray-200 rounded p-2" key={session.date}>
-          <summary className="cursor-pointer"><strong>Behavior Score: {points(score.total)} / 100 — {behaviorLabel(score.total)}</strong><span className="block text-xs text-gray-500">{session.date} · v{score.version} · {session.final ? "dies historicus" : "dies hodiernus provisorius"}</span></summary>
+          <summary className="cursor-pointer"><strong>Behavior Score: {points(score.total)} / 100 — {behaviorLabel(score.total)}</strong><span className="block text-xs text-gray-500">{session.date} · v{score.version} · {session.final ? "Historical day" : "Today (provisional)"}</span></summary>
           <div className="mt-2"><ComponentBreakdown values={score} /></div>
-          <div className="mt-2 text-xs text-gray-600">{formatMinutes(metrics.focusMinutes)} Focus · {formatMinutes(metrics.breakMinutes)} Break · {metrics.awayCount} Away periods<br />{formatMinutes(metrics.maxDebtMinutes)} deepest Break debt · {metrics.endDebtMinutes === 0 ? metrics.maxDebtMinutes > 0 ? "Debt repaid" : "Sine debito" : `${formatMinutes(metrics.endDebtMinutes)} debiti reliqui`} · {metrics.taskSwitches} task switches<br />{metrics.microFocusSegments} segmenta Focus breviora quam 5m · {formatMinutes(metrics.longestWorkMinutes)} Work continuum maximum</div>
+          <div className="mt-2 text-xs text-gray-600">{formatMinutes(metrics.focusMinutes)} Focus · {formatMinutes(metrics.breakMinutes)} Break · {metrics.awayCount} Away periods<br />{formatMinutes(metrics.maxDebtMinutes)} deepest Break debt · {metrics.endDebtMinutes === 0 ? metrics.maxDebtMinutes > 0 ? "Debt repaid" : "No debt" : `${formatMinutes(metrics.endDebtMinutes)} debt remaining`} · {metrics.taskSwitches} task switches<br />{metrics.microFocusSegments} Focus segments under 5m · {formatMinutes(metrics.longestWorkMinutes)} longest continuous Work</div>
         </details>;
       })}</div></details>
     </>}

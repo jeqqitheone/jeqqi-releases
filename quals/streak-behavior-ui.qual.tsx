@@ -95,15 +95,15 @@ describe("Manual check-in controls", () => {
     expect(reloaded.root.findAllByType("button").map(button => button.props.children)).toEqual(["Today Logged", "Today Logged"]);
   });
 
-  test("Today keeps the daily goal and manual streak while removing both goal-streak cards", () => {
+  test("Today keeps the daily goal without duplicating the header check-in", () => {
     const store = productivity({ checkInDates: ["2026-09-30", "2026-10-01"] });
     const renderer = mount(<ProductivityHub store={store} setStore={() => {}} timerState={timer()} breakBalance={0} />);
     openView(renderer, "Dashboard");
     expect(content(renderer)).not.toContain("Goal streak");
     expect(content(renderer)).not.toContain("Longest goal streak");
     expect(content(renderer)).toContain("Daily focus goal: 2h");
-    expect(content(renderer)).toContain("Check-in streak: 2 days · longest 2");
-    expect(renderer.root.findAllByType(CheckInControl)).toHaveLength(1);
+    expect(content(renderer)).not.toContain("Check-in streak:");
+    expect(renderer.root.findAllByType(CheckInControl)).toHaveLength(0);
   });
 });
 
@@ -111,7 +111,7 @@ describe("Behavior Score presentation", () => {
   test("segment-only historical Focus shows the specified no-score message", () => {
     const renderer = mount(<BehaviorScorePanel days={[]} />);
     expect(content(renderer)).toContain("Recent Behavior Score");
-    expect(content(renderer)).toContain("Aestimatio morum post Work nativum diei apparebit.");
+    expect(content(renderer)).toContain("Behavior Score will appear after your first Work period in the desktop app.");
     expect(content(renderer)).not.toContain("Not enough history");
   });
 
@@ -143,9 +143,9 @@ describe("Behavior Score presentation", () => {
 
   test("trend is absent below twenty scores and shown for two full ten-session windows", () => {
     const short = mount(<BehaviorScorePanel days={Array.from({ length: 19 }, (_, index) => scored(index))} />);
-    expect(content(short)).not.toContain("puncta contra decem dies anteriores");
+    expect(content(short)).not.toContain("points vs. the previous 10 days");
     const enough = mount(<BehaviorScorePanel days={Array.from({ length: 20 }, (_, index) => scored(index, index < 10 ? 100 : 90))} />);
-    expect(content(enough)).toContain("10 puncta contra decem dies anteriores");
+    expect(content(enough)).toContain("10 points vs. the previous 10 days");
   });
 
   test("older scored sessions retain accessible explanations after leaving the recent-ten window", () => {

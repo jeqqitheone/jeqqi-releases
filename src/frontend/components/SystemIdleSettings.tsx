@@ -19,10 +19,10 @@ export function SystemIdleSettings({ available = desktopIdleAvailable() }: { ava
     <h2 className="text-lg font-semibold mb-3">Auto Off Duty on system idle</h2>
     <label className="flex items-center gap-2"><input type="checkbox" checked={settings.enabled} disabled={!available || !loaded || saving}
       onChange={event => { void change({ ...settings, enabled: event.target.checked }); }} />{settings.enabled ? "ON" : "OFF"}</label>
-    <label className="block mt-3 text-sm">Limen inertiae <select className="ml-2" value={settings.minutes} disabled={!available || !loaded || saving || !settings.enabled}
+    <label className="block mt-3 text-sm">Idle threshold <select className="ml-2" value={settings.minutes} disabled={!available || !loaded || saving || !settings.enabled}
       onChange={event => { void change({ ...settings, minutes: Number(event.target.value) }); }}>{IDLE_THRESHOLDS.map(minutes => <option key={minutes} value={minutes}>{minutes} minutes</option>)}</select></label>
-    <p className="text-xs text-gray-500 mt-3">Windows actiones claviaturae et muris in omnibus applicationibus huius sessionis observat. Work ad ultimam actionem clauditur; Break et Away non mutantur.</p>
-    {!available && <p className="text-xs text-gray-500 mt-1">In applicatione Windows tantum praesto est.</p>}
-    {error !== null && <p role="alert" className="text-sm text-red-600">Praeferentia servari non potest: {error}</p>}
+    <p className="text-xs text-gray-500 mt-3">Windows checks keyboard and mouse activity across all applications in this session. Idle Work ends at the last input; Break and Away are unchanged.</p>
+    {!available && <p className="text-xs text-gray-500 mt-1">Available only in the Windows app.</p>}
+    {error !== null && <p role="alert" className="text-sm text-red-600">Could not load or save the setting: {error}</p>}
   </section>;
 }

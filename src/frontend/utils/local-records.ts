@@ -13,7 +13,7 @@ export interface LocalRecords {
 
 export function assertLocal(condition: unknown): asserts condition {
   // TODO: human review of diagnostic copy.
-  if (!condition) throw new Error("Data localia invalida sunt.");
+  if (!condition) throw new Error("Invalid local data.");
 }
 
 export function validateProductivityEvent(value: unknown): asserts value is ProductivityEvent {

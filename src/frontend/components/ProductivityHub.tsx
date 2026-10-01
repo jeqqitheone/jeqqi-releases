@@ -1,14 +1,13 @@
 ﻿/** @jsxImportSource react */
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { AppearanceMode, TaskCategory, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
+import React, { useEffect, useMemo, useState } from "react";
+import type { TaskCategory, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
 import { formatMinutes, formatTaskDate, formatTaskTime, taskDeadlineTimestamp } from "../../shared/utils.ts";
 import { buildAnalyticsSummary, buildAnalysisLines } from "../utils/analytics-engine.ts";
-import { exportFullBackup, restoreFullBackup } from "../utils/data-management.ts";
 import { Card, CardHeader } from "./Card.tsx";
 import { Button } from "./Button.tsx";
 import { Input } from "./ui/index.ts";
-import { CheckInControl } from "./CheckInControl.tsx";
+import { HistoryView } from "./HistoryView.tsx";
 import { BehaviorScorePanel } from "./BehaviorScorePanel.tsx";
 import {
   appendProductivityEvent,
@@ -28,9 +27,10 @@ interface ProductivityHubProps {
   setStore: React.Dispatch<React.SetStateAction<ProductivityStore>>;
   timerState: TimerState;
   breakBalance: number;
+  historyVersion?: number;
 }
 
-type View = "tasks" | "dashboard" | "analytics" | "history" | "timeline" | "export" | "appearance";
+type View = "tasks" | "dashboard" | "analytics" | "history" | "timeline";
 type Range = "today" | "7d" | "30d" | "month" | "year" | "all";
 
 function dayKey(value: string | number | Date): string {
@@ -75,7 +75,7 @@ function updateStore(setStore: ProductivityHubProps["setStore"], update: (store:
   });
 }
 
-export function ProductivityHub({ store, setStore, timerState, breakBalance }: ProductivityHubProps) {
+export function ProductivityHub({ store, setStore, timerState, breakBalance, historyVersion = 0 }: ProductivityHubProps) {
   const [view, setView] = useState<View>("tasks");
   const [now, setNow] = useState(Date.now());
 
@@ -118,8 +118,6 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance }: P
           ["analytics", "Analytics"],
           ["history", "Task history"],
           ["timeline", "Timeline"],
-          ["export", "Export"],
-          ["appearance", "Appearance"],
         ] as Array<[View, string]>).map(([id, label]) => (
           <button key={id} type="button" onClick={() => setView(id)} className={view === id ? "productivity-nav-active" : ""}>{label}</button>
         ))}
@@ -127,12 +125,10 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance }: P
       {view === "tasks" && (
         <TasksView store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} now={now} activeTask={activeTask} activeActual={activeActual} />
       )}
-      {view === "dashboard" && <DashboardView store={store} setStore={setStore} breakBalance={breakBalance} now={now} />}
-      {view === "analytics" && <><AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} /><DataAnalysisPanel store={store} breakBalance={breakBalance} now={now} /></>}
+      {view === "dashboard" && <DashboardView store={store} breakBalance={breakBalance} now={now} />}
+      {view === "analytics" && <><AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} /><DataAnalysisPanel store={store} breakBalance={breakBalance} now={now} /><HistoryView refreshKey={historyVersion} /></>}
       {view === "history" && <TaskHistoryView store={store} setStore={setStore} now={now} />}
       {view === "timeline" && <LocalTimelineView store={store} />}
-      {view === "export" && <ExportView store={store} timerState={timerState} />}
-      {view === "appearance" && <AppearanceView store={store} setStore={setStore} />}
     </section>
   );
 }
@@ -329,7 +325,7 @@ function DeadlineStatus({ task, projected, now }: { task: TaskRecord; projected:
   return <div className="text-sm text-gray-600 mt-2"><strong>{deadlineStatus}</strong> · Due {formatTaskDate(task.dueDate, true)}{task.dueTime ? ` at ${formatTaskTime(task.dueTime)}` : ""} · Projected finish: {formatEta(projected)} · Margin: {margin == null ? "n/a" : durationText(Math.abs(margin))} · <span>{status}</span></div>;
 }
 
-function DashboardView({ store, setStore: setStoreForDashboard, breakBalance, now }: { store: ProductivityStore; setStore: ProductivityHubProps["setStore"]; breakBalance: number; now: number }) {
+function DashboardView({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
   const segments = focusSegmentsWithOpen(store, now);
   const today = dayKey(now);
   const todayFocus = segments.filter((segment) => dayKey(segment.startedAt) === today).reduce((sum, segment) => sum + (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000, 0);
@@ -338,7 +334,7 @@ function DashboardView({ store, setStore: setStoreForDashboard, breakBalance, no
   const days = Array.from(new Set(segments.map((segment) => dayKey(segment.startedAt))));
   const dueToday = store.tasks.filter((task) => task.status === "open" && task.dueDate === today);
   const overdue = store.tasks.filter((task) => task.status === "open" && task.dueDate && task.dueDate < today);
-  return <Card><CardHeader>Today</CardHeader><div className="metric-grid"><Metric label="Focus today" value={`${durationText(todayFocus)} / ${durationText(goal)}`} /><Metric label="Sessions today" value={String(segments.filter((segment) => dayKey(segment.startedAt) === today).length)} /><Metric label="Break balance" value={formatMinutes(breakBalance)} /><Metric label="Completed today" value={String(completedToday)} /><Metric label="Active days" value={String(days.length)} /></div><div className="task-progress-track mt-4"><div className="task-progress-fill" style={{ width: `${goal > 0 ? Math.min(100, todayFocus / goal * 100) : 0}%` }} /></div><div className="text-xs text-gray-500 mt-1">Daily focus goal: {durationText(goal)}</div><div className="mt-4 text-sm"><strong>Due today:</strong> {dueToday.length ? dueToday.map((task) => task.title).join(", ") : "none"}</div><div className="mt-1 text-sm text-red-600"><strong>Overdue:</strong> {overdue.length ? overdue.map((task) => task.title).join(", ") : "none"}</div><div className="mt-4"><CheckInControl store={store} setStore={setStoreForDashboard} now={now} /></div><div className="mt-5 text-sm text-gray-600">{breakBalance < -5 ? "Regularly exceeding earned break time" : breakBalance > 5 ? "Taking substantially less rest than earned" : "Approximately balanced"}</div></Card>;
+  return <Card><CardHeader>Today</CardHeader><div className="metric-grid"><Metric label="Focus today" value={`${durationText(todayFocus)} / ${durationText(goal)}`} /><Metric label="Sessions today" value={String(segments.filter((segment) => dayKey(segment.startedAt) === today).length)} /><Metric label="Break balance" value={formatMinutes(breakBalance)} /><Metric label="Completed today" value={String(completedToday)} /><Metric label="Active days" value={String(days.length)} /></div><div className="task-progress-track mt-4"><div className="task-progress-fill" style={{ width: `${goal > 0 ? Math.min(100, todayFocus / goal * 100) : 0}%` }} /></div><div className="text-xs text-gray-500 mt-1">Daily focus goal: {durationText(goal)}</div><div className="mt-4 text-sm"><strong>Due today:</strong> {dueToday.length ? dueToday.map((task) => task.title).join(", ") : "none"}</div><div className="mt-1 text-sm text-red-600"><strong>Overdue:</strong> {overdue.length ? overdue.map((task) => task.title).join(", ") : "none"}</div><div className="mt-5 text-sm text-gray-600">{breakBalance < -5 ? "Regularly exceeding earned break time" : breakBalance > 5 ? "Taking substantially less rest than earned" : "Approximately balanced"}</div></Card>;
 }
 
 function AnalyticsView({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
@@ -377,36 +373,4 @@ function TaskHistoryView({ store, setStore, now }: { store: ProductivityStore; s
 }
 
 function Metric({ label, value }: { label: string; value: string }) { return <div className="metric"><div className="text-lg font-semibold">{value}</div><div className="text-xs text-gray-500">{label}</div></div>; }
-
-function ExportView({ store, timerState }: { store: ProductivityStore; timerState: TimerState }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [importError, setImportError] = useState("");
-  const download = (content: string, name: string, type: string) => { const url = URL.createObjectURL(new Blob([content], { type })); const link = document.createElement("a"); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url); };
-  const exportJson = () => { void exportFullBackup(timerState).catch(() => setImportError("Copia integra exportari non potest; data localia inspice.")); }; // TODO: human review of diagnostic copy.
-  const exportCsv = () => { const rows = ["task,title,category,startedAt,endedAt,minutes", ...store.segments.map((segment) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return [segment.taskId ?? "", task?.title ?? "No task", task?.category ?? "", segment.startedAt, segment.endedAt, minutes.toFixed(2)].map((value) => `"${String(value).replaceAll('"', '""')}"`).join(","); })]; download(rows.join("\n"), "thirdtimer-focus.csv", "text/csv"); };
-  const importJson = async (file: File) => {
-    try {
-      restoreFullBackup(await file.text());
-      window.location.reload();
-    } catch {
-      // TODO: human review of diagnostic copy.
-      setImportError("Copia restitui non potest; data localia inspice.");
-    }
-  };
-  return <Card><CardHeader>Export and backup</CardHeader><div className="flex flex-wrap gap-2"><Button type="button" onClick={exportCsv}>Export focus CSV</Button><Button type="button" onClick={exportJson}>Export app JSON</Button><Button type="button" onClick={() => inputRef.current?.click()}>Import JSON backup</Button></div><input ref={inputRef} type="file" accept="application/json" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) importJson(file); event.currentTarget.value = ""; }} />{/* TODO: human review of restore copy. */}<p className="text-xs text-gray-500 mt-3">Restitutio data praesentia substituit. Prius copiam integram exporta.</p><p className="text-xs text-gray-500 mt-3">The JSON backup includes tasks, estimates, focus segments, timer state, break balance, goal, active task, and appearance.</p>{importError && <p className="text-sm text-red-600 mt-2">{importError}</p>}</Card>;
-}
-
-function AppearanceView({ store, setStore }: { store: ProductivityStore; setStore: React.Dispatch<React.SetStateAction<ProductivityStore>> }) {
-  const setAppearance = (appearance: AppearanceMode) => updateStore(setStore, (previous) => ({ ...previous, appearance }));
-  const [customCheckpoint, setCustomCheckpoint] = useState("");
-  const toggleCheckpoint = (minutes: number) => updateStore(setStore, (previous) => ({ ...previous, checkpointMinutes: previous.checkpointMinutes.includes(minutes) ? previous.checkpointMinutes.filter((value) => value !== minutes) : [...previous.checkpointMinutes, minutes].sort((a, b) => a - b) }));
-  const addCustomCheckpoint = () => {
-    const minutes = Number(customCheckpoint);
-    if (!Number.isFinite(minutes) || minutes <= 0) return;
-    updateStore(setStore, (previous) => ({ ...previous, checkpointMinutes: Array.from(new Set([...previous.checkpointMinutes, minutes])).sort((a, b) => a - b) }));
-    setCustomCheckpoint("");
-  };
-  return <Card><CardHeader>Appearance</CardHeader><div className="flex flex-wrap gap-2">{(["light", "dark", "system"] as AppearanceMode[]).map((mode) => <button type="button" key={mode} onClick={() => setAppearance(mode)} className={`quick-adjust ${store.appearance === mode ? "quick-adjust-selected" : ""}`}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}</div><label className="block text-sm mt-5">Daily focus goal (minutes)<Input type="number" value={String(store.dailyGoalMinutes)} onChange={(value) => updateStore(setStore, (previous) => ({ ...previous, dailyGoalMinutes: Math.max(0, Number(value)) }))} /></label><div className="mt-5"><div className="text-sm font-semibold mb-2">Focus checkpoints</div><div className="flex flex-wrap gap-2">{[15, 30, 45, 60, 90].map((minutes) => <label key={minutes} className="text-sm"><input type="checkbox" checked={store.checkpointMinutes.includes(minutes)} onChange={() => toggleCheckpoint(minutes)} /> {minutes}m</label>)}</div><div className="flex gap-2 mt-2"><Input type="number" value={customCheckpoint} onChange={setCustomCheckpoint} placeholder="Custom minutes" /><Button type="button" size="sm" onClick={addCustomCheckpoint}>Add</Button></div><p className="text-xs text-gray-500 mt-1">Informational only; checkpoints never change timer state.</p></div></Card>;
-}
-
 

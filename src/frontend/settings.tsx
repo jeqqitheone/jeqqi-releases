@@ -3,15 +3,10 @@
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { Container, Input, Label } from "./components/ui/index.ts";
-import { getAuthUser, getOnlineAuthStatus } from "./utils/auth.ts";
 import { getLocalProfile, saveLocalProfile, type LocalProfile } from "./utils/local-profile.ts";
 import {
   getNotificationsEnabled,
   getNotificationThresholdHours,
-  getTagTimeEnabled,
-  getTagTimeGap,
-  setTagTimeEnabled,
-  setTagTimeGap,
   setNotificationsEnabled,
   setNotificationThresholdHours,
 } from "./utils/passphrase.ts";
@@ -24,6 +19,9 @@ import { loadLocalTimerState } from "./utils/local-startup.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
+import { ProductivitySettings } from "./components/ProductivitySettings.tsx";
+import { HelpText } from "./components/HelpText.tsx";
+import { exportFocusCsv } from "./utils/focus-csv.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 
@@ -39,35 +37,6 @@ const BREAK_FRACTIONS = [
 
 // --- Account Section ---
 
-function AccountSection(
-  { authUser }: { authUser: ReturnType<typeof getAuthUser> },
-) {
-  if (!authUser) {
-    return (
-      <section className="bg-white rounded-lg border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold mb-3">Account</h2>
-        <p className="text-sm text-gray-600">
-          You are not logged in. Settings are saved to the server for
-          authenticated users.{" "}
-          <a href="/" className="text-blue-500 hover:underline">
-            Go back to the app
-          </a>{" "}
-          to log in.
-        </p>
-      </section>
-    );
-  }
-
-  return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 className="text-lg font-semibold mb-3">Account</h2>
-      <p className="text-sm text-gray-700">
-        Logged in as <strong>{authUser.email}</strong>
-      </p>
-    </section>
-  );
-}
-
 function LocalProfileSection() {
   const [profile, setProfile] = useState<LocalProfile>(() => getLocalProfile());
   const [saved, setSaved] = useState(false);
@@ -79,17 +48,6 @@ function LocalProfileSection() {
       <Input value={profile.displayName} onChange={(displayName) => setProfile((current) => ({ ...current, displayName }))} placeholder="Display name" className="w-full max-w-sm" />
       <button type="button" onClick={() => { saveLocalProfile(profile); setSaved(true); }} className="mt-3 bg-gray-100 border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-sm">Save local profile</button>
       {saved && <span className="text-xs text-green-600 ml-2">Saved locally</span>}
-    </section>
-  );
-}
-
-function OnlineAccountSection({ authUser }: { authUser: ReturnType<typeof getAuthUser> }) {
-  const [configured, setConfigured] = useState<boolean | null>(null);
-  useEffect(() => { getOnlineAuthStatus().then(({ emailConfigured }) => setConfigured(emailConfigured)); }, []);
-  return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 className="text-lg font-semibold mb-2">Online Account / Cloud Sync</h2>
-      {authUser ? <p className="text-sm text-gray-700">Signed in as <strong>{authUser.email}</strong>.</p> : configured === false ? <p className="text-sm text-gray-600">Not configured in this deployment. Online sign-in is optional; local timer data remains available offline.</p> : <p className="text-sm text-gray-600">Email magic-link sign-in is available when the deployment email provider is configured.</p>}
     </section>
   );
 }
@@ -120,7 +78,7 @@ function TimerSection() {
 
   return (
     <section className="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 className="text-lg font-semibold mb-3">Timer</h2>
+      <h2 className="text-lg font-semibold mb-3">Timer configuration</h2>
       <Label>Break Fraction</Label>
       {loading ? <p className="text-sm text-gray-500">Loading...</p> : (
         <>
@@ -155,11 +113,13 @@ function TimerSection() {
 }
 
 function DataManagementSection() {
+  const exportCsv = () => exportFocusCsv(loadProductivity());
+  // TODO: human review of diagnostic copy.
   const [backupError, setBackupError] = useState("");
   const exportBackup = () => {
     setBackupError("");
     // TODO: human review of backup diagnostic copy.
-    void exportFullBackup().catch(() => setBackupError("Copia integra exportari non potest; data localia inspice."));
+    void exportFullBackup().catch(() => setBackupError("Could not export the backup. Check your local data."));
   };
   const restoreBackup = async (file: File) => {
     try {
@@ -167,7 +127,8 @@ function DataManagementSection() {
       window.location.assign("/");
     } catch {
       // TODO: human review of restore diagnostic copy.
-      setBackupError("Copia restitui non potest; data localia inspice.");
+      // TODO: human review of diagnostic copy.
+      setBackupError("Could not restore the backup. Check the backup file.");
     }
   };
   const [confirming, setConfirming] = useState(false);
@@ -201,11 +162,12 @@ function DataManagementSection() {
       <h2 className="text-lg font-semibold mb-2">Data Management</h2>
       {/* TODO: human review of backup/restore copy. */}
       <div className="mb-4 space-y-2">
-        <button type="button" onClick={exportBackup} className="text-sm text-blue-600 hover:underline">Exporta copiam integram</button>
-        <label className="block text-sm">Restitue copiam integram
-          <input type="file" accept="application/json" aria-label="Restitue copiam integram" className="block mt-1" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void restoreBackup(file); event.currentTarget.value = ""; }} />
+        <button type="button" onClick={exportCsv} className="block text-sm text-blue-600 hover:underline">Export focus CSV</button>
+        <button type="button" onClick={exportBackup} className="text-sm text-blue-600 hover:underline">Export full backup</button>
+        <label className="block text-sm">Restore full backup
+          <input type="file" accept="application/json" aria-label="Restore full backup" className="block mt-1" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void restoreBackup(file); event.currentTarget.value = ""; }} />
         </label>
-        <p className="text-xs text-gray-500">Restitutio data praesentia substituit. Prius copiam integram exporta.</p>
+        {/* TODO: human review of restore copy. */}<p className="text-xs text-gray-500">Restoring replaces current data. Export a full backup first.</p>
         {backupError && <p role="alert" className="text-sm text-red-600">{backupError}</p>}
       </div>
       <p className="text-sm text-gray-600 mb-3">
@@ -271,7 +233,7 @@ function NotificationSection() {
     if (result === "granted") {
       setNotificationsEnabled(true);
       setEnabled(true);
-      new Notification("Third Timer", { body: "Notifications are working!" });
+      new Notification("J.E.Q.Q.I.", { body: "Notifications are working!" });
     }
   };
 
@@ -361,98 +323,6 @@ function NotificationSection() {
 }
 
 // --- TagTime Section ---
-
-function TagTimeSection() {
-  const [enabled, setEnabled] = useState(() => getTagTimeEnabled());
-  const [gapMinutes, setGapMinutes] = useState(() => String(Math.round(getTagTimeGap() / 60)));
-  const [permission, setPermission] = useState(() =>
-    typeof Notification !== "undefined" ? Notification.permission : "unavailable"
-  );
-
-  const handleToggle = () => {
-    const next = !enabled;
-    setTagTimeEnabled(next);
-    setEnabled(next);
-  };
-
-  const handleRequestPermission = async () => {
-    if (typeof Notification === "undefined") return;
-    const result = await Notification.requestPermission();
-    setPermission(result);
-    if (result === "granted") {
-      setTagTimeEnabled(true);
-      setEnabled(true);
-      new Notification("TagTime Ping", { body: "TagTime notifications are working!" });
-    }
-  };
-
-  const handleGapChange = (val: string) => {
-    setGapMinutes(val);
-    const num = parseFloat(val);
-    if (!isNaN(num) && num > 0) {
-      setTagTimeGap(Math.round(num * 60));
-    }
-  };
-
-  return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 className="text-lg font-semibold mb-3">TagTime Pings</h2>
-      <p className="text-xs text-gray-500 mb-3">
-        Stochastic time-tracking pings at random intervals (Poisson process).
-        Requires browser notification permission. Changes take effect on next page load.
-      </p>
-      {permission === "unavailable" ? (
-        <p className="text-sm text-gray-500">
-          Notifications are not supported in this browser.
-        </p>
-      ) : (
-        <div className="space-y-3 max-w-sm">
-          {permission === "denied" ? (
-            <p className="text-sm text-amber-600">
-              Notifications are blocked. Please allow notifications for this site in your browser settings.
-            </p>
-          ) : permission !== "granted" ? (
-            <button
-              onClick={handleRequestPermission}
-              className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
-            >
-              Enable Notifications
-            </button>
-          ) : (
-            <>
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="tagtime-enabled"
-                  checked={enabled}
-                  onChange={handleToggle}
-                  className="rounded"
-                />
-                <label htmlFor="tagtime-enabled" className="text-sm text-gray-700">
-                  Enabled
-                </label>
-              </div>
-              <div>
-                <Label>Average gap between pings (minutes)</Label>
-                <Input
-                  type="number"
-                  value={gapMinutes}
-                  onChange={handleGapChange}
-                  placeholder="45"
-                  className="w-full"
-                  size="sm"
-                />
-                <p className="text-xs text-gray-400 mt-1">
-                  Default: 45 minutes. Use a small value (e.g. 0.5) for testing.
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-    </section>
-  );
-}
 
 // --- Focus Mode Section ---
 
@@ -562,7 +432,6 @@ function FocusModeSection() {
 // --- Settings Page ---
 
 function SettingsPage() {
-  const [authUser] = useState(() => getAuthUser());
   const behaviorError = useBehaviorDay(async () => ({ state: await loadLocalTimerState(), store: loadProductivity(), loading: false }),
     async (state, store, cutoff) => {
       saveProductivity(store);
@@ -579,16 +448,15 @@ function SettingsPage() {
       </div>
       <div className="space-y-4">
         {/* TODO: human review of native idle diagnostic copy. */}
-        {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Computatio diei vel inertiae defecit: {behaviorError}</p>}
-        <AccountSection authUser={authUser} />
+        {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
         <LocalProfileSection />
-        <OnlineAccountSection authUser={authUser} />
         <TimerSection />
         <SystemIdleSettings />
         <NotificationSection />
-        <TagTimeSection />
+        <ProductivitySettings />
         <FocusModeSection />
         <DataManagementSection />
+        <HelpText />
       </div>
     </Container>
   );

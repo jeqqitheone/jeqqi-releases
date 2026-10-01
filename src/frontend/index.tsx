@@ -3,14 +3,11 @@
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import type { TimerState } from "../shared/types.ts";
-import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
 import { Button } from "./components/Button.tsx";
-import { Footer } from "./components/Footer.tsx";
-import { HelpText } from "./components/HelpText.tsx";
+import { AccountControl } from "./components/AccountControl.tsx";
 import { Notification } from "./components/Notification.tsx";
 import { TimerContainer } from "./components/TimerContainer.tsx";
-import { HistoryView } from "./components/HistoryView.tsx";
 import { Container } from "./components/ui/index.ts";
 import * as TimerActions from "./utils/timer-actions.ts";
 import { archiveSession } from "./utils/history-api.ts";
@@ -31,6 +28,7 @@ import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
+import { applyAppearance } from "./utils/appearance.ts";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -86,12 +84,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-    const applyTheme = () => {
-      const dark = productivity.appearance === "dark" || (productivity.appearance === "system" && prefersDark);
-      document.documentElement.classList.toggle("thirdtimer-dark", dark);
-    };
-    applyTheme();
+    applyAppearance(productivity.appearance);
     saveProductivity(productivity);
   }, [productivity]);
 
@@ -212,7 +205,6 @@ function App() {
     }
   }, []);
 
-  const [showHistory, setShowHistory] = useState(false);
   const [historyVersion, setHistoryVersion] = useState(0);
 
   const resetSession = useCallback(async () => {
@@ -276,23 +268,6 @@ function App() {
     previousBalanceRef.current = isLoading ? null : currentBreakBalance;
   }, [currentBreakBalance, isLoading]);
 
-  const handleBreakFractionChange = useCallback((fraction: number) => {
-    const at = Date.now();
-    setProductivity(previous => {
-      const before = appendProductivityEvent(previous, "behavior_sample", at, { behaviorVersion: 1, balanceMinutes: breakBalanceAt(state, at), taskId: previous.activeTaskId });
-      const after = appendProductivityEvent(before, "behavior_sample", at, { behaviorVersion: 1, balanceMinutes: breakBalanceAt({ ...state, breakFraction: fraction }, at), taskId: previous.activeTaskId });
-      saveProductivity(after);
-      return after;
-    });
-    setState((prev) => {
-      logEvent("break_fraction_changed", { oldValue: prev.breakFraction, newValue: fraction });
-      return {
-        ...prev,
-        breakFraction: fraction,
-      };
-    });
-  }, [state]);
-
   if (isLoading) {
     return (
       <Container size="md" className="text-center">
@@ -307,7 +282,7 @@ function App() {
   return (
     <Container size="md">
       {/* TODO: human review of the Latin diagnostic copy. */}
-      {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Computatio diei vel inertiae defecit: {behaviorError}</p>}
+      {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
       {notification && (
         <Notification
           message={notification.message}
@@ -317,10 +292,9 @@ function App() {
       )}
       {focusMode.isVisible("header") && (
         <div className="mb-8 text-center">
-          <div className="flex justify-end gap-2 mb-3"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a>{authUser ? <span className="text-sm text-gray-500">Account</span> : <span className="text-sm text-gray-500">Login</span>}</div>
+          <div className="flex flex-wrap justify-end items-center gap-2 mb-3"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a><AccountControl authUser={authUser} /></div>
           <h1 className="mb-0 text-4xl font-bold text-gray-800">J.E.Q.Q.I.</h1>
           <p className="text-[0.6rem] text-gray-500">Jeqqi's Efficient Quiet Quality Intervals</p>
-          <p className="text-gray-600">A Third Time Timer</p>
           <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
         </div>
       )}
@@ -362,22 +336,8 @@ function App() {
           setStore={setProductivity}
           timerState={state}
           breakBalance={currentBreakBalance}
+          historyVersion={historyVersion}
         />
-      )}
-      {(onboarding.isTipVisible("seen_break_fraction") || focusMode.isVisible("breakFraction")) && onboarding.has("started_timer") && (state.mode !== "idle" || state.totalWorkTime > 0) && (
-        <>
-          <BreakFractionSettings
-            currentBreakFraction={state.breakFraction}
-            onBreakFractionChange={handleBreakFractionChange}
-          />
-          {onboarding.isTipVisible("seen_break_fraction") && (
-            <div className="mb-4">
-              <OnboardingTip onDismiss={() => { onboarding.dismissTip("seen_break_fraction"); onboarding.complete("seen_reset_session"); }}>
-                <p>The <strong>break fraction</strong> controls how much break you earn per work time — e.g. 1/3 means 20 minutes of work earns ~7 minutes of break.</p>
-              </OnboardingTip>
-            </div>
-          )}
-        </>
       )}
       <div className="text-center space-y-2">
         {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (state.mode !== "idle" || state.totalWorkTime > 0) && (
@@ -394,21 +354,7 @@ function App() {
             )}
           </>
         )}
-        {focusMode.isVisible("history") && (
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowHistory((v) => !v)}
-              className="text-sm text-gray-500 hover:text-gray-700 underline"
-            >
-              {showHistory ? "Hide History" : "View History"}
-            </button>
-          </div>
-        )}
       </div>
-      {focusMode.isVisible("history") && showHistory && <HistoryView refreshKey={historyVersion} />}
-      {focusMode.isVisible("helpText") && <HelpText />}
-      {focusMode.isVisible("footer") && <Footer timerState={state} authUser={authUser} showNotification={showNotification} />}
     </Container>
   );
 }

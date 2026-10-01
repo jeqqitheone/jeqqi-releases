@@ -16,7 +16,7 @@ const renderers = new Set<ReactTestRenderer>();
 const listeners = new Map<string, (event: { key: string; newValue: string }) => void>();
 beforeEach(() => {
   vi.stubGlobal("window", { __STUDIOKARE_USER__: null });
-  vi.stubGlobal("document", { getElementById: () => ({}) });
+  vi.stubGlobal("document", { getElementById: () => ({}), documentElement: { classList: { toggle: vi.fn() } } });
   vi.stubGlobal("addEventListener", (name: string, handler: (event: { key: string; newValue: string }) => void) => listeners.set(name, handler));
   vi.stubGlobal("removeEventListener", (name: string) => listeners.delete(name));
 });

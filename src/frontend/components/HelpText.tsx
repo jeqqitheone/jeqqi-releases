@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Card } from "./Card.tsx";
-import { Link } from "./Link.tsx";
 
 const ListItem = ({ children }: { children: React.ReactNode }) => (
   <li className="pl-1">{children}</li>
@@ -21,6 +20,7 @@ export const HelpText = React.memo(function HelpText() {
     }
   };
 
+  // TODO: human review of the English help copy.
   return (
     <Card>
       <h3
@@ -33,17 +33,10 @@ export const HelpText = React.memo(function HelpText() {
         <>
           <ul className="mt-3 space-y-1 text-sm list(disc inside) sm:text-base">
             <ListItem>Work for any duration you choose</ListItem>
-            <ListItem>Earn break time equal to work time / fraction</ListItem>
+            <ListItem>Earn break time equal to work time × break fraction</ListItem>
             <ListItem>Unused break time is saved for later</ListItem>
             <ListItem>Use "Away" for necessary interruptions; it preserves saved break time</ListItem>
             <ListItem>Use "Take Break" for discretionary rest; it consumes saved time</ListItem>
-            <ListItem>
-              See{" "}
-              <Link href="https://www.lesswrong.com/posts/RWu8eZqbwgB9zaerh/third-time-a-better-way-to-work">
-                this LessWrong article
-              </Link>{" "}
-              for more info!
-            </ListItem>
           </ul>
         </>
       )}
