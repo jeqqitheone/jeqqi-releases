@@ -1,6 +1,7 @@
 ﻿import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
 
-const STORAGE_KEY = "thirdtimer_productivity_v1";
+import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEvent } from "./local-records.ts";
+import type { SessionRecord } from "../../shared/types.ts";
 
 export interface ProductivityStore {
   tasks: TaskRecord[];
@@ -13,6 +14,8 @@ export interface ProductivityStore {
   pendingCategoryMigrationIds: string[];
   timelineEvents: ProductivityEvent[];
   checkpointMinutes: number[];
+  timerEvents?: LocalTimerEvent[];
+  sessionHistory?: SessionRecord[];
 }
 
 const DEFAULT_STORE: ProductivityStore = {
@@ -99,6 +102,7 @@ export function loadProductivity(): ProductivityStore {
       ? parsed.timelineEvents.filter((event): event is ProductivityEvent => Boolean(event && typeof event === "object" && typeof (event as ProductivityEvent).id === "string" && typeof (event as ProductivityEvent).type === "string" && typeof (event as ProductivityEvent).timestamp === "string"))
       : [];
     return {
+      ...parsed,
       tasks,
       segments,
       activeTaskId: typeof parsed.activeTaskId === "string" && tasks.some((task) => task.id === parsed.activeTaskId)
@@ -125,7 +129,9 @@ export function loadProductivity(): ProductivityStore {
 }
 
 export function saveProductivity(store: ProductivityStore): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  const persisted = readProductivityData();
+  const records = mergeLocalRecords(store as unknown as Record<string, unknown>, persisted);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...persisted, ...store, ...records }));
 }
 
 export function resetProductivity(keepAppearance = false): ProductivityStore {

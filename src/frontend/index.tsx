@@ -16,13 +16,11 @@ import * as TimerActions from "./utils/timer-actions.ts";
 import { archiveSession } from "./utils/history-api.ts";
 import { useOnboarding } from "./hooks/useOnboarding.ts";
 import { useFocusMode } from "./hooks/useFocusMode.ts";
-import { addPassphrase, getOwnerToken, getSessionIntent } from "./utils/passphrase.ts";
-import { logEvent, initEventFlushing } from "./utils/event-log.ts";
-import { loadState, saveState, debouncedSaveState } from "./utils/state-persistence.ts";
-import { useStateSync } from "./hooks/useStateSync.ts";
-import { ConflictDialog } from "./components/ConflictDialog.tsx";
-import { isUserIdValidForToday } from "./utils/user-id.ts";
-import { getAuthUser, linkAccount } from "./utils/auth.ts";
+import { getSessionIntent } from "./utils/passphrase.ts";
+import { logEvent } from "./utils/event-log.ts";
+import { debouncedSaveState } from "./utils/state-persistence.ts";
+import { initialTimerState, loadLocalTimerState } from "./utils/local-startup.ts";
+import { getAuthUser } from "./utils/auth.ts";
 import { getPreferences } from "./utils/settings-api.ts";
 import { setBeeminderToken, setBeeminderIntentGoals, setBeeminderMinutesPerUnit, setTogglApiToken, setTogglWorkspaceId } from "./utils/passphrase.ts";
 import { ProductivityHub } from "./components/ProductivityHub.tsx";
@@ -79,18 +77,7 @@ function BreakActivityPrompt({ onSelect }: { onSelect: (activity: string, labelD
 }
 
 function App() {
-  const [state, setState] = useState<TimerState>(() => {
-    return {
-      mode: "idle",
-      workStartTime: null,
-      breakStartTime: null,
-      savedBreakMinutes: 0,
-      breakFraction: 1 / 3,
-      totalWorkTime: 0,
-      totalBreakTime: 0,
-      sessionStartedAt: null,
-    };
-  });
+  const [state, setState] = useState<TimerState>(initialTimerState);
 
   const [authUser] = useState(() => getAuthUser());
   const onboarding = useOnboarding();
@@ -188,26 +175,6 @@ function App() {
     }
   }, [isLoading, state.mode, state.workStartTime, productivity.openTaskStartedAt]);
 
-  // Multi-device sync for authenticated users
-  const { conflictState, resolveConflict } = useStateSync({
-    authUser,
-    state,
-    setState,
-    isLoading,
-  });
-
-  // Auto-link ownerToken when authenticated
-  useEffect(() => {
-    if (!authUser) return;
-    const ownerToken = getOwnerToken();
-    const linkedKey = `studiokare_linked_${authUser.id}_${ownerToken}`;
-    if (!localStorage.getItem(linkedKey)) {
-      linkAccount(ownerToken).then((ok) => {
-        if (ok) localStorage.setItem(linkedKey, "1");
-      });
-    }
-  }, [authUser]);
-
   // Hydrate Beeminder preferences from server for authenticated users
   useEffect(() => {
     if (!authUser) return;
@@ -220,108 +187,18 @@ function App() {
     }).catch(() => {}); // non-fatal
   }, [authUser]);
 
-  // Hydrate group memberships from server for authenticated users
   useEffect(() => {
-    if (!authUser) return;
-    fetch("/api/me/groups")
-      .then((r) => r.json())
-      .then((data) => {
-        const groups: string[] = data.groups ?? [];
-        for (const g of groups) {
-          addPassphrase(g);
-        }
-      })
-      .catch(() => {}); // non-fatal
-  }, [authUser]);
-
-  // Load state on app initialization, archive stale sessions from previous days
-  useEffect(() => {
-    const initializeState = async () => {
-      try {
-        // Check for day rollover: if stored user_id is from a previous day,
-        // archive that stale session before the new user_id is generated
-        const storedUserId = localStorage.getItem("timer_user_id");
-        if (storedUserId && !isUserIdValidForToday(storedUserId)) {
-          // Load the stale state using the old user_id directly
-          try {
-            const resp = await fetch(`/api/state/${storedUserId}`);
-            if (resp.ok) {
-              const staleState = await resp.json();
-              if (staleState && (staleState.totalWorkTime > 0 || staleState.mode === "working")) {
-                // Intent from localStorage is the best we have for day-rollover
-                const intent = getSessionIntent();
-                // Include in-progress work/break so we don't lose the last block
-                let workTime = staleState.totalWorkTime;
-                let breakTime = staleState.totalBreakTime;
-                const now = Date.now();
-                if (staleState.mode === "working" && staleState.workStartTime) {
-                  workTime += (now - staleState.workStartTime) / 1000 / 60;
-                }
-                if (staleState.mode === "breaking" && staleState.breakStartTime) {
-                  breakTime += Math.min(
-                    (now - staleState.breakStartTime) / 1000 / 60,
-                    staleState.savedBreakMinutes,
-                  );
-                }
-                await archiveSession({
-                  intent,
-                  workTime,
-                  breakTime,
-                  breakFraction: staleState.breakFraction,
-                  sessionStartedAt: staleState.sessionStartedAt ?? null,
-                });
-              }
-            }
-          } catch {
-            // Non-critical: skip archival if fetch fails
-          }
-          // Clear the stale user_id so getUserId() generates a fresh one
-          localStorage.removeItem("timer_user_id");
-        }
-
-        const savedState = await loadState();
-
-        // If authenticated but no auth state exists yet, adopt today's anonymous session
-        if (authUser && !savedState) {
-          const anonUserId = localStorage.getItem("timer_user_id");
-          if (anonUserId) {
-            // anonUserId is always today's here â€” stale ones were removed above
-            try {
-              const anonResp = await fetch(`/api/state/${anonUserId}`);
-              if (anonResp.ok) {
-                const anonState: TimerState | null = await anonResp.json();
-                if (anonState && (anonState.totalWorkTime > 0 || anonState.mode === "working" || anonState.mode === "breaking")) {
-                  await saveState(anonState);
-                  localStorage.removeItem("timer_user_id");
-                  setState(anonState);
-                  return;
-                }
-              }
-            } catch {
-              // Non-critical: skip adoption if fetch fails
-            }
-          }
-        }
-
-        if (savedState) {
-          setState(savedState);
-        }
-      } catch (error) {
-        console.warn("Failed to load initial state:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    initializeState();
+    loadLocalTimerState().then((savedState) => {
+      setState(savedState);
+      setIsLoading(false);
+    });
   }, []);
 
-  // Save state whenever it changes (anonymous users only â€” auth users use useStateSync)
   useEffect(() => {
-    if (!isLoading && !authUser) {
+    if (!isLoading) {
       debouncedSaveState(state);
     }
-  }, [state, isLoading, authUser]);
+  }, [state, isLoading]);
 
   const [notification, setNotification] = useState<{
     message: string;
@@ -433,13 +310,6 @@ function App() {
 
   return (
     <Container size="md">
-      {conflictState && (
-        <ConflictDialog
-          localState={state}
-          remoteState={conflictState}
-          onResolve={resolveConflict}
-        />
-      )}
       {notification && (
         <Notification
           message={notification.message}
@@ -543,8 +413,6 @@ function App() {
     </Container>
   );
 }
-
-initEventFlushing();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

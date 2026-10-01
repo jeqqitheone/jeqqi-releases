@@ -20,6 +20,9 @@ import { setFocusModeConfig } from "./utils/passphrase.ts";
 import { exportFullBackup, wipeAllData } from "./utils/data-management.ts";
 import { getNotificationPreferences, setNotificationPreference, type NotificationKind } from "./utils/notification-service.ts";
 import yaml from "js-yaml";
+import { loadLocalTimerState } from "./utils/local-startup.ts";
+import { saveState } from "./utils/state-persistence.ts";
+import { assertLocal } from "./utils/local-records.ts";
 
 // --- Break Fraction Presets ---
 
@@ -90,60 +93,31 @@ function OnlineAccountSection({ authUser }: { authUser: ReturnType<typeof getAut
 
 // --- Timer Section ---
 
-function TimerSection(
-  { authUser }: { authUser: ReturnType<typeof getAuthUser> },
-) {
+function TimerSection() {
   const [currentFraction, setCurrentFraction] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!authUser) {
+    loadLocalTimerState().then((state) => {
+      setCurrentFraction(state.breakFraction);
       setLoading(false);
-      return;
-    }
-    fetch("/api/me/state")
-      .then((r) => r.ok ? r.json() : null)
-      .then((state) => {
-        if (state?.breakFraction != null) {
-          setCurrentFraction(state.breakFraction);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [authUser]);
+    });
+  }, []);
 
   const handleChange = async (fraction: number) => {
-    if (!authUser) return;
     setSaving(true);
-    try {
       // Load current state, update break fraction, save back
-      const resp = await fetch("/api/me/state");
-      const state = resp.ok ? await resp.json() : null;
-      if (state) {
-        await fetch("/api/me/state", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            state: { ...state, breakFraction: fraction },
-          }),
-        });
-      }
-      setCurrentFraction(fraction);
-    } catch {
-      // silently fail
-    }
+    const state = await loadLocalTimerState();
+    const result = await saveState({ ...state, breakFraction: fraction });
+    assertLocal(result.success);
+    setCurrentFraction(fraction);
     setSaving(false);
   };
 
   return (
     <section class="bg-white rounded-lg border border-gray-200 p-6">
       <h2 class="text-lg font-semibold mb-3">Timer</h2>
-      {!authUser && (
-        <p class="text-xs text-gray-400 mb-2">
-          Log in to change timer settings from here.
-        </p>
-      )}
       <Label>Break Fraction</Label>
       {loading ? <p class="text-sm text-gray-500">Loading...</p> : (
         <>
@@ -152,7 +126,7 @@ function TimerSection(
               <button
                 key={f.value}
                 onClick={() => handleChange(f.value)}
-                disabled={!authUser || saving}
+                disabled={saving}
                 title={f.description}
                 class={`px-3 py-1.5 text-sm border rounded font-semibold transition-colors disabled:opacity-50 ${
                   currentFraction === f.value
@@ -464,9 +438,7 @@ const DEFAULT_FOCUS_YAML = `sections:
   footer: false
 `;
 
-function FocusModeSection(
-  { authUser }: { authUser: ReturnType<typeof getAuthUser> },
-) {
+function FocusModeSection() {
   const [yamlText, setYamlText] = useState(DEFAULT_FOCUS_YAML);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -475,10 +447,6 @@ function FocusModeSection(
   >(null);
 
   useEffect(() => {
-    if (!authUser) {
-      setLoading(false);
-      return;
-    }
     getPreferences()
       .then((prefs) => {
         if (prefs.focus_mode_config) {
@@ -487,10 +455,9 @@ function FocusModeSection(
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [authUser]);
+  }, []);
 
   const handleSave = async () => {
-    if (!authUser) return;
     setFeedback(null);
 
     // Validate YAML
@@ -524,9 +491,6 @@ function FocusModeSection(
         Configure which UI sections are visible when focus mode is enabled.
         Toggle focus mode on/off from the main timer page.
       </p>
-      {!authUser && (
-        <p class="text-xs text-gray-400 mb-2">Log in to configure focus mode.</p>
-      )}
       {loading
         ? <p class="text-sm text-gray-500">Loading...</p>
         : (
@@ -536,7 +500,6 @@ function FocusModeSection(
               <textarea
                 value={yamlText}
                 onInput={(e) => setYamlText((e.target as HTMLTextAreaElement).value)}
-                disabled={!authUser}
                 rows={10}
                 class="w-full mt-1 px-3 py-2 text-sm font-mono border border-gray-300 rounded bg-white disabled:opacity-50 disabled:bg-gray-50"
                 spellcheck={false}
@@ -545,7 +508,7 @@ function FocusModeSection(
             <div class="flex items-center gap-3">
               <button
                 onClick={handleSave}
-                disabled={!authUser || saving}
+                disabled={saving}
                 class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save"}
@@ -585,10 +548,10 @@ function SettingsPage() {
         <AccountSection authUser={authUser} />
         <LocalProfileSection />
         <OnlineAccountSection authUser={authUser} />
-        <TimerSection authUser={authUser} />
+        <TimerSection />
         <NotificationSection />
         <TagTimeSection />
-        <FocusModeSection authUser={authUser} />
+        <FocusModeSection />
         <DataManagementSection />
       </div>
     </Container>

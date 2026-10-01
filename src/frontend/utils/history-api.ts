@@ -2,6 +2,7 @@
 import { getAuthUser } from "./auth.ts";
 import { getOwnerToken } from "./passphrase.ts";
 import { getUserId } from "./user-id.ts";
+import { localAggregate, localSummary, localTimeline, persistSession } from "./local-history.ts";
 
 export async function archiveSession(opts: {
   intent: string | null;
@@ -10,40 +11,7 @@ export async function archiveSession(opts: {
   breakFraction: number;
   sessionStartedAt: number | null;
 }): Promise<boolean> {
-  if (opts.workTime <= 0) return false;
-
-  const ownerToken = getOwnerToken();
-  const now = new Date().toISOString();
-  const startedAt = opts.sessionStartedAt
-    ? new Date(opts.sessionStartedAt).toISOString()
-    : now;
-
-  const payload = {
-    ownerToken,
-    intent: opts.intent,
-    workTime: opts.workTime,
-    breakTime: opts.breakTime,
-    startedAt,
-    endedAt: now,
-    breakFraction: opts.breakFraction,
-  };
-
-  try {
-    const response = await fetch("/api/history", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      const body = await response.text();
-      console.error("archiveSession failed:", response.status, body);
-      return false;
-    }
-    return true;
-  } catch (error) {
-    console.error("archiveSession network error:", error);
-    return false;
-  }
+  return persistSession(opts);
 }
 
 export interface NudgeData {
@@ -91,29 +59,11 @@ export async function fetchHistoryByIntent(): Promise<IntentSummary[]> {
 }
 
 export async function fetchSessionTimeline(limit = 20, cursor?: string): Promise<SessionPage> {
-  try {
-    const ownerToken = getOwnerToken();
-    let url = `/api/history/timeline?ownerToken=${encodeURIComponent(ownerToken)}&limit=${limit}`;
-    if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
-    const response = await fetch(url);
-    if (!response.ok) return { sessions: [], nextCursor: null };
-    return await response.json();
-  } catch {
-    return { sessions: [], nextCursor: null };
-  }
+  return localTimeline(limit, cursor);
 }
 
 export async function fetchGlobalAggregate(): Promise<GlobalAggregate> {
-  const empty: GlobalAggregate = { totalSessions: 0, totalWorkTime: 0, totalBreakTime: 0, avgSessionLength: 0, distinctIntents: 0, firstSessionDate: null };
-  try {
-    const ownerToken = getOwnerToken();
-    const response = await fetch(`/api/history/aggregate?ownerToken=${encodeURIComponent(ownerToken)}`);
-    if (!response.ok) return empty;
-    const json = await response.json();
-    return json.data ?? empty;
-  } catch {
-    return empty;
-  }
+  return localAggregate();
 }
 
 export async function sendBeeminderDatapoint(opts: {
@@ -211,15 +161,7 @@ export async function mergeIntents(sourceIntents: string[], targetIntent: string
 }
 
 export async function fetchHistorySummary(period: "daily" | "weekly"): Promise<PeriodSummary[]> {
-  try {
-    const ownerToken = getOwnerToken();
-    const response = await fetch(`/api/history/summary?ownerToken=${encodeURIComponent(ownerToken)}&period=${period}`);
-    if (!response.ok) return [];
-    const json = await response.json();
-    return json.data ?? [];
-  } catch {
-    return [];
-  }
+  return localSummary(period);
 }
 
 export async function fetchIntentEvents(): Promise<IntentEvent[]> {

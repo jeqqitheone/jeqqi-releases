@@ -141,13 +141,18 @@ export interface PeriodSummary {
 }
 
 export interface SessionRecord {
-  id: number;
+  id: string | number;
   intent: string | null;
   workTime: number;       // minutes
   breakTime: number;      // minutes
   startedAt: string;      // ISO string
   endedAt: string;        // ISO string
-  breakFraction: number;
+  breakFraction?: number;
+  awayTime?: number;
+  taskId?: string | null;
+  category?: TaskCategory | null;
+  focusSegments?: TaskFocusSegment[];
+  events?: ProductivityEvent[];
 }
 
 export interface SessionPage {

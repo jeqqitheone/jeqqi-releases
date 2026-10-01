@@ -1,0 +1,144 @@
+import type { GlobalAggregate, PeriodSummary, SessionPage, SessionRecord } from "../../shared/types.ts";
+import { loadProductivity, type ProductivityStore } from "./productivity.ts";
+import { assertLocal, readLocalRecords, writeLocalRecords } from "./local-records.ts";
+
+export { readLocalRecords } from "./local-records.ts";
+
+interface RestInterval {
+  kind: "break" | "away";
+  startedAt: number;
+  endedAt: number;
+}
+
+function completedRest(store: ProductivityStore): RestInterval[] {
+  const resets = readLocalRecords().timerEvents
+    .filter(event => event.eventType === "session_reset")
+    .map(event => ({ type: event.eventType, timestamp: new Date(event.timestamp).toISOString() }));
+  const events = [...store.timelineEvents, ...resets].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const starts: Partial<Record<string, RestInterval["kind"]>> = { break_started: "break", pause_started: "away", away_started: "away" };
+  const ends = new Set(["break_ended", "resume_started", "off_duty_started", "session_reset"]);
+  return events.flatMap((event, index) => {
+    const kind = starts[event.type];
+    const end = events.slice(index + 1).find(next => ends.has(next.type));
+    return kind && end ? [{ kind, startedAt: Date.parse(event.timestamp), endedAt: Date.parse(end.timestamp) }] : [];
+  });
+}
+
+function withDetails(session: SessionRecord, store: ProductivityStore): SessionRecord {
+  const start = Date.parse(session.startedAt);
+  const end = Date.parse(session.endedAt);
+  return {
+    ...session,
+    focusSegments: [...new Map([...(session.focusSegments ?? []), ...store.segments.filter(segment =>
+      Date.parse(segment.startedAt) >= start && Date.parse(segment.endedAt) <= end)]
+      .map(segment => [JSON.stringify(segment), segment])).values()],
+    events: [...new Map([...(session.events ?? []), ...store.timelineEvents.filter(event =>
+      Date.parse(event.timestamp) >= start && Date.parse(event.timestamp) <= end)]
+      .map(event => [event.id, event])).values()],
+  };
+}
+
+export function localSessions(): SessionRecord[] {
+  const store = loadProductivity();
+  const archives = readLocalRecords().sessionHistory.map(session => withDetails(session, store));
+  const focus = store.segments.map((segment, index): SessionRecord => ({
+    id: `focus:${segment.startedAt}:${segment.endedAt}:${segment.taskId}:${index}`,
+    intent: null,
+    startedAt: segment.startedAt,
+    endedAt: segment.endedAt,
+    workTime: (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000,
+    breakTime: 0,
+    taskId: segment.taskId,
+    category: store.tasks.find(task => task.id === segment.taskId)?.category ?? null,
+    focusSegments: [segment],
+    events: [],
+  })).filter(session => !archives.some(archive => session.startedAt >= archive.startedAt && session.endedAt <= archive.endedAt));
+  // Rest belongs to its covering archive or the most recent completed focus.
+  const rest = completedRest(store);
+  const rows = [...archives, ...focus];
+  const owners = rest.map(interval => archives.find(session =>
+    Date.parse(session.startedAt) <= interval.startedAt && Date.parse(session.endedAt) >= interval.endedAt)
+    ?? [...focus].filter(session => Date.parse(session.endedAt) <= interval.startedAt)
+      .sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt))[0]);
+  return rows.map(session => {
+    const intervals = rest.filter((_, index) => owners[index]?.id === session.id);
+    const awayTime = intervals.filter(interval => interval.kind === "away")
+      .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
+    const breakTime = intervals.filter(interval => interval.kind === "break")
+      .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
+    return {
+      ...session,
+      awayTime: session.awayTime ?? awayTime,
+      breakTime: archives.includes(session) ? session.breakTime : breakTime,
+      events: [...new Map([...(session.events ?? []), ...store.timelineEvents.filter(event =>
+        intervals.some(interval => Date.parse(event.timestamp) >= interval.startedAt && Date.parse(event.timestamp) <= interval.endedAt))]
+        .map(event => [event.id, event])).values()],
+    };
+  }).sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+}
+
+export function persistSession(opts: { workTime: number; breakTime: number; breakFraction: number; sessionStartedAt: number | null }): boolean {
+  if (opts.workTime <= 0) return false;
+  const records = readLocalRecords();
+  const startedAt = new Date(opts.sessionStartedAt ?? Date.now()).toISOString();
+  const store = loadProductivity();
+  const previous = records.sessionHistory.find(session => session.id === `session:${startedAt}`);
+  const session: SessionRecord = withDetails({
+    ...previous,
+    id: `session:${startedAt}`,
+    intent: previous?.intent ?? null,
+    workTime: opts.workTime,
+    breakTime: opts.breakTime,
+    breakFraction: opts.breakFraction,
+    startedAt,
+    endedAt: new Date().toISOString(),
+  }, store);
+  session.awayTime = completedRest(store).filter(interval => interval.kind === "away" &&
+    interval.startedAt >= Date.parse(startedAt) && interval.endedAt <= Date.parse(session.endedAt))
+    .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
+  writeLocalRecords({ ...records, sessionHistory: [...records.sessionHistory.filter(record => record.id !== session.id), session] });
+  return true;
+}
+
+export function localTimeline(limit: number, cursor?: string): SessionPage {
+  assertLocal(Number.isInteger(limit) && limit > 0);
+  const rows = localSessions();
+  const after = cursor ? JSON.parse(cursor) as { startedAt: string; id: string | number } : null;
+  assertLocal(after === null || (Number.isFinite(Date.parse(after.startedAt)) &&
+    (typeof after.id === "string" || typeof after.id === "number")));
+  const remaining = after ? rows.filter(row => row.startedAt < after.startedAt ||
+    (row.startedAt === after.startedAt && rows.findIndex(item => item.id === row.id) > rows.findIndex(item => item.id === after.id))) : rows;
+  const sessions = remaining.slice(0, limit);
+  const last = sessions.at(-1);
+  return { sessions, nextCursor: remaining.length > limit && last ? JSON.stringify({ startedAt: last.startedAt, id: last.id }) : null };
+}
+
+export function localAggregate(): GlobalAggregate {
+  const rows = localSessions();
+  const totalWorkTime = rows.reduce((sum, session) => sum + session.workTime, 0);
+  return {
+    totalSessions: rows.length,
+    totalWorkTime,
+    totalBreakTime: rows.reduce((sum, session) => sum + session.breakTime, 0),
+    avgSessionLength: rows.length ? totalWorkTime / rows.length : 0,
+    distinctIntents: 0,
+    firstSessionDate: rows.at(-1)?.startedAt ?? null,
+  };
+}
+
+export function localSummary(period: "daily" | "weekly"): PeriodSummary[] {
+  const groups = new Map<string, PeriodSummary>();
+  for (const session of localSessions()) {
+    const date = new Date(session.endedAt);
+    date.setUTCHours(0, 0, 0, 0);
+    const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+    const days = (date.getTime() - yearStart.getTime()) / 86400000;
+    const firstMonday = (8 - yearStart.getUTCDay()) % 7;
+    const week = Math.floor((days - firstMonday) / 7) + 1;
+    const key = period === "daily" ? date.toISOString().slice(0, 10)
+      : `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+    const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
+    groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime, totalBreakTime: group.totalBreakTime + session.breakTime, sessionCount: group.sessionCount + 1 });
+  }
+  return [...groups.values()].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 30);
+}
