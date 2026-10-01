@@ -186,6 +186,12 @@ export function startOffDuty(currentState: TimerState): TimerActionResult {
     };
   }
 
+  if (baseState.mode === "breaking" && baseState.breakStartTime !== null) {
+    const breakDuration = (now - baseState.breakStartTime) / 1000 / 60;
+    baseState.savedBreakMinutes -= breakDuration;
+    baseState.totalBreakTime += breakDuration;
+  }
+
   return {
     newState: {
       ...baseState,

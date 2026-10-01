@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "quals": "vitest run",
+    "test": "npm run quals"
   },
   "keywords": [],
   "author": "",
@@ -19,9 +20,13 @@
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
+    "@types/node": "22.20.4",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
+    "@types/react-test-renderer": "18.3.1",
+    "react-test-renderer": "18.2.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.1"
+    "vite": "^8.3.1",
+    "vitest": "5.0.3"
   }
 }
