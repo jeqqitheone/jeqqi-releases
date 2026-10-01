@@ -1,6 +1,6 @@
 ﻿import type { TimerState } from "../../shared/types.ts";
 import { DEFAULT_STORE } from "./productivity.ts";
-import { assertLocal, STORAGE_KEY, readLocalRecords } from "./local-records.ts";
+import { assertLocal, STORAGE_KEY, readLocalRecords, validateProductivityEvent } from "./local-records.ts";
 import { validateBehaviorScore } from "./behavior-score.ts";
 import { validateBehaviorDay } from "./behavior-days.ts";
 import { idleSettings } from "./system-idle.ts";
@@ -69,11 +69,6 @@ function validateSegment(value: unknown): void {
   assertLocal(optional(value.tags, item => Array.isArray(item) && item.every(text)));
 }
 
-function validateEvent(value: unknown): void {
-  assertLocal(object(value) && text(value.id) && text(value.type) && date(value.timestamp));
-  assertLocal(optional(value.metadata, object));
-}
-
 function validateProductivity(value: unknown): asserts value is Data {
   assertLocal(object(value) && Array.isArray(value.tasks) && Array.isArray(value.segments) && nonnegative(value.dailyGoalMinutes));
   value.tasks.forEach(validateTask);
@@ -90,7 +85,7 @@ function validateProductivity(value: unknown): asserts value is Data {
   assertLocal(checkIns?.every(date) ?? true);
   assertLocal((value.pendingCategoryMigrationIds as unknown[] | undefined)?.every(text) ?? true);
   assertLocal((value.checkpointMinutes as unknown[] | undefined)?.every(item => finite(item) && item > 0) ?? true);
-  (value.timelineEvents as unknown[] | undefined)?.forEach(validateEvent);
+  (value.timelineEvents as unknown[] | undefined)?.forEach(validateProductivityEvent);
   assertLocal(optional(value.timerEvents, Array.isArray) && optional(value.sessionHistory, Array.isArray));
   readLocalRecords(value);
   assertLocal(optional(value.behaviorDays, Array.isArray));
@@ -105,7 +100,7 @@ function validateProductivity(value: unknown): asserts value is Data {
     assertLocal(optional(session.category, item => nullable(item, text)));
     assertLocal(optional(session.focusSegments, Array.isArray) && optional(session.events, Array.isArray));
     (session.focusSegments as unknown[] | undefined)?.forEach(validateSegment);
-    (session.events as unknown[] | undefined)?.forEach(validateEvent);
+    (session.events as unknown[] | undefined)?.forEach(validateProductivityEvent);
     [session.behaviorScore].filter(score => score !== undefined).forEach(validateBehaviorScore);
   }
   for (const event of (value.timerEvents as Data[] | undefined) ?? []) {

@@ -8,6 +8,7 @@ import { loadProductivity, saveProductivity } from "../src/frontend/utils/produc
 import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-management.ts";
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { MINUTE, T0, productivity, timer } from "./fixtures.ts";
+import { legacyHistory } from "./legacy-history.fixture.ts";
 
 const rootCapture = vi.hoisted(() => ({ element: null as unknown }));
 const native = vi.hoisted(() => ({ observed: null as { observedAt: number; lastInputAt: number; idleMillis: number } | null,
@@ -165,6 +166,41 @@ describe("Same-day Resume Work with the complete frontend", () => {
     expect(reopened[0].behaviorScore?.metrics.focusMinutes).toBeGreaterThan(original.behaviorScore!.metrics.focusMinutes);
     expect(app.renderer.root.findByType(BehaviorScorePanel).props.days).toEqual(reopened);
     expect(JSON.parse(localStorage.getItem("jeqqi.timerState")!).mode).toBe("working");
+    expect(() => createFullBackup()).not.toThrow();
+  });
+});
+
+describe("Resume Work with pre-Behavior history", () => {
+  test.each([false, true])("legacy history renders and resumes after same-day Off Duty (reload=%s)", async reload => {
+    const { store, state } = legacyHistory();
+    restoreFullBackup(JSON.stringify({ version: 1, productivity: store, timerState: state, localStorage: {} }));
+    let app = await mount();
+    await app.analytics();
+    expect(app.display().state.mode).toBe("off_duty");
+    await app.action("onResumeOffDuty");
+    await at(60 * MINUTE);
+    await app.action("onOffDuty");
+    expect(loadProductivity().behaviorDays).toHaveLength(1);
+    if (reload) {
+      const serialized = JSON.stringify(createFullBackup());
+      app.unmount();
+      localStorage.clear();
+      restoreFullBackup(serialized);
+      app = await mount();
+      await app.analytics();
+    }
+    await at(90 * MINUTE);
+    await app.action("onResumeOffDuty");
+    await at(120 * MINUTE);
+    expect(app.display().state).toMatchObject({ mode: "working", totalWorkTime: 100, totalBreakTime: 40 });
+    expect(app.renderer.toJSON()).not.toBeNull();
+    const persisted = loadProductivity();
+    expect(persisted.behaviorDays).toHaveLength(1);
+    expect(app.renderer.root.findByType(BehaviorScorePanel).props.days).toEqual(persisted.behaviorDays);
+    expect(app.renderer.root.findByType(CheckInControl).props.store.behaviorDays).toEqual(persisted.behaviorDays);
+    expect(persisted.timelineEvents.slice(0, store.timelineEvents.length)).toEqual(store.timelineEvents);
+    expect(persisted.sessionHistory).toEqual(store.sessionHistory);
+    expect(persisted.tasks[0].actualFocusMinutes).toBe(117);
     expect(() => createFullBackup()).not.toThrow();
   });
 });

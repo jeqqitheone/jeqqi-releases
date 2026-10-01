@@ -2,7 +2,7 @@ import type { BehaviorDay, ProductivityEvent, SessionRecord, TimerState } from "
 import type { ProductivityStore } from "./productivity.ts";
 import { breakBalanceAt } from "./behavior-session.ts";
 import { recentBehavior, scoreBehaviorSession, validateBehaviorScore } from "./behavior-score.ts";
-import { assertLocal } from "./local-records.ts";
+import { assertLocal, validateProductivityEvent } from "./local-records.ts";
 
 const time = (event: ProductivityEvent) => Date.parse(event.timestamp);
 const stamp = (at: number) => new Date(at).toISOString();
@@ -37,7 +37,9 @@ export function validateBehaviorDay(value: unknown): asserts value is BehaviorDa
 
 export function updateBehaviorDays(store: ProductivityStore, state: TimerState, at: number, correctFrom?: number): ProductivityStore {
   assertLocal(Number.isFinite(at));
-  const timeline = [...new Map([...(store.sessionHistory ?? []).flatMap(session => session.events ?? []), ...store.timelineEvents]
+  const events = [...(store.sessionHistory ?? []).flatMap(session => session.events ?? []), ...store.timelineEvents];
+  events.forEach(validateProductivityEvent);
+  const timeline = [...new Map(events
     .map(item => [item.id, item])).values()].filter(item => time(item) <= at).sort((a, b) => time(a) - time(b));
   (store.behaviorDays ?? []).forEach(validateBehaviorDay);
   if (!timeline.some(item => item.type === "focus_started" && item.metadata?.behaviorVersion === 1)) return store;
@@ -100,7 +102,8 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     const final = date < behaviorDate(at);
     const saved = previous.find(day => day.date === date);
     if (saved?.final && (correctFrom === undefined || date < behaviorDate(correctFrom))) return saved;
-    const body: ProductivityEvent[] = intervals.flatMap(interval => {
+    // Earlier legacy intervals end outside the analysis window and require no reconstructed balance.
+    const body: ProductivityEvent[] = intervals.filter(interval => time(interval.stop) >= begin).flatMap(interval => {
       const from = Math.max(begin, time(interval.start)); const to = Math.min(end, time(interval.stop));
       const terminal = interval.open || to < time(interval.stop) || interval.stop.metadata?.terminal === "session_complete"
         ? "day_boundary" : interval.stop.metadata?.terminal;

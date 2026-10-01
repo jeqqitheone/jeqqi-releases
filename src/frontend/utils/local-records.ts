@@ -1,4 +1,4 @@
-import type { SessionRecord, TimerEvent } from "../../shared/types.ts";
+import type { ProductivityEvent, SessionRecord, TimerEvent } from "../../shared/types.ts";
 
 export const STORAGE_KEY = "thirdtimer_productivity_v1";
 
@@ -14,6 +14,25 @@ export interface LocalRecords {
 export function assertLocal(condition: unknown): asserts condition {
   // TODO: human review of diagnostic copy.
   if (!condition) throw new Error("Data localia invalida sunt.");
+}
+
+export function validateProductivityEvent(value: unknown): asserts value is ProductivityEvent {
+  assertLocal(value !== null && typeof value === "object" && !Array.isArray(value));
+  const event = value as ProductivityEvent;
+  assertLocal(typeof event.id === "string" && typeof event.type === "string" &&
+    typeof event.timestamp === "string" && Number.isFinite(Date.parse(event.timestamp)));
+  const calendar = event.timestamp.match(/^(\d{4}-\d{2}-\d{2})(?:T|$)/)?.[1];
+  assertLocal(calendar === undefined || new Date(`${calendar}T00:00:00Z`).toISOString().slice(0, 10) === calendar);
+  assertLocal(event.metadata === undefined || event.metadata !== null &&
+    typeof event.metadata === "object" && !Array.isArray(event.metadata));
+  const metadata = event.metadata ?? {};
+  const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  assertLocal(["balanceMinutes", "balanceAtStart", "balanceAtEnd"].every(key =>
+    metadata[key] === undefined || finite(metadata[key])));
+  assertLocal(metadata.ratio === undefined || metadata.ratio === null || finite(metadata.ratio) && (metadata.ratio as number) > 0);
+  assertLocal(metadata.breakFraction === undefined || finite(metadata.breakFraction) && (metadata.breakFraction as number) > 0);
+  assertLocal(metadata.behaviorVersion !== 1 || !["focus_started", "focus_stopped"].includes(event.type) ||
+    finite(metadata.balanceMinutes));
 }
 
 export function readProductivityData(): Record<string, unknown> {

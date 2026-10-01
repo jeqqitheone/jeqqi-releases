@@ -30,6 +30,7 @@ import { updateBehaviorDays } from "./utils/behavior-days.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
+import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -417,6 +418,6 @@ if (!rootElement) {
   throw new Error("Root element not found");
 }
 const root = createRoot(rootElement);
-root.render(<App />);
+root.render(<AppErrorBoundary><App /></AppErrorBoundary>);
 
 
