@@ -8,15 +8,13 @@ import { exportFullBackup, restoreFullBackup } from "../utils/data-management.ts
 import { Card, CardHeader } from "./Card.tsx";
 import { Button } from "./Button.tsx";
 import { Input } from "./ui/index.ts";
+import { CheckInControl } from "./CheckInControl.tsx";
+import { BehaviorScorePanel } from "./BehaviorScorePanel.tsx";
 import {
   appendProductivityEvent,
   actualFocusMinutes,
   createTask,
   focusSegmentsWithOpen,
-  hasCheckedInToday,
-  longestManualStreak,
-  logCheckIn,
-  manualStreakLength,
   parseDurationInput,
   TASK_CATEGORIES,
   TASK_PRIORITIES,
@@ -186,7 +184,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
     const parsed = parseDurationInput(estimate);
     if (parsed.error) { setEstimateError(parsed.error); return; }
     const task = createTask(title, category, parsed.minutes, { dueDate: dueDate || null, dueTime: dueTime || null, priority });
-    updateStore(setStore, (previous) => ({ ...previous, tasks: [...previous.tasks, task], activeTaskId: previous.activeTaskId ?? task.id }));
+    updateStore(setStore, (previous) => appendProductivityEvent({ ...previous, tasks: [...previous.tasks, task], activeTaskId: previous.activeTaskId ?? task.id }, "task_changed", Date.now(), { oldTaskId: previous.activeTaskId, newTaskId: previous.activeTaskId ?? task.id }));
     setTitle(""); setCategory("Personal"); setEstimate(""); setDueDate(""); setDueTime(""); setPriority("Medium"); setEstimateError("");
   };
 
@@ -338,12 +336,9 @@ function DashboardView({ store, setStore: setStoreForDashboard, breakBalance, no
   const goal = store.dailyGoalMinutes;
   const completedToday = store.tasks.filter((task) => task.status === "completed" && task.completedAt && dayKey(task.completedAt) === today).length;
   const days = Array.from(new Set(segments.map((segment) => dayKey(segment.startedAt))));
-  const currentStreak = streakLength(segments, now, goal);
-  const longestStreak = longestStreakLength(segments, goal);
-  const checkedIn = hasCheckedInToday(store);
   const dueToday = store.tasks.filter((task) => task.status === "open" && task.dueDate === today);
   const overdue = store.tasks.filter((task) => task.status === "open" && task.dueDate && task.dueDate < today);
-  return <Card><CardHeader>Today</CardHeader><div className="metric-grid"><Metric label="Focus today" value={`${durationText(todayFocus)} / ${durationText(goal)}`} /><Metric label="Sessions today" value={String(segments.filter((segment) => dayKey(segment.startedAt) === today).length)} /><Metric label="Break balance" value={formatMinutes(breakBalance)} /><Metric label="Goal streak" value={`${currentStreak} day${currentStreak === 1 ? "" : "s"}`} /><Metric label="Longest goal streak" value={`${longestStreak} day${longestStreak === 1 ? "" : "s"}`} /><Metric label="Completed today" value={String(completedToday)} /><Metric label="Active days" value={String(days.length)} /></div><div className="task-progress-track mt-4"><div className="task-progress-fill" style={{ width: `${goal > 0 ? Math.min(100, todayFocus / goal * 100) : 0}%` }} /></div><div className="text-xs text-gray-500 mt-1">Daily focus goal: {durationText(goal)}</div><div className="mt-4 text-sm"><strong>Due today:</strong> {dueToday.length ? dueToday.map((task) => task.title).join(", ") : "none"}</div><div className="mt-1 text-sm text-red-600"><strong>Overdue:</strong> {overdue.length ? overdue.map((task) => task.title).join(", ") : "none"}</div><div className="mt-4 flex flex-wrap items-center gap-2"><Button type="button" size="sm" onClick={() => updateStore(setStoreForDashboard, (previous) => logCheckIn(previous))} disabled={checkedIn}>{checkedIn ? "Today logged" : "Log Today"}</Button><span className="text-sm text-gray-600">Check-in streak: {manualStreakLength(store)} days · longest {longestManualStreak(store)}</span></div><div className="mt-5 text-sm text-gray-600">{breakBalance < -5 ? "Regularly exceeding earned break time" : breakBalance > 5 ? "Taking substantially less rest than earned" : "Approximately balanced"}</div><div className="mt-4 text-xs text-gray-500">Goal streaks require the configured focus goal. Check-in streaks are manual and separate.</div></Card>;
+  return <Card><CardHeader>Today</CardHeader><div className="metric-grid"><Metric label="Focus today" value={`${durationText(todayFocus)} / ${durationText(goal)}`} /><Metric label="Sessions today" value={String(segments.filter((segment) => dayKey(segment.startedAt) === today).length)} /><Metric label="Break balance" value={formatMinutes(breakBalance)} /><Metric label="Completed today" value={String(completedToday)} /><Metric label="Active days" value={String(days.length)} /></div><div className="task-progress-track mt-4"><div className="task-progress-fill" style={{ width: `${goal > 0 ? Math.min(100, todayFocus / goal * 100) : 0}%` }} /></div><div className="text-xs text-gray-500 mt-1">Daily focus goal: {durationText(goal)}</div><div className="mt-4 text-sm"><strong>Due today:</strong> {dueToday.length ? dueToday.map((task) => task.title).join(", ") : "none"}</div><div className="mt-1 text-sm text-red-600"><strong>Overdue:</strong> {overdue.length ? overdue.map((task) => task.title).join(", ") : "none"}</div><div className="mt-4"><CheckInControl store={store} setStore={setStoreForDashboard} now={now} /></div><div className="mt-5 text-sm text-gray-600">{breakBalance < -5 ? "Regularly exceeding earned break time" : breakBalance > 5 ? "Taking substantially less rest than earned" : "Approximately balanced"}</div></Card>;
 }
 
 function AnalyticsView({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
@@ -355,8 +350,7 @@ function AnalyticsView({ store, timerState, breakBalance, now }: { store: Produc
   const taskRows = summary.tasks.filter((row) => row.minutes > 0).map((row) => ({ task: store.tasks.find((task) => task.id === row.taskId) ?? { title: "No task", id: "no-task", estimateMinutes: null }, actual: row.minutes, sessions: row.sessions }));
   const byCategory = new Map(summary.tasks.reduce((groups, row) => groups.set(row.category, (groups.get(row.category) ?? 0) + row.minutes), new Map<string, number>()));
   const hours = Array.from({ length: 24 }, (_, hour) => segments.filter((segment) => new Date(segment.startedAt).getHours() === hour).reduce((sum, segment) => sum + (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000, 0));
-  const averageRating = summary.ratings.average;
-   return <Card><CardHeader>Analytics</CardHeader><div className="flex flex-wrap gap-1 mb-4">{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map((item) => <button type="button" key={item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)}>{item}</button>)}</div><div className="metric-grid"><Metric label="Total focus" value={durationText(total)} /><Metric label="Focus sessions" value={String(segments.length)} /><Metric label="Average session" value={durationText(segments.length ? total / segments.length : 0)} /><Metric label="Longest session" value={durationText(Math.max(0, ...segments.map((segment) => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} /><Metric label="Break earned at ratio" value={durationText(total * timerState.breakFraction)} /><Metric label="Away time" value={durationText(summary.away.totalMinutes)} /><Metric label="Away share" value={`${summary.away.shareOfTrackedTime.toFixed(0)}%`} /><Metric label="Current break balance" value={formatMinutes(breakBalance)} /><Metric label="Rated focus" value={averageRating == null ? "Not enough history yet" : `${averageRating.toFixed(1)} / 5`} /></div><h4 className="text-sm font-semibold mt-5 mb-2">Focus by task</h4>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} session{sessions === 1 ? "" : "s"}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Time of day</h4><div className="hour-bars">{hours.map((minutes, hour) => <div key={hour} className="hour-bar" title={`${hour}:00 ${durationText(minutes)}`}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }} /><span>{hour}</span></div>)}</div><div className="text-xs text-gray-500 mt-3">Ratio used for current ETA: {timerState.breakFraction.toFixed(2)}. Pause is neither focus nor break.</div></Card>;
+   return <Card><CardHeader>Analytics</CardHeader><div className="flex flex-wrap gap-1 mb-4">{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map((item) => <button type="button" key={item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)}>{item}</button>)}</div><div className="metric-grid"><Metric label="Total focus" value={durationText(total)} /><Metric label="Focus sessions" value={String(segments.length)} /><Metric label="Average session" value={durationText(segments.length ? total / segments.length : 0)} /><Metric label="Longest session" value={durationText(Math.max(0, ...segments.map((segment) => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} /><Metric label="Break earned at ratio" value={durationText(total * timerState.breakFraction)} /><Metric label="Away time" value={durationText(summary.away.totalMinutes)} /><Metric label="Away share" value={`${summary.away.shareOfTrackedTime.toFixed(0)}%`} /><Metric label="Current break balance" value={formatMinutes(breakBalance)} /></div><BehaviorScorePanel days={store.behaviorDays ?? []} /><h4 className="text-sm font-semibold mt-5 mb-2">Focus by task</h4>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} session{sessions === 1 ? "" : "s"}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Time of day</h4><div className="hour-bars">{hours.map((minutes, hour) => <div key={hour} className="hour-bar" title={`${hour}:00 ${durationText(minutes)}`}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }} /><span>{hour}</span></div>)}</div><div className="text-xs text-gray-500 mt-3">Ratio used for current ETA: {timerState.breakFraction.toFixed(2)}. Pause is neither focus nor break.</div></Card>;
 }
 
 function DataAnalysisPanel({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
@@ -379,41 +373,10 @@ function TaskHistoryView({ store, setStore, now }: { store: ProductivityStore; s
     return (!taskFilter || (taskFilter === "__none" ? segment.taskId === null : segment.taskId === taskFilter)) && (!categoryFilter || task?.category === categoryFilter) && (fromTime == null || startedAt >= fromTime) && (toTime == null || startedAt <= toTime);
   }).slice().reverse();
   const updateSegment = (segment: typeof segments[number], patch: Partial<typeof segment>) => updateStore(setStore, (previous) => ({ ...previous, segments: previous.segments.map((item) => item.startedAt === segment.startedAt && item.endedAt === segment.endedAt ? { ...item, ...patch } : item) }));
-  return <Card><CardHeader>Task focus history</CardHeader><div className="flex flex-wrap gap-2 mb-3"><select value={taskFilter} onChange={(event) => setTaskFilter(event.target.value)}><option value="">All tasks</option><option value="__none">No task</option>{store.tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select><label className="text-xs">From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label className="text-xs">To <input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label></div>{segments.length === 0 ? <p className="text-sm text-gray-500">No task focus history yet.</p> : <div className="space-y-1">{segments.map((segment, index) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return <div key={`${segment.startedAt}-${index}`} className="flex flex-col sm:flex-row sm:justify-between text-sm border-b border-gray-100 py-1"><span>{task?.title ?? "No task"}{task?.category ? ` · ${task.category}` : ""}</span><span className="text-gray-500">{new Date(segment.startedAt).toLocaleString()} · {durationText(minutes)} <select aria-label="Focus rating" value={segment.focusRating ?? ""} onChange={(event) => updateSegment(segment, { focusRating: event.target.value ? Number(event.target.value) as 1 | 2 | 3 | 4 | 5 : undefined })}><option value="">Rate</option>{[1, 2, 3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating}</option>)}</select><input aria-label="Session tags" className="ml-1 w-28" placeholder="tag1, tag2" value={(segment.tags ?? []).join(", ")} onChange={(event) => updateSegment(segment, { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></span></div>; })}</div>}</Card>;
+  return <Card><CardHeader>Task focus history</CardHeader><div className="flex flex-wrap gap-2 mb-3"><select value={taskFilter} onChange={(event) => setTaskFilter(event.target.value)}><option value="">All tasks</option><option value="__none">No task</option>{store.tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select><label className="text-xs">From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label className="text-xs">To <input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label></div>{segments.length === 0 ? <p className="text-sm text-gray-500">No task focus history yet.</p> : <div className="space-y-1">{segments.map((segment, index) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return <div key={`${segment.startedAt}-${index}`} className="flex flex-col sm:flex-row sm:justify-between text-sm border-b border-gray-100 py-1"><span>{task?.title ?? "No task"}{task?.category ? ` · ${task.category}` : ""}</span><span className="text-gray-500">{new Date(segment.startedAt).toLocaleString()} · {durationText(minutes)} <input aria-label="Session tags" className="ml-1 w-28" placeholder="tag1, tag2" value={(segment.tags ?? []).join(", ")} onChange={(event) => updateSegment(segment, { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></span></div>; })}</div>}</Card>;
 }
 
 function Metric({ label, value }: { label: string; value: string }) { return <div className="metric"><div className="text-lg font-semibold">{value}</div><div className="text-xs text-gray-500">{label}</div></div>; }
-
-function dailyFocus(segments: ReturnType<typeof focusSegmentsWithOpen>): Map<string, number> {
-  const totals = new Map<string, number>();
-  for (const segment of segments) {
-    const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000;
-    totals.set(dayKey(segment.startedAt), (totals.get(dayKey(segment.startedAt)) ?? 0) + minutes);
-  }
-  return totals;
-}
-
-function streakLength(segments: ReturnType<typeof focusSegmentsWithOpen>, now: number, goal: number): number {
-  const days = new Set(Array.from(dailyFocus(segments)).filter(([, minutes]) => minutes >= goal).map(([day]) => day));
-  let cursor = new Date(now); cursor.setHours(0, 0, 0, 0);
-  let count = 0;
-  while (days.has(dayKey(cursor))) { count++; cursor.setDate(cursor.getDate() - 1); }
-  return count;
-}
-
-function longestStreakLength(segments: ReturnType<typeof focusSegmentsWithOpen>, goal: number): number {
-  const qualifying = Array.from(dailyFocus(segments)).filter(([, minutes]) => minutes >= goal).map(([day]) => day).sort();
-  let longest = 0;
-  let current = 0;
-  let previous: Date | null = null;
-  for (const day of qualifying) {
-    const date = new Date(`${day}T00:00:00`);
-    current = previous && date.getTime() - previous.getTime() === 86400000 ? current + 1 : 1;
-    longest = Math.max(longest, current);
-    previous = date;
-  }
-  return longest;
-}
 
 function ExportView({ store, timerState }: { store: ProductivityStore; timerState: TimerState }) {
   const inputRef = useRef<HTMLInputElement>(null);

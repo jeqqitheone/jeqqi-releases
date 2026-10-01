@@ -1,9 +1,9 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Local frontend without native command permissions.",
+  "description": "Local frontend with read-only Windows idle information.",
   "windows": [
     "main"
   ],
-  "permissions": []
+  "permissions": ["allow-system-idle"]
 }

@@ -1,7 +1,7 @@
 ﻿import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
 
 import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEvent } from "./local-records.ts";
-import type { SessionRecord } from "../../shared/types.ts";
+import type { BehaviorDay, SessionRecord } from "../../shared/types.ts";
 
 export interface ProductivityStore {
   tasks: TaskRecord[];
@@ -16,6 +16,7 @@ export interface ProductivityStore {
   checkpointMinutes: number[];
   timerEvents?: LocalTimerEvent[];
   sessionHistory?: SessionRecord[];
+  behaviorDays?: BehaviorDay[];
 }
 
 const DEFAULT_STORE: ProductivityStore = {
@@ -241,11 +242,11 @@ export function beginFocus(store: ProductivityStore, startedAt: number): Product
 
 export function switchTask(store: ProductivityStore, taskId: string | null, at: number, isWorking: boolean): ProductivityStore {
   const committed = isWorking ? commitFocus(store, at) : store;
-  return {
+  return appendProductivityEvent({
     ...committed,
     activeTaskId: taskId,
     openTaskStartedAt: isWorking ? at : null,
-  };
+  }, "task_changed", at, { oldTaskId: store.activeTaskId, newTaskId: taskId });
 }
 
 export function actualFocusMinutes(store: ProductivityStore, taskId: string, now = Date.now()): number {

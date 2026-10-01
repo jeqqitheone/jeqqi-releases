@@ -77,7 +77,7 @@ export function localSessions(): SessionRecord[] {
   }).sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
 }
 
-export function persistSession(opts: { workTime: number; breakTime: number; breakFraction: number; sessionStartedAt: number | null }): boolean {
+export function persistSession(opts: { workTime: number; breakTime: number; breakFraction: number; sessionStartedAt: number | null; endedAt?: number }): boolean {
   if (opts.workTime <= 0) return false;
   const records = readLocalRecords();
   const startedAt = new Date(opts.sessionStartedAt ?? Date.now()).toISOString();
@@ -91,7 +91,7 @@ export function persistSession(opts: { workTime: number; breakTime: number; brea
     breakTime: opts.breakTime,
     breakFraction: opts.breakFraction,
     startedAt,
-    endedAt: new Date().toISOString(),
+    endedAt: new Date(opts.endedAt ?? previous?.behaviorScore?.computedAt ?? Date.now()).toISOString(),
   }, store);
   session.awayTime = completedRest(store).filter(interval => interval.kind === "away" &&
     interval.startedAt >= Date.parse(startedAt) && interval.endedAt <= Date.parse(session.endedAt))

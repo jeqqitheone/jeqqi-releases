@@ -24,7 +24,13 @@ import { getAuthUser } from "./utils/auth.ts";
 import { getPreferences } from "./utils/settings-api.ts";
 import { setBeeminderToken, setBeeminderIntentGoals, setBeeminderMinutesPerUnit, setTogglApiToken, setTogglWorkspaceId } from "./utils/passphrase.ts";
 import { ProductivityHub } from "./components/ProductivityHub.tsx";
-import { appendProductivityEvent, beginFocus, commitFocus, loadProductivity, saveProductivity, switchTask, type ProductivityStore } from "./utils/productivity.ts";
+import { CheckInControl } from "./components/CheckInControl.tsx";
+import { appendProductivityEvent, beginFocus, loadProductivity, saveProductivity, switchTask, type ProductivityStore } from "./utils/productivity.ts";
+import { breakBalanceAt, recordBehaviorBoundary } from "./utils/behavior-session.ts";
+import { updateBehaviorDays } from "./utils/behavior-days.ts";
+import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
+import { saveState } from "./utils/state-persistence.ts";
+import { assertLocal } from "./utils/local-records.ts";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -52,6 +58,16 @@ function App() {
   const [clock, setClock] = useState(Date.now());
   const [pauseReasonOpen, setPauseReasonOpen] = useState(false);
   const [breakActivityOpen, setBreakActivityOpen] = useState(false);
+  const behaviorError = useBehaviorDay(() => ({ state, store: productivity, loading: isLoading }), async (nextState, nextStore, cutoff) => {
+    saveProductivity(nextStore);
+    setProductivity(nextStore);
+    if (cutoff !== undefined) {
+      previousBalanceRef.current = nextState.savedBreakMinutes;
+      setState(nextState);
+      const result = await saveState(nextState);
+      assertLocal(result.success);
+    }
+  });
 
   useEffect(() => {
     const interval = setInterval(() => setClock(Date.now()), 1000);
@@ -70,25 +86,23 @@ function App() {
 
   const handleFocusBoundary = useCallback((kind: "start" | "stop", timestamp: number) => {
     setProductivity((previous) => {
-      const withFocus = kind === "start" ? beginFocus(previous, timestamp) : commitFocus(previous, timestamp);
-      const next = appendProductivityEvent(withFocus, kind === "start" ? "focus_started" : "focus_stopped", timestamp);
+      const next = updateBehaviorDays(recordBehaviorBoundary(previous, state, kind, timestamp), state, timestamp);
       saveProductivity(next);
       return next;
     });
-  }, []);
+  }, [state]);
 
   const handleTaskChange = useCallback((taskId: string | null) => {
     setProductivity((previous) => {
       const next = switchTask(previous, taskId, Date.now(), state.mode === "working");
-      const recorded = appendProductivityEvent(next, "task_changed", Date.now(), { oldTaskId: previous.activeTaskId, newTaskId: taskId });
-      saveProductivity(recorded);
-      return recorded;
+      saveProductivity(next);
+      return next;
     });
   }, [state.mode]);
 
   const handleProductivityEvent = useCallback((type: "break_started" | "break_ended" | "pause_started" | "resume_started" | "away_started" | "off_duty_started" | "active_period_started", timestamp: number, metadata?: Record<string, string | number | null>) => {
     setProductivity((previous) => {
-      const next = appendProductivityEvent(previous, type, timestamp, metadata);
+      const next = updateBehaviorDays(appendProductivityEvent(previous, type, timestamp, metadata), state, timestamp);
       saveProductivity(next);
       return next;
     });
@@ -96,7 +110,7 @@ function App() {
       setPauseReasonOpen(true);
     }
     if (type === "break_started") setBreakActivityOpen(true);
-  }, []);
+  }, [state]);
 
   useEffect(() => {
     if (state.mode !== "paused") setPauseReasonOpen(false);
@@ -198,7 +212,9 @@ function App() {
     let finalWorkTime = state.totalWorkTime;
     let finalBreakTime = state.totalBreakTime;
     const now = Date.now();
-    handleFocusBoundary("stop", now);
+    const completed = updateBehaviorDays(recordBehaviorBoundary(productivity, state, "stop", now, "session_complete"), state, now);
+    saveProductivity(completed);
+    setProductivity(completed);
     if (state.mode === "working" && state.workStartTime) {
       finalWorkTime += (now - state.workStartTime) / 1000 / 60;
     }
@@ -216,9 +232,11 @@ function App() {
         breakTime: finalBreakTime,
         breakFraction: state.breakFraction,
         sessionStartedAt: state.sessionStartedAt,
+        endedAt: now,
       });
       if (ok) {
         setHistoryVersion((v) => v + 1);
+        setProductivity(loadProductivity());
       }
     }
 
@@ -227,13 +245,9 @@ function App() {
     if (result.notification) {
       showNotification(result.notification.message, result.notification.type);
     }
-  }, [state, showNotification, handleFocusBoundary]);
+  }, [state, productivity, showNotification]);
 
-  const currentBreakBalance = state.mode === "working" && state.workStartTime
-    ? state.savedBreakMinutes + (clock - state.workStartTime) / 60000 * state.breakFraction
-    : state.mode === "breaking" && state.breakStartTime
-    ? state.savedBreakMinutes - (clock - state.breakStartTime) / 60000
-    : state.savedBreakMinutes;
+  const currentBreakBalance = breakBalanceAt(state, clock);
 
   const previousBalanceRef = useRef<number | null>(null);
   useEffect(() => {
@@ -252,6 +266,13 @@ function App() {
   }, [currentBreakBalance, isLoading]);
 
   const handleBreakFractionChange = useCallback((fraction: number) => {
+    const at = Date.now();
+    setProductivity(previous => {
+      const before = appendProductivityEvent(previous, "behavior_sample", at, { behaviorVersion: 1, balanceMinutes: breakBalanceAt(state, at), taskId: previous.activeTaskId });
+      const after = appendProductivityEvent(before, "behavior_sample", at, { behaviorVersion: 1, balanceMinutes: breakBalanceAt({ ...state, breakFraction: fraction }, at), taskId: previous.activeTaskId });
+      saveProductivity(after);
+      return after;
+    });
     setState((prev) => {
       logEvent("break_fraction_changed", { oldValue: prev.breakFraction, newValue: fraction });
       return {
@@ -259,7 +280,7 @@ function App() {
         breakFraction: fraction,
       };
     });
-  }, []);
+  }, [state]);
 
   if (isLoading) {
     return (
@@ -274,6 +295,8 @@ function App() {
 
   return (
     <Container size="md">
+      {/* TODO: human review of the Latin diagnostic copy. */}
+      {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Computatio diei vel inertiae defecit: {behaviorError}</p>}
       {notification && (
         <Notification
           message={notification.message}
@@ -287,6 +310,7 @@ function App() {
           <h1 className="mb-0 text-4xl font-bold text-gray-800">J.E.Q.Q.I.</h1>
           <p className="text-[0.6rem] text-gray-500">Jeqqi's Efficient Quiet Quality Intervals</p>
           <p className="text-gray-600">A Third Time Timer</p>
+          <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
         </div>
       )}
       <div className="flex justify-end mb-2">

@@ -10,6 +10,7 @@ export async function archiveSession(opts: {
   breakTime: number;
   breakFraction: number;
   sessionStartedAt: number | null;
+  endedAt?: number;
 }): Promise<boolean> {
   return persistSession(opts);
 }

@@ -23,6 +23,9 @@ import { loadFocusYaml } from "./utils/focus-yaml.ts";
 import { loadLocalTimerState } from "./utils/local-startup.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
+import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
+import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
+import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 
 // --- Break Fraction Presets ---
 
@@ -560,6 +563,11 @@ function FocusModeSection() {
 
 function SettingsPage() {
   const [authUser] = useState(() => getAuthUser());
+  const behaviorError = useBehaviorDay(async () => ({ state: await loadLocalTimerState(), store: loadProductivity(), loading: false }),
+    async (state, store, cutoff) => {
+      saveProductivity(store);
+      if (cutoff !== undefined) assertLocal((await saveState(state)).success);
+    });
 
   return (
     <Container size="md">
@@ -570,10 +578,13 @@ function SettingsPage() {
         </a>
       </div>
       <div className="space-y-4">
+        {/* TODO: human review of native idle diagnostic copy. */}
+        {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Computatio diei vel inertiae defecit: {behaviorError}</p>}
         <AccountSection authUser={authUser} />
         <LocalProfileSection />
         <OnlineAccountSection authUser={authUser} />
         <TimerSection />
+        <SystemIdleSettings />
         <NotificationSection />
         <TagTimeSection />
         <FocusModeSection />

@@ -165,8 +165,7 @@ export function resumePausedWork(currentState: TimerState): TimerActionResult {
   };
 }
 
-export function startOffDuty(currentState: TimerState): TimerActionResult {
-  const now = Date.now();
+export function startOffDuty(currentState: TimerState, now = Date.now()): TimerActionResult {
   const baseState = { ...currentState };
 
   if (baseState.mode === "working" && baseState.workStartTime) {

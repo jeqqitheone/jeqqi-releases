@@ -1,6 +1,9 @@
 ﻿import type { TimerState } from "../../shared/types.ts";
 import { DEFAULT_STORE } from "./productivity.ts";
 import { assertLocal, STORAGE_KEY, readLocalRecords } from "./local-records.ts";
+import { validateBehaviorScore } from "./behavior-score.ts";
+import { validateBehaviorDay } from "./behavior-days.ts";
+import { idleSettings } from "./system-idle.ts";
 
 export const BACKUP_KEYS = [
   "jeqqi.timerStateVersion", "jeqqi.preferences", "jeqqi.onboarding",
@@ -90,6 +93,10 @@ function validateProductivity(value: unknown): asserts value is Data {
   (value.timelineEvents as unknown[] | undefined)?.forEach(validateEvent);
   assertLocal(optional(value.timerEvents, Array.isArray) && optional(value.sessionHistory, Array.isArray));
   readLocalRecords(value);
+  assertLocal(optional(value.behaviorDays, Array.isArray));
+  const days = (value.behaviorDays as unknown[] | undefined) ?? [];
+  days.forEach(validateBehaviorDay);
+  assertLocal(new Set((days as Array<{ date: string }>).map(day => day.date)).size === days.length);
   for (const session of (value.sessionHistory as Data[] | undefined) ?? []) {
     assertLocal(nonnegative(session.workTime) && nonnegative(session.breakTime));
     assertLocal(optional(session.awayTime, nonnegative) && optional(session.breakFraction, item => finite(item) && item > 0));
@@ -99,6 +106,7 @@ function validateProductivity(value: unknown): asserts value is Data {
     assertLocal(optional(session.focusSegments, Array.isArray) && optional(session.events, Array.isArray));
     (session.focusSegments as unknown[] | undefined)?.forEach(validateSegment);
     (session.events as unknown[] | undefined)?.forEach(validateEvent);
+    [session.behaviorScore].filter(score => score !== undefined).forEach(validateBehaviorScore);
   }
   for (const event of (value.timerEvents as Data[] | undefined) ?? []) {
     assertLocal(timestamp(event.timestamp) && optional(event.id, item => text(item) || finite(item)) && optional(event.metadata, object));
@@ -114,6 +122,7 @@ function validateSetting(key: string, value: string | null): void {
     "jeqqi.preferences": raw => {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);
       assertLocal(Object.entries(parsed).every(([name, item]) => !obsoletePreference(name) && text(item)));
+      idleSettings(parsed as Record<string, string>);
     },
     "jeqqi.onboarding": raw => {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);

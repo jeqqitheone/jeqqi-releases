@@ -308,8 +308,6 @@ export function buildAnalysisLines(summary: AnalyticsSummary): string[] {
     `Work consistency: ${summary.indicators.workConsistency} (${Math.round(summary.focus.activeDays)} active days; median session ${Math.round(summary.focus.medianMinutes)}m).`,
   ];
   if (summary.comparison.focusMinutes > 0) lines.push(`Compared with the previous period: ${Math.round(summary.focus.totalMinutes)}m focus now versus ${Math.round(summary.comparison.focusMinutes)}m before.`);
-  if (summary.ratings.count < 3) lines.push("Self-rated focus: Not enough history yet.");
-  else lines.push(`Self-rated focus: ${summary.ratings.average?.toFixed(1)} / 5 across ${summary.ratings.count} rated sessions.`);
   if (summary.pauses.count > 0) lines.push(`Pause reasons: ${Object.entries(summary.pauses.reasonCounts).map(([reason, count]) => `${reason} ${count}`).join(", ")}.`);
   if (summary.estimates.edits === 0) lines.push("Planning stability: no estimate edits recorded in this period.");
   else lines.push(`Planning stability: ${summary.estimates.edits} estimate edits, average adjustment ${Math.round(summary.estimates.averageAdjustmentMinutes)}m.`);

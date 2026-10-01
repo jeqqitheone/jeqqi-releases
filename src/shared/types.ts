@@ -68,7 +68,8 @@ export type ProductivityEventType =
   | "debt_repaid"
   | "off_duty_started"
   | "active_period_started"
-  | "checkpoint_reached";
+  | "checkpoint_reached"
+  | "behavior_sample";
 
 export interface ProductivityEvent {
   id: string;
@@ -140,6 +141,40 @@ export interface PeriodSummary {
   sessionCount: number;
 }
 
+export interface BehaviorComponents {
+  breakDiscipline: number;
+  focusContinuity: number;
+  debtRecovery: number;
+  taskStability: number;
+  workRestBalance: number;
+}
+
+export interface BehaviorScore extends BehaviorComponents {
+  version: 1;
+  total: number;
+  computedAt: string;
+  metrics: {
+    focusMinutes: number;
+    breakMinutes: number;
+    awayCount: number;
+    maxDebtMinutes: number;
+    endDebtMinutes: number;
+    microFocusSegments: number;
+    taskSwitches: number;
+    longestWorkMinutes: number;
+  };
+}
+
+// A Behavior Day aggregates native activity on one local calendar date.
+export interface BehaviorDay {
+  aggregation: "day";
+  date: string;
+  startedAt: string;
+  endedAt: string;
+  final: boolean;
+  behaviorScore?: BehaviorScore;
+}
+
 export interface SessionRecord {
   id: string | number;
   intent: string | null;
@@ -153,6 +188,7 @@ export interface SessionRecord {
   category?: TaskCategory | null;
   focusSegments?: TaskFocusSegment[];
   events?: ProductivityEvent[];
+  behaviorScore?: BehaviorScore;
 }
 
 export interface SessionPage {
