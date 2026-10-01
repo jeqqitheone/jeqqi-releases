@@ -1,53 +1,9 @@
 ﻿/** @jsxImportSource react */
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { Button } from "./Button.tsx";
-import { getSessionIntent, getBreaksSinceIntent } from "../utils/passphrase.ts";
-import { fetchNudges } from "../utils/history-api.ts";
-import { shouldShowNudge } from "../utils/nudge-cooldown.ts";
-import { computeStaleness } from "../utils/staleness.ts";
-import type { StalenessParams } from "../utils/staleness.ts";
 import { OnboardingTip } from "./OnboardingTip.tsx";
 import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
-
-interface StalenessConfig {
-  params: StalenessParams;
-  showThresholdWorking: number;
-  showThresholdBreaking: number;
-  prominentThreshold: number;
-}
-
-const DEFAULT_CONFIG: StalenessConfig = {
-  params: {},
-  showThresholdWorking: 0.8,
-  showThresholdBreaking: 0.3,
-  prominentThreshold: 0.6,
-};
-
-function useStalenessConfig(): StalenessConfig {
-  const [config, setConfig] = useState<StalenessConfig>(DEFAULT_CONFIG);
-
-  useEffect(() => {
-    fetch("/api/config")
-      .then((r) => r.json())
-      .then((data: Record<string, string>) => {
-        setConfig({
-          params: {
-            wBreaks: data.wBreaks ? Number(data.wBreaks) : undefined,
-            wTime: data.wTime ? Number(data.wTime) : undefined,
-            tauBreaks: data.tauBreaks ? Number(data.tauBreaks) : undefined,
-            tauTime: data.tauTime ? Number(data.tauTime) : undefined,
-          },
-          showThresholdWorking: data.showThresholdWorking ? Number(data.showThresholdWorking) : DEFAULT_CONFIG.showThresholdWorking,
-          showThresholdBreaking: data.showThresholdBreaking ? Number(data.showThresholdBreaking) : DEFAULT_CONFIG.showThresholdBreaking,
-          prominentThreshold: data.prominentThreshold ? Number(data.prominentThreshold) : DEFAULT_CONFIG.prominentThreshold,
-        });
-      })
-      .catch(() => {});
-  }, []);
-
-  return config;
-}
 
 interface ActionButtonsProps {
   state: TimerState;
@@ -65,11 +21,6 @@ interface ActionButtonsProps {
   tasks: TaskRecord[];
   activeTaskId: string | null;
   onTaskChange: (taskId: string | null) => void;
-  intentValue: string;
-  onIntentChange: (value: string) => void;
-  intentAutoFocus: boolean;
-  onClearIntent: () => void;
-  onSubmitWorkingIntent: () => void;
   onboarding: UseOnboardingReturn;
 }
 
@@ -130,20 +81,8 @@ export function ActionButtons({
   tasks,
   activeTaskId,
   onTaskChange,
-  onClearIntent,
   onboarding,
 }: ActionButtonsProps) {
-  const [hintDismissed, setHintDismissed] = useState(false);
-  const [dismissedAtStaleness, setDismissedAtStaleness] = useState<number | null>(null);
-  const stalenessConfig = useStalenessConfig();
-
-  // Fetch intent suggestions when idle
-  useEffect(() => {
-    if (state.mode === "idle" && shouldShowNudge("tod_suggestion", 24 * 60 * 60 * 1000)) {
-      fetchNudges("", new Date().getHours());
-    }
-  }, [state.mode]);
-
   return (
     <div className="space-y-3">
       {state.mode === "idle" && (
@@ -179,15 +118,6 @@ export function ActionButtons({
               {tasks.filter((task) => task.status === "open").map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
             </select>
           </label>
-          <StalenessHint
-            dismissed={hintDismissed}
-            dismissedAtStaleness={dismissedAtStaleness}
-            onDismiss={(staleness) => { setHintDismissed(true); setDismissedAtStaleness(staleness); }}
-            onClear={() => { onClearIntent(); setHintDismissed(true); setDismissedAtStaleness(null); }}
-            sessionStartedAt={state.sessionStartedAt}
-            mode="working"
-            config={stalenessConfig}
-          />
           <Button
             type="button"
             onClick={onTakeBreak}
@@ -224,15 +154,6 @@ export function ActionButtons({
 
       {state.mode === "breaking" && (
         <>
-          <StalenessHint
-            dismissed={hintDismissed}
-            dismissedAtStaleness={dismissedAtStaleness}
-            onDismiss={(staleness) => { setHintDismissed(true); setDismissedAtStaleness(staleness); }}
-            onClear={() => { onClearIntent(); setHintDismissed(true); setDismissedAtStaleness(null); }}
-            sessionStartedAt={state.sessionStartedAt}
-            mode="breaking"
-            config={stalenessConfig}
-          />
           <Button
             type="button"
             onClick={onResumeWork}
@@ -266,88 +187,4 @@ export function ActionButtons({
     </div>
   );
 }
-
-function StalenessHint({
-  dismissed,
-  dismissedAtStaleness,
-  onDismiss,
-  onClear,
-  sessionStartedAt,
-  mode,
-  config,
-}: {
-  dismissed: boolean;
-  dismissedAtStaleness: number | null;
-  onDismiss: (staleness: number) => void;
-  onClear: () => void;
-  sessionStartedAt: number | null;
-  mode: string;
-  config: StalenessConfig;
-}) {
-  const intent = getSessionIntent();
-  const breaks = getBreaksSinceIntent();
-  const sessionMinutes = sessionStartedAt
-    ? (Date.now() - sessionStartedAt) / 60000
-    : 0;
-  const staleness = computeStaleness(breaks, sessionMinutes, config.params);
-
-  console.log("[StalenessHint]", { mode, intent, breaks, sessionMinutes: sessionMinutes.toFixed(1), staleness: staleness.toFixed(3), dismissed, dismissedAtStaleness });
-
-  if (!intent) return null;
-
-  // Thresholds per mode
-  const showThreshold = mode === "working" ? config.showThresholdWorking : config.showThresholdBreaking;
-
-  if (staleness < showThreshold) return null;
-
-  // Re-show if staleness has crossed into a higher threshold band since dismiss
-  const thresholds = [config.showThresholdBreaking, config.prominentThreshold, config.showThresholdWorking].sort((a, b) => a - b);
-  const currentBand = thresholds.filter((t) => staleness >= t).length;
-  const dismissedBand = dismissedAtStaleness !== null
-    ? thresholds.filter((t) => dismissedAtStaleness >= t).length
-    : 0;
-
-  if (dismissed && currentBand <= dismissedBand) return null;
-
-  // During work mode, always subtle
-  const isProminent = mode === "breaking" && staleness >= config.prominentThreshold;
-
-  return (
-    <div
-      className={`p-3 rounded-lg ${
-        isProminent ? "bg-yellow-100 border border-yellow-300" : "bg-gray-50 border border-gray-200"
-      }`}
-    >
-      <p className={`mb-2 ${isProminent ? "text-sm text-gray-800" : "text-xs text-gray-500"}`}>
-        Still working on{" "}
-        <span className={isProminent ? "font-medium" : ""}>"{intent}"</span>?
-      </p>
-      <div className="flex space-x-2">
-        <button
-          type="button"
-          onClick={() => onDismiss(staleness)}
-          className={`px-2 py-1 rounded ${
-            isProminent
-              ? "text-xs text-gray-600 hover:bg-yellow-200"
-              : "text-xs text-gray-400 hover:bg-gray-100"
-          }`}
-        >
-          Dismiss
-        </button>
-        <button
-          type="button"
-          onClick={onClear}
-          className={`px-2 py-1 rounded ${
-            isProminent
-              ? "text-xs text-yellow-700 hover:bg-yellow-200 font-medium"
-              : "text-xs text-gray-500 hover:bg-gray-100"
-          }`}
-        >
-          Clear
-        </button>
-      </div>
-    </div>
-  );
-}
-
 

@@ -11,9 +11,7 @@ import { formatTime, formatMinutes } from "../../shared/utils.ts";
 import type { SessionStats, TaskRecord, TimerState } from "../../shared/types.ts";
 import { logEvent } from "../utils/event-log.ts";
 import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getSessionIntent, getNotificationsEnabled, getNotificationThresholdHours, getTagTimeEnabled } from "../utils/passphrase.ts";
-import { saveState } from "../utils/state-persistence.ts";
-import { archiveSession, fetchNudges } from "../utils/history-api.ts";
-import { shouldShowNudge, markNudgeShown } from "../utils/nudge-cooldown.ts";
+import { archiveSession } from "../utils/history-api.ts";
 import { startTagTimeScheduler } from "../utils/tagtime-scheduler.ts";
 
 // Component imports
@@ -60,8 +58,6 @@ export const TimerContainer = React.memo(function TimerContainer({
   isVisible = () => true,
 }: TimerContainerProps) {
   const [currentTime, setCurrentTime] = useState(Date.now());
-  const [intentValue, setIntentValue] = useState("");
-  const [intentAutoFocus, setIntentAutoFocus] = useState(false);
 
   useEffect(() => {
     if (state.mode === "idle") {
@@ -73,16 +69,10 @@ export const TimerContainer = React.memo(function TimerContainer({
   }, [state.mode]);
 
   const startWork = useCallback(() => {
-    const intent = intentValue.trim() || null;
-    setSessionIntent(intent);
+    setSessionIntent(null);
     setBreaksSinceIntent(0);
-    setIntentAutoFocus(false);
-    setIntentValue("");
     onboarding.complete("started_timer");
     logEvent("work_started");
-    if (intent) {
-      logEvent("intent_set", { intent });
-    }
     const result = TimerActions.startWork(state);
     setState(result.newState);
     if (result.currentTime) {
@@ -92,20 +82,7 @@ export const TimerContainer = React.memo(function TimerContainer({
     if (result.notification) {
       showNotification(result.notification.message, result.notification.type);
     }
-
-    // Streak nudge (fire-and-forget)
-    if (intent) {
-      const cooldownKey = `streak_${intent}`;
-      if (shouldShowNudge(cooldownKey, 24 * 60 * 60 * 1000)) {
-        fetchNudges(intent, new Date().getHours()).then((nudges) => {
-          if (nudges.streak >= 2) {
-            showNotification(`ðŸ”¥ ${nudges.streak}-day streak on '${intent}'!`, "success");
-            markNudgeShown(cooldownKey);
-          }
-        });
-      }
-    }
-  }, [state, setState, showNotification, intentValue, onboarding, onFocusBoundary]);
+  }, [state, setState, showNotification, onboarding, onFocusBoundary]);
 
   const takeBreak = useCallback(() => {
     incrementBreaksSinceIntent();
@@ -217,55 +194,6 @@ export const TimerContainer = React.memo(function TimerContainer({
     }
   }, [state, setState, showNotification, onFocusBoundary]);
 
-  const handleClearIntent = useCallback(() => {
-    const now = Date.now();
-    if (state.mode === "working") {
-      onFocusBoundary?.("stop", now);
-    }
-    if (state.sessionStartedAt && state.totalWorkTime > 0) {
-      let breakTime = state.totalBreakTime;
-      if (state.breakStartTime) {
-        breakTime += (now - state.breakStartTime) / 1000 / 60;
-      }
-      archiveSession({
-        intent: getSessionIntent(),
-        workTime: state.totalWorkTime,
-        breakTime,
-        breakFraction: state.breakFraction,
-        sessionStartedAt: state.sessionStartedAt,
-      });
-
-      const breakConsumed = state.breakStartTime
-        ? (now - state.breakStartTime) / 1000 / 60
-        : 0;
-      setState(prev => ({
-        ...prev,
-        sessionStartedAt: null,
-        totalWorkTime: 0,
-        totalBreakTime: 0,
-        breakStartTime: now,
-        savedBreakMinutes: prev.savedBreakMinutes - breakConsumed,
-      }));
-    }
-
-    logEvent("intent_cleared", { intent: getSessionIntent() });
-    setSessionIntent(null);
-    setBreaksSinceIntent(0);
-    setIntentAutoFocus(true);
-  }, [state, setState, onFocusBoundary]);
-
-  const handleSubmitWorkingIntent = useCallback(() => {
-    const trimmed = intentValue.trim();
-    if (trimmed) {
-      setSessionIntent(trimmed);
-      setBreaksSinceIntent(0);
-      logEvent("intent_set", { intent: trimmed });
-      saveState(state);
-    }
-    setIntentAutoFocus(false);
-    setIntentValue("");
-  }, [intentValue, state]);
-
   const effectiveSavedBreakMinutes = useMemo(() => {
     if (state.mode === "working" && state.workStartTime) {
       const workMinutes = (currentTime - state.workStartTime) / 1000 / 60;
@@ -334,47 +262,6 @@ export const TimerContainer = React.memo(function TimerContainer({
     }
   }, [stats.workTime, stats.breakTime, state.sessionStartedAt]);
 
-  // Session pacing nudge
-  const pacingNotifiedRef = useRef(false);
-
-  useEffect(() => {
-    pacingNotifiedRef.current = false;
-  }, [state.workStartTime]);
-
-  useEffect(() => {
-    if (state.mode !== "working" || !state.workStartTime || pacingNotifiedRef.current) return;
-    const intent = getSessionIntent();
-    if (!intent) return;
-
-    let cancelled = false;
-    fetchNudges(intent, new Date().getHours()).then((nudges) => {
-      if (cancelled || !nudges.avgWorkMinutes || pacingNotifiedRef.current) return;
-      const thresholdMs = nudges.avgWorkMinutes * 1.3 * 60 * 1000;
-      const elapsed = Date.now() - state.workStartTime!;
-      const delay = Math.max(0, thresholdMs - elapsed);
-
-      const timer = setTimeout(() => {
-        if (pacingNotifiedRef.current) return;
-        pacingNotifiedRef.current = true;
-        const elapsedMin = Math.round((Date.now() - state.workStartTime!) / 60000);
-        const avgMin = Math.round(nudges.avgWorkMinutes!);
-        showNotification(
-          `You've been at '${intent}' for ${elapsedMin} min â€” average is ${avgMin} min. Break?`,
-          "info",
-        );
-      }, delay);
-
-      // Store cleanup in a way the effect can cancel
-      cleanupRef.current = () => clearTimeout(timer);
-    });
-
-    const cleanupRef = { current: () => {} };
-    return () => {
-      cancelled = true;
-      cleanupRef.current();
-    };
-  }, [state.mode, state.workStartTime, showNotification]);
-
   // TagTime ping scheduler
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -419,11 +306,6 @@ export const TimerContainer = React.memo(function TimerContainer({
         tasks={tasks}
         activeTaskId={activeTaskId}
         onTaskChange={onTaskChange}
-        intentValue={intentValue}
-        onIntentChange={setIntentValue}
-        intentAutoFocus={intentAutoFocus}
-        onClearIntent={handleClearIntent}
-        onSubmitWorkingIntent={handleSubmitWorkingIntent}
         onboarding={onboarding}
       />
 

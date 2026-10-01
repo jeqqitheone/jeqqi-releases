@@ -1,6 +1,5 @@
 ﻿/** @jsxImportSource react */
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
-import { getSessionIntent } from "../utils/passphrase.ts";
 import { ActionButtons } from "./ActionButtons.tsx";
 import { Card } from "./Card.tsx";
 import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
@@ -25,11 +24,6 @@ interface TimerDisplayProps {
   tasks: TaskRecord[];
   activeTaskId: string | null;
   onTaskChange: (taskId: string | null) => void;
-  intentValue: string;
-  onIntentChange: (value: string) => void;
-  intentAutoFocus: boolean;
-  onClearIntent: () => void;
-  onSubmitWorkingIntent: () => void;
   onboarding: UseOnboardingReturn;
 }
 
@@ -53,11 +47,6 @@ export function TimerDisplay({
   tasks,
   activeTaskId,
   onTaskChange,
-  intentValue,
-  onIntentChange,
-  intentAutoFocus,
-  onClearIntent,
-  onSubmitWorkingIntent,
   onboarding,
 }: TimerDisplayProps) {
   const stateClasses = {
@@ -83,22 +72,7 @@ export function TimerDisplay({
           {state.mode === "paused" && "Away"}
           {state.mode === "off_duty" && "Off Duty"}
         </div>
-        {state.mode !== "idle" && getSessionIntent() && (
-          <div className="mb-4 flex items-center justify-center gap-1.5">
-            <span className="text-sm text-gray-400 italic">{getSessionIntent()}</span>
-            <button
-              type="button"
-              onClick={onClearIntent}
-              className="text-gray-300 hover:text-gray-500 transition-colors"
-              title="Clear intent"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5">
-                <path d="M5.28 4.22a.75.75 0 0 0-1.06 1.06L6.94 8l-2.72 2.72a.75.75 0 1 0 1.06 1.06L8 9.06l2.72 2.72a.75.75 0 1 0 1.06-1.06L9.06 8l2.72-2.72a.75.75 0 0 0-1.06-1.06L8 6.94 5.28 4.22Z" />
-              </svg>
-            </button>
-          </div>
-        )}
-        {(state.mode === "idle" || !getSessionIntent()) && <div className="mb-3" />}
+        <div className="mb-3" />
       </div>
 
       {savedBreakMinutes !== 0 && (
@@ -125,11 +99,6 @@ export function TimerDisplay({
         tasks={tasks}
         activeTaskId={activeTaskId}
         onTaskChange={onTaskChange}
-        intentValue={intentValue}
-        onIntentChange={onIntentChange}
-        intentAutoFocus={intentAutoFocus}
-        onClearIntent={onClearIntent}
-        onSubmitWorkingIntent={onSubmitWorkingIntent}
         onboarding={onboarding}
       />
     </Card>
