@@ -1,6 +1,6 @@
 # Built-in updater
 
-This implementation adds manual signed updates inside Settings. Production remains at **0.1.3**. No release, signing key, production installer, version bump, GitHub secret, or remote push was created during this pass. The initial branch was `master` and the worktree was clean. No Git remote or `.github` workflow existed.
+Release wiring is prepared for the asset-only host **jeqqitheone/jeqqi-releases**. Installed production remains **0.1.3** and has no updater. The bootstrap must be a manual **0.1.4** installation, followed by a signed built-in update to **0.1.5**. The real public key and endpoint are configured for the future production release. The source application version remains 0.1.3 until the next explicit release step. No signed production build or installation has been qualified. Stop before private-key/password access, signed production building, GitHub authentication/publication, or production installation.
 
 ## Architecture and Settings
 
@@ -26,31 +26,23 @@ Later closes the retained `Update` and clears the offer. A repeated check closes
 
 The production bundle still targets **NSIS**, with its established `currentUser` installation mode and offline WebView2 installer. Updater installation uses **passive** mode. The official 2.13.1 `install({ restartAfterInstall: true })` option adds NSIS restart behavior: the updater exits after launching the installer, and NSIS is asked to relaunch the installed application after success. No extra process plugin is needed. The restart request is supported by the inspected plugin/CLI sources, but actual signed installer execution and automatic return have not been exercised in this pass. This UI and release procedure target Windows x86_64; macOS/Linux would need their own release validation and relaunch handling.
 
-## Production configuration and signing
+## Release host and production configuration
 
-`src-tauri/tauri.conf.json` contains:
+The verified `releases` remote is `https://github.com/jeqqitheone/jeqqi-releases.git`. **This is an asset-only repository, not a source repository.** Never push this source tree, branches, or source tags to it. GitHub Release tags belong to the release host's own history. Only the installer, its signature, and the manifest are intended release assets.
 
-```json
-{
-  "bundle": { "createUpdaterArtifacts": true },
-  "plugins": {
-    "updater": {
-      "pubkey": "",
-      "endpoints": [],
-      "requireSignedVersion": true,
-      "windows": { "installMode": "passive" }
-    }
-  }
-}
+Production now uses this endpoint:
+
+```text
+https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json
 ```
 
-The empty public key and endpoint list are deliberate pending values, not fabricated credentials or a live release destination. A production release registers the updater only when both are nonempty. Pending configuration leaves the app usable and update controls disabled. The native check command also rejects unavailable policy before accessing plugin state.
+`src-tauri/tauri.conf.json` retains `createUpdaterArtifacts: true`, `requireSignedVersion: true`, and passive Windows installation. Its `plugins.updater.pubkey` now contains the exact real public `.key.pub` contents. Canonical base64, the minisign public-key box, Ed25519 record length/algorithm, and the public key ID were checked. The existing native policy permits configured non-debug production registration while still rejecting Dev and debug identities. This does not modify installed production 0.1.3. No release is expected to be discoverable until the owner publishes a public, non-prerelease release containing `latest.json`.
 
-Native assertions reject insecure transport, invalid TLS certificates/hostnames, downgrade configuration, missing signed-version binding, and endpoints containing credentials, query parameters, or fragments. Artifact metadata is also required to use HTTPS without credentials, query parameters, or fragments. Tauri's default semantic-version comparison is retained: only newer versions are offered. Mandatory signature verification occurs during download, before install. `requireSignedVersion` additionally binds the manifest version to the signed artifact's trusted version comment, preventing an older signed artifact from being announced under a higher version. Use the inspected **Tauri CLI 2.12.0** or a compatible newer CLI that embeds the version when bundling; old signatures without version binding will be rejected.
+Native assertions retain HTTPS-only transport, valid TLS, no endpoint credentials/query/fragment, no downgrades, and signed-version binding. The official plugin verifies the downloaded artifact's signature before installation. Only a newer semantic version is offered. No updater service, Settings component, permissions, application storage, or native registration code was changed during release wiring.
 
-### Manual key setup — do not run until the owner is ready
+## Signing boundary
 
-Generate the real key **outside this repository**. The following are future human-run PowerShell commands, not actions taken in this pass:
+Installed tooling was inspected: Tauri CLI **2.12.0**, JavaScript/Rust updater **2.13.1**, and local Rust **1.98.1**. The owner has already generated the real key externally. Retain that key; do not regenerate it for the bootstrap or subsequent updates. The original manual generation procedure is retained here for reference; the agent did not execute it:
 
 ```powershell
 $keyPath = Join-Path $env:USERPROFILE '.tauri\jeqqi-updater.key'
@@ -58,129 +50,196 @@ New-Item -ItemType Directory -Force -Path (Split-Path $keyPath) | Out-Null
 cargo tauri signer generate -w $keyPath
 ```
 
-Keep the private `.key` and its password in owner-controlled secure storage, with a secure backup. Losing the private key prevents future updates trusted by existing installations. Never place it in this repo, `.env`, source, configuration, documentation, logs, or uploaded release assets. Ignore rules cover `*.key` and `*.key.pub` as additional protection; location and handling remain the primary protection.
+The private file's owner-supplied location is `C:\Users\jabib\.tauri\jeqqi-updater.key`. Store it and its password outside this repository, with a secure backup. The public file `C:\Users\jabib\.tauri\jeqqi-updater.key.pub` was found and read; only its CONTENT was copied into `plugins.updater.pubkey`. The private `.key` file was not opened, and the password was not read, displayed, or requested. Private locations were not searched. Future signing is an owner-run operation in a private local shell, not an agent action.
 
-Place only the **contents** of the generated public `.key.pub` in `plugins.updater.pubkey`. Do not put a file path there. The public key is intentionally distributed in the application. No signing key was generated by this implementation. The nonfunctional strings in qual fixtures are confined to quals and cannot sign or verify an installer.
+Do not use `--force` to overwrite an existing key. Do not omit `-w`, because the CLI's no-output-path mode prints private material. Never put the private key/password in frontend code, tracked `.env` files, command arguments, documentation, release assets, or logs. Retain the original key for 0.1.4, 0.1.5, and later updates: installed apps trust its public half.
 
-## Endpoint and release automation
+The installed CLI's `src/bundle.rs` and `src/signer/generate.rs` confirm these build variables:
 
-No remote identifies an authoritative GitHub owner/repository. The owner must choose the real release repository. Its intended static endpoint is:
+| Variable | Local build shell | GitHub Actions |
+| --- | --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY` | Path to the external private file; key contents also supported by the CLI | Secret containing the private key contents, never a local-machine path |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Password supplied privately in that temporary shell; optional for an unencrypted key | Secret containing the matching password |
 
-```text
-https://github.com/<owner>/<repo>/releases/latest/download/latest.json
+`.env` does not supply Tauri build signing. `TAURI_SIGNING_PRIVATE_KEY_PATH` is for the separate `signer sign` command, not the build procedure here. The inspected build signs with a trusted application-version comment automatically. Updater signatures are separate from Windows Authenticode; they do not promise a SmartScreen-trusted publisher.
+
+## Application version rules
+
+Tauri's application version is authoritative: currently **0.1.3**. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match it. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
+
+`scripts/release-version.mts` rejects missing, duplicate, unsupported, malformed, or mismatched explicit application-version declarations. It ignores dependency versions and npm's independent version. It prints only the validated application version. Its optional argument must be exactly `v<application-version>`:
+
+```powershell
+npm.cmd run release:validate
+npm.cmd run release:validate -- v0.1.3
 ```
 
-Replace the placeholders with that repository and add the resulting HTTPS URL to `plugins.updater.endpoints`. Do not ship placeholder URLs. The release assets must be publicly reachable without authentication. Both the manifest and installer URL must use HTTPS.
+Tauri's `beforeBuildCommand` is now `npm.cmd run release:prepare`, which validates before invoking the unchanged Vite build. This hook also applies to direct `cargo tauri build` and isolated Dev builds. The manifest CLI calls the same validator. The prepared workflow validates its requested release tag before building. Do not bypass the hook or override release configuration with `--config`, `TAURI_CONFIG`, `--no-sign`, a different target, or a different output directory in the production procedure below.
 
-GitHub Actions automation is **deferred**, because no repository or existing workflow was available to integrate and validate. The deterministic local manifest helper is implemented now. A later narrowly scoped Windows workflow can build after an intentional version bump, supply `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` from GitHub Actions Secrets, and upload the NSIS installer, its `.sig`, and `latest.json`. The owner must authorize secrets/authentication and publishing separately. This pass does none of those actions.
+For the next explicit 0.1.4 release step, change exactly these application-version sources: `src-tauri/tauri.conf.json`'s top-level `version`, `src-tauri/Cargo.toml`'s `[package].version`, and the `app` package's version in `src-tauri/Cargo.lock`. Edit the first two together, then run `cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --format-version 1` to refresh the app's lock entry. Review the Cargo.lock diff and retain dependency versions. Update the intentional current-release expectations and manifest CLI fixture in `quals/updater-release.qual.ts` for 0.1.4 without changing unrelated fixture-version quals. Validate `v0.1.4` and rerun the full suite before signing. The same procedure applies to 0.1.5 later. Node package versions remain 1.0.0. No application version was bumped in this pass.
 
-## Future local production release steps
+## Windows artifacts and manifest
 
-1. Vet/translate the new Latin UI copy. Configure the real public key and repository endpoint. Keep `requireSignedVersion: true` and the established production identifier/name.
-2. Intentionally bump the application version in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` together. No version was bumped here. Run all quals, typecheck, frontend build, and Rust compile checks again.
-3. In a private PowerShell session, set the signing environment variables. A `.env` file does not supply Tauri CLI signing. Do not echo the password or put it in a checked-in script.
+The inspected CLI 2.12.0 uses Tauri bundler 2.10.0. Its NSIS source constructs `<productName>_<version>_<arch>-setup.exe` under `bundle/nsis`; Windows x86_64 maps to `x64`. With this project's existing NSIS-only configuration and default target directory:
+
+| Purpose | Expected path after a signed production build |
+| --- | --- |
+| Normal installer AND modern updater artifact | `src-tauri/target/release/bundle/nsis/J.E.Q.Q.I._<version>_x64-setup.exe` |
+| Signature | Same installer path plus `.sig` |
+| Generated manifest, using the procedure below | `src-tauri/target/release/bundle/nsis/latest.json` |
+| Standalone application binary | `src-tauri/target/release/jeqqi.exe` |
+
+For bootstrap 0.1.4 the installer is `J.E.Q.Q.I._0.1.4_x64-setup.exe`; for the updater qualification it is `J.E.Q.Q.I._0.1.5_x64-setup.exe`. No MSI or legacy NSIS ZIP is configured. The `.exe` is reused directly by modern Tauri 2 updates. These paths were derived from the installed bundler and configuration; no signed production bundle was created to verify the outputs in this pass.
+
+The manifest helper accepts an explicit installer path and locates its adjacent `.sig`. It validates the production identity/artifact mode, Tauri/Cargo/lock versions, exact product/version/x64 filename, executable header, canonical base64 signature, complete minisign signature records, and trusted filename/version fields. It requires the exact canonical HTTPS asset base URL for `jeqqitheone/jeqqi-releases` and the matching `v<version>` tag. A wrong repository, old tag, public-key/private-key file substituted for a signature, or unbound signature is rejected. Signature-input assertions do not echo the supplied contents.
+
+It embeds the `.sig` CONTENT under `platforms.windows-x86_64.signature`, alongside the exact encoded installer asset URL. Optional notes are read from a file; optional `pub_date` must be RFC3339. No clock-dependent fields are invented. It does not build, sign, execute, authenticate, upload, or publish. It uses exclusive creation and refuses to overwrite `latest.json` or either artifact. An existing manifest must be inspected and intentionally removed before regenerating it.
+
+Format and trusted-comment checks are not cryptographic proof. Fixture quals use fabricated signature records that cannot authenticate an installer. Tauri's mandatory cryptographic verification is still the installation boundary; the first real signed qualification below remains necessary.
+
+## Future local signed build - owner-controlled
+
+1. Securely back up the existing external key and password. Its public contents are already configured. Vet/translate the existing Latin updater copy before shipping it.
+2. Intentionally select 0.1.4 for bootstrap or 0.1.5 for the subsequent qualification. Update the two application manifests, refresh/review Cargo.lock, and update current-release qual expectations as described above. Keep production name, identifier, and storage defaults unchanged.
+3. Run all JavaScript/Rust quals, typecheck, cargo check, npm audit, and diff checks. Validate the intended tag.
+4. After the intentional 0.1.4 bump and passing quals, use a private, temporary PowerShell session from the project root. Enter the password privately when `Read-Host` waits; it will not echo the password. Do not paste it into chat or put a literal in shell history. The following commands have not been executed with the real key/password:
 
 ```powershell
 $keyPath = Join-Path $env:USERPROFILE '.tauri\jeqqi-updater.key'
-$env:TAURI_SIGNING_PRIVATE_KEY = $keyPath
 # Set TAURI_SIGNING_PRIVATE_KEY_PASSWORD privately to the key's password before building.
-npm.cmd run tauri:build
+$signingPassword = Read-Host -AsSecureString
+$env:TAURI_SIGNING_PRIVATE_KEY = $keyPath
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [System.Net.NetworkCredential]::new('', $signingPassword).Password
+try {
+  cmd.exe /d /c "npm.cmd run release:validate -- v0.1.4 && npm.cmd run tauri:build -- --ci -- --locked"
+} finally {
+  Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY
+  Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+  $signingPassword.Dispose()
+  Remove-Variable signingPassword
+}
 ```
 
-4. The modern Tauri 2 Windows NSIS artifacts will be in `src-tauri/target/release/bundle/nsis/`: `J.E.Q.Q.I._<version>_x64-setup.exe` and the adjacent `J.E.Q.Q.I._<version>_x64-setup.exe.sig`. This project's bundle targets do not generate MSI files. No legacy updater ZIP is needed. The standalone release binary is `src-tauri/target/release/jeqqi.exe`. Build failure is expected without real signing setup; no production build was attempted here.
-5. Create `latest.json` from that installer and its adjacent signature using the helper below. The helper does not build, sign, execute, authenticate, or upload anything.
+`cmd.exe` is used only for the guarded command sequence, so this works in Windows PowerShell 5.1 as well as PowerShell 7: the build does not run if `v0.1.4` validation fails. Signing values travel only through the temporary process environment, not command arguments. Cleanup runs after success or failure. This environment approach was confirmed in the installed CLI's bundling source; no secret was accessed to verify it. Check the command's exit code before using any artifacts. For the later 0.1.5 release, validate `v0.1.5` instead.
+
+5. Check every command's exit code and stop on any failure. Inspect the expected installer and adjacent `.sig`; never reuse an artifact from an earlier build. Create the manifest from the actual files. Example for the future 0.1.4 bootstrap:
 
 ```powershell
-node scripts/updater-manifest.mts 'https://github.com/<owner>/<repo>/releases/download/v<version>' 'src-tauri/target/release/bundle/nsis/J.E.Q.Q.I._<version>_x64-setup.exe' 'latest.json' 'release-notes.md' '2026-10-02T16:00:00Z'
+node scripts/updater-manifest.mts 'https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.4' 'src-tauri/target/release/bundle/nsis/J.E.Q.Q.I._0.1.4_x64-setup.exe' 'src-tauri/target/release/bundle/nsis/latest.json' 'release-notes.md' '2026-10-02T16:00:00Z'
 ```
 
-Replace every placeholder with the intentional release values. Notes file and RFC3339 publication date are optional; omit both to omit both fields. The helper reads the version from production Tauri configuration, asserts the artifact name matches that version and x64 NSIS, checks its executable header and adjacent signature format, and embeds the **signature content**, not the signature path. It preserves notes and rejects malformed/unsafe inputs instead of repairing them. The optional date is supplied explicitly, so output does not depend on the wall clock. It refuses to overwrite an existing `latest.json`. It does not cryptographically authenticate an arbitrary installer/signature pair; Tauri performs mandatory cryptographic verification when downloading.
+The example date is only syntax: replace it with the intended publication time. The owner must supply `release-notes.md`; it is not generated here. Omit both trailing arguments to omit notes/date. For 0.1.5, replace both version occurrences with 0.1.5 after the validated bump. Inspect JSON version, notes/date, platform, URL, and signature contents before publishing.
 
-The generated structure is:
-
-```text
-version
-notes (optional)
-pub_date (optional)
-platforms.windows-x86_64.url
-platforms.windows-x86_64.signature  ← contents of the adjacent .sig file
-```
-
-6. The owner publishes a GitHub Release with the NSIS `.exe`, adjacent `.sig`, and generated `latest.json`. The manifest's artifact URL must point to that release's exact installer asset. Verify the static endpoint and installer are accessible over HTTPS. Do not publish a manifest before its referenced asset is available.
-7. Remove the signing environment variables from the shell after building:
+6. Remove signing variables and close the temporary shell after building, including after failure:
 
 ```powershell
 Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY
 Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 ```
 
-## Safe qualification and the first real in-app update
+7. Publication is a separate explicit owner action in the GitHub web UI: create a draft Release in `jeqqitheone/jeqqi-releases` with the exact `v<version>` tag belonging to that repository, attach the `.exe`, `.exe.sig`, and `latest.json`, review, then publish as a normal release and mark it Latest. Do not push source history to make this tag. If the asset-only repository has no commit to tag, the owner must initialize its own minimal history separately; this source tree is never the seed. Do not publish the manifest without its referenced installer. Use exactly the asset names the manifest references.
 
-Production remains `J.E.Q.Q.I.` / `com.jeqqi.desktop`. Isolated Dev remains `J.E.Q.Q.I. Dev` / `com.jeqqi.desktop.dev` / `jeqqi-dev`, port 1421 and its separate identifier-scoped WebView2 profile. The wrapper retains its config/artifact override protections and additionally asserts that Dev disables updater artifact generation. Dev inherits the version and public production configuration, but **never registers the updater plugin**, even in a release-mode Dev build. Debug builds are also disabled regardless of identity. No frontend action can enable this native policy. Dev has no update-check/download/install option to enable. Direct native checks are rejected, and updater install commands are absent. Qual injection exercises update states without network access or native installation.
+8. Manually fetch the configured `latest.json` endpoint without credentials; inspect its version/notes/platform/HTTPS URL. Fetch the referenced installer and compare its bytes/hash with the reviewed build. Drafts/prereleases do not serve the intended public Latest endpoint. No publication, authentication, or installation was performed here.
 
-Use only `npm.cmd run tauri:dev:isolated` for routine runtime work. Do not change its identity to test a real update. A real installer qualification requires a **disposable Windows VM or Windows Sandbox**, without access to the host production profile or installation, after the owner authorizes the release/signing setup.
+## Prepared GitHub Actions workflow and deferred publication
 
-**The current installed production 0.1.3 has no updater.** It cannot discover its first updater-enabled release. Manually install an intentionally versioned updater-enabled baseline in the disposable environment first (for example a future 0.1.4), then publish a newer signed build (for example a future 0.1.5) with the same key and identifier. From the baseline, use Settings → Check for Updates → Update Now. Verify signature rejection with a corrupted artifact, no-update behavior, offline/retry behavior, passive installer progress, app closure, restart into the newer version, and retention of seeded tasks, timer state, wallet/manual ledger, history, Behavior Days, check-ins, settings, backup/import data. Stop the test if it targets the host installation or profile. No such two-version test was run here.
+`.github/workflows/windows-release.yml` is a **manual-trigger-only candidate build**, intended for a separate source repository chosen by the owner later. No source remote currently exists. It must not be placed in the asset-only repository; its first step rejects that repository before checkout. The workflow has read-only source permissions and disables persisted checkout credentials.
 
-Rollback does not use the updater to install an older version. Keep downgrade behavior disabled. Ship a forward-version repair release signed with the original key. Any manual rollback should be an owner-controlled installer decision, with a backup and separate data-compatibility assessment. No rollback/migration logic was added.
+It checks out the triggering source revision, installs Node 22.19.0, Rust 1.98.1 and Tauri CLI 2.12.0, validates the supplied tag, runs quals/checks, builds the signed production candidate, generates the manifest, and stages exactly the `.exe`, `.exe.sig`, and `latest.json` as an Actions artifact for human review. Notes/date are omitted in this initial workflow. Signing Secrets are supplied only to its signed-build step. It has no GitHub Release creation/upload step, Git push command, or publishing token.
 
-## Validation record
+Before any future run, the owner must select/authorize a separate source host, review the workflow there, and create a `release-signing` environment with appropriate required reviewers and permitted branches. The real public key is now configured. The YAML names an environment; that alone does not configure approval rules. Add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as environment Secrets there, never in YAML. Signed building still requires those private owner-supplied Secrets. No workflow was run or uploaded in this task.
 
-Initial inspection covered branch, clean worktree, dependencies, both Tauri configurations, permissions/capabilities, Settings, isolated wrapper, remotes, and absent workflows. All 543 existing JavaScript quals remain present; only the expected Dev config key list was extended to assert signing is disabled. New quals exercise version rendering, manual-only behavior, no update, metadata/notes, Later, retry, duplicate prevention, real/indeterminate progress, error paths, unavailable policy, resource cleanup, manifest construction, and unsafe metadata rejection. Native quals cover policy and unavailable-command rejection.
+Cross-repository publication is intentionally deferred at the credential boundary. The source workflow's `GITHUB_TOKEN` does not confer write access to the separate release host. A future publisher needs an owner-approved fine-grained personal access token restricted to **`jeqqitheone/jeqqi-releases` only**, with **Contents: read and write**, or a GitHub App installation token with equivalent permissions on that repository. It does not need source push or Workflows write permission for asset-only release operations. Store an approved publishing token as `RELEASE_ASSETS_TOKEN` in a separately protected publishing environment and expose it only to a future explicit publish step. It must target the Releases API/`--repo jeqqitheone/jeqqi-releases`, never Git push. No token was created, requested, or used. The manual web publication procedure remains available without introducing CI publishing credentials.
 
-Final results on 2026-10-02:
+## First real qualification: 0.1.3 -> 0.1.4 -> 0.1.5
 
-| Check | Result |
+Rehearse installer execution and restart in a disposable Windows VM with seeded data before the owner authorizes the host production qualification. Isolated Dev is not a production-updater test host. Keep the VM isolated from the host installation/profile. The following host procedure is manual and has NOT been performed.
+
+### Phase A - backup
+
+- Export the existing production app's full backup if that version supports it, and retain it outside the installation directory. Retain a readable inventory of the data to compare afterward.
+- Put production Off Duty and close it completely. Copy the closed identifier-scoped WebView2 profile as a second backup, preserving all files. With the inspected current defaults its directory is `%LOCALAPPDATA%\com.jeqqi.desktop`; verify the actual 0.1.3 profile location before copying. Do not copy a running WebView2 database. Do not use the Dev profile as a production backup.
+- Retain the known-good 0.1.3 installer if available and the pre-upgrade profile/exports. Preserve each later known-good installer too.
+
+### Phase B - manual bootstrap 0.1.4
+
+- Intentionally bump/validate/build/sign 0.1.4 using the original production identifier and the real public key. Inspect the installer, signature, and manifest.
+- Manually install 0.1.4 over existing 0.1.3 as the same Windows user. Do not uninstall first; this project uses the established current-user NSIS installer. Stop and investigate if the installer requires an unexpected uninstall or targets a different profile.
+- Verify retained data against the backup/inventory, Settings reports 0.1.4, and the updater controls are enabled. An empty public key is not an operational bootstrap release.
+- Installed 0.1.3 has no updater; it cannot discover or install this bootstrap itself.
+
+### Phase C - prepare and publish 0.1.5
+
+- Intentionally bump/validate/build/sign 0.1.5 with the same key and identity. Generate `latest.json` from its actual installer and signature. Review notes/date and asset paths.
+- Explicitly publish its three assets in the asset-only release host with tag `v0.1.5`; mark it Latest. Check both the configured public manifest endpoint and its exact referenced installer manually. Confirm manifest version is 0.1.5 and notes match the reviewed release.
+
+### Phase D - built-in update from 0.1.4
+
+- Open installed 0.1.4. Put it Off Duty and take a fresh backup before installation.
+- Settings -> Check for Updates: verify it discovers 0.1.5, displays the correct version and optional release notes, and does not download before Update Now.
+- Select Update Now. Verify download progress, successful signature/version verification, passive installation, app closure, and requested relaunch. A successful installation is not evidence of automatic relaunch unless it is observed; reopen manually if needed and record the result.
+- Verify Settings reports 0.1.5 and the updated executable is running. Check again: it should report no newer release.
+- In the disposable VM only, also qualify corrupted signatures/artifacts, an older artifact relabeled with a newer version, offline checks, interrupted downloads, retry, and cleanup. Rejected signatures must never reach installation. Do not publish deliberately corrupted assets to the live Latest endpoint.
+
+### Phase E - data and behavior smoke qualification
+
+Compare the pre-upgrade inventory with 0.1.5: timer state, Break Wallet, Work/Break/Away/Off Duty transitions, tasks, task history, manual accounting, Behavior Days, check-in dates/streak, imported Focus history, Settings, analytics, full backups/restore, and the updater itself. No app data should disappear or change merely because the installer updated the executable. Record observed differences and stop using a suspect build until assessed.
+
+## Rollback and failure procedure
+
+- Keep pre-upgrade exports/profile copies and known-good installers before any real update. Keep a second copy of post-upgrade data before attempts to repair or revert.
+- A check/download/signature failure occurs before installer launch. The old installed executable remains the working version; use Retry after correcting connectivity/assets, or reopen the old app. Do not bypass signature verification.
+- An installation failure may happen after the app exits and may leave a partially changed installation. Do not assume transactional rollback. Inspect the actual installed version and installer result, then manually repair/reinstall the known-good version with the same identity and Windows user. Keep the profile backups intact.
+- If 0.1.5 launches with an application bug, put it Off Duty if possible and close it. Prefer a forward repair release with a higher version signed by the original key. Avoid opening important data repeatedly in a suspect version.
+- A manual older installer can refuse a downgrade; do not force an uninstall or data deletion to get around that. Determine the NSIS behavior and data compatibility first in the VM. Restoring the old executable alone cannot reverse data/schema changes. Restore a compatible backup only after preserving the new data, and accept that post-backup changes may be lost. This wiring task introduces no schema changes.
+- Tauri's updater does not provide automatic rollback here and will not offer older versions. `allowDowngrades` remains disabled. A successful 0.1.4 -> 0.1.5 update does not guarantee an arbitrary manual downgrade is safe.
+
+## Dev isolation
+
+Production remains `J.E.Q.Q.I.` / `com.jeqqi.desktop` / `jeqqi`. Dev remains `J.E.Q.Q.I. Dev` / `com.jeqqi.desktop.dev` / `jeqqi-dev`, port 1421, and a separate identifier-scoped profile. The existing native identity/debug gate does not register the updater plugin for Dev, including release-mode Dev. Native checks reject unavailable policy; official install commands are absent without the plugin. Dev disables updater artifact generation. The isolated wrapper retains its configuration/target-directory protections. The real endpoint inherited from base configuration cannot override this gate.
+
+The isolated compile in this pass used `cargo tauri build --debug --no-bundle --config src-tauri/tauri.dev.conf.json -- --locked` with `CARGO_TARGET_DIR` set to `src-tauri/target/isolated-dev`. It produced `debug/jeqqi-dev.exe` there without launching, bundling, installing, or touching production storage.
+
+## Troubleshooting
+
+| Symptom | Check |
 | --- | --- |
-| All JavaScript quals | 598 passed across 23 files: 543 existing + 55 new |
-| All Rust quals | 10 passed: 3 existing + 7 new; binary/doc qual targets also passed |
-| `npm.cmd run typecheck` | Passed |
-| `npm.cmd run build` | Passed; frontend assets only |
-| `cargo check --manifest-path src-tauri/Cargo.toml --locked` | Passed |
-| `npm.cmd run tauri:dev:isolated` | Compiled and launched `target/isolated-dev/debug/app.exe`; exact executable path verified |
-| `npm.cmd audit` | Zero vulnerabilities |
-| Manifest CLI qualification | Actual Node 22 execution passed, configuration version read correctly, overwrite refused |
-| `git diff --check` | Passed |
-| Existing comment comparison | Content and spacing preserved; Git CRLF checkout conversion accounted for |
+| Update controls disabled | In the prepared source, the public key is configured; Dev/debug and browser previews remain disabled. Installed 0.1.3 still has no updater. For a future production build, inspect its actual configuration and identity without bypassing the native gate. |
+| Version validation fails | Tauri, Cargo manifest, app lock entry, or requested `v<version>` tag disagree. Edit the intended sources and review the lock diff. |
+| Manifest helper rejects a signature | Wrong version/filename, missing trusted version, wrong signature format, missing `.sig`, or a legacy/signature-key file supplied by mistake. Rebuild with CLI 2.12.0; never substitute private material. |
+| Manifest helper refuses output | `latest.json` already exists. Inspect it and intentionally remove only that reviewed output before regenerating. |
+| Endpoint returns 404 | No published normal Latest release, asset missing/misnamed, or host not publicly accessible. Draft/prerelease assets are not the intended public Latest endpoint. |
+| Signature verification fails | Wrong signing key, damaged installer/signature, relabeled old artifact, or version mismatch. Do not disable verification. |
+| No newer update is offered | Manifest version is not greater than the installed version, or Latest points to a different release. No automatic downgrade is supported. |
+| Install exits without return | Inspect installer outcome and installed version, then manually reopen. The restart request still needs a real signed installer qualification. |
+| npm audit cannot reach registry | Retry with network access and an allowed cache path; a connection failure is not a zero-vulnerability result. |
+| Workflow cannot start/build/publish | Public-key configuration is complete. Separate source host, environment approval rules, and signing Secrets remain owner setup steps. Publication is not implemented until the separate credential decision. |
 
-Signed installation and restart remain unverified because this task explicitly stops before keys, production installers, releases, and publication. Native visual inspection was attempted with the computer-use skill, but its native pipe was unavailable (`os error 2`). The isolated Dev compile/launch and deterministic rendered-component quals are available evidence; a native Settings screenshot is not. Native compilation reports the existing nonfatal home-path canonicalization warning; Dev logs also contain Twind warnings for existing CSS class names. These did not fail the requested checks and were outside this feature's scope.
+## Public-key wiring validation record - 2026-10-02
 
-## Files and remaining owner decisions
+Initial branch: `feature/built-in-updater`; existing uncommitted release-wiring changes were present and preserved. The `releases` remote still identifies the asset-only host; no source remote exists. This follow-up changed only production public-key configuration, its JavaScript qual, one new native configuration/isolation qual, and this document. Application version remains 0.1.3. Only the public `.key.pub` file was read. The private file and password were not read or requested. No signed production build, key generation, installation, app-data modification, push, GitHub Secret creation, release publication, or workflow run occurred.
 
-The final worktree contains 22 changed/new files, uncommitted:
+| Check | Observed result |
+| --- | --- |
+| All JavaScript quals | 624 passed across 25 files; 598 existing + 26 new |
+| All Rust quals | 11 passed; includes the new embedded-production-config/Dev rejection qual; binary and documentation targets also passed |
+| Typecheck | Passed; new release scripts also passed a separate strict TypeScript check |
+| Vite build through `release:prepare` | Passed; version check ran first |
+| Cargo check, locked | Passed |
+| Isolated Dev compile | Passed; `target/isolated-dev/debug/jeqqi-dev.exe` produced; no app launch |
+| Version/manifest/workflow/isolation targeted quals | Passed, including actual Node CLI execution and asset-host rejection |
+| Public-key wiring | Exact match to the public file; canonical Tauri/minisign Ed25519 format and key ID qualified |
+| Future manual signing command shell behavior | Secure password conversion, failure guard, and environment cleanup passed with dummy data and stand-in commands; no real signing or private-key access |
+| npm audit | Initial sandboxed endpoint request failed; network-enabled retry with workspace cache found 0 vulnerabilities |
+| Final diff/comment/secret review | Diff check passed; existing code comments preserved; tracked/new file scans found no private-key contents or recognizable secret tokens |
 
-```text
-.gitignore
-package.json
-package-lock.json
-quals/profile-isolation.qual.ts
-quals/updater.qual.tsx                        (new)
-quals/updater-release.qual.ts                 (new)
-scripts/tauri-isolated.mts
-scripts/updater-manifest.mts                  (new)
-src-tauri/Cargo.toml
-src-tauri/Cargo.lock
-src-tauri/build.rs
-src-tauri/capabilities/default.json
-src-tauri/permissions/autogenerated/updater_info.toml   (new)
-src-tauri/permissions/autogenerated/updater_check.toml  (new)
-src-tauri/src/lib.rs
-src-tauri/src/updater.rs                      (new)
-src-tauri/tauri.conf.json
-src-tauri/tauri.dev.conf.json
-src/frontend/settings.tsx
-src/frontend/components/UpdatesSection.tsx    (new)
-src/frontend/utils/updater.ts                 (new)
-docs/built-in-updater.md                      (new)
-```
+Signed production artifacts, GitHub-hosted workflow execution, endpoint availability after publication, installer execution/relaunch, and production data survival remain unqualified until the manual signing/release boundary is crossed by the owner. The existing home-path canonicalization warning is nonfatal. This document records compile/qual evidence, not an installed updater success.
 
-JavaScript and Rust updater dependencies are both pinned to **2.13.1**. The Rust plugin enables rustls TLS and system-proxy support, without legacy ZIP support. No companion plugin was added. No existing human-written comment content was changed. No main workspace, accounting, timer, wallet, task, analytics, history, or persistence source was edited.
-
-Still manual: translate/vet copy; select the authoritative release repository; generate and securely retain the private key outside the repo; add its real public key and HTTPS endpoint; intentionally version/build/sign two release candidates; qualify the bootstrap and update in a disposable environment; authorize publication and any future CI secrets/workflow; then distribute the first updater-enabled baseline through a manual installer.
+The sole new explicit `if` in release-wiring source is `release-version.mts`'s direct CLI-entry guard. Version, repository, tag, artifact, and signature rejection use assertions. No native/UI conditional was added. The original branch inventory follows for reference.
 
 ## Conditional branch inventory
 
-The new source contains 16 explicit `if` statements. Each has a specific boundary or lifecycle purpose:
+The original updater source contains 16 explicit `if` statements. Each has a specific boundary or lifecycle purpose:
 
 1. Frontend `invariant`: reject invalid metadata/progress assertions.
 2. Boundary `info`: browser operation returns an unavailable policy without invoking native commands.
@@ -203,7 +262,9 @@ UI visibility/disabled states and the native policy table are expressed directly
 
 ## Official references
 
-- [Tauri 2 updater setup, signing, artifacts and passive installation](https://v2.tauri.app/plugin/updater/)
+- [Tauri updater: signing, environment variables, artifacts and installation](https://v2.tauri.app/plugin/updater/)
 - [Updater 2.13.1 Rust API](https://docs.rs/tauri-plugin-updater/2.13.1/tauri_plugin_updater/)
-- [Updater configuration, including signed-version binding](https://docs.rs/tauri-plugin-updater/2.13.1/tauri_plugin_updater/struct.Config.html)
-- [Official JavaScript updater API](https://v2.tauri.app/reference/javascript/updater/)
+- [Updater signed-version configuration](https://docs.rs/tauri-plugin-updater/2.13.1/tauri_plugin_updater/struct.Config.html)
+- [GitHub Release API token permissions](https://docs.github.com/en/rest/releases/releases#create-a-release)
+- [GitHub Actions token authentication](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)
+- [GitHub checkout action](https://github.com/actions/checkout), [Node setup](https://github.com/actions/setup-node), [artifact staging](https://github.com/actions/upload-artifact)

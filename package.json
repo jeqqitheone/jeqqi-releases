@@ -14,6 +14,8 @@
     "build": "vite build --config vite.config.mts",
     "tauri:dev": "cargo tauri dev",
     "tauri:build": "cargo tauri build",
+    "release:validate": "node scripts/release-version.mts",
+    "release:prepare": "npm run release:validate && npm run build",
     "tauri:dev:isolated": "node scripts/tauri-isolated.mts dev",
     "tauri:build:isolated": "node scripts/tauri-isolated.mts build"
   },

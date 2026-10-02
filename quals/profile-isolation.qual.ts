@@ -21,7 +21,7 @@ afterEach(() => { process.argv = originalArgv; process.exitCode = originalExitCo
 test("production keeps its established app identity and profile defaults", () => {
   expect(production).toMatchObject({ identifier: "com.jeqqi.desktop", productName: "J.E.Q.Q.I.", mainBinaryName: "jeqqi",
     bundle: { active: true, targets: ["nsis"], windows: { nsis: { installMode: "currentUser" }, webviewInstallMode: { type: "offlineInstaller" } } },
-    build: { frontendDist: "../src/frontend/dist", devUrl: "http://127.0.0.1:1420", beforeDevCommand: "npm.cmd run dev", beforeBuildCommand: "npm.cmd run build" },
+    build: { frontendDist: "../src/frontend/dist", devUrl: "http://127.0.0.1:1420", beforeDevCommand: "npm.cmd run dev", beforeBuildCommand: "npm.cmd run release:prepare" },
   });
   expect(production.app).not.toHaveProperty("appDirectoriesOverride");
   expect(production.app.windows).toHaveLength(1);

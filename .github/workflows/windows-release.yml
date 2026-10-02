@@ -1,0 +1,81 @@
+name: Windows signed release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact v<application-version> tag for the candidate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: windows-latest
+    environment: release-signing
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require a separate source repository
+        env:
+          SOURCE_REPOSITORY: ${{ github.repository }}
+        run: node -e 'require("node:assert/strict").notEqual(process.env.SOURCE_REPOSITORY, "jeqqitheone/jeqqi-releases", "Use the separate source repository")'
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.19.0
+          package-manager-cache: false
+      - name: Install Node dependencies
+        run: npm.cmd ci
+      - name: Install Rust and the inspected Tauri CLI
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install 1.98.1 --profile minimal
+          rustup default 1.98.1
+          cargo install tauri-cli --version 2.12.0 --locked
+      - name: Validate the release tag and application versions
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: node scripts/release-version.mts $env:RELEASE_TAG
+      - name: Qualify source
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm.cmd run quals
+          npm.cmd run typecheck
+          cargo test --manifest-path src-tauri/Cargo.toml --locked
+          cargo check --manifest-path src-tauri/Cargo.toml --locked
+          npm.cmd audit
+          git diff --check
+      - name: Build signed production candidate
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          node -e 'require("node:assert/strict").ok(require("./src-tauri/tauri.conf.json").plugins.updater.pubkey.length > 0, "Configure the real public key before building")'
+          npm.cmd run tauri:build -- --ci -- --locked
+      - name: Generate the manifest from the signed installer
+        id: manifest
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $version = node scripts/release-version.mts $env:RELEASE_TAG
+          $installer = "src-tauri/target/release/bundle/nsis/J.E.Q.Q.I._${version}_x64-setup.exe"
+          node scripts/updater-manifest.mts "https://github.com/jeqqitheone/jeqqi-releases/releases/download/$env:RELEASE_TAG" $installer "src-tauri/target/release/bundle/nsis/latest.json"
+          "installer=$installer" >> $env:GITHUB_OUTPUT
+      - name: Stage only the three release assets for human review
+        uses: actions/upload-artifact@v7
+        with:
+          name: jeqqi-${{ inputs.tag }}-windows-x86_64
+          path: |
+            ${{ steps.manifest.outputs.installer }}
+            ${{ steps.manifest.outputs.installer }}.sig
+            src-tauri/target/release/bundle/nsis/latest.json
+          if-no-files-found: error
+          retention-days: 14

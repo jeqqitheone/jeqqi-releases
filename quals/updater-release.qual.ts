@@ -13,13 +13,15 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn(() => f
 vi.mock("@tauri-apps/plugin-updater", () => ({ Update: vi.fn(function(metadata) { return { ...metadata, close: vi.fn(async () => {}) }; }) }));
 const directories = new Set<string>();
 afterEach(() => { for (const directory of directories) rmSync(directory, { recursive: true }); directories.clear(); });
-function artifacts() {
+function artifacts(version = "0.2.0") {
   const directory = mkdtempSync(join(tmpdir(), "jeqqi-updater-qual-")); directories.add(directory);
-  const artifactPath = join(directory, "J.E.Q.Q.I._0.2.0_x64-setup.exe");
+  const name = `J.E.Q.Q.I._${version}_x64-setup.exe`;
+  const artifactPath = join(directory, name);
   writeFileSync(artifactPath, Buffer.from("MZinstaller-fixture"));
-  const signature = Buffer.from("untrusted comment: signature fixture for format qual only\nnot-a-real-signature").toString("base64");
+  const record = Buffer.alloc(74); record.write("ED");
+  const signature = Buffer.from(`untrusted comment: signature fixture for format qual only\n${record.toString("base64")}\ntrusted comment: timestamp:0\tfile:${name}\tversion:${version}\n${Buffer.alloc(64).toString("base64")}\n`).toString("base64");
   writeFileSync(`${artifactPath}.sig`, signature + "\n");
-  return { artifactPath, signature, version: "0.2.0", releaseUrl: "https://github.com/example/project/releases/download/v0.2.0" };
+  return { artifactPath, signature, version, releaseUrl: `https://github.com/jeqqitheone/jeqqi-releases/releases/download/v${version}` };
 }
 
 test("manifest uses the exact adjacent signature contents and encoded artifact name, deterministically", () => {
@@ -85,12 +87,23 @@ test.each([{ url: "http://example.com/app.exe" }, { url: "https://user:secret@ex
   await expect(tauriUpdater.check()).rejects.toThrow();
   expect(update.close).toHaveBeenCalledOnce();
 });
-test("production config is pending, modern signed artifacts enabled, and Dev disables artifact signing", () => {
+test("production has a valid public key and authoritative endpoint, and Dev disables artifact signing", () => {
   const production = JSON.parse(readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"));
   const dev = JSON.parse(readFileSync(new URL("../src-tauri/tauri.dev.conf.json", import.meta.url), "utf8"));
   expect(production.version).toBe("0.1.3");
   expect(production.bundle.createUpdaterArtifacts).toBe(true);
-  expect(production.plugins.updater).toEqual({ pubkey: "", endpoints: [], requireSignedVersion: true, windows: { installMode: "passive" } });
+  expect(production.plugins.updater).toEqual({ pubkey: expect.any(String), endpoints: ["https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json"], requireSignedVersion: true, windows: { installMode: "passive" } });
+  const key = production.plugins.updater.pubkey;
+  expect(key.length).toBeGreaterThan(0);
+  const boxed = Buffer.from(key, "base64");
+  expect(boxed.toString("base64")).toBe(key);
+  const record = boxed.toString("utf8").match(/^untrusted comment: minisign public key: ([0-9A-F]{16})\n([A-Za-z0-9+/]+={0,2})\n$/);
+  expect(record).not.toBeNull();
+  const bytes = Buffer.from(record![2], "base64");
+  expect(bytes.toString("base64")).toBe(record![2]);
+  expect(bytes.length).toBe(42);
+  expect(bytes.subarray(0, 2).toString("ascii")).toBe("Ed");
+  expect(bytes.readBigUInt64LE(2).toString(16).toUpperCase().padStart(16, "0")).toBe(record![1]);
   expect(dev.bundle.createUpdaterArtifacts).toBe(false);
 });
 test("permissions expose only the chosen updater methods, information and resource close", () => {
@@ -100,17 +113,52 @@ test("permissions expose only the chosen updater methods, information and resour
 });
 
 test("the documented manifest CLI runs in Node, reads the production version and refuses overwrite", () => {
-  const input = artifacts();
+  const input = artifacts("0.1.3");
   const directory = mkdtempSync(join(tmpdir(), "jeqqi-updater-cli-qual-")); directories.add(directory);
   const installer = join(directory, "J.E.Q.Q.I._0.1.3_x64-setup.exe");
   writeFileSync(installer, readFileSync(input.artifactPath));
   writeFileSync(`${installer}.sig`, input.signature);
   const output = join(directory, "latest.json");
-  const args = [fileURLToPath(new URL("../scripts/updater-manifest.mts", import.meta.url)), "https://example.com/releases/v0.1.3", installer, output];
+  const args = [fileURLToPath(new URL("../scripts/updater-manifest.mts", import.meta.url)), "https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.3", installer, output];
   const result = spawnSync(process.execPath, args, { encoding: "utf8" });
   expect(result.status, result.stderr).toBe(0);
   const first = readFileSync(output, "utf8");
   expect(JSON.parse(first)).toMatchObject({ version: "0.1.3", platforms: { "windows-x86_64": { signature: input.signature } } });
   expect(spawnSync(process.execPath, args, { encoding: "utf8" }).status).not.toBe(0);
   expect(readFileSync(output, "utf8")).toBe(first);
+});
+
+test.each([
+  "https://github.com/other/repository/releases/download/v0.2.0",
+  "https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.3",
+  "https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download",
+  "https://example.com/releases/v0.2.0",
+])("manifest rejects a wrong release repository or tag: %s", releaseUrl => {
+  expect(() => createManifest({ ...artifacts(), releaseUrl })).toThrow();
+});
+test("manifest rejects another product's installer even with a matching version and target", () => {
+  const input = artifacts();
+  const artifactPath = join(input.artifactPath, "..", "Other_0.2.0_x64-setup.exe");
+  writeFileSync(artifactPath, readFileSync(input.artifactPath));
+  writeFileSync(`${artifactPath}.sig`, input.signature);
+  expect(() => createManifest({ ...input, artifactPath })).toThrow();
+});
+test("missing adjacent signature fails without producing a manifest", () => {
+  const input = artifacts(); rmSync(`${input.artifactPath}.sig`);
+  expect(() => createManifest(input)).toThrow();
+});
+test.each([
+  (text: string) => text.replace("version:0.2.0", "version:0.1.3"),
+  (text: string) => text.replace("file:J.E.Q.Q.I._0.2.0_x64-setup.exe", "file:Other.exe"),
+  (text: string) => text.replace("\tversion:0.2.0", ""),
+  () => "untrusted comment: encrypted secret key\nPRIVATE-MATERIAL-QUAL-SENTINEL",
+])("signature version, filename, and record structure are checked without echoing input", alter => {
+  const input = artifacts();
+  const content = alter(Buffer.from(input.signature, "base64").toString("utf8"));
+  writeFileSync(`${input.artifactPath}.sig`, Buffer.from(content).toString("base64"));
+  expect(() => createManifest(input)).toThrow();
+  try { createManifest(input); } catch (error) {
+    expect(String(error)).not.toContain(content);
+    expect(String(error)).not.toContain("PRIVATE-MATERIAL-QUAL-SENTINEL");
+  }
 });

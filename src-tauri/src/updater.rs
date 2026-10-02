@@ -101,6 +101,21 @@ mod quals {
         assert_eq!(policy("unknown", false, &config()), Availability::Dev);
     }
     #[test]
+    fn embedded_production_key_and_endpoint_do_not_enable_dev() {
+        let production: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let configured: tauri_plugin_updater::Config = serde_json::from_value(production["plugins"]["updater"].clone()).unwrap();
+        assert!(!configured.pubkey.is_empty());
+        assert_eq!(configured.endpoints.iter().map(|url| url.as_str()).collect::<Vec<_>>(),
+            vec!["https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json"]);
+        assert!(!configured.allow_downgrades);
+        assert_eq!(policy("com.jeqqi.desktop", false, &configured), Availability::Ready);
+        for (identifier, debug) in [("com.jeqqi.desktop.dev", false), ("com.jeqqi.desktop.dev", true), ("com.jeqqi.desktop", true)] {
+            let availability = policy(identifier, debug, &configured);
+            assert_eq!(availability, Availability::Dev);
+            assert!(require_ready(&availability).is_err());
+        }
+    }
+    #[test]
     fn missing_key_or_endpoint_remains_pending() {
         let mut pending = config(); pending.pubkey.clear();
         assert_eq!(policy("com.jeqqi.desktop", false, &pending), Availability::Pending);

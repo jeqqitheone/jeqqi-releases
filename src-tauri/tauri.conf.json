@@ -7,7 +7,7 @@
     "frontendDist": "../src/frontend/dist",
     "devUrl": "http://127.0.0.1:1420",
     "beforeDevCommand": "npm.cmd run dev",
-    "beforeBuildCommand": "npm.cmd run build"
+    "beforeBuildCommand": "npm.cmd run release:prepare"
   },
   "app": {
     "windows": [
@@ -55,8 +55,8 @@
   "mainBinaryName": "jeqqi",
   "plugins": {
     "updater": {
-      "pubkey": "",
-      "endpoints": [],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY1QjNGRkFEQTFBMDZBQzAKUldUQWFxQ2hyZit6OWFIQXVjdzI4RzRVQnhYWVFteTBMWXcwMHNQcVN1ZWQ5TVk2eFkwMXdLam0K",
+      "endpoints": ["https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json"],
       "requireSignedVersion": true,
       "windows": { "installMode": "passive" }
     }
