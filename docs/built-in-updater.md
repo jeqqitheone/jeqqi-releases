@@ -1,10 +1,10 @@
 # Built-in updater
 
-The owner reports that the **0.1.4** bootstrap was built, signed, and manually installed over production 0.1.3 successfully. Installed production is now **0.1.4**: data, Break Wallet, tasks/history, manual accounting, imported Focus, settings/check-in data, timer behavior, and the updater Settings section were manually verified by the owner. Source is prepared as **0.1.5** for the first real built-in update qualification, **0.1.4 -> 0.1.5**, using the asset-only host **jeqqitheone/jeqqi-releases**. The real public key and endpoint remain configured. Signing environment variables were absent in the agent session, so no signed 0.1.5 build or real manifest was generated. The next step is the owner's private signed build below. Stop before uploading/publication, source pushes, or manual installation of 0.1.5; production must remain 0.1.4 until the built-in updater qualification.
+The owner reports that the first real production updater qualification succeeded: installed **0.1.4** detected public GitHub **0.1.5** through Settings -> Check for Updates, Update Now installed the signed update successfully, the app relaunched as **0.1.5**, and production data survived. The earlier manual 0.1.4 bootstrap over 0.1.3 had also succeeded. Installed production is now **0.1.5**, and source application versions remain **0.1.5**. The asset-only host is **jeqqitheone/jeqqi-releases**; the real public key and endpoint remain unchanged. This is owner-reported production evidence. The Settings/toast/language polish pass changes presentation only and does not build/install a new production release or publish anything.
 
 ## Architecture and Settings
 
-`src/frontend/utils/updater.ts` owns the updater state and one official update resource. `UpdatesSection.tsx` renders that state after Data Management in Settings. The updater does not import timer, task, productivity, wallet, history, backup, or persistence modules and does not read or write app storage. No data schema or migration changed.
+`src/frontend/utils/updater.ts` owns the updater state and one official update resource. `UpdatesSection.tsx` renders that state above Data Management in the Settings workspace's maintenance column. The updater does not import timer, task, productivity, wallet, history, backup, or persistence modules and does not read or write app storage. No data schema or migration changed.
 
 Settings reads the installed application's version through `updater_info`, which returns Tauri's `app.package_info().version`, together with the native updater policy. No frontend version literal is used. Browser previews display an unavailable version and disabled controls.
 
@@ -12,7 +12,7 @@ Only **Check for Updates** performs an update check. Mounting Settings reads ver
 
 Check, download/signature verification, install, version, and cleanup errors remain in the Updates section, with Retry. Retry after an update error first retries resource cleanup and then checks again; it does not blindly reuse a failed download. Retry after version detection failure retries version/policy discovery. Diagnostics retain the operation and sanitized exception text; URLs and long opaque signing/signature-like values are redacted. No raw manifest is logged.
 
-The specification's exact English phrases are retained. New labels and diagnostics are Latin with a TODO, following AGENTS.md rule 13; the human must vet and translate those strings before release.
+The specification's exact English phrases are retained. The owner explicitly authorized English translation of active Latin during the Settings/toast/language polish pass. Updater status, availability/error explanations, new-version label, and release-notes heading now use English. Existing human-written TODO comments remain verbatim; arbitrary release notes and persisted historical data are not translated or rewritten.
 
 The boundary is injectable for deterministic quals. The production boundary uses the official Rust `UpdaterExt` check API through `updater_check`. Its reqwest client is configured with `https_only(true)`, including redirects and subsequent downloads. The resulting native `Update` resource is wrapped with the official JavaScript `Update` class; its `download`, `install`, and `close` methods perform the remaining operations. This small native check bridge exists because the JavaScript check function does not expose the HTTPS-only client configuration.
 
@@ -24,7 +24,7 @@ Later closes the retained `Update` and clears the offer. A repeated check closes
 
 ## Windows installation
 
-The production bundle still targets **NSIS**, with its established `currentUser` installation mode and offline WebView2 installer. Updater installation uses **passive** mode. The official 2.13.1 `install({ restartAfterInstall: true })` option adds NSIS restart behavior: the updater exits after launching the installer, and NSIS is asked to relaunch the installed application after success. No extra process plugin is needed. The restart request is supported by the inspected plugin/CLI sources, but actual signed installer execution and automatic return have not been exercised in this pass. This UI and release procedure target Windows x86_64; macOS/Linux would need their own release validation and relaunch handling.
+The production bundle still targets **NSIS**, with its established `currentUser` installation mode and offline WebView2 installer. Updater installation uses **passive** mode. The official 2.13.1 `install({ restartAfterInstall: true })` option adds NSIS restart behavior: the updater exits after launching the installer, and NSIS is asked to relaunch the installed application after success. No extra process plugin is needed. The owner reports successful signed 0.1.4 -> 0.1.5 installation and relaunch as 0.1.5. No installer was executed by the agent during this polish pass. This UI and release procedure target Windows x86_64; macOS/Linux would need their own release validation and relaunch handling.
 
 ## Release host and production configuration
 
@@ -36,7 +36,7 @@ Production now uses this endpoint:
 https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json
 ```
 
-`src-tauri/tauri.conf.json` retains `createUpdaterArtifacts: true`, `requireSignedVersion: true`, and passive Windows installation. Its `plugins.updater.pubkey` contains the real public `.key.pub` contents configured in the earlier wiring pass and remains unchanged. Canonical base64, the minisign public-key box, Ed25519 record length/algorithm, and the public key ID were checked. The existing native policy permits configured non-debug production registration while still rejecting Dev and debug identities. Source preparation does not modify installed production 0.1.4. Discovery of 0.1.5 requires its owner-published public, non-prerelease Latest release containing `latest.json`.
+`src-tauri/tauri.conf.json` retains `createUpdaterArtifacts: true`, `requireSignedVersion: true`, and passive Windows installation. Its `plugins.updater.pubkey` contains the real public `.key.pub` contents configured in the earlier wiring pass and remains unchanged. Canonical base64, the minisign public-key box, Ed25519 record length/algorithm, and the public key ID were checked. The existing native policy permits configured non-debug production registration while still rejecting Dev and debug identities. Source presentation changes do not modify installed production 0.1.5. The owner reports that the public 0.1.5 release was discovered and installed through the configured Latest endpoint.
 
 Native assertions retain HTTPS-only transport, valid TLS, no endpoint credentials/query/fragment, no downgrades, and signed-version binding. The official plugin verifies the downloaded artifact's signature before installation. Only a newer semantic version is offered. No updater service, Settings component, permissions, application storage, or native registration code was changed during release wiring.
 
@@ -65,7 +65,7 @@ The installed CLI's `src/bundle.rs` and `src/signer/generate.rs` confirm these b
 
 ## Application version rules
 
-Tauri's application version is authoritative: source is currently **0.1.5**, while installed production remains **0.1.4**. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
+Tauri's application version is authoritative: source is currently **0.1.5**, and installed production is **0.1.5** according to the owner's completed updater qualification. The source polish changes have not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
 
 `scripts/release-version.mts` rejects missing, duplicate, unsupported, malformed, or mismatched explicit application-version declarations. It ignores dependency versions and npm's independent version. It prints only the validated application version. Its optional argument must be exactly `v<application-version>`:
 
@@ -98,6 +98,8 @@ It embeds the `.sig` CONTENT under `platforms.windows-x86_64.signature`, alongsi
 Format and trusted-comment checks are not cryptographic proof. Fixture quals use fabricated signature records that cannot authenticate an installer. Tauri's mandatory cryptographic verification is still the installation boundary; the first real signed qualification below remains necessary.
 
 ## Future local signed build - owner-controlled
+
+The 0.1.5 commands below are retained as release-procedure reference; that release has already been published and installed by the owner. Do not repeat publication or manual installation as part of this UI polish task. A future production release needs a separately authorized intentional version bump and qualification.
 
 1. Securely back up the existing external key and password. Its public contents are already configured. Vet/translate the existing Latin updater copy before shipping it.
 2. The source is already prepared as 0.1.5; the 0.1.4 bootstrap is installed. Keep production name, identifier, and storage defaults unchanged. Do not manually install the 0.1.5 installer: it is reserved for the built-in updater qualification.
@@ -143,6 +145,8 @@ Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 8. Manually fetch the configured `latest.json` endpoint without credentials; inspect its version/notes/platform/HTTPS URL. Fetch the referenced installer and compare its bytes/hash with the reviewed build. Drafts/prereleases do not serve the intended public Latest endpoint. No publication, authentication, or installation was performed here.
 
 ## 0.1.5 artifact review and manual publication plan
+
+This section preserves the earlier pre-publication plan for reference. The owner has since reported successful public 0.1.5 discovery, installation, and relaunch; the statements about pending artifacts below describe that earlier preparation boundary, not the current release status.
 
 After the private signed build and manifest generation succeed, run this metadata/freshness qualification from the same project-root PowerShell session. It reads only the installer, public signature, and manifest, and prints only the version and public URL. It checks the helper's complete expected manifest against the generated JSON, including exact adjacent signature CONTENT, production filename/version, HTTPS repository/tag, and the sole Windows platform. With the command above, notes/date are absent. This is format/metadata qualification; actual built-in cryptographic verification and install/relaunch remain the next real qualification.
 
@@ -196,7 +200,7 @@ Cross-repository publication is intentionally deferred at the credential boundar
 
 ## First real qualification: 0.1.3 -> 0.1.4 -> 0.1.5
 
-The owner reports that the manual 0.1.3 -> 0.1.4 bootstrap succeeded. The first built-in update, 0.1.4 -> 0.1.5, remains unperformed. Rehearse installer execution and restart in a disposable Windows VM with seeded data before the owner authorizes the host production qualification. Isolated Dev is not a production-updater test host. Keep the VM isolated from the host installation/profile. The remaining host procedure is manual.
+The owner reports that both the manual 0.1.3 -> 0.1.4 bootstrap and the first built-in 0.1.4 -> 0.1.5 update succeeded. The verified built-in path was public release detection, signed installation, relaunch as 0.1.5, and retained production data. The detailed checklist below is retained for future qualifications; it does not establish that every individual data/control or negative scenario was separately exercised. Isolated Dev is not a production-updater test host. Rehearse future installer failures and negative cases in a disposable Windows VM isolated from the host installation/profile.
 
 ### Phase A - backup
 
@@ -264,7 +268,7 @@ The isolated compile in this pass used `cargo tauri build --debug --no-bundle --
 | Endpoint returns 404 | No published normal Latest release, asset missing/misnamed, or host not publicly accessible. Draft/prerelease assets are not the intended public Latest endpoint. |
 | Signature verification fails | Wrong signing key, damaged installer/signature, relabeled old artifact, or version mismatch. Do not disable verification. |
 | No newer update is offered | Manifest version is not greater than the installed version, or Latest points to a different release. No automatic downgrade is supported. |
-| Install exits without return | Inspect installer outcome and installed version, then manually reopen. The restart request still needs a real signed installer qualification. |
+| Install exits without return | Inspect installer outcome and installed version, then manually reopen. The owner reported successful relaunch for the 0.1.4 -> 0.1.5 qualification; qualify any later failure independently. |
 | npm audit cannot reach registry | Retry with network access and an allowed cache path; a connection failure is not a zero-vulnerability result. |
 | Workflow cannot start/build/publish | Public-key configuration is complete. Separate source host, environment approval rules, and signing Secrets remain owner setup steps. Publication is not implemented until the separate credential decision. |
 

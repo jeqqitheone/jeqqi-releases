@@ -306,13 +306,6 @@ function App() {
     <Container size="lg" className="main-screen">
       {/* TODO: human review of the Latin diagnostic copy. */}
       {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
-      {notification && (
-        <Notification
-          message={notification.message}
-          type={notification.type}
-          onClose={() => setNotification(null)}
-        />
-      )}
       {focusMode.isVisible("header") && (
         <div className="main-header text-center">
           <div className="header-controls flex flex-wrap justify-end items-center gap-2"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a><AccountControl authUser={authUser} /></div>
@@ -325,6 +318,13 @@ function App() {
           <HelpText />
           </div>
         </div>
+      )}
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          onClose={() => setNotification(null)}
+        />
       )}
       <div className="flex justify-end mb-2">
         <button

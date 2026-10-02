@@ -6,19 +6,19 @@ import { initialUpdaterState, tauriUpdater, UpdaterService, type UpdaterBoundary
 const statuses = {
   loading: "", idle: "", disabled: "", checking: "Checking for updates…",
   current: "J.E.Q.Q.I. is up to date.", available: "", downloading: "Downloading update…",
-  installing: "Installing update… J.E.Q.Q.I. will restart.", installed: "Renovatio instituta. J.E.Q.Q.I. iterum aperi.", error: "",
+  installing: "Installing update… J.E.Q.Q.I. will restart.", installed: "Update installed. Reopen J.E.Q.Q.I.", error: "",
 };
 const disabledMessages = {
-  ready: "", dev: "Renovationes in J.E.Q.Q.I. Dev prohibentur.",
-  pending: "Configuratio renovationum incompleta: clavis publica et destinatio HTTPS requiruntur.",
-  browser: "Renovationes tantum in applicatione instituta praesto sunt.",
+  ready: "", dev: "Updates are disabled in J.E.Q.Q.I. Dev.",
+  pending: "Update configuration is incomplete: a public key and HTTPS endpoint are required.",
+  browser: "Updates are available only in the installed application.",
 };
 const errors = {
-  version: "Versio applicationis legi non potuit. Iterum conare.",
-  check: "Renovationes quaeri non potuerunt. Retem et destinationem verifica; iterum conare.",
-  download: "Renovatio transferri vel comprobari non potuit. Nihil institutum est. Iterum conare.",
-  install: "Renovatio institui non potuit. Iterum conare.",
-  cleanup: "Opes renovationis liberari non potuerunt. Iterum conare.",
+  version: "Could not read the application version. Try again.",
+  check: "Could not check for updates. Check your connection and the update endpoint, then try again.",
+  download: "Could not download or verify the update. Nothing was installed. Try again.",
+  install: "Could not install the update. Try again.",
+  cleanup: "Could not release update resources. Try again.",
 };
 export function UpdatesSection({ boundary = tauriUpdater }: { boundary?: UpdaterBoundary }) {
   const [state, setState] = useState(initialUpdaterState);
@@ -41,8 +41,8 @@ export function UpdatesSection({ boundary = tauriUpdater }: { boundary?: Updater
       <p className="text-sm mb-3">Current version: <strong>{state.info?.version ?? "—"}</strong></p>
       <p role="status" aria-live="polite" className="text-sm mb-3">{statuses[state.status]}{disabledMessages[state.info?.availability ?? "ready"]}</p>
       {hasOffer && <div className="space-y-2 mb-3">
-        <p className="text-sm">Versio nova: <strong>{state.availableVersion}</strong></p>
-        {state.notes.length > 0 && <div><h3 className="text-sm font-semibold">Notae emissionis</h3><p className="text-sm whitespace-pre-wrap break-words">{state.notes}</p></div>}
+        <p className="text-sm">New version: <strong>{state.availableVersion}</strong></p>
+        {state.notes.length > 0 && <div><h3 className="text-sm font-semibold">Release notes</h3><p className="text-sm whitespace-pre-wrap break-words">{state.notes}</p></div>}
         <p className="text-sm">J.E.Q.Q.I. will close while the update is installed.</p>
       </div>}
       {state.status === "downloading" && <div className="mb-3">

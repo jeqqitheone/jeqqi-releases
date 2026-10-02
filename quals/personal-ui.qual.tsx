@@ -7,6 +7,7 @@ import { TimerDisplay } from "../src/frontend/components/TimerDisplay.tsx";
 import { BreakFractionSettings } from "../src/frontend/components/BreakFractionSettings.tsx";
 import { SessionStatsDisplay } from "../src/frontend/components/SessionStats.tsx";
 import { HistoryView } from "../src/frontend/components/HistoryView.tsx";
+import { Notification as AppNotification } from "../src/frontend/components/Notification.tsx";
 import { applyManualCommand } from "../src/frontend/utils/manual-accounting.ts";
 import { startTagTimeScheduler } from "../src/frontend/utils/tagtime-scheduler.ts";
 import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-management.ts";
@@ -122,6 +123,56 @@ test("Main alone owns ratio and collapsed Getting Started; Settings retains only
   for (const term of ["Work", "Break", "Away", "Off Duty", "Break Wallet", "debt", "Work:Break", "Reset Session"]) expect(text(app)).toContain(term);
   expect(app.root.findAllByType(SessionStatsDisplay).map(node => node.props.title)).toEqual(["Session Stats", "Lifetime Stats"]);
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
+});
+
+test("Settings keeps every configuration section in its labelled desktop workspace", async () => {
+  const settings = await mount("settings");
+  const workspace = settings.root.findByProps({ className: "settings-workspace" });
+  const groups = [
+    ["Preferences", ["Appearance", "Auto Off Duty on system idle", "Local Profile"]],
+    ["Updates and data", ["Updates", "Data Management"]],
+    ["Notifications and focus mode", ["Notifications", "Focus Mode"]],
+  ] as const;
+  for (const [label, headings] of groups) {
+    const group = workspace.findByProps({ "aria-label": label });
+    expect(group.props.tabIndex).toBe(0);
+    const rendered = group.findAll(node => typeof node.type === "string").flatMap(node => node.children.filter(child => typeof child === "string")).join(" ");
+    for (const heading of headings) expect(rendered).toContain(heading);
+  }
+  expect(workspace.findAllByProps({ id: "updates" })).toHaveLength(1);
+  expect(workspace.findAllByProps({ id: "data-management" })).toHaveLength(1);
+});
+
+test("quick timer notifications retain the single newest message and do not move header controls", async () => {
+  const app = await mount("main");
+  const header = app.root.findByProps({ className: "main-header text-center" });
+  const controls = header.findByProps({ className: "header-controls flex flex-wrap justify-end items-center gap-2" });
+  const headerText = text(app).split("Focus OFF")[0];
+  await click(app, "Start Working");
+  await click(app, "Away");
+  expect(app.root.findAllByType(AppNotification)).toHaveLength(1);
+  expect(app.root.findByType(AppNotification).props.message).toBe("Work paused");
+  expect(app.root.findByProps({ className: header.props.className })).toBe(header);
+  expect(header.findByProps({ className: controls.props.className })).toBe(controls);
+  expect(headerText).toContain("Settings");
+});
+
+test.each(["Enter", " "])("transient notification is keyboard reachable and %s dismisses after the existing animation", key => {
+  const close = vi.fn(); let widget!: ReactTestRenderer;
+  act(() => { widget = create(<AppNotification message="Work resumed" type="success" onClose={close} />); }); renderers.add(widget);
+  const alert = widget.root.findByProps({ role: "alert" });
+  expect(alert.props.tabIndex).toBe(0);
+  const preventDefault = vi.fn(); act(() => { alert.props.onKeyDown({ key, preventDefault }); });
+  expect(preventDefault).toHaveBeenCalledOnce(); expect(close).not.toHaveBeenCalled();
+  act(() => { vi.advanceTimersByTime(300); }); expect(close).toHaveBeenCalledOnce();
+});
+
+test("transient notification retains its three-second timeout plus closing animation", () => {
+  const close = vi.fn(); let widget!: ReactTestRenderer;
+  act(() => { widget = create(<AppNotification message="Work resumed" type="success" onClose={close} />); }); renderers.add(widget);
+  act(() => { vi.advanceTimersByTime(2999); }); expect(close).not.toHaveBeenCalled();
+  act(() => { vi.advanceTimersByTime(1); }); expect(widget.root.findByProps({ role: "alert" }).props.className).toContain("slide-out");
+  act(() => { vi.advanceTimersByTime(300); }); expect(close).toHaveBeenCalledOnce();
 });
 
 test("Main ratio persists exactly like Settings did without changing timer or history", async () => {

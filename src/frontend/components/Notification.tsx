@@ -48,8 +48,9 @@ export function Notification({ message, type, onClose }: NotificationProps) {
       onClick={handleClose}
       onKeyDown={handleKeyDown}
       role="alert"
+      tabIndex={0}
       aria-label={`${type} notification: ${message}. Press Enter or Space to dismiss.`}
-      className={`notification fixed top-3 right-3 px-4 py-2 text-sm font-medium rounded-lg shadow-md transition-opacity cursor-pointer sm:top-5 sm:right-5 z-1000
+      className={`notification px-4 py-2 text-sm font-medium rounded-lg shadow-md transition-opacity cursor-pointer
              ${notificationColors[type]} ${isClosing ? "slide-out" : ""}`}
     >
       <div className="flex gap-2 items-center">

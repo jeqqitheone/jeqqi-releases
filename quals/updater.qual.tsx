@@ -32,6 +32,44 @@ async function mount(boundary: UpdaterBoundary) {
 const content = (renderer: ReactTestRenderer) => JSON.stringify(renderer.toJSON());
 const button = (renderer: ReactTestRenderer, label: string) => renderer.root.findAllByType("button").find(node => node.children.join("") === label)!;
 
+test.each([
+  ["dev", "Updates are disabled in J.E.Q.Q.I. Dev."],
+  ["pending", "Update configuration is incomplete: a public key and HTTPS endpoint are required."],
+  ["browser", "Updates are available only in the installed application."],
+] as const)("%s renders its English availability explanation", async (availability, explanation) => {
+  const renderer = await mount(fixture(availability).boundary);
+  expect(content(renderer)).toContain(explanation);
+  expect(content(renderer)).not.toContain("Renovationes");
+});
+
+test.each([
+  ["version", "Could not read the application version. Try again.", []],
+  ["check", "Could not check for updates. Check your connection and the update endpoint, then try again.", ["Check for Updates"]],
+  ["download", "Could not download or verify the update. Nothing was installed. Try again.", ["Check for Updates", "Update Now"]],
+  ["install", "Could not install the update. Try again.", ["Check for Updates", "Update Now"]],
+  ["cleanup", "Could not release update resources. Try again.", ["Check for Updates", "Later"]],
+] as const)("%s failure renders English error copy with Retry", async (phase, explanation, actions) => {
+  const f = fixture();
+  const operation = { version: f.boundary.info, check: f.boundary.check, download: f.update.download, install: f.update.install, cleanup: f.update.close }[phase];
+  vi.mocked(operation).mockRejectedValueOnce(new Error("presentation qual failure"));
+  const renderer = await mount(f.boundary);
+  for (const action of actions) await act(async () => { await button(renderer, action).props.onClick(); });
+  expect(content(renderer)).toContain(explanation);
+  expect(button(renderer, "Retry")).toBeDefined();
+  for (const phrase of ["Renovatio", "Versio applicationis", "Opes renovationis", "Iterum conare"]) expect(content(renderer)).not.toContain(phrase);
+});
+
+test("update offer and completed installation render English labels without changing release notes", async () => {
+  const f = fixture(); f.update.body = "Historical release note: Notae emissionis";
+  const renderer = await mount(f.boundary);
+  await act(async () => { await button(renderer, "Check for Updates").props.onClick(); });
+  expect(content(renderer)).toContain("New version:");
+  expect(renderer.root.findByType("h3").children).toEqual(["Release notes"]);
+  expect(content(renderer)).toContain(f.update.body);
+  await act(async () => { await button(renderer, "Update Now").props.onClick(); });
+  expect(content(renderer)).toContain("Update installed. Reopen J.E.Q.Q.I.");
+});
+
 test("installed version is obtained from the boundary; mounting never checks or downloads", async () => {
   const f = fixture();
   const renderer = await mount(f.boundary);

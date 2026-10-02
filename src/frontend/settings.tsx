@@ -373,23 +373,30 @@ function SettingsPage() {
     });
 
   return (
-    <Container size="md">
-      <div className="flex items-center justify-between mb-6">
+    <Container size="lg" className="settings-screen">
+      <div className="settings-header flex items-center justify-between">
         <h1 className="text-xl font-bold">Settings</h1>
         <a href="/" className="text-sm text-gray-500 hover:text-gray-700">
           &larr; Back to app
         </a>
       </div>
-      <div className="space-y-4">
         {/* TODO: human review of native idle diagnostic copy. */}
         {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
-        <LocalProfileSection />
-        <SystemIdleSettings />
-        <NotificationSection />
-        <ProductivitySettings />
-        <FocusModeSection />
-        <DataManagementSection />
-        <UpdatesSection />
+      {/* TODO: human review of the English workspace region labels. */}
+      <div className="settings-workspace">
+        <div className="settings-column" role="region" aria-label="Preferences" tabIndex={0}>
+          <ProductivitySettings />
+          <SystemIdleSettings />
+          <LocalProfileSection />
+        </div>
+        <div className="settings-column" role="region" aria-label="Updates and data" tabIndex={0}>
+          <UpdatesSection />
+          <DataManagementSection />
+        </div>
+        <div className="settings-column settings-advanced" role="region" aria-label="Notifications and focus mode" tabIndex={0}>
+          <NotificationSection />
+          <FocusModeSection />
+        </div>
       </div>
     </Container>
   );
