@@ -2,6 +2,7 @@
   "productName": "J.E.Q.Q.I. Dev",
   "identifier": "com.jeqqi.desktop.dev",
   "mainBinaryName": "jeqqi-dev",
+  "bundle": { "createUpdaterArtifacts": false },
   "build": {
     "devUrl": "http://127.0.0.1:1421",
     "beforeDevCommand": "npm.cmd run dev -- --port 1421"

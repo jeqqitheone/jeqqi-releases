@@ -3,3 +3,5 @@ src-tauri/target/
 src/frontend/dist/
 .claude/settings.local.json
 .vt/state.json
+*.key
+*.key.pub

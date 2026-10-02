@@ -21,6 +21,7 @@ import { assertLocal } from "./utils/local-records.ts";
 import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
 import { ProductivitySettings } from "./components/ProductivitySettings.tsx";
 import { exportFocusCsv } from "./utils/focus-csv.ts";
+import { UpdatesSection } from "./components/UpdatesSection.tsx";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 
@@ -388,6 +389,7 @@ function SettingsPage() {
         <ProductivitySettings />
         <FocusModeSection />
         <DataManagementSection />
+        <UpdatesSection />
       </div>
     </Container>
   );

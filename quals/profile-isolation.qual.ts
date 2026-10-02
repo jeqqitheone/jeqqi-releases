@@ -35,7 +35,8 @@ test("Dev uses a different identifier, product name, and executable", () => {
 
 test("Dev overrides only identity, title, and its development server while retaining identifier-scoped storage", () => {
   const override = dev();
-  expect(Object.keys(override).sort()).toEqual(["app", "build", "identifier", "mainBinaryName", "productName"]);
+  expect(Object.keys(override).sort()).toEqual(["app", "build", "bundle", "identifier", "mainBinaryName", "productName"]);
+  expect(override.bundle).toEqual({ createUpdaterArtifacts: false });
   expect(Object.keys(override.app).sort()).toEqual(["security", "windows"]);
   expect(override.app.windows).toHaveLength(1);
   expect(override.app.windows[0].title).toBe("J.E.Q.Q.I. Dev");
