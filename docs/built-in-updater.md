@@ -1,6 +1,6 @@
 # Built-in updater
 
-Release wiring is prepared for the asset-only host **jeqqitheone/jeqqi-releases**. Installed production remains **0.1.3** and has no updater. The bootstrap must be a manual **0.1.4** installation, followed by a signed built-in update to **0.1.5**. The real public key and endpoint are configured for the future production release. The source application version remains 0.1.3 until the next explicit release step. No signed production build or installation has been qualified. Stop before private-key/password access, signed production building, GitHub authentication/publication, or production installation.
+Release wiring is prepared for the asset-only host **jeqqitheone/jeqqi-releases**. Installed production remains **0.1.3** and has no updater. The bootstrap must be a manual **0.1.4** installation, followed by a signed built-in update to **0.1.5**. The real public key and endpoint are configured for the future production release. The source tree is prepared as **0.1.4**; the production bootstrap remains unbuilt, uninstalled, and unpublished. The next step is the owner's manual private signed build. No signed production build or installation has been qualified. Stop before private-key/password access, signed production building, GitHub authentication/publication, or production installation.
 
 ## Architecture and Settings
 
@@ -65,18 +65,18 @@ The installed CLI's `src/bundle.rs` and `src/signer/generate.rs` confirm these b
 
 ## Application version rules
 
-Tauri's application version is authoritative: currently **0.1.3**. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match it. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
+Tauri's application version is authoritative: currently **0.1.4**. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match it. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
 
 `scripts/release-version.mts` rejects missing, duplicate, unsupported, malformed, or mismatched explicit application-version declarations. It ignores dependency versions and npm's independent version. It prints only the validated application version. Its optional argument must be exactly `v<application-version>`:
 
 ```powershell
 npm.cmd run release:validate
-npm.cmd run release:validate -- v0.1.3
+npm.cmd run release:validate -- v0.1.4
 ```
 
 Tauri's `beforeBuildCommand` is now `npm.cmd run release:prepare`, which validates before invoking the unchanged Vite build. This hook also applies to direct `cargo tauri build` and isolated Dev builds. The manifest CLI calls the same validator. The prepared workflow validates its requested release tag before building. Do not bypass the hook or override release configuration with `--config`, `TAURI_CONFIG`, `--no-sign`, a different target, or a different output directory in the production procedure below.
 
-For the next explicit 0.1.4 release step, change exactly these application-version sources: `src-tauri/tauri.conf.json`'s top-level `version`, `src-tauri/Cargo.toml`'s `[package].version`, and the `app` package's version in `src-tauri/Cargo.lock`. Edit the first two together, then run `cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --format-version 1` to refresh the app's lock entry. Review the Cargo.lock diff and retain dependency versions. Update the intentional current-release expectations and manifest CLI fixture in `quals/updater-release.qual.ts` for 0.1.4 without changing unrelated fixture-version quals. Validate `v0.1.4` and rerun the full suite before signing. The same procedure applies to 0.1.5 later. Node package versions remain 1.0.0. No application version was bumped in this pass.
+The intentional 0.1.4 bump is complete in exactly these application-version sources: `src-tauri/tauri.conf.json`'s top-level `version`, `src-tauri/Cargo.toml`'s `[package].version`, and the `app` package's version in `src-tauri/Cargo.lock`. The current-release expectations and manifest CLI fixture in `quals/updater-release.qual.ts` now follow 0.1.4; unrelated fixture-version quals and dependency versions remain unchanged. For the later intentional 0.1.5 bump, edit the first two sources together, then run `cargo check --manifest-path src-tauri/Cargo.toml` to refresh and check the app's lock entry. Review the lock diff, update current-release quals, validate `v0.1.5`, and rerun the full suite before signing. Node package versions remain 1.0.0. The next bootstrap step is the manual private signed build, not another version bump.
 
 ## Windows artifacts and manifest
 
@@ -100,9 +100,9 @@ Format and trusted-comment checks are not cryptographic proof. Fixture quals use
 ## Future local signed build - owner-controlled
 
 1. Securely back up the existing external key and password. Its public contents are already configured. Vet/translate the existing Latin updater copy before shipping it.
-2. Intentionally select 0.1.4 for bootstrap or 0.1.5 for the subsequent qualification. Update the two application manifests, refresh/review Cargo.lock, and update current-release qual expectations as described above. Keep production name, identifier, and storage defaults unchanged.
+2. The source is already prepared as 0.1.4 for bootstrap. For the subsequent 0.1.5 qualification, intentionally update the two application manifests, refresh/review Cargo.lock, and update current-release qual expectations as described above. Keep production name, identifier, and storage defaults unchanged.
 3. Run all JavaScript/Rust quals, typecheck, cargo check, npm audit, and diff checks. Validate the intended tag.
-4. After the intentional 0.1.4 bump and passing quals, use a private, temporary PowerShell session from the project root. Enter the password privately when `Read-Host` waits; it will not echo the password. Do not paste it into chat or put a literal in shell history. The following commands have not been executed with the real key/password:
+4. With source prepared as 0.1.4 and passing quals, the next step is an owner-run private, temporary PowerShell session from the project root. Enter the password privately when `Read-Host` waits; it will not echo the password. Do not paste it into chat or put a literal in shell history. The following commands have not been executed with the real key/password:
 
 ```powershell
 $keyPath = Join-Path $env:USERPROFILE '.tauri\jeqqi-updater.key'
@@ -163,7 +163,7 @@ Rehearse installer execution and restart in a disposable Windows VM with seeded 
 
 ### Phase B - manual bootstrap 0.1.4
 
-- Intentionally bump/validate/build/sign 0.1.4 using the original production identifier and the real public key. Inspect the installer, signature, and manifest.
+- Source is prepared as 0.1.4. Validate, manually build/sign using the original production identifier and the real public key, then inspect the installer, signature, and explicitly generated manifest. None of these production assets exists as a result of this preparation task.
 - Manually install 0.1.4 over existing 0.1.3 as the same Windows user. Do not uninstall first; this project uses the established current-user NSIS installer. Stop and investigate if the installer requires an unexpected uninstall or targets a different profile.
 - Verify retained data against the backup/inventory, Settings reports 0.1.4, and the updater controls are enabled. An empty public key is not an operational bootstrap release.
 - Installed 0.1.3 has no updater; it cannot discover or install this bootstrap itself.
@@ -215,7 +215,15 @@ The isolated compile in this pass used `cargo tauri build --debug --no-bundle --
 | npm audit cannot reach registry | Retry with network access and an allowed cache path; a connection failure is not a zero-vulnerability result. |
 | Workflow cannot start/build/publish | Public-key configuration is complete. Separate source host, environment approval rules, and signing Secrets remain owner setup steps. Publication is not implemented until the separate credential decision. |
 
-## Public-key wiring validation record - 2026-10-02
+## Bootstrap 0.1.4 preparation validation record - 2026-10-02
+
+Initial branch: `feature/built-in-updater`; the working tree was clean. This preparation changed only the three application-version sources, their current-release JavaScript qual, and this document. Tauri, Cargo, and the app lock entry now agree on 0.1.4. npm metadata remains 1.0.0; dependency versions, the configured real public key, endpoint, updater/runtime/UI code, and Dev policy remain unchanged. No conditional branch was added.
+
+The updated release quals first failed against 0.1.3, then passed after the bump. All 624 JavaScript quals across 25 files and all 11 Rust quals passed. Frontend and strict release-script typechecks, Vite build through `release:prepare`, locked Cargo check, and isolated Dev compile passed. npm audit found 0 vulnerabilities. Release validation accepted `v0.1.4` and rejected `v0.1.3`, `v0.1.5`, `v1.0.0`, and unprefixed `0.1.4`. Manifest CLI quals used temporary fabricated installer/signature fixtures to confirm 0.1.4 metadata and the exact 0.1.4 asset URL. Diff and comment-preservation checks passed.
+
+Installed production remains 0.1.3. The 0.1.4 production bootstrap is unbuilt, uninstalled, and unpublished; the next step is the owner-run manual private signed build documented above. No private key/password was accessed or requested, and no production signed build, installation, real release-asset generation, publication, push, or workflow execution occurred.
+
+## Earlier public-key wiring validation record - 2026-10-02
 
 Initial branch: `feature/built-in-updater`; existing uncommitted release-wiring changes were present and preserved. The `releases` remote still identifies the asset-only host; no source remote exists. This follow-up changed only production public-key configuration, its JavaScript qual, one new native configuration/isolation qual, and this document. Application version remains 0.1.3. Only the public `.key.pub` file was read. The private file and password were not read or requested. No signed production build, key generation, installation, app-data modification, push, GitHub Secret creation, release publication, or workflow run occurred.
 
