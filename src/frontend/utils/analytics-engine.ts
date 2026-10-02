@@ -1,8 +1,9 @@
 ﻿import type { ProductivityEvent, ProductivityEventType, TaskCategory } from "../../shared/types.ts";
 import { actualFocusMinutes, focusSegmentsWithOpen, type ProductivityStore } from "./productivity.ts";
 
-import { manualTotals, manualWalletOffset, manualWork } from "./manual-accounting.ts";
+import { manualTotals, manualWork } from "./manual-accounting.ts";
 import { behaviorDate } from "./behavior-days.ts";
+import { prepareBreakHistory, summarizeBreakHistory, type BreakAnalytics } from "./break-analytics.ts";
 
 export interface AnalyticsSummary {
   rangeStart: number | null;
@@ -50,7 +51,7 @@ export interface AnalyticsSummary {
     breakShare: number;
     awayShare: number;
   };
-  debt: DebtAnalytics;
+  debt: BreakAnalytics;
   switching: {
     count: number;
     perFocusHour: number;
@@ -72,44 +73,6 @@ export interface AnalyticsSummary {
     taskStability: "Stable" | "Moderate switching" | "Frequent switching" | "Not enough history yet";
     workConsistency: "Consistent" | "Variable" | "Sporadic" | "Not enough history yet";
   };
-}
-
-export interface DebtEpisode {
-  startedAt: number;
-  endedAt: number | null;
-  maximumDebtMinutes: number;
-  wallClockMinutes: number;
-  activeTrackedMinutes: number;
-  focusMinutes: number;
-  breakValueEarnedMinutes: number;
-  ratio: number | null;
-}
-
-export interface DebtAnalytics {
-  currentBalanceMinutes: number;
-  nativeBalanceMinutes: number;
-  manualCorrectionMinutes: number;
-  episodeCount: number;
-  completedEpisodeCount: number;
-  openEpisodeCount: number;
-  totalBreakOverrunMinutes: number;
-  totalDebtAccumulatedMinutes: number;
-  deepestNegativeBalanceMinutes: number;
-  maximumDebtPerEpisode: number[];
-  averageMaximumDebtMinutes: number;
-  medianMaximumDebtMinutes: number;
-  activeTrackedMinutesBelowZero: number;
-  wallClockMinutesBelowZero: number;
-  averageEpisodeDurationMinutes: number;
-  medianEpisodeDurationMinutes: number;
-  longestEpisodeMinutes: number;
-  focusMinutesWhileNegative: number;
-  breakValueEarnedTowardDebtMinutes: number;
-  averageFocusToRepayMinutes: number;
-  averageElapsedToRepayMinutes: number;
-  episodesByDay: Record<string, number>;
-  episodesByWeek: Record<string, number>;
-  timeOfDay: Record<string, number>;
 }
 
 function median(values: number[]): number {
@@ -144,97 +107,16 @@ function intervalMinutes(start: number, end: number, rangeStart: number | null, 
 function buildStateIntervals(events: ProductivityEvent[], starts: ProductivityEventType[], ends: ProductivityEventType[], rangeStart: number | null, rangeEnd: number): Array<{ start: number; end: number; event: ProductivityEvent; endEvent?: ProductivityEvent }> {
   const ordered = [...events].sort((left, right) => eventTime(left) - eventTime(right));
   const intervals: Array<{ start: number; end: number; event: ProductivityEvent; endEvent?: ProductivityEvent }> = [];
-  for (let index = 0; index < ordered.length; index++) {
+  let endEvent: ProductivityEvent | undefined;
+  for (let index = ordered.length - 1; index >= 0; index--) {
     const event = ordered[index];
-    if (!starts.includes(event.type)) continue;
-    const endEvent = ordered.slice(index + 1).find((candidate) => ends.includes(candidate.type));
-    intervals.push({ start: eventTime(event), end: endEvent ? Math.min(eventTime(endEvent), rangeEnd) : rangeEnd, event, endEvent });
+    if (starts.includes(event.type)) intervals.push({ start: eventTime(event), end: endEvent ? Math.min(eventTime(endEvent), rangeEnd) : rangeEnd, event, endEvent });
+    if (ends.includes(event.type)) endEvent = event;
   }
-  return intervals.filter((interval) => interval.end > interval.start && (rangeStart == null || interval.end >= rangeStart) && interval.start <= rangeEnd);
+  return intervals.reverse().filter((interval) => interval.end > interval.start && (rangeStart == null || interval.end >= rangeStart) && interval.start <= rangeEnd);
 }
 
-function overlapMinutes(leftStart: number, leftEnd: number, rightStart: number, rightEnd: number): number {
-  return Math.max(0, Math.min(leftEnd, rightEnd) - Math.max(leftStart, rightStart)) / 60000;
-}
-
-function dayKey(timestamp: number): string {
-  const date = new Date(timestamp);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-function weekKey(timestamp: number): string {
-  const date = new Date(timestamp);
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() - date.getDay());
-  return dayKey(date.getTime());
-}
-
-function buildDebtAnalytics(events: ProductivityEvent[], focusSegments: ReturnType<typeof focusSegmentsWithOpen>, currentBalance: number, rangeStart: number | null, rangeEnd: number, breakIntervals: Array<{ start: number; end: number; event: ProductivityEvent; endEvent?: ProductivityEvent }>, awayIntervals: Array<{ start: number; end: number; event: ProductivityEvent; endEvent?: ProductivityEvent }>): DebtAnalytics {
-  const transitions = events.filter((event) => event.type === "debt_began" || event.type === "debt_repaid").sort((left, right) => eventTime(left) - eventTime(right));
-  const episodes: DebtEpisode[] = [];
-  for (const event of transitions) {
-    if (event.type === "debt_began") {
-      const existing = episodes.find((episode) => episode.endedAt == null);
-      if (existing) continue;
-      const balance = Number(event.metadata?.balanceMinutes ?? 0);
-      episodes.push({ startedAt: eventTime(event), endedAt: null, maximumDebtMinutes: Math.max(0, -balance), wallClockMinutes: 0, activeTrackedMinutes: 0, focusMinutes: 0, breakValueEarnedMinutes: 0, ratio: typeof event.metadata?.ratio === "number" ? Number(event.metadata.ratio) : null });
-    } else {
-      const open = [...episodes].reverse().find((episode) => episode.endedAt == null);
-      if (open) open.endedAt = eventTime(event);
-    }
-  }
-  const current = currentBalance < 0;
-  if (current && !episodes.some((episode) => episode.endedAt == null)) {
-    episodes.push({ startedAt: rangeStart ?? rangeEnd, endedAt: null, maximumDebtMinutes: Math.abs(currentBalance), wallClockMinutes: 0, activeTrackedMinutes: 0, focusMinutes: 0, breakValueEarnedMinutes: 0, ratio: null });
-  }
-  for (const episode of episodes) {
-    const end = episode.endedAt ?? rangeEnd;
-    episode.maximumDebtMinutes = Math.max(episode.maximumDebtMinutes, ...breakIntervals.filter((interval) => interval.start <= end && interval.end >= episode.startedAt).map((interval) => Math.max(0, -Number(interval.endEvent?.metadata?.balanceAtEnd ?? 0))), episode.endedAt == null ? Math.abs(Math.min(0, currentBalance)) : 0);
-    episode.wallClockMinutes = Math.max(0, (Math.min(end, rangeEnd) - Math.max(episode.startedAt, rangeStart ?? episode.startedAt)) / 60000);
-    episode.activeTrackedMinutes = focusSegments.reduce((sum, segment) => sum + overlapMinutes(Date.parse(segment.startedAt), Date.parse(segment.endedAt), episode.startedAt, end), 0);
-    episode.focusMinutes = episode.activeTrackedMinutes;
-    episode.breakValueEarnedMinutes = episode.focusMinutes * (episode.ratio == null ? 0 : 1 / episode.ratio);
-  }
-  const completed = episodes.filter((episode) => episode.endedAt != null);
-  const durations = completed.map((episode) => episode.wallClockMinutes);
-  const maximums = episodes.map((episode) => episode.maximumDebtMinutes).filter((value) => value > 0);
-  const overrun = breakIntervals.reduce((sum, interval) => {
-    const startBalance = Number(interval.event.metadata?.balanceAtStart ?? 0);
-    const endBalance = Number(interval.endEvent?.metadata?.balanceAtEnd ?? 0);
-    return sum + (startBalance >= 0 ? Math.max(0, -endBalance) : 0);
-  }, 0);
-  const focusBelowZero = episodes.reduce((sum, episode) => sum + episode.focusMinutes, 0);
-  const repaymentFocus = completed.filter((episode) => episode.breakValueEarnedMinutes >= episode.maximumDebtMinutes).map((episode) => episode.focusMinutes);
-  const timeOfDay = episodes.reduce((result, episode) => { const hour = String(new Date(episode.startedAt).getHours()); result[hour] = (result[hour] ?? 0) + 1; return result; }, {} as Record<string, number>);
-  return {
-    currentBalanceMinutes: currentBalance,
-    nativeBalanceMinutes: currentBalance,
-    manualCorrectionMinutes: 0,
-    episodeCount: episodes.length,
-    completedEpisodeCount: completed.length,
-    openEpisodeCount: episodes.length - completed.length,
-    totalBreakOverrunMinutes: overrun,
-    totalDebtAccumulatedMinutes: maximums.reduce((sum, value) => sum + value, 0),
-    deepestNegativeBalanceMinutes: maximums.length ? -Math.max(...maximums) : 0,
-    maximumDebtPerEpisode: maximums,
-    averageMaximumDebtMinutes: maximums.length ? maximums.reduce((sum, value) => sum + value, 0) / maximums.length : 0,
-    medianMaximumDebtMinutes: median(maximums),
-    activeTrackedMinutesBelowZero: focusBelowZero + episodes.reduce((sum, episode) => sum + breakIntervals.reduce((inner, interval) => inner + overlapMinutes(interval.start, interval.end, episode.startedAt, episode.endedAt ?? rangeEnd), 0) + awayIntervals.reduce((inner, interval) => inner + overlapMinutes(interval.start, interval.end, episode.startedAt, episode.endedAt ?? rangeEnd), 0), 0),
-    wallClockMinutesBelowZero: episodes.reduce((sum, episode) => sum + episode.wallClockMinutes, 0),
-    averageEpisodeDurationMinutes: durations.length ? durations.reduce((sum, value) => sum + value, 0) / durations.length : 0,
-    medianEpisodeDurationMinutes: median(durations),
-    longestEpisodeMinutes: Math.max(0, ...durations),
-    focusMinutesWhileNegative: focusBelowZero,
-    breakValueEarnedTowardDebtMinutes: episodes.reduce((sum, episode) => sum + episode.breakValueEarnedMinutes, 0),
-    averageFocusToRepayMinutes: repaymentFocus.length ? repaymentFocus.reduce((sum, value) => sum + value, 0) / repaymentFocus.length : 0,
-    averageElapsedToRepayMinutes: completed.length ? durations.reduce((sum, value) => sum + value, 0) / completed.length : 0,
-    episodesByDay: episodes.reduce((result, episode) => { const key = dayKey(episode.startedAt); result[key] = (result[key] ?? 0) + 1; return result; }, {} as Record<string, number>),
-    episodesByWeek: episodes.reduce((result, episode) => { const key = weekKey(episode.startedAt); result[key] = (result[key] ?? 0) + 1; return result; }, {} as Record<string, number>),
-    timeOfDay,
-  };
-}
-
-export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: number | null, rangeEnd = Date.now(), currentBalance = manualWalletOffset(store), nativeBalance = currentBalance - manualWalletOffset(store)): AnalyticsSummary {
+export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: number | null, rangeEnd = Date.now(), debt = summarizeBreakHistory(prepareBreakHistory(store), rangeStart, rangeEnd)): AnalyticsSummary {
   const allSegments = focusSegmentsWithOpen(store, rangeEnd);
   const segments = allSegments.filter((segment) => inRange(Date.parse(segment.startedAt), rangeStart, rangeEnd));
   const events = store.timelineEvents.filter((event) => eventTime(event) <= rangeEnd);
@@ -265,7 +147,6 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
   const awayMinutes = awayDurations.reduce((sum, value) => sum + value, 0);
   const breakMinutes = breakIntervals.reduce((sum, interval) => sum + intervalMinutes(interval.start, interval.end, rangeStart, rangeEnd), 0) + manual.breakMinutes;
   const trackedMinutes = focusMinutes + breakMinutes + awayMinutes;
-  const debt = buildDebtAnalytics(events, segments, nativeBalance, rangeStart, rangeEnd, breakIntervals, awayIntervals);
   const switches = events.filter((event) => event.type === "task_changed");
   const estimateEvents = events.filter((event) => event.type === "estimate_changed");
   const estimateAdjustments = estimateEvents.map((event) => Number(event.metadata?.deltaMinutes ?? 0));
@@ -314,7 +195,7 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
     away: { count: awayIntervals.length, totalMinutes: awayMinutes, averageMinutes: awayDurations.length ? awayMinutes / awayDurations.length : 0, medianMinutes: median(awayDurations), longestMinutes: Math.max(0, ...awayDurations), reasonCounts, durationByReason, shareOfTrackedTime: trackedMinutes ? awayMinutes / trackedMinutes * 100 : 0 },
     manual,
     tracked: { breakMinutes, totalMinutes: trackedMinutes, focusShare: trackedMinutes ? focusMinutes / trackedMinutes * 100 : 0, breakShare: trackedMinutes ? breakMinutes / trackedMinutes * 100 : 0, awayShare: trackedMinutes ? awayMinutes / trackedMinutes * 100 : 0 },
-    debt: { ...debt, currentBalanceMinutes: currentBalance, nativeBalanceMinutes: nativeBalance, manualCorrectionMinutes: currentBalance - nativeBalance },
+    debt,
     switching: { count: switches.length, perFocusHour: switchingRate, sessionsWithOneTask: segments.filter((segment) => !switches.some((event) => Math.abs(eventTime(event) - Date.parse(segment.startedAt)) < segmentMinutes(segment) * 60000)).length, sessionCount: segments.length },
     estimates: { edits: estimateEvents.length, increases: estimateAdjustments.filter((value) => value > 0).length, decreases: estimateAdjustments.filter((value) => value < 0).length, averageAdjustmentMinutes: estimateAdjustments.length ? estimateAdjustments.reduce((sum, value) => sum + value, 0) / estimateAdjustments.length : 0, completedOverEstimate, completedUnderEstimate },
     tasks: taskRows,

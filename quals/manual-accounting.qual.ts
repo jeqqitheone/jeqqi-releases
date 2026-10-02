@@ -16,7 +16,7 @@ const add = (data = work(), entryId = "entry"): ManualCommand => ({ action: "add
 const edit = (data: ManualData, revision = 0, entryId = "entry"): ManualCommand => ({ action: "edit", id: `edit:${entryId}:${revision}`, entryId, revision, data });
 const remove = (revision = 0, id = "delete", entryId = "entry"): ManualCommand => ({ action: "delete", id, entryId, revision });
 const apply = (data = work()) => applyManualCommand(productivity(), add(data), T0);
-const summary = (store = apply(), start: number | null = null, end = T0) => buildAnalyticsSummary(store, start, end, manualWalletOffset(store));
+const summary = (store = apply(), start: number | null = null, end = T0) => buildAnalyticsSummary(store, start, end);
 afterEach(() => vi.unstubAllEnvs());
 
 test("A/C/Z: 90m Work at 3:1 projects Focus/task/wallet exactly once, including duplicate confirmation", () => {
@@ -58,7 +58,7 @@ test("G/U: manual-only records never start Behavior Days or organic debt episode
   }
   expect(updateBehaviorDays(store, timer(), T0).behaviorDays ?? []).toEqual([]);
   const stats = summary(store);
-  expect(stats.debt).toMatchObject({ episodeCount: 0, completedEpisodeCount: 0, breakValueEarnedTowardDebtMinutes: 0 });
+  expect(stats.debt).toMatchObject({ episodeCount: 0, repaidEpisodeCount: 0, debtRepaidMinutes: 0 });
   expect(store.timelineEvents).toEqual([]);
 });
 

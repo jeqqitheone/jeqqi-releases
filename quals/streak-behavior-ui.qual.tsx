@@ -257,7 +257,7 @@ describe("Behavior Score presentation", () => {
       taskId: null, startedAt: new Date(T0 - (index + 1) * 60 * MINUTE).toISOString(),
       endedAt: new Date(T0 - index * 60 * MINUTE).toISOString(), focusRating: 4 as const,
     })) });
-    const summary = buildAnalyticsSummary(store, null, T0, 0);
+    const summary = buildAnalyticsSummary(store, null, T0);
     expect(summary.ratings).toEqual({ count: 3, average: 4 });
     expect(buildAnalysisLines(summary).join(" ")).not.toContain("Self-rated focus");
   });

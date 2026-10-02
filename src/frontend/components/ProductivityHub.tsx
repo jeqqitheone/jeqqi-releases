@@ -23,7 +23,8 @@ import {
   type ProductivityStore,
 } from "../utils/productivity.ts";
 
-import { breakBalanceAt } from "../utils/behavior-session.ts";
+import { prepareBreakHistory, summarizeBreakHistory } from "../utils/break-analytics.ts";
+import { BreakAnalyticsPanel } from "./BreakAnalyticsPanel.tsx";
 import { manualTotals, manualWork } from "../utils/manual-accounting.ts";
 
 interface ProductivityHubProps {
@@ -130,7 +131,7 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance, his
       </nav>}
     >
       {view === "dashboard" && <div data-workspace-view="dashboard"><DashboardView store={store} breakBalance={breakBalance} now={now} /></div>}
-      {view === "analytics" && <div data-workspace-view="analytics"><AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} /><DataAnalysisPanel store={store} timerState={timerState} breakBalance={breakBalance} now={now} /></div>}
+      {view === "analytics" && <div data-workspace-view="analytics"><AnalyticsView store={store} now={now} /><DataAnalysisPanel store={store} now={now} /></div>}
       {view === "history" && <div data-workspace-view="history"><HistoryView refreshKey={historyVersion + (store.manualEntries ?? []).reduce((sum, entry) => sum + entry.revision + 1, 0)} /><Card><ManualHistory store={store} /></Card></div>}
       {view === "taskHistory" && <div data-workspace-view="taskHistory"><TaskHistoryView store={store} setStore={setStore} now={now} /></div>}
       {view === "timeline" && <div data-workspace-view="timeline"><LocalTimelineView store={store} /></div>}
@@ -354,21 +355,27 @@ function DashboardView({ store, breakBalance, now }: { store: ProductivityStore;
 }
 
 // TODO: human review of manual accounting labels and the timed-segment chart explanation.
-function AnalyticsView({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
+function useAnalyticsSummary(store: ProductivityStore, start: number | null, now: number) {
+  const history = useMemo(() => prepareBreakHistory(store), [store.timelineEvents, store.sessionHistory, store.timerEvents, store.manualEntries, store.manualWalletCleared]);
+  const minute = Math.floor(now / 60000);
+  const debt = useMemo(() => summarizeBreakHistory(history, start, Math.max(now, Date.now())), [history, start, minute]);
+  return useMemo(() => buildAnalyticsSummary(store, start, Math.max(now, Date.now()), debt), [store, start, minute, debt]);
+}
+function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }) {
   const [range, setRange] = useState<Range>("7d");
   const start = rangeStart(range, new Date(now));
   const segments = focusSegmentsWithOpen(store, now).filter((segment) => start == null || Date.parse(segment.startedAt) >= start);
-  const summary = useMemo(() => buildAnalyticsSummary(store, start, now, breakBalance, breakBalanceAt(timerState, now)), [store, start, now, breakBalance, timerState]);
+  const summary = useAnalyticsSummary(store, start, now);
   const total = summary.focus.totalMinutes;
   const taskRows = summary.tasks.filter((row) => row.minutes > 0).map((row) => ({ task: store.tasks.find((task) => task.id === row.taskId) ?? { title: row.label, id: row.taskId ?? "no-task", estimateMinutes: null }, actual: row.minutes, sessions: row.sessions }));
   const byCategory = new Map(summary.tasks.reduce((groups, row) => groups.set(row.category, (groups.get(row.category) ?? 0) + row.minutes), new Map<string, number>()));
   const hours = Array.from({ length: 24 }, (_, hour) => segments.filter((segment) => new Date(segment.startedAt).getHours() === hour).reduce((sum, segment) => sum + (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000, 0));
-   return <Card><CardHeader>Analytics</CardHeader><div className="flex flex-wrap gap-1 mb-4">{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map((item) => <button type="button" key={item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)}>{item}</button>)}</div><div className="analytics-metrics"><Metric label="Total focus" value={durationText(total)} /><Metric label="Focus sessions" value={String(segments.length)} /><Metric label="Average session" value={durationText(summary.focus.averageMinutes)} /><Metric label="Longest session" value={durationText(Math.max(0, ...segments.map((segment) => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} /><Metric label="Break earned at ratio" value={durationText((total - summary.manual.focusMinutes) * timerState.breakFraction + summary.manual.earnedBreakMinutes)} /><Metric label="Break time" value={durationText(summary.tracked.breakMinutes)} /><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /><Metric label="Away time" value={durationText(summary.away.totalMinutes)} /><Metric label="Away share" value={`${summary.away.shareOfTrackedTime.toFixed(0)}%`} /></div><BehaviorScorePanel days={store.behaviorDays ?? []} /><h4 className="text-sm font-semibold mt-5 mb-2">Focus by task</h4>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} session{sessions === 1 ? "" : "s"}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Time of day</h4><div className="hour-bars">{hours.map((minutes, hour) => <div key={hour} className="hour-bar" title={`${hour}:00 ${durationText(minutes)}`}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }} /><span>{hour}</span></div>)}</div><div className="text-xs text-gray-500 mt-3">Time-of-day chart includes timed segments only. Ratio used for current ETA: {timerState.breakFraction.toFixed(2)}. Pause is neither focus nor break.</div></Card>;
+   return <Card><CardHeader>Analytics</CardHeader><div className="flex flex-wrap gap-1 mb-4">{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map((item) => <button type="button" key={item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)}>{item}</button>)}</div><div className="analytics-metrics"><Metric label="Total focus" value={durationText(total)} /><Metric label="Focus sessions" value={String(segments.length)} /><Metric label="Average session" value={durationText(summary.focus.averageMinutes)} /><Metric label="Longest session" value={durationText(Math.max(0, ...segments.map((segment) => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} /><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /><Metric label="Away time" value={durationText(summary.away.totalMinutes)} /><Metric label="Away share" value={`${summary.away.shareOfTrackedTime.toFixed(0)}%`} /></div><BreakAnalyticsPanel data={summary.debt} /><BehaviorScorePanel days={store.behaviorDays ?? []} /><h4 className="text-sm font-semibold mt-5 mb-2">Focus by task</h4>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} session{sessions === 1 ? "" : "s"}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Time of day</h4><div className="hour-bars">{hours.map((minutes, hour) => <div key={hour} className="hour-bar" title={`${hour}:00 ${durationText(minutes)}`}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }} /><span>{hour}</span></div>)}</div><div className="text-xs text-gray-500 mt-3">Time-of-day chart includes timed segments only. Pause is neither focus nor break.</div></Card>;
 }
 
-function DataAnalysisPanel({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
+function DataAnalysisPanel({ store, now }: { store: ProductivityStore; now: number }) {
   const [open, setOpen] = useState(false);
-  const summary = useMemo(() => buildAnalyticsSummary(store, null, now, breakBalance, breakBalanceAt(timerState, now)), [store, now, breakBalance, timerState]);
+  const summary = useAnalyticsSummary(store, null, now);
   const lines = buildAnalysisLines(summary);
   return <Card><CardHeader>Analyze My Data</CardHeader><Button type="button" size="sm" onClick={() => setOpen((value) => !value)}>{open ? "Hide analysis" : "Analyze My Data"}</Button>{open && <div className="analysis-box mt-3">{lines.map((line) => <p key={line}>{line}</p>)}</div>}</Card>;
 }

@@ -313,18 +313,19 @@ test("matched headline cards retain Session details without permanent Lifetime e
   expect(createFullBackup()).toEqual(before);
 });
 
-test("Analytics contains ten period metrics with no live wallet or filler, including zero earned Break", async () => {
+test("Analytics keeps Focus metrics separate from historical Break metrics, without live wallet or filler", async () => {
   const app = await mount("main"); const before = createFullBackup();
   await click(app, "Analytics");
-  const metrics = app.root.findByProps({ className: "analytics-metrics" });
-  expect(metrics.findAllByProps({ className: "metric" })).toHaveLength(10);
+  const metrics = app.root.findAllByProps({ className: "analytics-metrics" })[0];
+  expect(metrics.findAllByProps({ className: "metric" })).toHaveLength(8);
   expect(metrics.findAllByProps({ className: "text-xs text-gray-500" }).map(node => node.props.children)).toEqual([
-    "Total focus", "Focus sessions", "Average session", "Longest session", "Break earned at ratio", "Break time", "Manual focus", "Manual Break", "Away time", "Away share",
+    "Total focus", "Focus sessions", "Average session", "Longest session", "Manual focus", "Manual Break", "Away time", "Away share",
   ]);
   const workspace = app.root.findByProps({ className: "workspace-content" });
   expect(workspace.findAll(node => node.children.includes("Current break balance"))).toHaveLength(0);
   expect(workspace.findAll(node => node.children.some(child => typeof child === "string" && /NaN|Infinity/.test(child)))).toHaveLength(0);
-  expect(metrics.findAllByProps({ className: "text-lg font-semibold" })[4].props.children).toBe("0m");
+  expect(text(app)).toContain("Insufficient accounting data");
+  expect(text(app)).not.toContain("Break earned at ratio");
   expect(createFullBackup()).toEqual(before);
 });
 
