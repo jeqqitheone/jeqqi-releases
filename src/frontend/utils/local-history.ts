@@ -2,6 +2,8 @@ import type { GlobalAggregate, PeriodSummary, SessionPage, SessionRecord } from 
 import { loadProductivity, type ProductivityStore } from "./productivity.ts";
 import { assertLocal, readLocalRecords, writeLocalRecords } from "./local-records.ts";
 
+import { manualTotals } from "./manual-accounting.ts";
+
 export { readLocalRecords } from "./local-records.ts";
 
 interface RestInterval {
@@ -115,30 +117,42 @@ export function localTimeline(limit: number, cursor?: string): SessionPage {
 
 export function localAggregate(): GlobalAggregate {
   const rows = localSessions();
-  const totalWorkTime = rows.reduce((sum, session) => sum + session.workTime, 0);
+  const nativeWork = rows.reduce((sum, session) => sum + session.workTime, 0);
+  const manual = manualTotals(loadProductivity());
+  const totalWorkTime = nativeWork + manual.focusMinutes;
   return {
     totalSessions: rows.length,
     totalWorkTime,
-    totalBreakTime: rows.reduce((sum, session) => sum + session.breakTime, 0),
-    avgSessionLength: rows.length ? totalWorkTime / rows.length : 0,
+    totalBreakTime: rows.reduce((sum, session) => sum + session.breakTime, 0) + manual.breakMinutes,
+    avgSessionLength: rows.length ? nativeWork / rows.length : 0,
     distinctIntents: 0,
     firstSessionDate: rows.at(-1)?.startedAt ?? null,
   };
 }
 
+function summaryPeriod(date: string, period: "daily" | "weekly"): string {
+  const calendar = new Date(`${date}T00:00:00Z`);
+  const yearStart = new Date(Date.UTC(calendar.getUTCFullYear(), 0, 1));
+  const days = (calendar.getTime() - yearStart.getTime()) / 86400000;
+  const firstMonday = (8 - yearStart.getUTCDay()) % 7;
+  const week = Math.floor((days - firstMonday) / 7) + 1;
+  return period === "daily" ? date : `${calendar.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}
+
 export function localSummary(period: "daily" | "weekly"): PeriodSummary[] {
   const groups = new Map<string, PeriodSummary>();
   for (const session of localSessions()) {
-    const date = new Date(session.endedAt);
-    date.setUTCHours(0, 0, 0, 0);
-    const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-    const days = (date.getTime() - yearStart.getTime()) / 86400000;
-    const firstMonday = (8 - yearStart.getUTCDay()) % 7;
-    const week = Math.floor((days - firstMonday) / 7) + 1;
-    const key = period === "daily" ? date.toISOString().slice(0, 10)
-      : `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+    const key = summaryPeriod(new Date(session.endedAt).toISOString().slice(0, 10), period);
     const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
     groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime, totalBreakTime: group.totalBreakTime + session.breakTime, sessionCount: group.sessionCount + 1 });
+  }
+  const store = loadProductivity();
+  const manualDates = [...new Set((store.manualEntries ?? []).filter(entry => !entry.deleted && (entry.kind === "work" || entry.kind === "break")).map(entry => entry.date))];
+  for (const date of manualDates) {
+    const key = summaryPeriod(date, period);
+    const manual = manualTotals(store, date, date);
+    const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
+    groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + manual.focusMinutes, totalBreakTime: group.totalBreakTime + manual.breakMinutes });
   }
   return [...groups.values()].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 30);
 }

@@ -28,6 +28,8 @@ import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
+import { ManualAccounting } from "./components/ManualAccounting.tsx";
+import { applyManualCommand, clearManualWallet, manualWalletBalance, type ManualCommand } from "./utils/manual-accounting.ts";
 import { applyAppearance } from "./utils/appearance.ts";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
@@ -215,7 +217,7 @@ function App() {
     let finalWorkTime = state.totalWorkTime;
     let finalBreakTime = state.totalBreakTime;
     const now = Date.now();
-    const completed = updateBehaviorDays(recordBehaviorBoundary(productivity, state, "stop", now, "session_complete"), state, now);
+    const completed = clearManualWallet(updateBehaviorDays(recordBehaviorBoundary(productivity, state, "stop", now, "session_complete"), state, now));
     saveProductivity(completed);
     setProductivity(completed);
     if (state.mode === "working" && state.workStartTime) {
@@ -250,23 +252,34 @@ function App() {
     }
   }, [state, productivity, showNotification]);
 
-  const currentBreakBalance = breakBalanceAt(state, clock);
+  const nativeBreakBalance = breakBalanceAt(state, clock);
+  const walletBalance = useCallback((balance: number) => manualWalletBalance(productivity, balance), [productivity]);
+  const currentBreakBalance = walletBalance(nativeBreakBalance);
+  const handleManualCommand = (command: ManualCommand) => setProductivity(previous => {
+    const at = Date.now();
+    const corrected = command.action === "add" && command.data.kind === "wallet_reset"
+      ? { ...command, data: { ...command.data, balanceBefore: manualWalletBalance(previous, breakBalanceAt(state, at)) } } : command;
+    const next = applyManualCommand(previous, corrected, at, breakBalanceAt(state, at));
+    assertLocal(Number.isFinite(manualWalletBalance(next, breakBalanceAt(state, at))));
+    saveProductivity(next);
+    return next;
+  });
 
   const previousBalanceRef = useRef<number | null>(null);
   useEffect(() => {
     const previous = previousBalanceRef.current;
-    if (previous != null && ((previous < 0 && currentBreakBalance >= 0) || (previous >= 0 && currentBreakBalance < 0))) {
-      const crossingFraction = Math.abs(previous) / Math.abs(currentBreakBalance - previous);
+    if (previous != null && ((previous < 0 && nativeBreakBalance >= 0) || (previous >= 0 && nativeBreakBalance < 0))) {
+      const crossingFraction = Math.abs(previous) / Math.abs(nativeBreakBalance - previous);
       const crossingTime = Date.now() - Math.min(1, Math.max(0, crossingFraction)) * 1000;
-      const type = currentBreakBalance < 0 ? "debt_began" : "debt_repaid";
+      const type = nativeBreakBalance < 0 ? "debt_began" : "debt_repaid";
       setProductivity((store) => {
-        const next = appendProductivityEvent(store, type, crossingTime, { balanceMinutes: currentBreakBalance, ratio: state.breakFraction ? 1 / state.breakFraction : null });
+        const next = appendProductivityEvent(store, type, crossingTime, { balanceMinutes: nativeBreakBalance, ratio: state.breakFraction ? 1 / state.breakFraction : null });
         saveProductivity(next);
         return next;
       });
     }
-    previousBalanceRef.current = isLoading ? null : currentBreakBalance;
-  }, [currentBreakBalance, isLoading]);
+    previousBalanceRef.current = isLoading ? null : nativeBreakBalance;
+  }, [nativeBreakBalance, isLoading]);
 
   if (isLoading) {
     return (
@@ -314,6 +327,7 @@ function App() {
       </div>
       <TimerContainer
         state={state}
+        walletBalance={walletBalance}
         setState={setState}
         showNotification={showNotification}
         onFocusBoundary={handleFocusBoundary}
@@ -328,6 +342,7 @@ function App() {
         onboarding={onboarding}
         isVisible={focusMode.isVisible}
       />
+      <ManualAccounting store={productivity} timerState={state} now={clock} onApply={handleManualCommand} />
       {focusMode.enabled ? (
         <FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
       ) : (

@@ -3,7 +3,11 @@
 import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEvent } from "./local-records.ts";
 import type { BehaviorDay, SessionRecord } from "../../shared/types.ts";
 
+import { manualWork, validateManualStore, type ManualEntry, type ManualWalletClear } from "./manual-accounting.ts";
+
 export interface ProductivityStore {
+  manualEntries?: ManualEntry[];
+  manualWalletCleared?: ManualWalletClear;
   tasks: TaskRecord[];
   segments: TaskFocusSegment[];
   activeTaskId: string | null;
@@ -77,7 +81,7 @@ function isSegment(value: unknown): value is TaskFocusSegment {
     typeof segment.startedAt === "string" && typeof segment.endedAt === "string";
 }
 
-export function loadProductivity(): ProductivityStore {
+function loadLegacyProductivity(): ProductivityStore {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_STORE, tasks: [], segments: [] };
@@ -129,7 +133,14 @@ export function loadProductivity(): ProductivityStore {
   }
 }
 
+export function loadProductivity(): ProductivityStore {
+  const store = loadLegacyProductivity();
+  validateManualStore(store);
+  return store;
+}
+
 export function saveProductivity(store: ProductivityStore): void {
+  validateManualStore(store);
   const persisted = readProductivityData();
   const records = mergeLocalRecords(store as unknown as Record<string, unknown>, persisted);
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...persisted, ...store, ...records }));
@@ -250,7 +261,8 @@ export function switchTask(store: ProductivityStore, taskId: string | null, at: 
 }
 
 export function actualFocusMinutes(store: ProductivityStore, taskId: string, now = Date.now()): number {
-  const committed = store.tasks.find((task) => task.id === taskId)?.actualFocusMinutes ?? 0;
+  const committed = (store.tasks.find((task) => task.id === taskId)?.actualFocusMinutes ?? 0) +
+    manualWork(store).filter(entry => entry.taskId === taskId).reduce((sum, entry) => sum + entry.minutes, 0);
   if (store.activeTaskId !== taskId || store.openTaskStartedAt == null) return committed;
   return committed + Math.max(0, now - store.openTaskStartedAt) / 60000;
 }

@@ -3,6 +3,7 @@ import { DEFAULT_STORE } from "./productivity.ts";
 import { assertLocal, STORAGE_KEY, readLocalRecords, validateProductivityEvent } from "./local-records.ts";
 import { validateBehaviorScore } from "./behavior-score.ts";
 import { validateBehaviorDay } from "./behavior-days.ts";
+import { validateManualStore } from "./manual-accounting.ts";
 import { idleSettings } from "./system-idle.ts";
 
 export const BACKUP_KEYS = [
@@ -71,6 +72,7 @@ function validateSegment(value: unknown): void {
 
 function validateProductivity(value: unknown): asserts value is Data {
   assertLocal(object(value) && Array.isArray(value.tasks) && Array.isArray(value.segments) && nonnegative(value.dailyGoalMinutes));
+  validateManualStore(value as unknown as import("./productivity.ts").ProductivityStore);
   value.tasks.forEach(validateTask);
   value.segments.forEach(validateSegment);
   assertLocal(new Set(value.tasks.map(task => task.id)).size === value.tasks.length);

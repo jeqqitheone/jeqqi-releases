@@ -1,0 +1,186 @@
+import type { ProductivityStore } from "./productivity.ts";
+import { assertLocal } from "./local-records.ts";
+import { behaviorDate } from "./behavior-days.ts";
+
+// Manual quantities live only in this ledger; they never become timed segments or Behavior events.
+export type ManualData = { date: string; note: string } & (
+  | { kind: "work"; minutes: number; ratio: number; taskId: string | null; taskTitle: string | null }
+  | { kind: "break"; minutes: number }
+  | { kind: "wallet_adjustment"; delta: number }
+  | { kind: "wallet_reset"; balanceBefore: number }
+);
+export type ManualEntry = ManualData & {
+  id: string;
+  source: "manual";
+  version: 1;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+  operationIds: string[];
+  deleted: boolean;
+  walletBoundary?: { nativeBalance: number };
+};
+// Reset Session clears a ledger prefix without deleting the historical quantities in it.
+export interface ManualWalletClear { through: number; balance: number }
+export type ManualCommand = { id: string; entryId: string } & (
+  | { action: "add"; data: ManualData }
+  | { action: "edit"; revision: number; data: ManualData }
+  | { action: "delete"; revision: number }
+);
+
+const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+const positive = (value: unknown): value is number => finite(value) && value > 0;
+const text = (value: unknown): value is string => typeof value === "string";
+const identity = (value: unknown): value is string => text(value) && value.length > 0;
+const stamp = (value: unknown): value is string => text(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+const fields = {
+  work: ["minutes", "ratio", "taskId", "taskTitle"], break: ["minutes"],
+  wallet_adjustment: ["delta"], wallet_reset: ["balanceBefore"],
+} as const;
+const metadata = ["id", "source", "version", "createdAt", "updatedAt", "revision", "operationIds", "deleted", "walletBoundary"];
+
+export function validateManualData(value: unknown, entry = false): asserts value is ManualData {
+  assertLocal(value !== null && typeof value === "object" && !Array.isArray(value));
+  const data = value as ManualData;
+  assertLocal(Object.hasOwn(fields, data.kind));
+  const allowed = ["kind", "date", "note", ...fields[data.kind], ...(entry ? metadata : [])];
+  assertLocal(Object.keys(data).every(key => allowed.includes(key)));
+  assertLocal(text(data.date) && /^\d{4}-\d{2}-\d{2}$/.test(data.date));
+  const calendar = new Date(`${data.date}T12:00:00`).getTime();
+  assertLocal(Number.isFinite(calendar) && behaviorDate(calendar) === data.date && text(data.note));
+  const checks: Record<ManualData["kind"], () => boolean> = {
+    work: () => {
+      const work = data as Extract<ManualData, { kind: "work" }>;
+      return positive(work.minutes) && positive(work.ratio) && finite(work.minutes / work.ratio) &&
+        (work.taskId === null && work.taskTitle === null || identity(work.taskId) && text(work.taskTitle));
+    },
+    break: () => positive((data as Extract<ManualData, { kind: "break" }>).minutes),
+    wallet_adjustment: () => finite((data as Extract<ManualData, { kind: "wallet_adjustment" }>).delta),
+    wallet_reset: () => finite((data as Extract<ManualData, { kind: "wallet_reset" }>).balanceBefore),
+  };
+  assertLocal(checks[data.kind]());
+}
+
+export function validateManualEntries(value: unknown): asserts value is ManualEntry[] {
+  assertLocal(Array.isArray(value));
+  value.forEach(item => {
+    validateManualData(item, true);
+    const entry = item as ManualEntry;
+    assertLocal(identity(entry.id) && entry.source === "manual" && entry.version === 1);
+    assertLocal(stamp(entry.createdAt) && stamp(entry.updatedAt) && entry.updatedAt >= entry.createdAt);
+    assertLocal(Number.isSafeInteger(entry.revision) && entry.revision >= 0 && typeof entry.deleted === "boolean");
+    assertLocal(!entry.deleted || entry.revision > 0);
+    assertLocal(Array.isArray(entry.operationIds) && entry.operationIds.every(identity) && entry.operationIds.length === entry.revision + 1);
+    const boundary = entry.walletBoundary;
+    assertLocal(boundary === undefined || entry.kind === "wallet_reset" && boundary !== null && typeof boundary === "object" &&
+      !Array.isArray(boundary) && Object.keys(boundary).every(key => key === "nativeBalance") && finite(boundary.nativeBalance));
+  });
+  assertLocal(new Set(value.map(entry => entry.id)).size === value.length);
+  const operations = value.flatMap(entry => entry.operationIds);
+  assertLocal(new Set(operations).size === operations.length);
+  assertLocal(Object.values(manualTotals({ manualEntries: value })).every(finite));
+  assertLocal(finite(value.filter(entry => !entry.deleted).reduce((sum, entry) => sum + manualWalletDelta(entry), 0)));
+}
+
+export function validateManualStore(store: Pick<ProductivityStore, "manualEntries" | "manualWalletCleared">): void {
+  validateManualEntries(store.manualEntries === undefined ? [] : store.manualEntries);
+  const clear = store.manualWalletCleared;
+  assertLocal(clear === undefined || clear !== null && typeof clear === "object" && !Array.isArray(clear) &&
+    Object.keys(clear).every(key => ["through", "balance"].includes(key)) && finite(clear.balance) &&
+    Number.isSafeInteger(clear.through) && clear.through >= 0 && clear.through <= (store.manualEntries ?? []).length);
+  assertLocal(finite(manualWalletOffset(store)));
+}
+
+export function manualWalletDelta(data: ManualData): number {
+  const deltas: Record<ManualData["kind"], () => number> = {
+    work: () => { const work = data as Extract<ManualData, { kind: "work" }>; return work.minutes / work.ratio; },
+    break: () => -(data as Extract<ManualData, { kind: "break" }>).minutes,
+    wallet_adjustment: () => (data as Extract<ManualData, { kind: "wallet_adjustment" }>).delta,
+    wallet_reset: () => -(data as Extract<ManualData, { kind: "wallet_reset" }>).balanceBefore,
+  };
+  return deltas[data.kind]();
+}
+
+export function manualWalletOffset(store: Pick<ProductivityStore, "manualEntries" | "manualWalletCleared">): number {
+  return manualWalletBalance(store, 0);
+}
+
+// Legacy resets have only the total cleared balance. Infer their native anchor from
+// the unedited ledger, then freeze it before any correction changes those inputs.
+function anchoredEntries(store: Pick<ProductivityStore, "manualEntries" | "manualWalletCleared">): ManualEntry[] {
+  const through = store.manualWalletCleared?.through ?? 0;
+  return (store.manualEntries ?? []).reduce<{ entries: ManualEntry[]; offset: number }>((state, entry, index) => {
+    const before = index === through ? 0 : state.offset;
+    const reset = entry.kind === "wallet_reset" && !entry.deleted;
+    const anchored = reset ? { ...entry, walletBoundary: entry.walletBoundary ?? { nativeBalance: entry.balanceBefore - before } } : entry;
+    const offset = reset ? -anchored.walletBoundary!.nativeBalance : before + (entry.deleted ? 0 : manualWalletDelta(entry));
+    state.entries.push(anchored);
+    return { entries: state.entries, offset };
+  }, { entries: [], offset: 0 }).entries;
+}
+
+export function manualWalletBalance(store: Pick<ProductivityStore, "manualEntries" | "manualWalletCleared">, nativeBalance: number): number {
+  const entries = anchoredEntries(store);
+  const through = store.manualWalletCleared?.through ?? 0;
+  const boundary = entries.reduce((latest, entry, index) => index >= through && !entry.deleted && entry.kind === "wallet_reset"
+    ? { through: index + 1, nativeBalance: entry.walletBoundary!.nativeBalance } : latest, { through, nativeBalance: 0 });
+  const sum = (balance: number, entry: ManualEntry) => balance + (entry.deleted ? 0 : manualWalletDelta(entry));
+  return entries.slice(boundary.through).reduce(sum, nativeBalance - boundary.nativeBalance);
+}
+
+export function clearManualWallet(store: ProductivityStore): ProductivityStore {
+  const entries = store.manualEntries ?? [];
+  const balance = entries.reduce((sum, entry) => sum + (entry.deleted ? 0 : manualWalletDelta(entry)), 0);
+  return { ...store, manualWalletCleared: { through: entries.length, balance } };
+}
+
+export function manualWork(store: Pick<ProductivityStore, "manualEntries">, from: string | null = null, to: string | null = null) {
+  return (store.manualEntries ?? []).filter((entry): entry is ManualEntry & Extract<ManualData, { kind: "work" }> =>
+    !entry.deleted && entry.kind === "work" && (from === null || entry.date >= from) && (to === null || entry.date <= to));
+}
+
+export function manualTotals(store: Pick<ProductivityStore, "manualEntries">, from: string | null = null, to: string | null = null) {
+  const entries = (store.manualEntries ?? []).filter(entry => !entry.deleted && (from === null || entry.date >= from) && (to === null || entry.date <= to));
+  const work = manualWork(store, from, to);
+  return {
+    focusMinutes: work.reduce((sum, entry) => sum + entry.minutes, 0),
+    earnedBreakMinutes: work.reduce((sum, entry) => sum + entry.minutes / entry.ratio, 0),
+    breakMinutes: entries.filter((entry): entry is ManualEntry & Extract<ManualData, { kind: "break" }> => entry.kind === "break").reduce((sum, entry) => sum + entry.minutes, 0),
+  };
+}
+
+export function applyManualCommand(store: ProductivityStore, command: ManualCommand, at = Date.now(), nativeBalance?: number): ProductivityStore {
+  assertLocal(identity(command.id) && identity(command.entryId) && finite(at));
+  validateManualStore(store);
+  assertLocal(nativeBalance === undefined || finite(nativeBalance));
+  const existing = store.manualEntries?.find(entry => entry.id === command.entryId);
+  if (existing?.operationIds.includes(command.id)) return store;
+  if (command.action === "delete" && existing?.deleted) return store;
+  const entries = anchoredEntries(store);
+  const timestamp = new Date(at).toISOString();
+  const updates: Record<ManualCommand["action"], () => ManualEntry> = {
+    add: () => {
+      assertLocal(existing === undefined && command.action === "add");
+      validateManualData(command.data);
+      return { ...command.data, id: command.entryId, source: "manual", version: 1, createdAt: timestamp, updatedAt: timestamp, revision: 0, operationIds: [command.id], deleted: false };
+    },
+    edit: () => {
+      assertLocal(command.action === "edit" && existing && !existing.deleted && existing.revision === command.revision && existing.kind === command.data.kind);
+      validateManualData(command.data);
+      return { ...command.data, id: existing.id, source: existing.source, version: existing.version, createdAt: existing.createdAt,
+        updatedAt: timestamp, revision: existing.revision + 1, operationIds: [...existing.operationIds, command.id], deleted: false };
+    },
+    delete: () => {
+      assertLocal(command.action === "delete" && existing && existing.revision === command.revision);
+      return { ...existing, updatedAt: timestamp, revision: existing.revision + 1, operationIds: [...existing.operationIds, command.id], deleted: true };
+    },
+  };
+  assertLocal(Object.hasOwn(updates, command.action));
+  const updated = updates[command.action]();
+  const next = updated.kind === "wallet_reset" && command.action !== "delete"
+    ? { ...updated, walletBoundary: { nativeBalance: nativeBalance ?? updated.balanceBefore - manualWalletOffset(store) } } : updated;
+  assertLocal(next.kind !== "work" || next.taskId === null || next.taskId === (existing?.kind === "work" ? existing.taskId : null) || store.tasks.some(task => task.id === next.taskId));
+  const result = { ...store, manualEntries: existing ? entries.map(entry => entry.id === next.id ? next : entry) : [...entries, next] };
+  validateManualStore(result);
+  return result;
+}

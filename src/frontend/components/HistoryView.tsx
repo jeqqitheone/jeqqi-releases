@@ -79,7 +79,6 @@ export function HistoryView({ refreshKey = 0 }: { refreshKey?: number }) {
 }
 
 function AggregateHeader({ aggregate }: { aggregate: GlobalAggregate }) {
-  if (aggregate.totalSessions === 0) return null;
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 text-center">
       <div className="bg-gray-50 rounded-lg p-2">

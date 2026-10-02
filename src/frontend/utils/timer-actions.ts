@@ -44,7 +44,7 @@ export function startWork(currentState: TimerState): TimerActionResult {
  * @returns A TimerActionResult with break mode activated and calculated available break time,
  *          or unchanged state if not currently working
  */
-export function takeBreak(currentState: TimerState): TimerActionResult {
+export function takeBreak(currentState: TimerState, walletBalance = (balance: number) => balance): TimerActionResult {
   if (!currentState.workStartTime) {
     return { newState: currentState };
   }
@@ -64,7 +64,7 @@ export function takeBreak(currentState: TimerState): TimerActionResult {
       totalWorkTime: currentState.totalWorkTime + workDuration,
     },
     notification: {
-      message: `Break earned! You have ${formatMinutes(totalAvailableBreak)} available`,
+      message: `Break earned! You have ${formatMinutes(walletBalance(totalAvailableBreak))} available`,
       type: "success",
     },
     currentTime: now,
@@ -79,7 +79,7 @@ export function takeBreak(currentState: TimerState): TimerActionResult {
  * @returns A TimerActionResult with work mode activated, updated break time tracking,
  *          and notification about remaining break time
  */
-export function resumeWork(currentState: TimerState): TimerActionResult {
+export function resumeWork(currentState: TimerState, walletBalance = (balance: number) => balance): TimerActionResult {
   if (!currentState.breakStartTime) {
     return { newState: currentState, currentTime: Date.now() };
   }
@@ -88,9 +88,10 @@ export function resumeWork(currentState: TimerState): TimerActionResult {
   const breakDuration = (now - currentState.breakStartTime) / 1000 / 60; // minutes
   const remainingBreakTime = currentState.savedBreakMinutes - breakDuration;
 
-  const notification = remainingBreakTime >= 0
-    ? `${formatMinutes(remainingBreakTime)} break time saved for later. Back to work! Stay focused`
-    : `Break balance: ${formatMinutes(remainingBreakTime)}. Back to work! Stay focused`;
+  const availableBalance = walletBalance(remainingBreakTime);
+  const notification = availableBalance >= 0
+    ? `${formatMinutes(availableBalance)} break time saved for later. Back to work! Stay focused`
+    : `Break balance: ${formatMinutes(availableBalance)}. Back to work! Stay focused`;
 
   return {
     newState: {

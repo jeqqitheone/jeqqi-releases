@@ -24,6 +24,7 @@ import { notificationService } from "../utils/notification-service.ts";
 
 interface TimerContainerProps {
   state: TimerState;
+  walletBalance?: (balance: number) => number;
   setState: React.Dispatch<React.SetStateAction<TimerState>>;
   showNotification: (message: string, type?: "success" | "info" | "warning") => void;
   onFocusBoundary?: (kind: "start" | "stop", timestamp: number) => void;
@@ -41,6 +42,7 @@ interface TimerContainerProps {
 
 export const TimerContainer = React.memo(function TimerContainer({
   state,
+  walletBalance = balance => balance,
   setState,
   showNotification,
   onFocusBoundary,
@@ -85,7 +87,7 @@ export const TimerContainer = React.memo(function TimerContainer({
   const takeBreak = useCallback(() => {
     incrementBreaksSinceIntent();
     logEvent("break_started");
-    const result = TimerActions.takeBreak(state);
+    const result = TimerActions.takeBreak(state, walletBalance);
     setState(result.newState);
     if (result.currentTime) {
       setCurrentTime(result.currentTime);
@@ -95,11 +97,11 @@ export const TimerContainer = React.memo(function TimerContainer({
     if (result.notification) {
       showNotification(result.notification.message, result.notification.type);
     }
-  }, [state, setState, showNotification, onFocusBoundary]);
+  }, [state, walletBalance, setState, showNotification, onFocusBoundary]);
 
   const resumeWork = useCallback(() => {
     logEvent("work_resumed");
-    const result = TimerActions.resumeWork(state);
+    const result = TimerActions.resumeWork(state, walletBalance);
     setState(result.newState);
     if (result.currentTime) {
       setCurrentTime(result.currentTime);
@@ -109,7 +111,7 @@ export const TimerContainer = React.memo(function TimerContainer({
     if (result.notification) {
       showNotification(result.notification.message, result.notification.type);
     }
-  }, [state, setState, showNotification, onFocusBoundary]);
+  }, [state, walletBalance, setState, showNotification, onFocusBoundary]);
 
   const handlePause = useCallback(() => {
     logEvent("pause_started");
@@ -245,7 +247,7 @@ export const TimerContainer = React.memo(function TimerContainer({
       <TimerDisplay
         state={state}
         currentSessionTime={currentSessionTime}
-        savedBreakMinutes={effectiveSavedBreakMinutes}
+        savedBreakMinutes={walletBalance(effectiveSavedBreakMinutes)}
         formatTime={formatTime}
         formatMinutes={formatMinutes}
         onStartWork={startWork}

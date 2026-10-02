@@ -1,5 +1,8 @@
 ﻿import type { ProductivityEvent, ProductivityEventType, TaskCategory } from "../../shared/types.ts";
-import { focusSegmentsWithOpen, type ProductivityStore } from "./productivity.ts";
+import { actualFocusMinutes, focusSegmentsWithOpen, type ProductivityStore } from "./productivity.ts";
+
+import { manualTotals, manualWalletOffset, manualWork } from "./manual-accounting.ts";
+import { behaviorDate } from "./behavior-days.ts";
 
 export interface AnalyticsSummary {
   rangeStart: number | null;
@@ -39,7 +42,9 @@ export interface AnalyticsSummary {
     durationByReason: Record<string, number>;
     shareOfTrackedTime: number;
   };
+  manual: ReturnType<typeof manualTotals>;
   tracked: {
+    breakMinutes: number;
     totalMinutes: number;
     focusShare: number;
     breakShare: number;
@@ -82,6 +87,8 @@ export interface DebtEpisode {
 
 export interface DebtAnalytics {
   currentBalanceMinutes: number;
+  nativeBalanceMinutes: number;
+  manualCorrectionMinutes: number;
   episodeCount: number;
   completedEpisodeCount: number;
   openEpisodeCount: number;
@@ -201,6 +208,8 @@ function buildDebtAnalytics(events: ProductivityEvent[], focusSegments: ReturnTy
   const timeOfDay = episodes.reduce((result, episode) => { const hour = String(new Date(episode.startedAt).getHours()); result[hour] = (result[hour] ?? 0) + 1; return result; }, {} as Record<string, number>);
   return {
     currentBalanceMinutes: currentBalance,
+    nativeBalanceMinutes: currentBalance,
+    manualCorrectionMinutes: 0,
     episodeCount: episodes.length,
     completedEpisodeCount: completed.length,
     openEpisodeCount: episodes.length - completed.length,
@@ -225,13 +234,18 @@ function buildDebtAnalytics(events: ProductivityEvent[], focusSegments: ReturnTy
   };
 }
 
-export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: number | null, rangeEnd = Date.now(), currentBalance = 0): AnalyticsSummary {
+export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: number | null, rangeEnd = Date.now(), currentBalance = manualWalletOffset(store), nativeBalance = currentBalance - manualWalletOffset(store)): AnalyticsSummary {
   const allSegments = focusSegmentsWithOpen(store, rangeEnd);
   const segments = allSegments.filter((segment) => inRange(Date.parse(segment.startedAt), rangeStart, rangeEnd));
   const events = store.timelineEvents.filter((event) => eventTime(event) <= rangeEnd);
   const focusDurations = segments.map(segmentMinutes);
-  const focusMinutes = focusDurations.reduce((sum, value) => sum + value, 0);
-  const activeDays = new Set(segments.map((segment) => new Date(segment.startedAt).toLocaleDateString())).size;
+  const nativeFocus = focusDurations.reduce((sum, value) => sum + value, 0);
+  const from = rangeStart === null ? null : behaviorDate(rangeStart);
+  const to = behaviorDate(rangeEnd);
+  const manual = manualTotals(store, from, to);
+  const work = manualWork(store, from, to);
+  const focusMinutes = nativeFocus + manual.focusMinutes;
+  const activeDays = new Set([...segments.map(segment => behaviorDate(Date.parse(segment.startedAt))), ...work.map(entry => entry.date)]).size;
   const resumes = events.filter((event) => event.type === "resume_started");
   const awayIntervals = buildStateIntervals(events, ["pause_started", "away_started"], ["resume_started", "off_duty_started"], rangeStart, rangeEnd);
   const breakIntervals = buildStateIntervals(events, ["break_started"], ["break_ended", "off_duty_started"], rangeStart, rangeEnd);
@@ -249,9 +263,9 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
     return totals;
   }, {} as Record<string, number>);
   const awayMinutes = awayDurations.reduce((sum, value) => sum + value, 0);
-  const breakMinutes = breakIntervals.reduce((sum, interval) => sum + intervalMinutes(interval.start, interval.end, rangeStart, rangeEnd), 0);
+  const breakMinutes = breakIntervals.reduce((sum, interval) => sum + intervalMinutes(interval.start, interval.end, rangeStart, rangeEnd), 0) + manual.breakMinutes;
   const trackedMinutes = focusMinutes + breakMinutes + awayMinutes;
-  const debt = buildDebtAnalytics(events, segments, currentBalance, rangeStart, rangeEnd, breakIntervals, awayIntervals);
+  const debt = buildDebtAnalytics(events, segments, nativeBalance, rangeStart, rangeEnd, breakIntervals, awayIntervals);
   const switches = events.filter((event) => event.type === "task_changed");
   const estimateEvents = events.filter((event) => event.type === "estimate_changed");
   const estimateAdjustments = estimateEvents.map((event) => Number(event.metadata?.deltaMinutes ?? 0));
@@ -264,34 +278,43 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
     existing.sessions++;
     taskMap.set(key, existing);
   }
+  for (const entry of work) {
+    const task = store.tasks.find(item => item.id === entry.taskId);
+    const key = entry.taskId ?? "__no_task__";
+    const existing = taskMap.get(key) ?? { label: task?.title ?? entry.taskTitle ?? "No task", category: task?.category ?? (entry.taskId === null ? "No task" : "No category"), minutes: 0, sessions: 0 };
+    existing.minutes += entry.minutes;
+    taskMap.set(key, existing);
+  }
   const taskRows = [...taskMap.entries()].map(([taskId, row]) => ({ taskId: taskId === "__no_task__" ? null : taskId, ...row, percentage: focusMinutes ? row.minutes / focusMinutes * 100 : 0 }));
   const rated = segments.filter((segment) => segment.focusRating != null);
   const completed = store.tasks.filter((task) => task.status === "completed" && task.estimateMinutes != null);
-  const completedOverEstimate = completed.filter((task) => task.actualFocusMinutes > (task.estimateMinutes ?? 0)).length;
-  const completedUnderEstimate = completed.filter((task) => task.actualFocusMinutes < (task.estimateMinutes ?? 0)).length;
+  const completedOverEstimate = completed.filter((task) => actualFocusMinutes(store, task.id, rangeEnd) > (task.estimateMinutes ?? 0)).length;
+  const completedUnderEstimate = completed.filter((task) => actualFocusMinutes(store, task.id, rangeEnd) < (task.estimateMinutes ?? 0)).length;
   const comparisonLength = rangeStart == null ? null : rangeEnd - rangeStart;
   const comparisonStart = comparisonLength == null ? null : rangeStart! - comparisonLength;
   const comparisonSegments = comparisonStart == null ? [] : focusSegmentsWithOpen(store, comparisonStart).filter((segment) => inRange(Date.parse(segment.startedAt), comparisonStart, rangeStart!));
   const comparisonEvents = comparisonStart == null ? [] : buildRangeEvents(store, comparisonStart, rangeStart!);
-  const comparisonFocus = comparisonSegments.reduce((sum, segment) => sum + segmentMinutes(segment), 0);
+  const comparisonNativeFocus = comparisonSegments.reduce((sum, segment) => sum + segmentMinutes(segment), 0);
+  const comparisonFocus = comparisonNativeFocus + (comparisonStart === null ? 0 : manualTotals(store, behaviorDate(comparisonStart), behaviorDate(rangeStart! - 1)).focusMinutes);
   const comparisonPauses = comparisonEvents.filter((event) => event.type === "pause_started" || event.type === "away_started").length;
   const comparisonSwitches = comparisonEvents.filter((event) => event.type === "task_changed").length;
-  const pauseRate = focusMinutes > 0 ? awayEvents.length / (focusMinutes / 60) : 0;
-  const comparisonPauseRate = comparisonFocus > 0 ? comparisonPauses / (comparisonFocus / 60) : 0;
-  const switchingRate = focusMinutes > 0 ? switches.length / (focusMinutes / 60) : 0;
+  const pauseRate = nativeFocus > 0 ? awayEvents.length / (nativeFocus / 60) : 0;
+  const comparisonPauseRate = comparisonNativeFocus > 0 ? comparisonPauses / (comparisonNativeFocus / 60) : 0;
+  const switchingRate = nativeFocus > 0 ? switches.length / (nativeFocus / 60) : 0;
   const focusContinuity = segments.length < 3 ? "Not enough history yet" : pauseRate <= 1 && switchingRate <= 1 ? "Sustained" : pauseRate <= 3 && switchingRate <= 3 ? "Mixed" : "Fragmented";
   const taskStability = segments.length < 3 ? "Not enough history yet" : switchingRate < 1 ? "Stable" : switchingRate <= 3 ? "Moderate switching" : "Frequent switching";
-  const coefficient = focusDurations.length > 1 && focusMinutes > 0 ? median(focusDurations) / (focusMinutes / focusDurations.length) : 0;
+  const coefficient = focusDurations.length > 1 && nativeFocus > 0 ? median(focusDurations) / (nativeFocus / focusDurations.length) : 0;
   const workConsistency = segments.length < 3 ? "Not enough history yet" : coefficient > 0.75 ? "Consistent" : coefficient > 0.45 ? "Variable" : "Sporadic";
   return {
     rangeStart,
     rangeEnd,
     comparison: { focusMinutes: comparisonFocus, sessionCount: comparisonSegments.length, pauseRatePerFocusHour: comparisonPauseRate, taskSwitchCount: comparisonSwitches },
-    focus: { totalMinutes: focusMinutes, sessionCount: segments.length, averageMinutes: segments.length ? focusMinutes / segments.length : 0, medianMinutes: median(focusDurations), longestMinutes: Math.max(0, ...focusDurations), activeDays: activeDays, averagePerActiveDay: activeDays ? focusMinutes / activeDays : 0 },
+    focus: { totalMinutes: focusMinutes, sessionCount: segments.length, averageMinutes: segments.length ? nativeFocus / segments.length : 0, medianMinutes: median(focusDurations), longestMinutes: Math.max(0, ...focusDurations), activeDays: activeDays, averagePerActiveDay: activeDays ? focusMinutes / activeDays : 0 },
     pauses: { count: awayEvents.length, totalMinutes: awayMinutes, averageMinutes: awayDurations.length ? awayMinutes / awayDurations.length : 0, medianMinutes: median(awayDurations), cycles: Math.min(awayEvents.length, resumes.length), perFocusHour: pauseRate, resumeCount: resumes.length, reasonCounts },
     away: { count: awayIntervals.length, totalMinutes: awayMinutes, averageMinutes: awayDurations.length ? awayMinutes / awayDurations.length : 0, medianMinutes: median(awayDurations), longestMinutes: Math.max(0, ...awayDurations), reasonCounts, durationByReason, shareOfTrackedTime: trackedMinutes ? awayMinutes / trackedMinutes * 100 : 0 },
-    tracked: { totalMinutes: trackedMinutes, focusShare: trackedMinutes ? focusMinutes / trackedMinutes * 100 : 0, breakShare: trackedMinutes ? breakMinutes / trackedMinutes * 100 : 0, awayShare: trackedMinutes ? awayMinutes / trackedMinutes * 100 : 0 },
-    debt,
+    manual,
+    tracked: { breakMinutes, totalMinutes: trackedMinutes, focusShare: trackedMinutes ? focusMinutes / trackedMinutes * 100 : 0, breakShare: trackedMinutes ? breakMinutes / trackedMinutes * 100 : 0, awayShare: trackedMinutes ? awayMinutes / trackedMinutes * 100 : 0 },
+    debt: { ...debt, currentBalanceMinutes: currentBalance, nativeBalanceMinutes: nativeBalance, manualCorrectionMinutes: currentBalance - nativeBalance },
     switching: { count: switches.length, perFocusHour: switchingRate, sessionsWithOneTask: segments.filter((segment) => !switches.some((event) => Math.abs(eventTime(event) - Date.parse(segment.startedAt)) < segmentMinutes(segment) * 60000)).length, sessionCount: segments.length },
     estimates: { edits: estimateEvents.length, increases: estimateAdjustments.filter((value) => value > 0).length, decreases: estimateAdjustments.filter((value) => value < 0).length, averageAdjustmentMinutes: estimateAdjustments.length ? estimateAdjustments.reduce((sum, value) => sum + value, 0) / estimateAdjustments.length : 0, completedOverEstimate, completedUnderEstimate },
     tasks: taskRows,
