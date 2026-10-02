@@ -8,19 +8,18 @@ import React, {
   useState,
 } from "react";
 import { formatTime, formatMinutes } from "../../shared/utils.ts";
-import type { SessionStats, TaskRecord, TimerState } from "../../shared/types.ts";
+import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { logEvent } from "../utils/event-log.ts";
 import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getNotificationsEnabled, getNotificationThresholdHours } from "../utils/passphrase.ts";
 
 // Component imports
-import { SessionStatsDisplay } from "./SessionStats.tsx";
 import { TimerDisplay } from "./TimerDisplay.tsx";
-import { OnboardingTip } from "./OnboardingTip.tsx";
 import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
 
 // Timer action utilities
 import * as TimerActions from "../utils/timer-actions.ts";
 import { notificationService } from "../utils/notification-service.ts";
+import { timerStats } from "../utils/headline-stats.ts";
 
 interface TimerContainerProps {
   state: TimerState;
@@ -37,7 +36,6 @@ interface TimerContainerProps {
   activeTaskId: string | null;
   onTaskChange: (taskId: string | null) => void;
   onboarding: UseOnboardingReturn;
-  isVisible?: (section: string) => boolean;
 }
 
 export const TimerContainer = React.memo(function TimerContainer({
@@ -55,7 +53,6 @@ export const TimerContainer = React.memo(function TimerContainer({
   activeTaskId,
   onTaskChange,
   onboarding,
-  isVisible = () => true,
 }: TimerContainerProps) {
   const [currentTime, setCurrentTime] = useState(Date.now());
 
@@ -184,31 +181,7 @@ export const TimerContainer = React.memo(function TimerContainer({
   }, [state.mode, state.workStartTime, state.breakStartTime, currentTime]);
 
   // Calculate session stats - memoized to prevent unnecessary recalculations
-  const stats = useMemo((): SessionStats => {
-    let workTime = state.totalWorkTime;
-    let breakTime = state.totalBreakTime;
-
-    if (state.mode === "working" && state.workStartTime) {
-      workTime += (currentTime - state.workStartTime) / 1000 / 60;
-    }
-    if (state.mode === "breaking" && state.breakStartTime) {
-      const currentBreakTime = (currentTime - state.breakStartTime) / 1000 / 60;
-      breakTime += currentBreakTime;
-    }
-
-    const totalTime = workTime + breakTime;
-    const efficiency = totalTime > 0 ? (workTime / totalTime) * 100 : 0;
-
-    return { workTime, breakTime, efficiency };
-  }, [
-    state.totalWorkTime,
-    state.totalBreakTime,
-    state.mode,
-    state.workStartTime,
-    state.breakStartTime,
-    state.savedBreakMinutes,
-    currentTime,
-  ]);
+  const stats = useMemo(() => timerStats(state, currentTime), [state, currentTime]);
 
   // Long-running timer notification
   const notifiedRef = useRef(false);
@@ -267,19 +240,6 @@ export const TimerContainer = React.memo(function TimerContainer({
         onboarding={onboarding}
       />
 
-      {(onboarding.isTipVisible("seen_stats") || isVisible("stats")) && onboarding.has("started_timer") && !onboarding.isTipVisible("started_timer") && (stats.workTime > 0 || stats.breakTime > 0) && (
-        <SessionStatsDisplay stats={stats} formatMinutes={formatMinutes}>
-          {onboarding.isTipVisible("seen_stats") && (
-            <OnboardingTip onDismiss={() => {
-              onboarding.dismissTip("seen_stats");
-              onboarding.complete("seen_break_fraction");
-            }}>
-              <p><strong>Work Time</strong> and <strong>Break Time</strong> track your session.</p>
-              <p><strong>Efficiency</strong> shows the percentage of time spent working.</p>
-            </OnboardingTip>
-          )}
-        </SessionStatsDisplay>
-      )}
     </>
   );
 });

@@ -1,7 +1,7 @@
 ﻿/** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
-import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import type { TimerState } from "../shared/types.ts";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
 import { Button } from "./components/Button.tsx";
@@ -31,6 +31,10 @@ import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
 import { ManualAccounting } from "./components/ManualAccounting.tsx";
 import { applyManualCommand, clearManualWallet, manualWalletBalance, type ManualCommand } from "./utils/manual-accounting.ts";
 import { applyAppearance } from "./utils/appearance.ts";
+import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
+import { HelpText } from "./components/HelpText.tsx";
+import { HeadlineStats } from "./components/HeadlineStats.tsx";
+import { localSessions } from "./utils/local-history.ts";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -208,6 +212,12 @@ function App() {
   }, []);
 
   const [historyVersion, setHistoryVersion] = useState(0);
+  const history = useMemo(() => localSessions(), [productivity, historyVersion]);
+
+  const handleBreakFractionChange = (fraction: number) => {
+      // Load current state, update break fraction, save back
+    setState(previous => ({ ...previous, breakFraction: fraction }));
+  };
 
   const resetSession = useCallback(async () => {
     // Capture intent from localStorage BEFORE resetting anything
@@ -293,7 +303,7 @@ function App() {
   }
 
   return (
-    <Container size="md">
+    <Container size="lg" className="main-screen">
       {/* TODO: human review of the Latin diagnostic copy. */}
       {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
       {notification && (
@@ -304,11 +314,16 @@ function App() {
         />
       )}
       {focusMode.isVisible("header") && (
-        <div className="mb-8 text-center">
-          <div className="flex flex-wrap justify-end items-center gap-2 mb-3"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a><AccountControl authUser={authUser} /></div>
+        <div className="main-header text-center">
+          <div className="header-controls flex flex-wrap justify-end items-center gap-2"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a><AccountControl authUser={authUser} /></div>
+          <div className="header-brand">
           <h1 className="mb-0 text-4xl font-bold text-gray-800">J.E.Q.Q.I.</h1>
           <p className="text-[0.6rem] text-gray-500">Jeqqi's Efficient Quiet Quality Intervals</p>
+          </div>
+          <div className="header-extras">
           <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
+          <HelpText />
+          </div>
         </div>
       )}
       <div className="flex justify-end mb-2">
@@ -325,6 +340,8 @@ function App() {
           {focusMode.enabled ? "Focus ON" : "Focus"}
         </button>
       </div>
+      <div className="main-layout">
+      <div className="working-column">
       <TimerContainer
         state={state}
         walletBalance={walletBalance}
@@ -340,24 +357,15 @@ function App() {
         activeTaskId={productivity.activeTaskId}
         onTaskChange={handleTaskChange}
         onboarding={onboarding}
-        isVisible={focusMode.isVisible}
       />
+      {focusMode.isVisible("breakFraction") && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
+      {focusMode.isVisible("stats") && <HeadlineStats state={state} store={productivity} history={history} now={Date.now()} onboarding={onboarding} />}
+      <div className="rail-actions">
       <ManualAccounting store={productivity} timerState={state} now={clock} onApply={handleManualCommand} />
-      {focusMode.enabled ? (
-        <FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
-      ) : (
-        <ProductivityHub
-          store={productivity}
-          setStore={setProductivity}
-          timerState={state}
-          breakBalance={currentBreakBalance}
-          historyVersion={historyVersion}
-        />
-      )}
-      <div className="text-center space-y-2">
-        {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (state.mode !== "idle" || state.totalWorkTime > 0) && (
+      <div className="reset-session-control text-center space-y-2">
+        {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (
           <>
-            <Button type="button" onClick={resetSession} variant="danger" size="md">
+            <Button type="button" onClick={resetSession} variant="danger" size="md" disabled={state.mode === "idle" && state.totalWorkTime === 0}>
               Reset Session
             </Button>
             {onboarding.isTipVisible("seen_reset_session") && (
@@ -369,6 +377,22 @@ function App() {
             )}
           </>
         )}
+      </div>
+      </div>
+      </div>
+      <div className="context-column">
+      {focusMode.enabled ? (
+        <FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
+      ) : (
+        <ProductivityHub
+          store={productivity}
+          setStore={setProductivity}
+          timerState={state}
+          breakBalance={currentBreakBalance}
+          historyVersion={historyVersion}
+        />
+      )}
+      </div>
       </div>
     </Container>
   );

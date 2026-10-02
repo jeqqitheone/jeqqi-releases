@@ -20,20 +20,11 @@ import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
 import { ProductivitySettings } from "./components/ProductivitySettings.tsx";
-import { HelpText } from "./components/HelpText.tsx";
 import { exportFocusCsv } from "./utils/focus-csv.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 
 // --- Break Fraction Presets ---
-
-const BREAK_FRACTIONS = [
-  { value: 1 / 2, label: "1/2", description: "Lazy (67% work time)" },
-  { value: 1 / 3, label: "1/3", description: "Standard (75% work time)" },
-  { value: 1 / 4, label: "1/4", description: "Industrious (80% work time)" },
-  { value: 1 / 5, label: "1/5", description: "Hard (83% work time)" },
-  { value: 1 / 6, label: "1/6", description: "Grinding (86% work time)" },
-];
 
 // --- Account Section ---
 
@@ -53,64 +44,6 @@ function LocalProfileSection() {
 }
 
 // --- Timer Section ---
-
-function TimerSection() {
-  const [currentFraction, setCurrentFraction] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    loadLocalTimerState().then((state) => {
-      setCurrentFraction(state.breakFraction);
-      setLoading(false);
-    });
-  }, []);
-
-  const handleChange = async (fraction: number) => {
-    setSaving(true);
-      // Load current state, update break fraction, save back
-    const state = await loadLocalTimerState();
-    const result = await saveState({ ...state, breakFraction: fraction });
-    assertLocal(result.success);
-    setCurrentFraction(fraction);
-    setSaving(false);
-  };
-
-  return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 className="text-lg font-semibold mb-3">Timer configuration</h2>
-      <Label>Break Fraction</Label>
-      {loading ? <p className="text-sm text-gray-500">Loading...</p> : (
-        <>
-          <div className="flex gap-2 mt-1">
-            {BREAK_FRACTIONS.map((f) => (
-              <button
-                key={f.value}
-                onClick={() => handleChange(f.value)}
-                disabled={saving}
-                title={f.description}
-                className={`px-3 py-1.5 text-sm border rounded font-semibold transition-colors disabled:opacity-50 ${
-                  currentFraction === f.value
-                    ? "bg-blue-300 border-blue-400 hover:bg-blue-400"
-                    : "bg-gray-100 border-gray-300 hover:bg-gray-200"
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-          {currentFraction != null && (
-            <p className="text-sm text-gray-600 mt-2">
-              Current:{" "}
-              {BREAK_FRACTIONS.find((f) => f.value === currentFraction)
-                ?.description ?? `1/${Math.round(1 / currentFraction)}`}
-            </p>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
 
 function DataManagementSection() {
   const exportCsv = () => exportFocusCsv(loadProductivity());
@@ -450,13 +383,11 @@ function SettingsPage() {
         {/* TODO: human review of native idle diagnostic copy. */}
         {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
         <LocalProfileSection />
-        <TimerSection />
         <SystemIdleSettings />
         <NotificationSection />
         <ProductivitySettings />
         <FocusModeSection />
         <DataManagementSection />
-        <HelpText />
       </div>
     </Container>
   );

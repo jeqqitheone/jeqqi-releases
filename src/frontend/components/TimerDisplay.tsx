@@ -1,4 +1,5 @@
 ﻿/** @jsxImportSource react */
+import type { CSSProperties } from "react";
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { ActionButtons } from "./ActionButtons.tsx";
 import { Card } from "./Card.tsx";
@@ -57,32 +58,35 @@ export function TimerDisplay({
     idle: "bg-gray-100",
   };
 
+  const timerText = formatTime(currentSessionTime);
+  const walletState = savedBreakMinutes < 0 ? "debt" : "available";
+
   return (
-    <Card className="px-4 pt-6 pb-4 sm:px-8 sm:pt-8">
-      <div className="text-center">
-        <div className={`inline-block p-6 rounded-lg mb-4 ${stateClasses[state.mode]}`}>
-          <div className="font-mono text-5xl sm:text-6xl font-medium tabular-nums text-gray-800">
-            {formatTime(currentSessionTime)}
+    <Card className="timer-card px-4 pt-6 pb-4 sm:px-8 sm:pt-8">
+      <div className="timer-readout text-center">
+        <div className={`timer-face inline-block p-6 rounded-lg mb-4 ${stateClasses[state.mode]}`}>
+          <div className="timer-value font-mono text-5xl sm:text-6xl font-medium tabular-nums text-gray-800" style={{ "--timer-length": timerText.length } as CSSProperties}>
+            {timerText}
+          </div>
+          <div className="timer-mode mb-1 text-xl font-semibold">
+            {state.mode === "idle" && "Ready to start"}
+            {state.mode === "working" && "Working"}
+            {state.mode === "breaking" && "Breaking"}
+            {state.mode === "paused" && "Away"}
+            {state.mode === "off_duty" && "Off Duty"}
           </div>
         </div>
-        <div className="mb-1 text-xl font-semibold">
-          {state.mode === "idle" && "Ready to start"}
-          {state.mode === "working" && "Working"}
-          {state.mode === "breaking" && "Breaking"}
-          {state.mode === "paused" && "Away"}
-          {state.mode === "off_duty" && "Off Duty"}
-        </div>
-        <div className="mb-3" />
       </div>
 
-      {savedBreakMinutes !== 0 && (
-        <div className="p-3 mb-4 bg-blue-50 rounded-lg">
-          <span className="font-medium text-blue-700">
-            Break balance: {formatMinutes(savedBreakMinutes)}
-          </span>
+        <div className="break-wallet p-3 mb-4 bg-blue-50 rounded-lg" data-state={walletState}>
+          {/* TODO: human review of the English Break Wallet label. */}
+          <h2 className="wallet-heading">Break Wallet</h2>
+          <div className="wallet-value">{formatMinutes(savedBreakMinutes)}</div>
+          {/* TODO: human review of the English available/debt status labels. */}
+          <div className="wallet-state">{walletState}</div>
         </div>
-      )}
 
+      <div className="timer-actions">
       <ActionButtons
         state={state}
         onStartWork={onStartWork}
@@ -101,6 +105,7 @@ export function TimerDisplay({
         onTaskChange={onTaskChange}
         onboarding={onboarding}
       />
+      </div>
     </Card>
   );
 }

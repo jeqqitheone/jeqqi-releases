@@ -4,12 +4,18 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { CheckInControl } from "../src/frontend/components/CheckInControl.tsx";
 import { TimerDisplay } from "../src/frontend/components/TimerDisplay.tsx";
+import { BreakFractionSettings } from "../src/frontend/components/BreakFractionSettings.tsx";
+import { SessionStatsDisplay } from "../src/frontend/components/SessionStats.tsx";
+import { HistoryView } from "../src/frontend/components/HistoryView.tsx";
+import { applyManualCommand } from "../src/frontend/utils/manual-accounting.ts";
 import { startTagTimeScheduler } from "../src/frontend/utils/tagtime-scheduler.ts";
 import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-management.ts";
 import { loadProductivity, saveProductivity } from "../src/frontend/utils/productivity.ts";
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { T0, MINUTE, productivity, timer } from "./fixtures.ts";
 import type { BehaviorDay } from "../src/shared/types.ts";
+
+const ratioType = (BreakFractionSettings as unknown as { type: React.ComponentType }).type;
 
 const capture = vi.hoisted(() => ({ element: null as unknown }));
 const account = vi.hoisted(() => ({ user: null as null | { id: string; email: string },
@@ -89,11 +95,11 @@ test("the header alone owns check-in, including when Dashboard is selected", asy
 
 test("main has one live timer, while configuration and maintenance have one Settings home", async () => {
   const app = await mount("main");
-  for (const label of ["Dashboard", "Analytics", "Task history", "Timeline", "Tasks"]) {
+  for (const label of ["Dashboard", "Analytics", "History", "Task history", "Timeline", "Tasks"]) {
     await click(app, label);
     expect(app.root.findAllByType(TimerDisplay)).toHaveLength(1);
     expect(app.root.findAllByType("button").some(node => ["Export", "Appearance"].includes(node.props.children))).toBe(false);
-    expect(text(app)).not.toContain("Break Fraction");
+    expect(app.root.findAllByType(ratioType)).toHaveLength(1);
   }
   const settings = await mount("settings");
   expect(settings.root.findAllByType(TimerDisplay)).toHaveLength(0);
@@ -101,6 +107,294 @@ test("main has one live timer, while configuration and maintenance have one Sett
   for (const label of ["Export full backup", "Export focus CSV", "Wipe All Data"]) expect(button(settings, label)).toBeDefined();
   expect(settings.root.findByProps({ "aria-label": "Restore full backup" })).toBeDefined();
   for (const label of ["Appearance", "Daily focus goal (minutes)", "Focus checkpoints"]) expect(text(settings)).toContain(label);
+});
+
+test("Main alone owns ratio and collapsed Getting Started; Settings retains only configuration", async () => {
+  const app = await mount("main"); const settings = await mount("settings");
+  expect(app.root.findAllByType(ratioType)).toHaveLength(1);
+  expect(settings.root.findAllByType(ratioType)).toHaveLength(0);
+  expect(text(settings)).not.toContain("Break Fraction");
+  expect(text(settings)).not.toContain("How it works");
+  expect(text(settings)).not.toContain("Getting Started");
+  const help = app.root.findByProps({ className: "getting-started" });
+  expect(help.type).toBe("details"); expect(help.props.open).not.toBe(true);
+  expect(help.findByType("summary").props.children).toBe("Getting Started");
+  for (const term of ["Work", "Break", "Away", "Off Duty", "Break Wallet", "debt", "Work:Break", "Reset Session"]) expect(text(app)).toContain(term);
+  expect(app.root.findAllByType(SessionStatsDisplay).map(node => node.props.title)).toEqual(["Session Stats", "Lifetime Stats"]);
+  expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
+});
+
+test("Main ratio persists exactly like Settings did without changing timer or history", async () => {
+  const original = timer({ mode: "working", workStartTime: T0 - 3 * MINUTE, sessionStartedAt: T0 - 3 * MINUTE,
+    totalWorkTime: 12, savedBreakMinutes: -2 });
+  await saveState(original);
+  const app = await mount("main"); const before = createFullBackup();
+  await act(async () => { app.root.findByType(ratioType).props.onBreakFractionChange(1 / 5); });
+  expect(JSON.parse(localStorage.getItem("jeqqi.timerState")!)).toEqual({ ...original, breakFraction: 1 / 5 });
+  const after = createFullBackup();
+  expect(after.productivity).toEqual(before.productivity);
+  expect(app.root.findByType(ratioType).props.currentBreakFraction).toBe(1 / 5);
+});
+
+test("active estimate editing remains available while task creation is collapsed", async () => {
+  const app = await mount("main");
+  await click(app, "Edit estimate");
+  const manager = app.root.findByProps({ className: "task-management" });
+  expect(app.root.findByProps({ className: "task-create" }).props.open).toBe(false);
+  const editor = app.root.findByProps({ placeholder: "e.g. 1h 30m" });
+  expect(manager.findAll(node => node === editor)).toHaveLength(0);
+  await act(async () => { editor.props.onChange("90m"); });
+  await click(app, "Save estimate");
+  expect(loadProductivity().tasks[0].estimateMinutes).toBe(90);
+  expect(loadProductivity().timelineEvents.filter(event => event.type === "estimate_changed")).toHaveLength(1);
+});
+
+test("the active-task summary remains available across productivity views while Away", async () => {
+  await saveState(timer({ mode: "paused", sessionStartedAt: T0, totalWorkTime: 10 }));
+  const app = await mount("main");
+  for (const view of ["Tasks", "Dashboard", "Analytics", "History", "Task history", "Timeline"]) {
+    await click(app, view);
+    const active = app.root.findAll(node => typeof node.type === "string" && typeof node.props.className === "string" && node.props.className.split(" ").includes("active-task-panel"));
+    expect(active).toHaveLength(1);
+    expect(active[0].props.hidden).not.toBe(true);
+    expect(active[0].findAll(node => node.props.hidden === true)).toHaveLength(0);
+    expect(Boolean(app.root.findByProps({ className: "task-management" }).props.hidden)).toBe(view !== "Tasks");
+  }
+});
+
+test("headline stats sample timer transitions between display ticks without negative live time", async () => {
+  const app = await mount("main");
+  vi.setSystemTime(T0 + 750);
+  await click(app, "Start Working");
+  const stats = () => app.root.findAllByType(SessionStatsDisplay)[0].props.stats;
+  expect(stats()).toEqual({ workTime: 0, breakTime: 0, efficiency: 0 });
+  vi.setSystemTime(T0 + 1125);
+  await click(app, "Take Break");
+  expect(stats()).toEqual({ workTime: 375 / MINUTE, breakTime: 0, efficiency: 100 });
+});
+
+test("long Tasks live in a bounded panel and active task stays outside task management", async () => {
+  const base = productivity(); base.tasks[0].title = "Active qual task";
+  saveProductivity({ ...base, tasks: Array.from({ length: 80 }, (_, index) => ({ ...base.tasks[0],
+    id: index === 0 ? "task-1" : `task-${index + 1}`, title: index === 0 ? "Active qual task" : `Qual task ${index}` })) });
+  const app = await mount("main");
+  const management = app.root.findByProps({ className: "task-management" });
+  expect(management.type).toBe("section"); expect(management.props.hidden).toBe(false);
+  expect(management.props["aria-label"]).toBe("Tasks");
+  expect(management.findByProps({ className: "task-create" }).props.open).toBe(false);
+  const list = management.findByProps({ "aria-label": "Task list" });
+  expect(list.props.className).toContain("task-list-window"); expect(list.props.tabIndex).toBe(0);
+  expect(list.findAll(node => typeof node.props.className === "string" && node.props.className.split(" ").includes("task-row"))).toHaveLength(80);
+  const active = app.root.findAll(node => typeof node.props.className === "string" && node.props.className.includes("active-task-panel"))[0];
+  expect(active).toBeDefined(); expect(management.findAll(node => node === active)).toHaveLength(0);
+  expect(button(app, "Reset Session")).toBeDefined();
+});
+
+test("rendered Reset Session preserves lifetime and starts the next session from zero", async () => {
+  await saveState(timer({ mode: "paused", sessionStartedAt: T0 - 45 * MINUTE, totalWorkTime: 30, totalBreakTime: 10 }));
+  const app = await mount("main");
+  const stats = () => app.root.findAllByType(SessionStatsDisplay).map(node => node.props.stats);
+  const before = stats(); expect(before[0]).toEqual(before[1]);
+  await click(app, "Reset Session");
+  expect(stats()[0]).toEqual({ workTime: 0, breakTime: 0, efficiency: 0 });
+  expect(stats()[1]).toEqual(before[1]);
+  await click(app, "Start Working");
+  expect(stats()[0].workTime).toBe(0); expect(stats()[1]).toEqual(before[1]);
+});
+
+test.each([[60, "1h 0m", "available"], [0, "0s", "available"], [-18, "-18m", "debt"]])(
+  "wallet presents %s minutes as a distinct value with %s and %s",
+  async (balance, value, state) => {
+    await saveState(timer({ savedBreakMinutes: balance as number }));
+    const app = await mount("main"); const before = createFullBackup();
+    const wallet = app.root.findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("break-wallet"));
+    expect(wallet).toHaveLength(1);
+    expect(wallet[0].findByType("h2").props.children).toBe("Break Wallet");
+    expect(wallet[0].findByProps({ className: "wallet-value" }).props.children).toBe(value);
+    expect(wallet[0].findByProps({ className: "wallet-state" }).props.children).toBe(state);
+    expect(wallet[0].props["data-state"]).toBe(state);
+    expect(wallet[0].findAll(node => node.children.some(child => typeof child === "string" && child.includes("Break balance")))).toHaveLength(0);
+    expect(wallet[0].findAll(node => node.props.className?.split(" ").includes("timer-value"))).toHaveLength(0);
+    expect(createFullBackup()).toEqual(before);
+  },
+);
+
+test("timer face contains digits and the associated state in every mode, independently of wallet and controls", async () => {
+  const app = await mount("main"); const props = app.root.findByType(TimerDisplay).props;
+  for (const [mode, label] of [["idle", "Ready to start"], ["working", "Working"], ["breaking", "Breaking"], ["paused", "Away"], ["off_duty", "Off Duty"]] as const) {
+    let display!: ReactTestRenderer;
+    await act(async () => { display = create(<TimerDisplay {...props} state={timer({ mode })} currentSessionTime={2752} />); });
+    renderers.add(display);
+    const face = display.root.findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("timer-face"))[0];
+    const digit = face.findAll(node => node.props.className?.split(" ").includes("timer-value"));
+    const state = face.findAll(node => node.props.className?.split(" ").includes("timer-mode"));
+    expect(digit).toHaveLength(1); expect(digit[0].props.children).toBe("45:52");
+    expect(state).toHaveLength(1); expect(state[0].children).toEqual([label]);
+    expect(face.findAll(node => node.props.className?.split(" ").includes("break-wallet"))).toHaveLength(0);
+    expect(face.findAllByType("button")).toHaveLength(0);
+  }
+});
+
+test("timer scale follows the actual formatted digit count without changing its value", async () => {
+  const app = await mount("main");
+  const props = app.root.findByType(TimerDisplay).props;
+  for (const [seconds, expected] of [[0, "0:00"], [3600, "1:00:00"], [360000, "100:00:00"]] as const) {
+    let display!: ReactTestRenderer;
+    await act(async () => { display = create(<TimerDisplay {...props} currentSessionTime={seconds} />); });
+    renderers.add(display);
+    const value = display.root.findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("timer-value"))[0];
+    expect(value.props.children).toBe(expected);
+    expect(value.props.style["--timer-length"]).toBe(expected.length);
+  }
+});
+
+test("matched headline cards retain Session details without permanent Lifetime explanation", async () => {
+  const app = await mount("main"); const before = createFullBackup();
+  const pair = app.root.findByProps({ className: "stats-pair" });
+  const cards = pair.findAllByType(SessionStatsDisplay);
+  expect(cards.map(card => card.props.title)).toEqual(["Session Stats", "Lifetime Stats"]);
+  expect(cards.map(card => card.findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("headline-stats-card")).length)).toEqual([1, 1]);
+  const details = cards[0].findByProps({ className: "session-details" });
+  expect(details.props.open).not.toBe(true); expect(details.findByType("summary").props.children).toBe("Session details");
+  expect(details.findAllByType("dt").map(node => node.props.children)).toEqual(["Accounted Work + Break", "Elapsed since session start"]);
+  expect(cards[1].findAllByType("p")).toHaveLength(0);
+  expect(text(app)).not.toContain("Saved history + current session + manual Work and Break.");
+  expect(createFullBackup()).toEqual(before);
+});
+
+test("Analytics contains ten period metrics with no live wallet or filler, including zero earned Break", async () => {
+  const app = await mount("main"); const before = createFullBackup();
+  await click(app, "Analytics");
+  const metrics = app.root.findByProps({ className: "analytics-metrics" });
+  expect(metrics.findAllByProps({ className: "metric" })).toHaveLength(10);
+  expect(metrics.findAllByProps({ className: "text-xs text-gray-500" }).map(node => node.props.children)).toEqual([
+    "Total focus", "Focus sessions", "Average session", "Longest session", "Break earned at ratio", "Break time", "Manual focus", "Manual Break", "Away time", "Away share",
+  ]);
+  const workspace = app.root.findByProps({ className: "workspace-content" });
+  expect(workspace.findAll(node => node.children.includes("Current break balance"))).toHaveLength(0);
+  expect(workspace.findAll(node => node.children.some(child => typeof child === "string" && /NaN|Infinity/.test(child)))).toHaveLength(0);
+  expect(metrics.findAllByProps({ className: "text-lg font-semibold" })[4].props.children).toBe("0m");
+  expect(createFullBackup()).toEqual(before);
+});
+
+test("presentation styles retain 45/55, give the timer priority, match stats and let metric rows grow", () => {
+  const css = readFileSync(new URL("../src/frontend/style.css", import.meta.url), "utf8");
+  const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
+  expect(rules(".main-layout")).toContain("minmax(0, 9fr) minmax(0, 11fr)");
+  expect(rules(".working-column")).not.toMatch(/overflow(?:-y)?\s*:/);
+  expect(rules(".working-column .timer-card")).toContain("minmax(0, 2fr) minmax(0, 1fr)");
+  expect(rules(".timer-readout")).toContain("align-self: stretch");
+  expect(rules(".working-column .timer-face")).toContain("width: 100%");
+  expect(rules(".working-column .timer-face")).toContain("display: flex");
+  expect(rules(".working-column .timer-face")).toContain("justify-content: center");
+  expect(rules(".working-column .timer-card")).toContain("gap: 0.75rem");
+  expect(rules(".working-column .timer-card")).toContain("padding: 0.85rem");
+  expect(rules(".timer-readout")).toContain("container-type: inline-size");
+  expect(rules(".working-column .timer-value")).toContain("clamp(3rem, 22cqw, 5rem)");
+  expect(rules(".working-column .timer-value")).toContain("var(--timer-length)");
+  expect(rules(".working-column .timer-mode")).toContain("font-size: 1.25rem");
+  expect(rules(".wallet-value")).toContain("2.25rem");
+  expect(rules(".timer-actions")).toContain("grid-column: 1 / -1");
+  expect(rules(".break-wallet")).toContain("aspect-ratio: 1");
+  expect(rules(".stats-pair")).toContain("grid-auto-rows: 1fr");
+  expect(rules(".working-column .stats-pair")).toContain("align-items: stretch");
+  expect(rules(".analytics-metrics")).toContain("display: flex");
+  expect(rules(".analytics-metrics")).toContain("flex-wrap: wrap");
+  expect(rules(".analytics-metrics > .metric")).toContain("flex: 1 1");
+});
+
+test("working controls share a compact footer while timer, wallet and headline stats stay outside disclosures", async () => {
+  const app = await mount("main");
+  const rail = app.root.findByProps({ className: "working-column" });
+  const footer = rail.findByProps({ className: "rail-actions" });
+  expect(footer.findAllByType("button").map(node => node.props.children)).toEqual(["Adjust Time", "Reset Session"]);
+  expect(footer.findByProps({ variant: "danger" }).props.children).toBe("Reset Session");
+  const timerCard = rail.findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("timer-card"));
+  expect(timerCard).toHaveLength(1);
+  expect(timerCard[0].findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("timer-readout"))).toHaveLength(1);
+  expect(timerCard[0].findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("break-wallet"))).toHaveLength(1);
+  expect(rail.findAllByType(SessionStatsDisplay).map(node => node.props.title)).toEqual(["Session Stats", "Lifetime Stats"]);
+  for (const stats of rail.findAllByType(SessionStatsDisplay)) {
+    expect(stats.findAllByType("details").flatMap(detail => detail.findAllByProps({ className: "text-sm text-gray-600" }))).toHaveLength(0);
+    expect(stats.findAllByProps({ className: "text-sm text-gray-600" }).map(node => node.props.children)).toEqual(["Work Time", "Break Time", "Efficiency"]);
+  }
+  expect(rail.findAllByProps({ className: "getting-started" })).toHaveLength(0);
+  expect(app.root.findByProps({ className: "getting-started" }).props.open).not.toBe(true);
+});
+
+test("workspace selection replaces Tasks, Analytics and History while the working rail stays stable", async () => {
+  await saveState(timer({ mode: "paused", sessionStartedAt: T0 - 45 * MINUTE, totalWorkTime: 30, totalBreakTime: 10 }));
+  const app = await mount("main");
+  const rail = app.root.findByProps({ className: "working-column" });
+  expect(rail.findAllByType(TimerDisplay)).toHaveLength(1);
+  expect(rail.findAllByType(SessionStatsDisplay)).toHaveLength(2);
+  expect(rail.findAllByType(ratioType)).toHaveLength(1);
+  const stats = rail.findAllByType(SessionStatsDisplay).map(node => node.props.stats);
+  const timerNode = rail.findByType(TimerDisplay);
+  for (const [label, view] of [["Tasks", "tasks"], ["Analytics", "analytics"], ["History", "history"]]) {
+    await click(app, label);
+    const workspace = app.root.findByProps({ className: "workspace-content" });
+    expect(workspace.props["data-view"]).toBe(view);
+    expect(workspace.props.role).toBe("region"); expect(workspace.props.tabIndex).toBe(0);
+    const selected = workspace.findAll(node => typeof node.type === "string" && node.props["data-workspace-view"] && !node.props.hidden);
+    expect(selected).toHaveLength(1); expect(selected[0].props["data-workspace-view"]).toBe(view);
+    expect(app.root.findByProps({ className: "working-column" })).toBe(rail);
+    expect(rail.findByType(TimerDisplay)).toBe(timerNode);
+    expect(rail.findAllByType(SessionStatsDisplay).map(node => node.props.stats)).toEqual(stats);
+    expect(workspace.findAllByType(HistoryView)).toHaveLength(view === "history" ? 1 : 0);
+    expect(workspace.findAll(node => typeof node.props.className === "string" && node.props.className.includes("active-task-panel"))).toHaveLength(0);
+  }
+  const analytics = app.root.findByProps({ className: "productivity-nav" });
+  expect(analytics.findAllByType("button").filter(node => node.props["aria-pressed"])).toHaveLength(1);
+});
+
+test("task creation is compact within the task panel, closes after save/cancel, and retains validation", async () => {
+  const app = await mount("main");
+  const panel = app.root.findByProps({ className: "task-management" });
+  const creation = app.root.findByProps({ className: "task-create" });
+  expect(creation.type).toBe("details"); expect(creation.props.open).toBe(false);
+  expect(creation.findByType("summary").props.children).toBe("+ Add Task");
+  expect(panel.findAll(node => typeof node.type === "string" && node.props.className?.includes("bg-white"))).toHaveLength(0);
+  await act(async () => { creation.props.onToggle({ currentTarget: { open: true } }); });
+  expect(creation.props.open).toBe(true);
+  await act(async () => { app.root.findByProps({ placeholder: "Task title" }).props.onChange({ target: { value: "Workspace task" } }); });
+  await act(async () => { app.root.findByProps({ placeholder: "Estimate (e.g. 1h 30m)" }).props.onChange("invalid"); });
+  await click(app, "Add task"); expect(creation.props.open).toBe(true); expect(loadProductivity().tasks).toHaveLength(1);
+  await act(async () => { app.root.findByProps({ placeholder: "Estimate (e.g. 1h 30m)" }).props.onChange("30m"); });
+  await click(app, "Add task"); expect(creation.props.open).toBe(false);
+  expect(loadProductivity().tasks).toHaveLength(2); expect(loadProductivity().tasks[1]).toMatchObject({ title: "Workspace task", estimateMinutes: 30 });
+  await act(async () => { creation.props.onToggle({ currentTarget: { open: true } }); });
+  const before = createFullBackup(); await click(app, "Cancel");
+  expect(creation.props.open).toBe(false); expect(createFullBackup()).toEqual(before);
+});
+
+test("Analytics retains its ranges and breakdowns; History inspects native and manual records independently", async () => {
+  const store = applyManualCommand(productivity({ sessionHistory: [{ id: "native", intent: null,
+    startedAt: new Date(T0 - 60 * MINUTE).toISOString(), endedAt: new Date(T0 - 30 * MINUTE).toISOString(), workTime: 20, breakTime: 10 }] }),
+    { action: "add", id: "manual", entryId: "entry", data: { kind: "work", date: "2026-09-30", minutes: 15, ratio: 3, taskId: null, taskTitle: null, note: "Historical correction" } }, T0, 0);
+  saveProductivity(store); const app = await mount("main"); const before = createFullBackup();
+  await click(app, "Analytics");
+  for (const range of ["today", "7d", "30d", "month", "year", "all"]) { await click(app, range); }
+  for (const phrase of ["Recent Behavior Score", "Focus by task", "Focus by category"]) expect(text(app)).toContain(phrase);
+  expect(app.root.findAllByType(HistoryView)).toHaveLength(0);
+  await click(app, "History");
+  const workspace = app.root.findByProps({ className: "workspace-content" });
+  expect(workspace.findAllByType(HistoryView)).toHaveLength(1);
+  for (const phrase of ["Manual entry history", "Historical correction", "2026-09-30", "Total Work", "35m"]) expect(text(app)).toContain(phrase);
+  expect(createFullBackup()).toEqual(before);
+});
+
+test("Adjust Time opens a bounded accessible overlay and closes without changing data", async () => {
+  const app = await mount("main"); const before = createFullBackup();
+  await click(app, "Adjust Time");
+  const overlay = app.root.findByProps({ role: "dialog" });
+  expect(overlay.props["aria-modal"]).toBe(true);
+  expect(overlay.props.className).toBe("workspace-overlay");
+  expect(overlay.findAllByProps({ className: "overlay-content" })).toHaveLength(1);
+  expect(overlay.findAllByProps({ "aria-label": "Manual accounting entry" })).toHaveLength(1);
+  await click(app, "Close"); expect(app.root.findAllByProps({ role: "dialog" })).toHaveLength(0);
+  expect(createFullBackup()).toEqual(before);
 });
 
 test("Settings backup export and restore retain the full existing payload", async () => {
@@ -152,7 +446,7 @@ test("active screens and scored-day breakdowns contain no known Latin or public 
   saveProductivity(productivity({ behaviorDays: Array.from({ length: 20 }, (_, index) => day(index)) }));
   const app = await mount("main"); const settings = await mount("settings");
   let rendered = text(settings);
-  for (const label of ["Tasks", "Dashboard", "Analytics", "Task history", "Timeline"]) { await click(app, label); rendered += text(app); }
+  for (const label of ["Tasks", "Dashboard", "Analytics", "History", "Task history", "Timeline"]) { await click(app, label); rendered += text(app); }
   for (const phrase of ["Computatio", "Copia integra", "Exporta", "Restitue", "Restitutio", "Aestimatio", "puncta contra", "Scala heuristica",
     "Dies aestimati", "dies historicus", "dies hodiernus", "Sine debito", "debiti reliqui", "segmenta Focus", "Work continuum",
     "Limen inertiae", "Windows actiones", "applicatione Windows", "Praeferentia", "Studio Kare", "nbbaier", "Cloud Sync", "saved to the server", "A Third Time Timer"]) expect(rendered).not.toContain(phrase);

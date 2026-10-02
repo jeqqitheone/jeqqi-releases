@@ -1,46 +1,28 @@
 ﻿/** @jsxImportSource react */
 
-import React, { useState } from "react";
-import { Card } from "./Card.tsx";
+import React from "react";
 
 const ListItem = ({ children }: { children: React.ReactNode }) => (
   <li className="pl-1">{children}</li>
 );
 
-const HELP_SEEN_KEY = "thirdtimer_help_seen";
-
 export const HelpText = React.memo(function HelpText() {
-  const [open, setOpen] = useState(() => !localStorage.getItem(HELP_SEEN_KEY));
-
-  const toggle = () => {
-    const next = !open;
-    setOpen(next);
-    if (next === false) {
-      localStorage.setItem(HELP_SEEN_KEY, "1");
-    }
-  };
-
   // TODO: human review of the English help copy.
   return (
-    <Card>
-      <h3
-        className="text-lg font-semibold cursor-pointer select-none flex items-center gap-1"
-        onClick={toggle}
-      >
-        <span className="text-sm">{open ? "▼" : "▶"}</span> How it works
-      </h3>
-      {open && (
-        <>
+    <details className="getting-started">
+      <summary>Getting Started</summary>
           <ul className="mt-3 space-y-1 text-sm list(disc inside) sm:text-base">
             <ListItem>Work for any duration you choose</ListItem>
             <ListItem>Earn break time equal to work time × break fraction</ListItem>
             <ListItem>Unused break time is saved for later</ListItem>
             <ListItem>Use "Away" for necessary interruptions; it preserves saved break time</ListItem>
             <ListItem>Use "Take Break" for discretionary rest; it consumes saved time</ListItem>
+            <ListItem>Off Duty stops the active work period and preserves the Break Wallet, including debt. Returning starts Work within the same timer session.</ListItem>
+            <ListItem>The Break Wallet is saved break time. A negative balance is debt; Work earns time toward repaying it.</ListItem>
+            <ListItem>The Work:Break ratio sets the break fraction: 3:1 earns one minute of Break for every three minutes of Work.</ListItem>
+            <ListItem>Reset Session saves the current session to history and clears its timer totals and Break Wallet. The next Work start establishes the next session. Lifetime totals remain in history.</ListItem>
           </ul>
-        </>
-      )}
-    </Card>
+    </details>
   );
 });
 

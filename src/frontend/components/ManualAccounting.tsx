@@ -7,7 +7,8 @@ import { breakBalanceAt } from "../utils/behavior-session.ts";
 import { applyManualCommand, manualWalletDelta, manualWalletBalance, validateManualData, type ManualCommand, type ManualData, type ManualEntry } from "../utils/manual-accounting.ts";
 import { parseDurationInput, type ProductivityStore } from "../utils/productivity.ts";
 import { Button } from "./Button.tsx";
-import { Card, CardHeader } from "./Card.tsx";
+import { Card } from "./Card.tsx";
+import { WorkspaceOverlay } from "./WorkspaceOverlay.tsx";
 
 type Mode = "work" | "break" | "wallet";
 const labels = { work: "Manual Work", break: "Manual Break", wallet_adjustment: "Break Wallet Adjustment", wallet_reset: "Break Wallet Reset" };
@@ -35,10 +36,9 @@ export function ManualAccounting({ store, timerState, now, onApply }: Props) {
   const wallet = manualWalletBalance(store, nativeBalance);
   const choose = (mode: Mode, entry?: ManualEntry) => { setDeletion(null); setEditor({ key: crypto.randomUUID(), mode, entry }); };
   const apply = (command: ManualCommand) => { onApply(command); setDeletion(null); setOpen(false); choose("work"); };
-  return <section className="mb-4">
-    <div className="text-right"><Button type="button" size="sm" onClick={() => { choose("work"); setOpen(value => !value); }} aria-expanded={open}>Adjust Time</Button></div>
-    {open && <Card className="mt-2">
-      <CardHeader>Adjust Time</CardHeader>
+  return <section className="manual-accounting-control">
+    <div className="text-right"><button type="button" className="quick-adjust" onClick={() => { choose("work"); setOpen(value => !value); }} aria-expanded={open}>Adjust Time</button></div>
+    {open && <WorkspaceOverlay title="Adjust Time" onClose={() => setOpen(false)}><Card className="manual-accounting-panel">
       <p className="text-xs text-gray-500 mb-3">Manual entries correct Focus, Break, and the current Break Wallet. Backdated entries also correct the current wallet. They do not count toward Behavior Score or check-in.</p>
       <div className="flex flex-wrap gap-2 mb-3">
         <Button type="button" size="sm" onClick={() => choose("work")}>Add Work</Button>
@@ -47,6 +47,18 @@ export function ManualAccounting({ store, timerState, now, onApply }: Props) {
       </div>
       {deletion === null ? <ManualEditor key={editor.key} store={store} timerState={timerState} wallet={wallet} nativeBalance={nativeBalance} mode={editor.mode} entry={editor.entry} onApply={apply} /> :
         <ManualPreview command={deletion} store={store} wallet={wallet} nativeBalance={nativeBalance} onConfirm={() => apply(deletion)} onCancel={() => setDeletion(null)} />}
+      <ManualHistory store={store}>{entry => (
+          <div className="flex gap-3 mt-1">
+            <button type="button" className="text-xs underline" disabled={entry.deleted || entry.kind === "wallet_reset"} title={entry.kind === "wallet_reset" ? "Delete a reset to reverse it; its original balance is fixed." : undefined} onClick={() => choose(entry.kind === "work" ? "work" : entry.kind === "break" ? "break" : "wallet", entry)}>Edit</button>
+            <button type="button" className="text-xs underline text-red-600" disabled={entry.deleted} onClick={() => setDeletion({ action: "delete", id: crypto.randomUUID(), entryId: entry.id, revision: entry.revision })}>Delete</button>
+          </div>
+      )}</ManualHistory>
+    </Card></WorkspaceOverlay>}
+  </section>;
+}
+
+export function ManualHistory({ store, children }: { store: ProductivityStore; children?: (entry: ManualEntry) => React.ReactNode }) {
+  return (
       <details className="mt-4" open><summary className="text-sm font-semibold cursor-pointer">Manual entry history</summary>
         {(store.manualEntries ?? []).length === 0 && <p className="text-xs text-gray-500 mt-2">No manual entries yet.</p>}
         {[...(store.manualEntries ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(entry => <div key={entry.id} className="text-sm border-b border-gray-200 py-2">
@@ -55,14 +67,11 @@ export function ManualAccounting({ store, timerState, now, onApply }: Props) {
           {entry.kind === "work" && <div>Task: {store.tasks.find(task => task.id === entry.taskId)?.title ?? entry.taskTitle ?? "No task"} · Ratio: {entry.ratio}:1</div>}
           <div className="text-xs text-gray-500">Entered: {new Date(entry.createdAt).toLocaleString()} · Updated: {new Date(entry.updatedAt).toLocaleString()}</div>
           {entry.note && <p className="whitespace-pre-wrap">{entry.note}</p>}
-          <div className="flex gap-3 mt-1">
-            <button type="button" className="text-xs underline" disabled={entry.deleted || entry.kind === "wallet_reset"} title={entry.kind === "wallet_reset" ? "Delete a reset to reverse it; its original balance is fixed." : undefined} onClick={() => choose(entry.kind === "work" ? "work" : entry.kind === "break" ? "break" : "wallet", entry)}>Edit</button>
-            <button type="button" className="text-xs underline text-red-600" disabled={entry.deleted} onClick={() => setDeletion({ action: "delete", id: crypto.randomUUID(), entryId: entry.id, revision: entry.revision })}>Delete</button>
-          </div>
+          {children?.(entry)}
+
         </div>)}
       </details>
-    </Card>}
-  </section>;
+  );
 }
 
 function ManualEditor({ store, timerState, wallet, nativeBalance, mode, entry, onApply }: Omit<Props, "now"> & { wallet: number; nativeBalance: number; mode: Mode; entry?: ManualEntry }) {

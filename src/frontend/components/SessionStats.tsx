@@ -9,9 +9,10 @@ interface SessionStatsProps {
   stats: SessionStats;
   formatMinutes: (minutes: number) => string;
   children?: React.ReactNode;
+  title?: string;
 }
 
-export function SessionStatsDisplay({ stats, formatMinutes, children }: SessionStatsProps) {
+export function SessionStatsDisplay({ stats, formatMinutes, children, title = "Session Stats" }: SessionStatsProps) {
   const statsData = [
     {
       value: formatMinutes(stats.workTime),
@@ -31,8 +32,8 @@ export function SessionStatsDisplay({ stats, formatMinutes, children }: SessionS
   ];
 
   return (
-    <Card>
-      <CardHeader>Session Stats</CardHeader>
+    <Card className="headline-stats-card">
+      <CardHeader>{title}</CardHeader>
       <StatsGrid stats={statsData} columns={3} />
       {children && <div className="mt-4">{children}</div>}
     </Card>
