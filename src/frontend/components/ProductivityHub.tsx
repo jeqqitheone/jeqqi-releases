@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import type { TaskCategory, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
-import { formatMinutes, formatTaskDate, formatTaskTime, taskDeadlineTimestamp } from "../../shared/utils.ts";
+import { formatMinutes, formatTaskDate, formatTaskTime } from "../../shared/utils.ts";
 import { buildAnalyticsSummary, buildAnalysisLines } from "../utils/analytics-engine.ts";
+import { taskSchedule, type TaskSchedule } from "../utils/task-schedule.ts";
 import { Card, CardHeader } from "./Card.tsx";
 import { Button } from "./Button.tsx";
 import { Input } from "./ui/index.ts";
@@ -60,18 +61,6 @@ function rangeStart(range: Range, now = new Date()): number | null {
 
 function durationText(minutes: number): string {
   return minutes <= 0 ? "0m" : formatMinutes(minutes);
-}
-
-function projectedFinish(task: TaskRecord, actual: number, state: TimerState, balance: number, now: number): number | null {
-  if (task.estimateMinutes == null) return null;
-  if (state.mode === "off_duty") return null;
-  const projectionTime = state.mode === "tracking_paused" ? state.trackingPausedAt! : now;
-  const remaining = Math.max(task.estimateMinutes - actual, 0);
-  if (remaining === 0) return projectionTime;
-
-  const futureBreak = remaining * state.breakFraction;
-  const availableBreak = Math.max(0, balance + futureBreak);
-  return projectionTime + (remaining + availableBreak) * 60000;
 }
 
 function updateStore(setStore: ProductivityHubProps["setStore"], update: (store: ProductivityStore) => ProductivityStore): void {
@@ -185,6 +174,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
   const [subtaskDrafts, setSubtaskDrafts] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editEstimate, setEditEstimate] = useState("");
+  const activeSchedule = activeTask ? taskSchedule(activeTask, activeActual, timerState, breakBalance, now) : null;
 
   const add = () => {
     if (!title.trim()) return;
@@ -244,11 +234,11 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
     <section className="productivity-shell">
       {activeTask && (
         <Card className="active-task-panel">
-          <div className="active-task-heading"><CardHeader>Active task</CardHeader><TaskScheduleBadge task={activeTask} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} /></div>
+          <div className="active-task-heading"><CardHeader>Active task</CardHeader><TaskScheduleBadge schedule={activeSchedule!} /></div>
           <div className="text-lg font-semibold">{activeTask.title}</div>
           {activeTask.category && <div className="text-xs text-gray-500">{activeTask.category}</div>}
-          <TaskProgress task={activeTask} actual={activeActual} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} />
-          <DeadlineStatus task={activeTask} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} />
+          <TaskProgress task={activeTask} actual={activeActual} schedule={activeSchedule!} />
+          <DeadlineStatus task={activeTask} schedule={activeSchedule!} />
           <div className="flex flex-wrap gap-1 mt-3">
             {[-30, -15, 15, 30].map((delta) => <button key={delta} type="button" onClick={() => adjustEstimate(activeTask, delta)} className="quick-adjust">{delta > 0 ? "+" : ""}{delta}m</button>)}
             <button type="button" className="quick-adjust" onClick={() => { setEditingId(activeTask.id); setEditEstimate(activeTask.estimateMinutes == null ? "" : String(activeTask.estimateMinutes)); }}>Edit estimate</button>
@@ -284,6 +274,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
         <div className="space-y-2 task-list-window" role="region" aria-label="Task list" tabIndex={0}>
           {visibleTasks.map((task) => {
             const actual = actualFocusMinutes(store, task.id, now);
+            const schedule = taskSchedule(task, actual, timerState, breakBalance, now);
             return (
               <div key={task.id} className={`task-row ${store.activeTaskId === task.id ? "task-active" : ""} ${task.status === "completed" ? "task-completed" : ""}`}>
                 <button type="button" className="task-select" onClick={() => select(task.id)} disabled={task.status === "completed"} aria-label={`Select ${task.title}`}>{store.activeTaskId === task.id ? "*" : ""}</button>
@@ -291,9 +282,9 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
                   {/* TODO: human review of the task summary labels supplied in the specification. */}
                   <strong className="task-title">{task.title}</strong>
                   <div className="task-summary">{task.category} · {task.priority}</div>
-                  <TaskProgress task={task} actual={actual} projected={projectedFinish(task, actual, timerState, breakBalance, now)} now={now} />
-                  <TaskScheduleBadge task={task} projected={projectedFinish(task, actual, timerState, breakBalance, now)} now={now} />
-                  {task.dueDate && <div className="task-summary">{formatTaskDate(task.dueDate, true)}{task.dueTime ? ` · ${formatTaskTime(task.dueTime)}` : ""}</div>}
+                  <TaskProgress task={task} actual={actual} schedule={schedule} />
+                  <TaskScheduleBadge schedule={schedule} />
+                  <DeadlineStatus task={task} schedule={schedule} />
                   <details className="task-edit"><summary>Edit</summary>
                   <textarea value={task.title} onChange={(event) => updateTask(task, { title: event.target.value })} rows={2} className="task-title-input" />
                   <div className="text-xs text-gray-500"><select value={task.category ?? ""} onChange={(event) => { const value = event.target.value as TaskCategory; updateTask(task, { category: value, legacyCategory: null }); updateStore(setStore, (previous) => ({ ...previous, pendingCategoryMigrationIds: previous.pendingCategoryMigrationIds.filter((id) => id !== task.id) })); }}><option value="" disabled>Choose category</option>{TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select> <select value={task.priority} onChange={(event) => updateTask(task, { priority: event.target.value as TaskPriority })}><option>Low</option><option>Medium</option><option>High</option></select> · Focused {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}</div>
@@ -318,30 +309,21 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
   );
 }
 
-function TaskProgress({ task, actual, projected, now }: { task: TaskRecord; actual: number; projected: number | null; now: number }) {
+function TaskProgress({ task, actual, schedule }: { task: TaskRecord; actual: number; schedule: TaskSchedule }) {
   const percentage = task.estimateMinutes && task.estimateMinutes > 0 ? (actual / task.estimateMinutes) * 100 : null;
-  const { margin } = taskSchedule(task, projected, now);
+  const { margin } = schedule;
   // Hue interpolates red/orange/yellow/green at 0/60/120/240 minutes of projected margin.
   const hue = margin === null ? undefined : Math.min(120, Math.max(0, margin / 2));
   return <div className="mt-2"><div className="text-sm text-gray-600">Focused: {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{percentage != null && ` (${Math.round(percentage)}%)`}</div>{percentage != null && <div className="task-progress-track"><div className="task-progress-fill" data-scheduled={margin !== null} style={{ width: `${Math.min(100, percentage)}%`, "--schedule-hue": hue } as React.CSSProperties} /></div>}{task.estimateMinutes != null && actual > task.estimateMinutes && <div className="text-xs text-orange-600 mt-1">{durationText(actual - task.estimateMinutes)} over estimate</div>}</div>;
 }
 
 // TODO: human review of the canonical schedule labels supplied in the specification.
-function taskSchedule(task: TaskRecord, projected: number | null, now: number) {
-  const deadline = task.dueDate ? taskDeadlineTimestamp(task.dueDate, task.dueTime) : null;
-  const margin = deadline === null || projected === null ? null : (deadline - projected) / 60000;
-  const tone = deadline === null ? "neutral" : now > deadline || projected !== null && projected > deadline ? "past-due" : projected === null ? "neutral" : margin! <= 120 ? "tight" : "on-track";
-  const label = deadline === null ? "No due date" : { "past-due": "Past due", tight: "Tight", "on-track": "On track", neutral: "Upcoming" }[tone];
-  return { tone, label, margin };
-}
-
-function TaskScheduleBadge({ task, projected, now }: { task: TaskRecord; projected: number | null; now: number }) {
-  const schedule = taskSchedule(task, projected, now);
+function TaskScheduleBadge({ schedule }: { schedule: TaskSchedule }) {
   return <span className="task-schedule-badge" data-status={schedule.tone}>{schedule.label}</span>;
 }
 
-function DeadlineStatus({ task, projected, now }: { task: TaskRecord; projected: number | null; now: number }) {
-  const { margin } = taskSchedule(task, projected, now);
+function DeadlineStatus({ task, schedule }: { task: TaskRecord; schedule: TaskSchedule }) {
+  const { projected, margin } = schedule;
   return <div className="active-task-schedule">
     <dl className="task-deadline-metadata">
       <div><dt>Due</dt><dd>{task.dueDate ? `${formatTaskDate(task.dueDate, true)}${task.dueTime ? ` at ${formatTaskTime(task.dueTime)}` : ""}` : "—"}</dd></div>

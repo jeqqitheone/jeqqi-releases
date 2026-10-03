@@ -553,7 +553,7 @@ summary:focus-visible, .task-list-window:focus-visible, .workspace-content:focus
 }
 .task-schedule-badge[data-status="on-track"] { background: #dcfce7; color: #166534; }
 .task-schedule-badge[data-status="tight"] { background: #fef3c7; color: #92400e; }
-.task-schedule-badge[data-status="past-due"] { background: #fee2e2; color: #991b1b; }
+.task-schedule-badge[data-status="projected-late"], .task-schedule-badge[data-status="past-due"] { background: #fee2e2; color: #991b1b; }
 .task-edit { margin-top: 0.4rem; }
 .task-edit > summary { cursor: pointer; color: #475569; font-size: 0.75rem; }
 .task-edit[open] > summary { margin-bottom: 0.5rem; }
@@ -565,7 +565,7 @@ summary:focus-visible, .task-list-window:focus-visible, .workspace-content:focus
 .thirdtimer-dark .task-schedule-badge { background: #334155; color: #e2e8f0; }
 .thirdtimer-dark .task-schedule-badge[data-status="on-track"] { background: #14532d; color: #bbf7d0; }
 .thirdtimer-dark .task-schedule-badge[data-status="tight"] { background: #78350f; color: #fde68a; }
-.thirdtimer-dark .task-schedule-badge[data-status="past-due"] { background: #7f1d1d; color: #fecaca; }
+.thirdtimer-dark .task-schedule-badge[data-status="projected-late"], .thirdtimer-dark .task-schedule-badge[data-status="past-due"] { background: #7f1d1d; color: #fecaca; }
 @media (max-width: 700px) {
   .task-deadline-metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

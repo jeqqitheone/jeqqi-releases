@@ -11,7 +11,7 @@ pub struct SystemIdle {
 fn snapshot(observed_at: u64, tick: u32, last_input: u32) -> SystemIdle {
     let idle_millis = u64::from(tick.wrapping_sub(last_input));
     // TODO: human review of native diagnostic copy.
-    let last_input_at = observed_at.checked_sub(idle_millis).expect("Tempus systematis invalidum est.");
+    let last_input_at = observed_at.checked_sub(idle_millis).expect("System time is invalid.");
     SystemIdle { observed_at, last_input_at, idle_millis }
 }
 
@@ -25,10 +25,10 @@ pub fn system_idle() -> SystemIdle {
     // GetLastInputInfo covers all apps in this Windows login session; no webview input listeners.
     let success = unsafe { GetLastInputInfo(&mut input) };
     // TODO: human review of native diagnostic copy.
-    assert_ne!(success, 0, "Informatio de ultima actione systematis legi non potest.");
+    assert_ne!(success, 0, "Could not read the system's last input time.");
     let tick = unsafe { GetTickCount() };
     let observed_at = SystemTime::now().duration_since(UNIX_EPOCH)
-        .expect("Tempus systematis invalidum est.").as_millis() as u64;
+        .expect("System time is invalid.").as_millis() as u64;
     snapshot(observed_at, tick, input.dwTime)
 }
 
@@ -36,7 +36,7 @@ pub fn system_idle() -> SystemIdle {
 #[tauri::command]
 pub fn system_idle() -> SystemIdle {
     // TODO: human review of unsupported-platform diagnostic copy.
-    panic!("Haec functio Windows requirit.")
+    panic!("This feature requires Windows.")
 }
 
 #[cfg(test)]

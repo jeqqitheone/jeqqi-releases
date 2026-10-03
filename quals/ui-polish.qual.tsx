@@ -22,7 +22,7 @@ function mount(margin: number | null, actual = 30) {
 
 test.each([
   [300, 120, "On track"], [120, 60, "Tight"], [60, 30, "Tight"],
-  [0, 0, "Tight"], [-10, 0, "Past due"], [null, undefined, "No due date"],
+  [0, 0, "Tight"], [-10, 0, "Projected late"], [null, undefined, "No due date"],
 ])("margin %s gives schedule hue %s while retaining %s and actual/estimate width", (margin, hue, label) => {
   const r = mount(margin);
   const bars = r.root.findAllByProps({ className: "task-progress-fill" });

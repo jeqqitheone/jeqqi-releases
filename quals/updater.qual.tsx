@@ -30,6 +30,15 @@ async function mount(boundary: UpdaterBoundary) {
   return renderer;
 }
 const content = (renderer: ReactTestRenderer) => JSON.stringify(renderer.toJSON());
+const applicationCopy = (renderer: ReactTestRenderer) => renderer.root
+  .findAll(node => typeof node.type === "string" && node.props.className !== "text-sm whitespace-pre-wrap break-words")
+  .flatMap(node => node.children.filter(child => typeof child === "string")).join(" ");
+function expectEnglishUpdaterCopy(renderer: ReactTestRenderer) {
+  for (const phrase of ["Versio nova", "Notae emissionis", "Renovatio instituta", "Renovationes", "Configuratio renovationum",
+    "Versio applicationis", "Renovatio transferri", "Renovatio institui", "Opes renovationis", "Iterum conare"]) {
+    expect(applicationCopy(renderer)).not.toContain(phrase);
+  }
+}
 const button = (renderer: ReactTestRenderer, label: string) => renderer.root.findAllByType("button").find(node => node.children.join("") === label)!;
 
 test.each([
@@ -39,7 +48,7 @@ test.each([
 ] as const)("%s renders its English availability explanation", async (availability, explanation) => {
   const renderer = await mount(fixture(availability).boundary);
   expect(content(renderer)).toContain(explanation);
-  expect(content(renderer)).not.toContain("Renovationes");
+  expectEnglishUpdaterCopy(renderer);
 });
 
 test.each([
@@ -56,14 +65,16 @@ test.each([
   for (const action of actions) await act(async () => { await button(renderer, action).props.onClick(); });
   expect(content(renderer)).toContain(explanation);
   expect(button(renderer, "Retry")).toBeDefined();
-  for (const phrase of ["Renovatio", "Versio applicationis", "Opes renovationis", "Iterum conare"]) expect(content(renderer)).not.toContain(phrase);
+  expectEnglishUpdaterCopy(renderer);
 });
 
 test("update offer and completed installation render English labels without changing release notes", async () => {
-  const f = fixture(); f.update.body = "Historical release note: Notae emissionis";
+  const f = fixture(); f.update.body = "Release author text: Versio nova. Notae emissionis.";
   const renderer = await mount(f.boundary);
   await act(async () => { await button(renderer, "Check for Updates").props.onClick(); });
-  expect(content(renderer)).toContain("New version:");
+  expect(applicationCopy(renderer)).toContain("New version:");
+  expect(applicationCopy(renderer)).not.toContain("Versio nova");
+  expectEnglishUpdaterCopy(renderer);
   expect(renderer.root.findByType("h3").children).toEqual(["Release notes"]);
   expect(content(renderer)).toContain(f.update.body);
   await act(async () => { await button(renderer, "Update Now").props.onClick(); });
@@ -231,4 +242,33 @@ test.each([
   pending.resolve(); await work;
   expect(f.service.snapshot.errorPhase).toBe("download"); expect(f.update.install).not.toHaveBeenCalled();
   await f.service.dispose();
+});
+
+
+test("English update offer labels persist through downloading, verification and installation", async () => {
+  const f = fixture(); const download = deferred<void>(); const install = deferred<void>();
+  vi.mocked(f.update.download).mockImplementation(async events => {
+    events({ event: "Started", data: { contentLength: 100 } });
+    events({ event: "Progress", data: { chunkLength: 42 } });
+    await download.promise;
+  });
+  vi.mocked(f.update.install).mockReturnValue(install.promise);
+  const renderer = await mount(f.boundary);
+  expect(applicationCopy(renderer)).toContain("Current version:");
+  await act(async () => { await button(renderer, "Check for Updates").props.onClick(); });
+  for (const label of ["New version:", "Release notes", "Update Now", "Later"]) expect(applicationCopy(renderer)).toContain(label);
+  expectEnglishUpdaterCopy(renderer);
+  let work!: Promise<void>;
+  await act(async () => { work = button(renderer, "Update Now").props.onClick(); });
+  expect(applicationCopy(renderer)).toContain("Downloading update\u2026");
+  expect(renderer.root.findByType("progress").props).toMatchObject({ value: 42, "aria-label": "Downloading update\u2026" });
+  expect(applicationCopy(renderer)).toContain("New version:");
+  expectEnglishUpdaterCopy(renderer);
+  await act(async () => { download.resolve(); });
+  expect(applicationCopy(renderer)).toContain("Installing update\u2026 J.E.Q.Q.I. will restart.");
+  expect(applicationCopy(renderer)).toContain("New version:");
+  expectEnglishUpdaterCopy(renderer);
+  await act(async () => { install.resolve(); await work; });
+  expect(applicationCopy(renderer)).toContain("Update installed. Reopen J.E.Q.Q.I.");
+  expectEnglishUpdaterCopy(renderer);
 });

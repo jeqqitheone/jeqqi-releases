@@ -537,7 +537,7 @@ test("active screens and scored-day breakdowns contain no known Latin or public 
   const app = await mount("main"); const settings = await mount("settings");
   let rendered = text(settings);
   for (const label of ["Tasks", "Dashboard", "Analytics", "History", "Task history", "Timeline"]) { await click(app, label); rendered += text(app); }
-  for (const phrase of ["Computatio", "Copia integra", "Exporta", "Restitue", "Restitutio", "Aestimatio", "puncta contra", "Scala heuristica",
+  for (const phrase of ["Versio nova", "Notae emissionis", "Renovationes", "Computatio", "Copia integra", "Exporta", "Restitue", "Restitutio", "Aestimatio", "puncta contra", "Scala heuristica",
     "Dies aestimati", "dies historicus", "dies hodiernus", "Sine debito", "debiti reliqui", "segmenta Focus", "Work continuum",
     "Limen inertiae", "Windows actiones", "applicatione Windows", "Praeferentia", "Studio Kare", "nbbaier", "Cloud Sync", "saved to the server", "A Third Time Timer"]) expect(rendered).not.toContain(phrase);
   expect(rendered).toContain("Scored days"); expect(rendered).toContain("points vs. the previous 10 days");
@@ -564,4 +564,17 @@ test("appearance still updates the current page immediately from Settings", asyn
 test("source attribution is retained outside working UI", () => {
   const notice = readFileSync(new URL("../NOTICE.md", import.meta.url), "utf8");
   for (const phrase of ["Studio Kare", "nbbaier's work", "https://studiokare.nl", "https://val.town/x/nbbaier/thirdTimer", "Nico Baier", "ISC"]) expect(notice).toContain(phrase);
+});
+
+
+test("Latin task titles remain user-authored text without translating persisted data", async () => {
+  const store = productivity(); store.tasks[0].title = "Versio nova";
+  saveProductivity(store);
+  const before = loadProductivity();
+  const app = await mount("main");
+  expect(text(app)).toContain("Versio nova");
+  await click(app, "Task history");
+  await click(app, "Tasks");
+  expect(loadProductivity().tasks[0].title).toBe("Versio nova");
+  expect(loadProductivity()).toEqual(before);
 });
