@@ -6,7 +6,7 @@ import type { ProductivityEventType, TimerState } from "../shared/types.ts";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
 import { Button } from "./components/Button.tsx";
 import { AccountControl } from "./components/AccountControl.tsx";
-import { Notification } from "./components/Notification.tsx";
+import { Notification, NotificationLane } from "./components/Notification.tsx";
 import { TimerContainer } from "./components/TimerContainer.tsx";
 import { Container } from "./components/ui/index.ts";
 import * as TimerActions from "./utils/timer-actions.ts";
@@ -320,13 +320,14 @@ function App() {
           </div>
         </div>
       )}
-      {notification && (
+      <NotificationLane>{notification && (
         <Notification
+          key={`${notification.type}:${notification.message}`}
           message={notification.message}
           type={notification.type}
           onClose={() => setNotification(null)}
         />
-      )}
+      )}</NotificationLane>
       <div className="flex justify-end mb-2">
         <button
           type="button"

@@ -1,5 +1,5 @@
 import React from "react";
-import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { act, create, type ReactTestRenderer, type ReactTestRendererJSON } from "react-test-renderer";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { CheckInControl } from "../src/frontend/components/CheckInControl.tsx";
@@ -125,22 +125,59 @@ test("Main alone owns ratio and collapsed Getting Started; Settings retains only
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
 });
 
-test("Settings keeps every configuration section in its labelled desktop workspace", async () => {
+test("Settings uses seven direct grid cards instead of separate column stacks", async () => {
   const settings = await mount("settings");
   const workspace = settings.root.findByProps({ className: "settings-workspace" });
-  const groups = [
-    ["Preferences", ["Appearance", "Auto Off Duty on system idle", "Local Profile"]],
-    ["Updates and data", ["Updates", "Data Management"]],
-    ["Notifications and focus mode", ["Notifications", "Focus Mode"]],
-  ] as const;
-  for (const [label, headings] of groups) {
-    const group = workspace.findByProps({ "aria-label": label });
-    expect(group.props.tabIndex).toBe(0);
-    const rendered = group.findAll(node => typeof node.type === "string").flatMap(node => node.children.filter(child => typeof child === "string")).join(" ");
-    for (const heading of headings) expect(rendered).toContain(heading);
-  }
+  const grid = (settings.toJSON() as ReactTestRendererJSON).children!.find(child => typeof child !== "string" && child.props.className === "settings-workspace") as ReactTestRendererJSON;
+  expect(grid.children).toHaveLength(7);
+  expect(grid.children!.map(child => (child as ReactTestRendererJSON).props.id ?? (child as ReactTestRendererJSON).props.className)).toEqual([
+    "settings-timer bg-white", "notifications", expect.stringContaining("settings-appearance"), "updates", "data-management", "local-profile", "settings-advanced bg-white",
+  ]);
+  const rendered = JSON.stringify(grid);
+  for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data Management", "Local Profile", "Advanced", "Focus Mode"]) expect(rendered).toContain(heading);
   expect(workspace.findAllByProps({ id: "updates" })).toHaveLength(1);
   expect(workspace.findAllByProps({ id: "data-management" })).toHaveLength(1);
+});
+
+test("Notification types keep six enclosing checkbox labels inside the compact types grid", async () => {
+  const settings = await mount("settings");
+  const notifications = settings.root.findByProps({ id: "notifications" });
+  const types = notifications.findByProps({ className: "notification-types" });
+  const labels = types.findAllByType("label");
+  expect(labels).toHaveLength(6);
+  for (const label of labels) expect(label.findByType("input").props.type).toBe("checkbox");
+  expect(notifications.findByProps({ className: "notification-controls" }).findByProps({ placeholder: "8" })).toBeDefined();
+});
+
+test("Advanced starts collapsed with YAML and Profile ID, while display name remains primary", async () => {
+  const settings = await mount("settings");
+  const advanced = settings.root.findByProps({ className: "settings-advanced bg-white" });
+  expect(advanced.type).toBe("details");
+  expect(advanced.props.open).not.toBe(true);
+  expect(advanced.findByType("summary").props.children).toBe("Advanced");
+  expect(advanced.findAllByType("textarea")).toHaveLength(1);
+  expect(advanced.findAllByType("p").some(p => p.children.includes("Profile ID: "))).toBe(true);
+  const profile = settings.root.findAllByType("section").find(section => section.findAllByType("h2").some(h => h.children.includes("Local Profile")))!;
+  expect(profile.findByProps({ placeholder: "Display name" })).toBeDefined();
+  expect(profile.findAllByType("p").some(p => p.children.includes("Profile ID: "))).toBe(false);
+  const before = createFullBackup();
+  await click(settings, "Save local profile");
+  expect(settings.root.findByProps({ className: "notification-lane" }).findByType(AppNotification).props.message).toBe("Saved locally");
+  expect(createFullBackup()).toEqual(before);
+});
+
+test("a replaced toast gets its own timeout and cannot be cleared by the outgoing dismissal", async () => {
+  const app = await mount("main");
+  await click(app, "Start Session");
+  act(() => { vi.advanceTimersByTime(3000); });
+  expect(app.root.findByType(AppNotification).findByProps({ role: "alert" }).props.className).toContain("slide-out");
+  await click(app, "Away");
+  expect(app.root.findByType(AppNotification).props.message).toBe("Work paused");
+  act(() => { vi.advanceTimersByTime(300); });
+  expect(app.root.findByType(AppNotification).props.message).toBe("Work paused");
+  act(() => { vi.advanceTimersByTime(2700); });
+  act(() => { vi.advanceTimersByTime(300); });
+  expect(app.root.findAllByType(AppNotification)).toHaveLength(0);
 });
 
 test("quick timer notifications retain the single newest message and do not move header controls", async () => {
@@ -152,6 +189,7 @@ test("quick timer notifications retain the single newest message and do not move
   await click(app, "Away");
   expect(app.root.findAllByType(AppNotification)).toHaveLength(1);
   expect(app.root.findByType(AppNotification).props.message).toBe("Work paused");
+  expect(app.root.findByProps({ className: "notification-lane" }).findByType(AppNotification)).toBeDefined();
   expect(app.root.findByProps({ className: header.props.className })).toBe(header);
   expect(header.findByProps({ className: controls.props.className })).toBe(controls);
   expect(headerText).toContain("Settings");

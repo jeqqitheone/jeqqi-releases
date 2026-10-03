@@ -10,13 +10,19 @@ interface NotificationProps {
   onClose: () => void;
 }
 
+export function NotificationLane({ children }: { children?: React.ReactNode }) {
+  return <div className="notification-lane">{children}</div>;
+}
+
 export function Notification({ message, type, onClose }: NotificationProps) {
   const [isClosing, setIsClosing] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
+  const closingTimer = useRef<ReturnType<typeof setTimeout>>();
 
   const handleClose = () => {
     setIsClosing(true);
-    setTimeout(() => {
+    clearTimeout(closingTimer.current);
+    closingTimer.current = setTimeout(() => {
       onClose();
     }, 300);
   };
@@ -31,7 +37,7 @@ export function Notification({ message, type, onClose }: NotificationProps) {
   useEffect(() => {
     const timer = setTimeout(handleClose, 3000);
 
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); clearTimeout(closingTimer.current); };
   }, []);
 
   const icon = getAsset(type);

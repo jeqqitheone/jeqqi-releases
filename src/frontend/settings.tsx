@@ -19,7 +19,8 @@ import { loadLocalTimerState } from "./utils/local-startup.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
-import { ProductivitySettings } from "./components/ProductivitySettings.tsx";
+import { AppearanceSettings, TimerFocusSettings } from "./components/ProductivitySettings.tsx";
+import { Notification, NotificationLane } from "./components/Notification.tsx";
 import { exportFocusCsv } from "./utils/focus-csv.ts";
 import { UpdatesSection } from "./components/UpdatesSection.tsx";
 import { persistSession } from "./utils/local-history.ts";
@@ -30,17 +31,14 @@ import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 
 // --- Account Section ---
 
-function LocalProfileSection() {
+function LocalProfileSection({ onSaved }: { onSaved: () => void }) {
   const [profile, setProfile] = useState<LocalProfile>(() => getLocalProfile());
-  const [saved, setSaved] = useState(false);
   return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6">
+    <section id="local-profile" className="bg-white rounded-lg border border-gray-200 p-6">
       <h2 className="text-lg font-semibold mb-2">Local Profile</h2>
       <p className="text-xs text-gray-500 mb-3">This profile is stored on this device and does not require an online account.</p>
-      <p className="text-xs text-gray-500 mb-2">Profile ID: {profile.id}</p>
       <Input value={profile.displayName} onChange={(displayName) => setProfile((current) => ({ ...current, displayName }))} placeholder="Display name" className="w-full max-w-sm" />
-      <button type="button" onClick={() => { saveLocalProfile(profile); setSaved(true); }} className="mt-3 bg-gray-100 border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-sm">Save local profile</button>
-      {saved && <span className="text-xs text-green-600 ml-2">Saved locally</span>}
+      <button type="button" onClick={() => { saveLocalProfile(profile); onSaved(); }} className="mt-3 bg-gray-100 border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-sm">Save local profile</button>
     </section>
   );
 }
@@ -153,7 +151,7 @@ function NotificationSection() {
   const [enabled, setEnabled] = useState(() => getNotificationsEnabled());
   const [threshold, setThreshold] = useState(() => String(getNotificationThresholdHours()));
   const [permission, setPermission] = useState(() =>
-    typeof Notification !== "undefined" ? Notification.permission : "unavailable"
+    typeof globalThis.Notification !== "undefined" ? globalThis.Notification.permission : "unavailable"
   );
   const [notificationPreferences, setNotificationPreferences] = useState(() => getNotificationPreferences());
   const notificationLabels: Array<[NotificationKind, string]> = [
@@ -162,13 +160,13 @@ function NotificationSection() {
   ];
 
   const handleEnableTest = async () => {
-    if (typeof Notification === "undefined") return;
-    const result = await Notification.requestPermission();
+    if (typeof globalThis.Notification === "undefined") return;
+    const result = await globalThis.Notification.requestPermission();
     setPermission(result);
     if (result === "granted") {
       setNotificationsEnabled(true);
       setEnabled(true);
-      new Notification("J.E.Q.Q.I.", { body: "Notifications are working!" });
+      new globalThis.Notification("J.E.Q.Q.I.", { body: "Notifications are working!" });
     }
   };
 
@@ -187,7 +185,7 @@ function NotificationSection() {
   };
 
   return (
-    <section className="bg-white rounded-lg border border-gray-200 p-6">
+    <section id="notifications" className="bg-white rounded-lg border border-gray-200 p-6">
       <h2 className="text-lg font-semibold mb-3">Notifications</h2>
       <p className="text-xs text-gray-500 mb-3">
         Get a browser notification when your timer has been running for a long time.
@@ -197,7 +195,8 @@ function NotificationSection() {
           Notifications are not supported in this browser.
         </p>
       ) : (
-        <div className="space-y-3 max-w-sm">
+        <div className="notification-settings">
+          <div className="notification-controls">
           {permission === "denied" ? (
             <p className="text-sm text-amber-600">
               Notifications are blocked. Please allow notifications for this site in your browser settings.
@@ -231,7 +230,7 @@ function NotificationSection() {
               </button>
             </>
           )}
-          <div>
+          <div className="notification-threshold">
             <Label>Threshold (hours)</Label>
             <Input
               type="number"
@@ -242,14 +241,17 @@ function NotificationSection() {
               size="sm"
             />
           </div>
-          <div className="border-t border-gray-100 pt-3 space-y-2">
+          </div>
+          <div className="border-t border-gray-100 pt-3 mt-3">
             <p className="text-xs font-semibold text-gray-600">Notification types</p>
+            <div className="notification-types">
             {notificationLabels.map(([kind, label]) => (
               <label key={kind} className="flex items-center gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={notificationPreferences[kind]} onChange={(event) => { const enabled = event.currentTarget.checked; setNotificationPreference(kind, enabled); setNotificationPreferences((previous) => ({ ...previous, [kind]: enabled })); }} />
                 {label}
               </label>
             ))}
+            </div>
           </div>
         </div>
       )}
@@ -367,6 +369,7 @@ function FocusModeSection() {
 // --- Settings Page ---
 
 function SettingsPage() {
+  const [notification, setNotification] = useState(0);
   const behaviorError = useBehaviorDay(async () => ({ state: await loadLocalTimerState(), store: loadProductivity(), loading: false }),
     async (state, store, cutoff) => {
       saveProductivity(store);
@@ -380,28 +383,34 @@ function SettingsPage() {
   return (
     <Container size="lg" className="settings-screen">
       <div className="settings-header flex items-center justify-between">
-        <h1 className="text-xl font-bold">Settings</h1>
-        <a href="/" className="text-sm text-gray-500 hover:text-gray-700">
+        <h1 className="header-brand text-xl font-bold">Settings</h1>
+        <a href="/" className="header-controls text-sm text-gray-500 hover:text-gray-700">
           &larr; Back to app
         </a>
       </div>
+      {/* TODO: human review of the retained profile feedback in the header notification lane. */}
+      <NotificationLane>{notification > 0 && <Notification key={notification} message="Saved locally" type="success" onClose={() => setNotification(0)} />}</NotificationLane>
         {/* TODO: human review of native idle diagnostic copy. */}
         {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
       {/* TODO: human review of the English workspace region labels. */}
       <div className="settings-workspace">
-        <div className="settings-column" role="region" aria-label="Preferences" tabIndex={0}>
-          <ProductivitySettings />
-          <SystemIdleSettings />
-          <LocalProfileSection />
-        </div>
-        <div className="settings-column" role="region" aria-label="Updates and data" tabIndex={0}>
+          {/* TODO: human review of the specification-provided Timer & Session heading. */}
+          <section className="settings-timer bg-white"><h2 className="text-lg font-semibold mb-3">Timer &amp; Session</h2>
+            <SystemIdleSettings />
+            <TimerFocusSettings />
+          </section>
+          <NotificationSection />
+          <AppearanceSettings />
           <UpdatesSection />
           <DataManagementSection />
-        </div>
-        <div className="settings-column settings-advanced" role="region" aria-label="Notifications and focus mode" tabIndex={0}>
-          <NotificationSection />
-          <FocusModeSection />
-        </div>
+          <LocalProfileSection onSaved={() => setNotification(value => value + 1)} />
+          {/* TODO: human review of the specification-provided Advanced heading. */}
+          <details className="settings-advanced bg-white"><summary>Advanced</summary>
+            <div className="settings-advanced-content">
+              <p className="text-xs text-gray-500">Profile ID: {getLocalProfile().id}</p>
+              <FocusModeSection />
+            </div>
+          </details>
       </div>
     </Container>
   );

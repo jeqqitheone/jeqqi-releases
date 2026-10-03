@@ -247,7 +247,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
           <div className="active-task-heading"><CardHeader>Active task</CardHeader><TaskScheduleBadge task={activeTask} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} /></div>
           <div className="text-lg font-semibold">{activeTask.title}</div>
           {activeTask.category && <div className="text-xs text-gray-500">{activeTask.category}</div>}
-          <TaskProgress task={activeTask} actual={activeActual} />
+          <TaskProgress task={activeTask} actual={activeActual} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} />
           <DeadlineStatus task={activeTask} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} />
           <div className="flex flex-wrap gap-1 mt-3">
             {[-30, -15, 15, 30].map((delta) => <button key={delta} type="button" onClick={() => adjustEstimate(activeTask, delta)} className="quick-adjust">{delta > 0 ? "+" : ""}{delta}m</button>)}
@@ -291,7 +291,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
                   {/* TODO: human review of the task summary labels supplied in the specification. */}
                   <strong className="task-title">{task.title}</strong>
                   <div className="task-summary">{task.category} · {task.priority}</div>
-                  <TaskProgress task={task} actual={actual} />
+                  <TaskProgress task={task} actual={actual} projected={projectedFinish(task, actual, timerState, breakBalance, now)} now={now} />
                   <TaskScheduleBadge task={task} projected={projectedFinish(task, actual, timerState, breakBalance, now)} now={now} />
                   {task.dueDate && <div className="task-summary">{formatTaskDate(task.dueDate, true)}{task.dueTime ? ` · ${formatTaskTime(task.dueTime)}` : ""}</div>}
                   <details className="task-edit"><summary>Edit</summary>
@@ -318,9 +318,12 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
   );
 }
 
-function TaskProgress({ task, actual }: { task: TaskRecord; actual: number }) {
+function TaskProgress({ task, actual, projected, now }: { task: TaskRecord; actual: number; projected: number | null; now: number }) {
   const percentage = task.estimateMinutes && task.estimateMinutes > 0 ? (actual / task.estimateMinutes) * 100 : null;
-  return <div className="mt-2"><div className="text-sm text-gray-600">Focused: {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{percentage != null && ` (${Math.round(percentage)}%)`}</div>{percentage != null && <div className="task-progress-track"><div className="task-progress-fill" style={{ width: `${Math.min(100, percentage)}%` }} /></div>}{task.estimateMinutes != null && actual > task.estimateMinutes && <div className="text-xs text-orange-600 mt-1">{durationText(actual - task.estimateMinutes)} over estimate</div>}</div>;
+  const { margin } = taskSchedule(task, projected, now);
+  // Hue interpolates red/orange/yellow/green at 0/60/120/240 minutes of projected margin.
+  const hue = margin === null ? undefined : Math.min(120, Math.max(0, margin / 2));
+  return <div className="mt-2"><div className="text-sm text-gray-600">Focused: {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{percentage != null && ` (${Math.round(percentage)}%)`}</div>{percentage != null && <div className="task-progress-track"><div className="task-progress-fill" data-scheduled={margin !== null} style={{ width: `${Math.min(100, percentage)}%`, "--schedule-hue": hue } as React.CSSProperties} /></div>}{task.estimateMinutes != null && actual > task.estimateMinutes && <div className="text-xs text-orange-600 mt-1">{durationText(actual - task.estimateMinutes)} over estimate</div>}</div>;
 }
 
 // TODO: human review of the canonical schedule labels supplied in the specification.
