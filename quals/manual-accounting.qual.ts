@@ -251,7 +251,7 @@ test("AB: native Work/Break/Away/Off Duty transitions and totals are identical w
     [actions.pauseWork, "paused", 60, 30, -10],
     [actions.resumePausedWork, "working", 60, 30, -10],
     [actions.startOffDuty, "off_duty", 90, 30, 0],
-    [actions.resumeOffDuty, "working", 90, 30, 0],
+    [actions.resumeOffDuty, "working", 0, 0, 0],
   ] as const;
   for (const [index, [action, mode, totalWorkTime, totalBreakTime, savedBreakMinutes]] of steps.entries()) {
     vi.setSystemTime(T0 + index * 30 * MINUTE);
@@ -260,7 +260,7 @@ test("AB: native Work/Break/Away/Off Duty transitions and totals are identical w
     expect(wallet(breakBalanceAt(state, Date.now()))).toBe(savedBreakMinutes + 30);
     expect(manualWalletOffset(store)).toBe(30);
   }
-  expect(state.totalWorkTime).toBe(90); expect(state.totalBreakTime).toBe(30);
+  expect(state.totalWorkTime).toBe(0); expect(state.totalBreakTime).toBe(0);
 });
 
 test("AC: imported segment-only Focus stays readable and unscoreable alongside manual Focus", () => {

@@ -22,6 +22,7 @@ import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
 import { ProductivitySettings } from "./components/ProductivitySettings.tsx";
 import { exportFocusCsv } from "./utils/focus-csv.ts";
 import { UpdatesSection } from "./components/UpdatesSection.tsx";
+import { persistSession } from "./utils/local-history.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 
@@ -369,7 +370,11 @@ function SettingsPage() {
   const behaviorError = useBehaviorDay(async () => ({ state: await loadLocalTimerState(), store: loadProductivity(), loading: false }),
     async (state, store, cutoff) => {
       saveProductivity(store);
-      if (cutoff !== undefined) assertLocal((await saveState(state)).success);
+      if (cutoff !== undefined) {
+        persistSession({ workTime: state.totalWorkTime, breakTime: state.totalBreakTime, breakFraction: state.breakFraction,
+          sessionStartedAt: state.sessionStartedAt, sessionId: state.sessionId, endedAt: cutoff, explicitSession: true });
+        assertLocal((await saveState(state)).success);
+      }
     });
 
   return (

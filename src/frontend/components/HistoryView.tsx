@@ -188,6 +188,7 @@ function SessionRow({ session }: { session: SessionRecord }) {
     <div className="flex flex-wrap items-center justify-between gap-y-1 text-sm py-1.5 border-b border-gray-50">
       <div className="flex items-center gap-2">
         <span className="text-gray-500 text-xs w-20">{dateStr} {timeStr}</span>
+        <span className="text-xs text-gray-500">{String(session.id).startsWith("focus:") ? "Focus interval" : "Session"}</span>
       </div>
       <div className="flex items-center gap-2">
         <span className="text-gray-700 font-medium">{formatMinutes(session.workTime)}</span>

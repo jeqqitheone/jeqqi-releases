@@ -7,18 +7,18 @@ import { manualTotals } from "./manual-accounting.ts";
 export { readLocalRecords } from "./local-records.ts";
 
 interface RestInterval {
-  kind: "break" | "away";
+  kind: "break" | "away" | "paused";
   startedAt: number;
   endedAt: number;
 }
 
 function completedRest(store: ProductivityStore): RestInterval[] {
   const resets = readLocalRecords().timerEvents
-    .filter(event => event.eventType === "session_reset")
+    .filter(event => event.eventType === "session_reset" && event.metadata?.activeMode === undefined)
     .map(event => ({ type: event.eventType, timestamp: new Date(event.timestamp).toISOString() }));
   const events = [...store.timelineEvents, ...resets].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const starts: Partial<Record<string, RestInterval["kind"]>> = { break_started: "break", pause_started: "away", away_started: "away" };
-  const ends = new Set(["break_ended", "resume_started", "off_duty_started", "session_reset"]);
+  const starts: Partial<Record<string, RestInterval["kind"]>> = { break_started: "break", pause_started: "away", away_started: "away", tracking_paused: "paused" };
+  const ends = new Set(["break_ended", "resume_started", "off_duty_started", "session_reset", "tracking_paused", "tracking_resumed", "break_started", "away_started", "session_ended"]);
   return events.flatMap((event, index) => {
     const kind = starts[event.type];
     const end = events.slice(index + 1).find(next => ends.has(next.type));
@@ -79,16 +79,19 @@ export function localSessions(): SessionRecord[] {
   }).sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
 }
 
-export function persistSession(opts: { workTime: number; breakTime: number; breakFraction: number; sessionStartedAt: number | null; endedAt?: number }): boolean {
-  if (opts.workTime <= 0) return false;
+export function persistSession(opts: { workTime: number; breakTime: number; breakFraction: number; sessionStartedAt: number | null; endedAt?: number; explicitSession?: boolean; intent?: string | null; sessionId?: string }): boolean {
+  if (opts.sessionStartedAt === null) return false;
   const records = readLocalRecords();
   const startedAt = new Date(opts.sessionStartedAt ?? Date.now()).toISOString();
   const store = loadProductivity();
-  const previous = records.sessionHistory.find(session => session.id === `session:${startedAt}`);
+  const key = opts.sessionId ?? `session:${startedAt}`;
+  const previous = records.sessionHistory.find(session => session.id === key) ??
+    (opts.sessionId === undefined ? records.sessionHistory.find(session => session.startedAt === startedAt) : undefined);
   const session: SessionRecord = withDetails({
     ...previous,
-    id: `session:${startedAt}`,
-    intent: previous?.intent ?? null,
+    id: previous?.id ?? key,
+    intent: opts.intent ?? previous?.intent ?? null,
+    ...(opts.explicitSession ? { explicitSession: true } : {}),
     workTime: opts.workTime,
     breakTime: opts.breakTime,
     breakFraction: opts.breakFraction,
@@ -96,6 +99,9 @@ export function persistSession(opts: { workTime: number; breakTime: number; brea
     endedAt: new Date(opts.endedAt ?? previous?.behaviorScore?.computedAt ?? Date.now()).toISOString(),
   }, store);
   session.awayTime = completedRest(store).filter(interval => interval.kind === "away" &&
+    interval.startedAt >= Date.parse(startedAt) && interval.endedAt <= Date.parse(session.endedAt))
+    .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
+  session.pausedTime = completedRest(store).filter(interval => interval.kind === "paused" &&
     interval.startedAt >= Date.parse(startedAt) && interval.endedAt <= Date.parse(session.endedAt))
     .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
   writeLocalRecords({ ...records, sessionHistory: [...records.sessionHistory.filter(record => record.id !== session.id), session] });
@@ -118,13 +124,16 @@ export function localTimeline(limit: number, cursor?: string): SessionPage {
 export function localAggregate(): GlobalAggregate {
   const rows = localSessions();
   const nativeWork = rows.reduce((sum, session) => sum + session.workTime, 0);
-  const manual = manualTotals(loadProductivity());
+  const store = loadProductivity();
+  const sessions = rows.filter(row => !String(row.id).startsWith("focus:"));
+  const starts = store.timelineEvents.filter(event => event.type === "session_started" && !sessions.some(row => event.metadata?.sessionId ? row.id === event.metadata.sessionId : row.startedAt === event.timestamp));
+  const manual = manualTotals(store);
   const totalWorkTime = nativeWork + manual.focusMinutes;
   return {
-    totalSessions: rows.length,
+    totalSessions: sessions.length + starts.length,
     totalWorkTime,
     totalBreakTime: rows.reduce((sum, session) => sum + session.breakTime, 0) + manual.breakMinutes,
-    avgSessionLength: rows.length ? nativeWork / rows.length : 0,
+    avgSessionLength: sessions.length ? sessions.reduce((sum, row) => sum + row.workTime, 0) / sessions.length : 0,
     distinctIntents: 0,
     firstSessionDate: rows.at(-1)?.startedAt ?? null,
   };
@@ -144,7 +153,7 @@ export function localSummary(period: "daily" | "weekly"): PeriodSummary[] {
   for (const session of localSessions()) {
     const key = summaryPeriod(new Date(session.endedAt).toISOString().slice(0, 10), period);
     const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
-    groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime, totalBreakTime: group.totalBreakTime + session.breakTime, sessionCount: group.sessionCount + 1 });
+    groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime, totalBreakTime: group.totalBreakTime + session.breakTime, sessionCount: group.sessionCount + Number(!String(session.id).startsWith("focus:")) });
   }
   const store = loadProductivity();
   const manualDates = [...new Set((store.manualEntries ?? []).filter(entry => !entry.deleted && (entry.kind === "work" || entry.kind === "break")).map(entry => entry.date))];

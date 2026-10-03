@@ -17,10 +17,10 @@ export const HelpText = React.memo(function HelpText() {
             <ListItem>Unused break time is saved for later</ListItem>
             <ListItem>Use "Away" for necessary interruptions; it preserves saved break time</ListItem>
             <ListItem>Use "Take Break" for discretionary rest; it consumes saved time</ListItem>
-            <ListItem>Off Duty stops the active work period and preserves the Break Wallet, including debt. Returning starts Work within the same timer session.</ListItem>
+            <ListItem>Start Session enters Work with fresh Session Stats. End Session enters Off Duty and freezes Session Stats; the Break Wallet, including debt, is preserved.</ListItem>
             <ListItem>The Break Wallet is saved break time. A negative balance is debt; Work earns time toward repaying it.</ListItem>
             <ListItem>The Work:Break ratio sets the break fraction: 3:1 earns one minute of Break for every three minutes of Work.</ListItem>
-            <ListItem>Reset Session saves the current session to history and clears its timer totals and Break Wallet. The next Work start establishes the next session. Lifetime totals remain in history.</ListItem>
+            <ListItem>Pause Tracking holds the session without Work, Break, Away, or wallet movement. Clear Break Wallet clears the wallet after confirmation and preserves Session Stats.</ListItem>
           </ul>
     </details>
   );

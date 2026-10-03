@@ -15,7 +15,7 @@ interface WorkInterval {
 }
 
 const terminal = (event: ProductivityEvent, events: ProductivityEvent[]) =>
-  ["off_duty", "session_complete", "day_boundary"].includes(event.metadata?.terminal as string) ||
+  ["off_duty", "session_complete", "day_boundary", "tracking_paused"].includes(event.metadata?.terminal as string) ||
   events.some(candidate => candidate.type === "off_duty_started" && time(candidate) === time(event));
 
 function workIntervals(events: ProductivityEvent[], timeline: ProductivityEvent[]): WorkInterval[] {
@@ -100,7 +100,7 @@ export function scoreBehaviorSession(session: SessionRecord, daily = false): Beh
   const boundaries = timeline.filter(event => event.type === "focus_started" || event.type === "focus_stopped");
   for (const event of boundaries.filter(event => event.metadata?.behaviorVersion === 1)) {
     assertLocal(finite(event.metadata?.balanceMinutes) && taskId(event.metadata?.taskId));
-    assertLocal(event.metadata?.terminal === undefined || ["off_duty", "session_complete", "day_boundary"].includes(event.metadata.terminal as string));
+    assertLocal(event.metadata?.terminal === undefined || ["off_duty", "session_complete", "day_boundary", "tracking_paused"].includes(event.metadata.terminal as string));
   }
   const first = timeline.findIndex(event => event.type === "focus_started" &&
     event.metadata?.behaviorVersion === 1 && event.timestamp === session.startedAt);
@@ -131,9 +131,9 @@ export function scoreBehaviorSession(session: SessionRecord, daily = false): Beh
   const microRate = microFocusSegments / Math.max(1, focusMinutes / 60);
   const longestWorkMinutes = Math.max(...work.map(interval => interval.minutes));
   const switches = taskSwitches(ordered, daily);
-  const breakMinutes = restIntervals(ordered, ["break_started"], ["break_ended", "off_duty_started"])
+  const breakMinutes = restIntervals(ordered, ["break_started"], ["break_ended", "off_duty_started", "tracking_paused"])
     .reduce((sum, minutes) => sum + minutes, 0);
-  const awayCount = restIntervals(ordered, ["pause_started", "away_started"], ["resume_started", "off_duty_started"]).length;
+  const awayCount = restIntervals(ordered, ["pause_started", "away_started"], ["resume_started", "off_duty_started", "tracking_paused"]).length;
   const components: BehaviorComponents = {
     breakDiscipline: clamp(30 - maxDebtMinutes, 30),
     focusContinuity: microFocusSegments === 0 ? 25 : microRate <= 0.5 ? 22 : microRate <= 1 ? 18 : microRate <= 2 ? 12 : 6,

@@ -127,9 +127,9 @@ test("Reset Session clears the complete wallet while preserving manual historica
   await act(async () => display(app).onStartWork());
   vi.setSystemTime(T0 + 30 * MINUTE); await act(async () => display(app).onOffDuty());
   expect(display(app).savedBreakMinutes).toBe(40);
-  await click(app, "Reset Session");
+  await click(app, "Clear Break Wallet"); await click(app, "Confirm");
   expect(display(app).savedBreakMinutes).toBe(0);
-  expect(display(app).state.mode).toBe("idle");
+  expect(display(app).state.mode).toBe("off_duty");
   expect(manualTotals(loadProductivity()).focusMinutes).toBe(90);
   expect(manualWalletOffset(loadProductivity())).toBe(0);
   const backup = createFullBackup(); act(() => app.unmount()); renderers.delete(app);
@@ -172,9 +172,10 @@ test("complete native lifecycle and future Behavior components match a control r
     return { state, store };
   }
   const control = await run(false); localStorage.clear(); const corrected = await run(true);
-  expect(corrected.state).toEqual(control.state);
-  expect(corrected.state).toMatchObject({ mode: "off_duty", totalWorkTime: 120, totalBreakTime: 30 });
-  const clean = (events: typeof control.store.timelineEvents) => events.map(({ id: _id, ...event }) => event);
+  expect({ ...corrected.state, sessionId: control.state.sessionId }).toEqual(control.state);
+  expect(corrected.state.sessionId).toEqual(expect.any(String));
+  expect(corrected.state).toMatchObject({ mode: "off_duty", totalWorkTime: 30, totalBreakTime: 0 });
+  const clean = (events: typeof control.store.timelineEvents) => events.map(({ id: _id, ...event }) => ({ ...event, metadata: event.metadata?.sessionId ? { ...event.metadata, sessionId: "session" } : event.metadata }));
   expect(clean(corrected.store.timelineEvents)).toEqual(clean(control.store.timelineEvents));
   expect(corrected.store.behaviorDays).toEqual(control.store.behaviorDays);
   expect(corrected.store.checkInDates).toEqual(control.store.checkInDates);
@@ -200,7 +201,7 @@ test.each(["Work / wallet reset", "Break / wallet reset", "Work / Reset Session"
   if (scenario.endsWith("Reset Session")) {
     await act(async () => display(app).onStartWork());
     await act(async () => display(app).onOffDuty());
-    await click(app, "Reset Session");
+    await click(app, "Clear Break Wallet"); await click(app, "Confirm");
   } else {
     await click(app, "Adjust Time"); await click(app, "Adjust Break Wallet");
     await field(app, "Wallet action", "reset"); await preview(app); await click(app, "Confirm");

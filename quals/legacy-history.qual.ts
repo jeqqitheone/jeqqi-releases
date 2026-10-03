@@ -52,8 +52,8 @@ describe("Legacy history at the first daily Behavior boundary", () => {
     expect(reopened.timelineEvents.slice(0, original.timelineEvents.length)).toEqual(original.timelineEvents);
     expect(reopened.segments.slice(0, original.segments.length)).toEqual(original.segments);
     expect(reopened.tasks[0].actualFocusMinutes).toBe(117);
-    expect(off.totalWorkTime).toBe(100);
-    expect(off.totalBreakTime).toBe(40);
+    expect(off.totalWorkTime).toBe(60);
+    expect(off.totalBreakTime).toBe(0);
     expect(off.savedBreakMinutes).toBeCloseTo(-20 / 3);
     expect(working.savedBreakMinutes).toBe(off.savedBreakMinutes);
     expect(breakBalanceAt(working, T0 + 120 * MINUTE)).toBeCloseTo(10 / 3);
@@ -104,8 +104,8 @@ describe("Legacy history at the first daily Behavior boundary", () => {
     expect(recentBehaviorDays(result.behaviorDays!).count).toBe(1);
     expect(result.sessionHistory).toEqual(store.sessionHistory);
     expect(result.tasks[0].actualFocusMinutes).toBe(137);
-    expect(finalState.totalWorkTime).toBe(120);
-    expect(finalState.totalBreakTime).toBe(40);
+    expect(finalState.totalWorkTime).toBe(20);
+    expect(finalState.totalBreakTime).toBe(0);
   });
 
   test.each([

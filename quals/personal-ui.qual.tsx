@@ -120,7 +120,7 @@ test("Main alone owns ratio and collapsed Getting Started; Settings retains only
   const help = app.root.findByProps({ className: "getting-started" });
   expect(help.type).toBe("details"); expect(help.props.open).not.toBe(true);
   expect(help.findByType("summary").props.children).toBe("Getting Started");
-  for (const term of ["Work", "Break", "Away", "Off Duty", "Break Wallet", "debt", "Work:Break", "Reset Session"]) expect(text(app)).toContain(term);
+  for (const term of ["Work", "Break", "Away", "Off Duty", "Break Wallet", "debt", "Work:Break", "Clear Break Wallet"]) expect(text(app)).toContain(term);
   expect(app.root.findAllByType(SessionStatsDisplay).map(node => node.props.title)).toEqual(["Session Stats", "Lifetime Stats"]);
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
 });
@@ -148,7 +148,7 @@ test("quick timer notifications retain the single newest message and do not move
   const header = app.root.findByProps({ className: "main-header text-center" });
   const controls = header.findByProps({ className: "header-controls flex flex-wrap justify-end items-center gap-2" });
   const headerText = text(app).split("Focus OFF")[0];
-  await click(app, "Start Working");
+  await click(app, "Start Session");
   await click(app, "Away");
   expect(app.root.findAllByType(AppNotification)).toHaveLength(1);
   expect(app.root.findByType(AppNotification).props.message).toBe("Work paused");
@@ -216,7 +216,7 @@ test("the active-task summary remains available across productivity views while 
 test("headline stats sample timer transitions between display ticks without negative live time", async () => {
   const app = await mount("main");
   vi.setSystemTime(T0 + 750);
-  await click(app, "Start Working");
+  await click(app, "Start Session");
   const stats = () => app.root.findAllByType(SessionStatsDisplay)[0].props.stats;
   expect(stats()).toEqual({ workTime: 0, breakTime: 0, efficiency: 0 });
   vi.setSystemTime(T0 + 1125);
@@ -238,7 +238,7 @@ test("long Tasks live in a bounded panel and active task stays outside task mana
   expect(list.findAll(node => typeof node.props.className === "string" && node.props.className.split(" ").includes("task-row"))).toHaveLength(80);
   const active = app.root.findAll(node => typeof node.props.className === "string" && node.props.className.includes("active-task-panel"))[0];
   expect(active).toBeDefined(); expect(management.findAll(node => node === active)).toHaveLength(0);
-  expect(button(app, "Reset Session")).toBeDefined();
+  expect(button(app, "Clear Break Wallet")).toBeDefined();
 });
 
 test("rendered Reset Session preserves lifetime and starts the next session from zero", async () => {
@@ -246,10 +246,10 @@ test("rendered Reset Session preserves lifetime and starts the next session from
   const app = await mount("main");
   const stats = () => app.root.findAllByType(SessionStatsDisplay).map(node => node.props.stats);
   const before = stats(); expect(before[0]).toEqual(before[1]);
-  await click(app, "Reset Session");
-  expect(stats()[0]).toEqual({ workTime: 0, breakTime: 0, efficiency: 0 });
+  await click(app, "End Session");
+  expect(stats()[0]).toEqual(before[0]);
   expect(stats()[1]).toEqual(before[1]);
-  await click(app, "Start Working");
+  await click(app, "Start Session");
   expect(stats()[0].workTime).toBe(0); expect(stats()[1]).toEqual(before[1]);
 });
 
@@ -319,7 +319,7 @@ test("Analytics keeps Focus metrics separate from historical Break metrics, with
   const metrics = app.root.findAllByProps({ className: "analytics-metrics" })[0];
   expect(metrics.findAllByProps({ className: "metric" })).toHaveLength(8);
   expect(metrics.findAllByProps({ className: "text-xs text-gray-500" }).map(node => node.props.children)).toEqual([
-    "Total focus", "Focus sessions", "Average session", "Longest session", "Manual focus", "Manual Break", "Away time", "Away share",
+    "Total focus", "Focus intervals", "Average interval", "Longest interval", "Manual focus", "Manual Break", "Away time", "Away share",
   ]);
   const workspace = app.root.findByProps({ className: "workspace-content" });
   expect(workspace.findAll(node => node.children.includes("Current break balance"))).toHaveLength(0);
@@ -360,8 +360,8 @@ test("working controls share a compact footer while timer, wallet and headline s
   const app = await mount("main");
   const rail = app.root.findByProps({ className: "working-column" });
   const footer = rail.findByProps({ className: "rail-actions" });
-  expect(footer.findAllByType("button").map(node => node.props.children)).toEqual(["Adjust Time", "Reset Session"]);
-  expect(footer.findByProps({ variant: "danger" }).props.children).toBe("Reset Session");
+  expect(footer.findAllByType("button").map(node => node.props.children)).toEqual(["Adjust Time", "Clear Break Wallet"]);
+  expect(footer.findByProps({ variant: "danger" }).props.children).toBe("Clear Break Wallet");
   const timerCard = rail.findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("timer-card"));
   expect(timerCard).toHaveLength(1);
   expect(timerCard[0].findAll(node => typeof node.type === "string" && node.props.className?.split(" ").includes("timer-readout"))).toHaveLength(1);

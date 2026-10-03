@@ -1,5 +1,5 @@
 export interface TimerState {
-  mode: "idle" | "working" | "breaking" | "paused" | "off_duty";
+  mode: "idle" | "working" | "breaking" | "paused" | "tracking_paused" | "off_duty";
   workStartTime: number | null;
   breakStartTime: number | null;
   savedBreakMinutes: number;
@@ -7,6 +7,10 @@ export interface TimerState {
   totalWorkTime: number;
   totalBreakTime: number;
   sessionStartedAt: number | null;
+  // Legacy paused means Away; tracking_paused is neutral tracking suspension.
+  trackingPausedAt?: number | null;
+  sessionEndedAt?: number | null;
+  sessionId?: string;
 }
 
 export interface SessionStats { 
@@ -69,7 +73,11 @@ export type ProductivityEventType =
   | "off_duty_started"
   | "active_period_started"
   | "checkpoint_reached"
-  | "behavior_sample";
+  | "behavior_sample"
+  | "tracking_paused"
+  | "tracking_resumed"
+  | "session_started"
+  | "session_ended";
 
 export interface ProductivityEvent {
   id: string;
@@ -184,6 +192,8 @@ export interface SessionRecord {
   endedAt: string;        // ISO string
   breakFraction?: number;
   awayTime?: number;
+  pausedTime?: number;
+  explicitSession?: boolean;
   taskId?: string | null;
   category?: TaskCategory | null;
   focusSegments?: TaskFocusSegment[];

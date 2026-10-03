@@ -192,14 +192,15 @@ describe("Resume Work with pre-Behavior history", () => {
     await at(90 * MINUTE);
     await app.action("onResumeOffDuty");
     await at(120 * MINUTE);
-    expect(app.display().state).toMatchObject({ mode: "working", totalWorkTime: 100, totalBreakTime: 40 });
+    expect(app.display().state).toMatchObject({ mode: "working", totalWorkTime: 0, totalBreakTime: 0 });
     expect(app.renderer.toJSON()).not.toBeNull();
     const persisted = loadProductivity();
     expect(persisted.behaviorDays).toHaveLength(1);
     expect(app.renderer.root.findByType(BehaviorScorePanel).props.days).toEqual(persisted.behaviorDays);
     expect(app.renderer.root.findByType(CheckInControl).props.store.behaviorDays).toEqual(persisted.behaviorDays);
     expect(persisted.timelineEvents.slice(0, store.timelineEvents.length)).toEqual(store.timelineEvents);
-    expect(persisted.sessionHistory).toEqual(store.sessionHistory);
+    expect(persisted.sessionHistory?.slice(0, store.sessionHistory!.length)).toEqual(store.sessionHistory);
+    expect(persisted.sessionHistory).toHaveLength(store.sessionHistory!.length + 2);
     expect(persisted.tasks[0].actualFocusMinutes).toBe(117);
     expect(() => createFullBackup()).not.toThrow();
   });

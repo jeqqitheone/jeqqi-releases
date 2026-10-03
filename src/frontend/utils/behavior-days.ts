@@ -43,8 +43,8 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     .map(item => [item.id, item])).values()].filter(item => time(item) <= at).sort((a, b) => time(a) - time(b));
   (store.behaviorDays ?? []).forEach(validateBehaviorDay);
   if (!timeline.some(item => item.type === "focus_started" && item.metadata?.behaviorVersion === 1)) return store;
-  const lastBoundary = [...timeline].reverse().find(item => item.type === "focus_started" || item.type === "focus_stopped" || item.type === "off_duty_started");
-  const horizon = (state.mode === "idle" || state.mode === "off_duty") && lastBoundary ? time(lastBoundary) : at;
+  const lastBoundary = [...timeline].reverse().find(item => item.type === "focus_started" || item.type === "focus_stopped" || item.type === "off_duty_started" || item.type === "tracking_paused");
+  const horizon = (state.mode === "idle" || state.mode === "off_duty" || state.mode === "tracking_paused") && lastBoundary ? time(lastBoundary) : at;
   const focus = timeline.filter(item => item.type === "focus_started" || item.type === "focus_stopped");
   const work: Work[] = [];
   const unknown = new Set<string>();
@@ -69,8 +69,8 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
       ? item.metadata?.balanceMinutes : item.metadata?.balanceAtStart ?? item.metadata?.balanceAtEnd;
     return typeof balance === "number" ? [{ at: time(item), balance }] : [];
   });
-  const observedBalance = (state.mode === "idle" || state.mode === "off_duty") && lastBoundary
-    ? lastBoundary.metadata?.balanceMinutes ?? lastBoundary.metadata?.balanceAtEnd : breakBalanceAt(state, at);
+  const observedBalance = (state.mode === "idle" || state.mode === "off_duty" || state.mode === "tracking_paused") && lastBoundary
+    ? lastBoundary.metadata?.balanceMinutes ?? lastBoundary.metadata?.balanceAtEnd ?? lastBoundary.metadata?.balanceAtStart : breakBalanceAt(state, at);
   assertLocal(typeof observedBalance === "number");
   samples.push({ at, balance: observedBalance });
   samples.sort((a, b) => a.at - b.at);
@@ -113,7 +113,7 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     const starts: Partial<Record<ProductivityEvent["type"], ProductivityEvent["type"]>> = { break_started: "break_ended", away_started: "resume_started", pause_started: "resume_started" };
     timeline.filter(item => starts[item.type]).forEach(item => {
       const stop = timeline.slice(timeline.indexOf(item) + 1).find(candidate =>
-        (candidate.type === starts[item.type] || candidate.type === "off_duty_started" || candidate.metadata?.terminal === "session_complete"));
+        (candidate.type === starts[item.type] || candidate.type === "off_duty_started" || candidate.type === "tracking_paused" || candidate.metadata?.terminal === "session_complete"));
       const from = Math.max(begin, time(item)); const to = Math.min(end, stop ? time(stop) : at);
       if (from >= to) return;
       body.push(event(item.type, from, { balanceAtStart: balanceAt(from) }), event(starts[item.type]!, to, { balanceAtEnd: balanceAt(to) }));

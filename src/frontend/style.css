@@ -458,3 +458,61 @@ summary:focus-visible, .task-list-window:focus-visible, .workspace-content:focus
     opacity: 0;
   }
 }
+
+.session-controls, .paused-resume-controls, .wallet-clear-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.session-controls > *, .paused-resume-controls > * { flex: 1; }
+.session-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
+.active-task-heading { display: flex; justify-content: space-between; align-items: start; gap: 0.6rem; }
+.active-task-heading .task-schedule-badge { margin-top: 0; }
+.active-task-heading .text-lg { margin-bottom: 0.5rem; }
+.thirdtimer-dark .timer-face.bg-gray-100 .timer-value { color: #1f2937; }
+@media (min-width: 960px) and (min-height: 700px) {
+  .working-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: end; gap: 0.5rem; }
+  .working-controls > * { margin-top: 0 !important; }
+  .working-controls > .bg-blue-50 { grid-column: 1 / -1; }
+  .working-controls > label { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; font-size: 0.75rem; }
+  .working-controls select { flex: 1; margin-top: 0; padding: 0.3rem 0.5rem; font-size: 0.8rem; }
+  .working-column .timer-actions button { padding: 0.3rem 0.65rem; font-size: 0.85rem; line-height: 1.25rem; }
+  .working-column .break-wallet { max-width: 9rem; }
+}
+.wallet-clear-confirmation { justify-content: center; }
+.task-deadline-metadata {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 0.65fr);
+  gap: 0.65rem;
+  margin: 0.6rem 0 0;
+}
+.task-deadline-metadata dt, .task-summary { color: #64748b; font-size: 0.75rem; }
+.task-deadline-metadata dd { margin: 0.2rem 0 0; font-size: 0.8rem; overflow-wrap: anywhere; }
+.task-schedule-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  margin-top: 0.4rem;
+  background: #f1f5f9;
+  color: #475569;
+}
+.task-schedule-badge[data-status="on-track"] { background: #dcfce7; color: #166534; }
+.task-schedule-badge[data-status="tight"] { background: #fef3c7; color: #92400e; }
+.task-schedule-badge[data-status="past-due"] { background: #fee2e2; color: #991b1b; }
+.task-edit { margin-top: 0.4rem; }
+.task-edit > summary { cursor: pointer; color: #475569; font-size: 0.75rem; }
+.task-edit[open] > summary { margin-bottom: 0.5rem; }
+.task-date-edit { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
+.completed-task-row { display: flex; justify-content: space-between; align-items: start; gap: 0.6rem; padding: 0.7rem 0; border-bottom: 1px solid #e2e8f0; }
+.completed-task-row > div { min-width: 0; overflow-wrap: anywhere; }
+.completed-task-row > button { flex-shrink: 0; }
+.thirdtimer-dark .task-summary, .thirdtimer-dark .task-deadline-metadata dt, .thirdtimer-dark .task-edit > summary { color: #cbd5e1; }
+.thirdtimer-dark .task-schedule-badge { background: #334155; color: #e2e8f0; }
+.thirdtimer-dark .task-schedule-badge[data-status="on-track"] { background: #14532d; color: #bbf7d0; }
+.thirdtimer-dark .task-schedule-badge[data-status="tight"] { background: #78350f; color: #fde68a; }
+.thirdtimer-dark .task-schedule-badge[data-status="past-due"] { background: #7f1d1d; color: #fecaca; }
+@media (max-width: 700px) {
+  .task-deadline-metadata { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

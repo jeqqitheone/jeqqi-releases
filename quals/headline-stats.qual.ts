@@ -50,15 +50,15 @@ test("Reset Session clears the session and retains lifetime after archiving", ()
 
 test("manual historical Work and Break contribute only to lifetime and existing wallet semantics", () => {
   let store = applyManualCommand(productivity(), { action: "add", id: "manual-work", entryId: "work",
-    data: { kind: "work", date: "2026-09-01", minutes: 15, ratio: 3, taskId: null, taskTitle: null, note: "" } }, T0, 0);
+    data: { kind: "work", date: "2026-10-01", minutes: 15, ratio: 3, taskId: null, taskTitle: null, note: "" } }, T0, 0);
   store = applyManualCommand(store, { action: "add", id: "manual-break", entryId: "break",
-    data: { kind: "break", date: "2026-09-01", minutes: 2, note: "" } }, T0, 0);
-  const result = headlineStats(timer(), store, [], T0);
+    data: { kind: "break", date: "2026-10-01", minutes: 2, note: "" } }, T0, 0);
+  const result = headlineStats(timer({ mode: "working", workStartTime: T0, sessionStartedAt: T0 }), store, [], T0);
   expect(result.session).toEqual({ workTime: 0, breakTime: 0, efficiency: 0 });
   expect(result.lifetime).toEqual({ workTime: 15, breakTime: 2, efficiency: 15 / 17 * 100 });
 });
 
-test("imported archives and older unarchived focus remain in lifetime without mutating history", () => {
+test("native legacy archives count while segment-only imports stay outside lifetime without mutating history", () => {
   const store = productivity({ segments: [{ taskId: null, startedAt: new Date(T0 - 20 * MINUTE).toISOString(),
     endedAt: new Date(T0 - 10 * MINUTE).toISOString() }], sessionHistory: [{ id: "imported", intent: null,
     startedAt: new Date(T0 - 120 * MINUTE).toISOString(), endedAt: new Date(T0 - 60 * MINUTE).toISOString(),
@@ -66,6 +66,6 @@ test("imported archives and older unarchived focus remain in lifetime without mu
   saveProductivity(store);
   const history = localSessions(); const snapshot = structuredClone(history);
   const result = headlineStats(timer({ mode: "working", sessionStartedAt: T0, workStartTime: T0 }), store, history, T0 + 5 * MINUTE);
-  expect(result.lifetime.workTime).toBe(55); expect(result.lifetime.breakTime).toBe(20);
+  expect(result.lifetime.workTime).toBe(45); expect(result.lifetime.breakTime).toBe(20);
   expect(history).toEqual(snapshot);
 });

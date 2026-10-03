@@ -141,10 +141,10 @@ describe("TimerContainer balance and task focus", () => {
     expect(app.elapsed()).toBe(0);
     app.action("onResumeOffDuty");
     expect(app.state().savedBreakMinutes).toBe(balance + 3);
-    expect(app.state().sessionStartedAt).toBe(T0);
+    expect(app.state().sessionStartedAt).toBe(T0 + 129 * MINUTE);
     at(135);
     app.action("onTakeBreak");
-    expect(app.state()).toMatchObject({ savedBreakMinutes: balance + 5, totalWorkTime: 15, totalBreakTime: 0 });
+    expect(app.state()).toMatchObject({ savedBreakMinutes: balance + 5, totalWorkTime: 6, totalBreakTime: 0 });
     expect(app.focus()).toBe(22);
     expect(app.store().segments[1].startedAt).toBe(new Date(T0 + 129 * MINUTE).toISOString());
   });
@@ -240,11 +240,11 @@ describe("Timestamp-based local reconstruction", () => {
     expect(restored.focus()).toBe(16);
     expect(restored.store().openTaskStartedAt).toBeNull();
     restored.action(resume);
-    expect(restored.state().sessionStartedAt).toBe(T0);
+    expect(restored.state().sessionStartedAt).toBe(resume === "onResumeOffDuty" ? T0 + 129 * MINUTE : T0);
     expect(restored.state().savedBreakMinutes).toBe(balance + 3);
     at(135);
     restored.action("onTakeBreak");
-    expect(restored.state()).toMatchObject({ savedBreakMinutes: balance + 5, totalWorkTime: 15, totalBreakTime: 0 });
+    expect(restored.state()).toMatchObject({ savedBreakMinutes: balance + 5, totalWorkTime: resume === "onResumeOffDuty" ? 6 : 15, totalBreakTime: 0 });
     expect(restored.focus()).toBe(22);
     expect(restored.store().segments).toHaveLength(2);
   });

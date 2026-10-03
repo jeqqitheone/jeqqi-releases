@@ -28,6 +28,6 @@ export function HeadlineStats({ state, store, history, now, onboarding }: {
         <p><strong>Efficiency</strong> shows the percentage of Work + Break spent working.</p>
       </OnboardingTip>}
     </SessionStatsDisplay>
-    <SessionStatsDisplay title="Lifetime Stats" stats={stats.lifetime} formatMinutes={formatMinutes} />
+    <SessionStatsDisplay help="Since you started using J.E.Q.Q.I.; imported Focus history is excluded." title="Lifetime Stats" stats={stats.lifetime} formatMinutes={formatMinutes} />
   </div>;
 }

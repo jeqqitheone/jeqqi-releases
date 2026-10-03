@@ -6,7 +6,7 @@ describe("Work", () => {
   test.each([2, 3, 4, 5, 6])("earns break at the selected 1/%i ratio", (ratio) => {
     const initial = Object.freeze(timer({ savedBreakMinutes: 2, breakFraction: 1 / ratio, totalWorkTime: 10 }));
     const working = Object.freeze(actions.startWork(initial).newState);
-    expect(working).toEqual({ ...initial, mode: "working", workStartTime: T0, sessionStartedAt: T0 });
+    expect(working).toEqual({ ...initial, mode: "working", workStartTime: T0, sessionStartedAt: T0, sessionEndedAt: null, trackingPausedAt: null, sessionId: expect.any(String), totalWorkTime: 0, totalBreakTime: 0 });
     vi.setSystemTime(T0 + 30 * MINUTE);
     const result = actions.takeBreak(working);
     expect(result.newState).toEqual({
@@ -15,7 +15,7 @@ describe("Work", () => {
       workStartTime: null,
       breakStartTime: T0 + 30 * MINUTE,
       savedBreakMinutes: 2 + 30 / ratio,
-      totalWorkTime: 40,
+      totalWorkTime: 30,
     });
     expect(result.currentTime).toBe(T0 + 30 * MINUTE);
   });
@@ -29,7 +29,7 @@ describe("Work", () => {
     vi.setSystemTime(T0 + minutes * MINUTE);
     const ended = actions.takeBreak(working).newState;
     expect(ended.savedBreakMinutes).toBe(balance);
-    expect(ended.totalWorkTime).toBe(12 + minutes);
+    expect(ended.totalWorkTime).toBe(minutes);
   });
 });
 
@@ -65,14 +65,14 @@ describe("Away (paused)", () => {
     const away = Object.freeze(actions.pauseWork(working).newState);
     expect(away).toEqual({
       ...working, mode: "paused", workStartTime: null,
-      savedBreakMinutes: balance + 3, totalWorkTime: 21,
+      savedBreakMinutes: balance + 3, totalWorkTime: 9,
     });
     vi.setSystemTime(T0 + 129 * MINUTE);
     const resumed = actions.resumePausedWork(away).newState;
     expect(resumed).toEqual({ ...away, mode: "working", workStartTime: T0 + 129 * MINUTE });
     vi.setSystemTime(T0 + 135 * MINUTE);
     expect(actions.takeBreak(resumed).newState).toMatchObject({
-      savedBreakMinutes: balance + 5, totalWorkTime: 27, totalBreakTime: 4,
+      savedBreakMinutes: balance + 5, totalWorkTime: 15, totalBreakTime: 0,
     });
   });
 });
@@ -83,8 +83,8 @@ describe("Off Duty", () => {
     vi.setSystemTime(T0 + 9 * MINUTE);
     const result = actions.startOffDuty(Object.freeze(working));
     expect(result.newState).toEqual({
-      ...working, mode: "off_duty", workStartTime: null,
-      savedBreakMinutes: balance + 3, totalWorkTime: 21,
+      ...working, mode: "off_duty", workStartTime: null, sessionEndedAt: T0 + 9 * MINUTE,
+      savedBreakMinutes: balance + 3, totalWorkTime: 9,
     });
     expect(result.currentTime).toBe(T0 + 9 * MINUTE);
   });
@@ -100,7 +100,7 @@ describe("Off Duty", () => {
     }));
     vi.setSystemTime(T0 + minutes * MINUTE);
     expect(actions.startOffDuty(breaking).newState).toEqual({
-      ...breaking, mode: "off_duty", breakStartTime: null,
+      ...breaking, mode: "off_duty", breakStartTime: null, sessionEndedAt: T0 + minutes * MINUTE,
       savedBreakMinutes: remaining, totalBreakTime: 2 + minutes,
     });
   });
@@ -111,18 +111,18 @@ describe("Off Duty", () => {
       totalBreakTime: 4, sessionStartedAt: T0 - MINUTE,
     }));
     vi.setSystemTime(T0 + 12 * 60 * MINUTE);
-    expect(actions.startOffDuty(offDuty).newState).toEqual(offDuty);
+    expect(actions.startOffDuty(offDuty).newState).toEqual({ ...offDuty, sessionEndedAt: T0 + 12 * 60 * MINUTE });
     const resumed = actions.resumeOffDuty(offDuty).newState;
-    expect(resumed).toEqual({ ...offDuty, mode: "working", workStartTime: T0 + 12 * 60 * MINUTE });
+    expect(resumed).toEqual({ ...offDuty, mode: "working", workStartTime: T0 + 12 * 60 * MINUTE, sessionStartedAt: T0 + 12 * 60 * MINUTE, sessionEndedAt: null, trackingPausedAt: null, sessionId: expect.any(String), totalWorkTime: 0, totalBreakTime: 0 });
     vi.setSystemTime(T0 + (12 * 60 + 6) * MINUTE);
     expect(actions.takeBreak(resumed).newState).toMatchObject({
-      savedBreakMinutes: balance + 2, totalWorkTime: 18, totalBreakTime: 4,
+      savedBreakMinutes: balance + 2, totalWorkTime: 6, totalBreakTime: 0,
     });
   });
 
   test("Away -> Off Duty preserves committed balance and timestamps", () => {
     const away = timer({ mode: "paused", savedBreakMinutes: -5, totalWorkTime: 12, totalBreakTime: 4, sessionStartedAt: T0 });
     vi.setSystemTime(T0 + 120 * MINUTE);
-    expect(actions.startOffDuty(away).newState).toEqual({ ...away, mode: "off_duty" });
+    expect(actions.startOffDuty(away).newState).toEqual({ ...away, mode: "off_duty", sessionEndedAt: T0 + 120 * MINUTE });
   });
 });

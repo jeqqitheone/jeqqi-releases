@@ -11,6 +11,7 @@ interface ActionButtonsProps {
   onTakeBreak: () => void;
   onResumeWork: () => void;
   onPause: () => void;
+  onPauseTracking?: () => void;
   onResumePausedWork: () => void;
   onOffDuty: () => void;
   onResumeOffDuty: () => void;
@@ -71,6 +72,7 @@ export function ActionButtons({
   onTakeBreak,
   onResumeWork,
   onPause,
+  onPauseTracking,
   onResumePausedWork,
   onOffDuty,
   onResumeOffDuty,
@@ -105,13 +107,13 @@ export function ActionButtons({
             variant="primary"
             size="lg"
           >
-            Start Working
+            Start Session
           </Button>
         </>
       )}
 
       {state.mode === "working" && (
-        <div className="space-y-2">
+        <div className="working-controls space-y-2">
           <label className="block text-sm text-gray-600">Working on:
             <select value={activeTaskId ?? ""} onChange={(event) => onTaskChange(event.target.value || null)} className="w-full rounded-lg text-sm border border-gray-300 px-3 py-2 mt-1">
               <option value="">No task</option>
@@ -136,19 +138,6 @@ export function ActionButtons({
   </OnboardingTip>
 )}
 
-<div className="flex space-x-2">
-  <Button
-    type="button"
-    onClick={onPause}
-    className="flex-1"
-    variant="warning"
-    size="sm"
-    title="Away — your saved break balance is preserved"
-  >
-    Away
-  </Button>
-  <Button type="button" onClick={onOffDuty} className="flex-1" variant="secondary" size="sm" title="Stop the active work period">Off Duty</Button>
-</div>
         </div>
       )}
 
@@ -179,9 +168,19 @@ export function ActionButtons({
         </div>
       )}
 
+      {/* TODO: human review of the exact session lifecycle labels from the specification. */}
+      {state.mode === "tracking_paused" && <div className="paused-resume-controls">
+        <Button type="button" onClick={onResumePausedWork} variant="primary" size="sm">Resume Work</Button>
+        <Button type="button" onClick={onTakeBreak} variant="secondary" size="sm">Take Break</Button>
+      </div>}
+      {!["idle", "off_duty"].includes(state.mode) && <div className="session-controls">
+        <Button type="button" onClick={onPause} disabled={state.mode === "paused"} variant="warning" size="sm" title="Away — your saved break balance is preserved">Away</Button>
+        <Button type="button" onClick={onPauseTracking!} disabled={state.mode === "tracking_paused"} variant="secondary" size="sm">Pause Tracking</Button>
+        <Button type="button" onClick={onOffDuty} variant="secondary" size="sm">End Session</Button>
+      </div>}
       {state.mode === "off_duty" && (
         <div className="space-y-2">
-          <Button type="button" onClick={onResumeOffDuty} className="w-full" variant="primary" size="lg">Start Working</Button>
+          <Button type="button" onClick={onResumeOffDuty} className="w-full" variant="primary" size="lg">Start Session</Button>
         </div>
       )}
     </div>

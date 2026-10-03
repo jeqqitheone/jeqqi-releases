@@ -106,10 +106,10 @@ describe("Local history", () => {
     const daily = await fetchHistorySummary("daily");
     const weekly = await fetchHistorySummary("weekly");
     expect(daily).toHaveLength(1);
-    expect(daily[0]).toMatchObject({ totalWorkTime: 12, totalBreakTime: 5, sessionCount: 2 });
+    expect(daily[0]).toMatchObject({ totalWorkTime: 12, totalBreakTime: 5, sessionCount: 0 });
     expect(weekly).toHaveLength(1);
-    expect(weekly[0]).toMatchObject({ totalWorkTime: 12, totalBreakTime: 5, sessionCount: 2 });
-    expect(await fetchGlobalAggregate()).toMatchObject({ totalSessions: 2, totalWorkTime: 12, totalBreakTime: 5, avgSessionLength: 6, distinctIntents: 0 });
+    expect(weekly[0]).toMatchObject({ totalWorkTime: 12, totalBreakTime: 5, sessionCount: 0 });
+    expect(await fetchGlobalAggregate()).toMatchObject({ totalSessions: 0, totalWorkTime: 12, totalBreakTime: 5, avgSessionLength: 0, distinctIntents: 0 });
     await fetchSessionTimeline();
     expect(fetch).not.toHaveBeenCalled();
   });

@@ -129,8 +129,8 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
   const focusMinutes = nativeFocus + manual.focusMinutes;
   const activeDays = new Set([...segments.map(segment => behaviorDate(Date.parse(segment.startedAt))), ...work.map(entry => entry.date)]).size;
   const resumes = events.filter((event) => event.type === "resume_started");
-  const awayIntervals = buildStateIntervals(events, ["pause_started", "away_started"], ["resume_started", "off_duty_started"], rangeStart, rangeEnd);
-  const breakIntervals = buildStateIntervals(events, ["break_started"], ["break_ended", "off_duty_started"], rangeStart, rangeEnd);
+  const awayIntervals = buildStateIntervals(events, ["pause_started", "away_started"], ["resume_started", "off_duty_started", "tracking_paused"], rangeStart, rangeEnd);
+  const breakIntervals = buildStateIntervals(events, ["break_started"], ["break_ended", "off_duty_started", "tracking_paused"], rangeStart, rangeEnd);
   const awayEvents = awayIntervals.map((interval) => interval.event);
   const awayDurations = awayIntervals.map((interval) => intervalMinutes(interval.start, interval.end, rangeStart, rangeEnd));
   const reasonCounts = awayEvents.reduce((counts, event) => {
@@ -209,7 +209,7 @@ export function buildAnalysisLines(summary: AnalyticsSummary): string[] {
   const lines = [
     `Focus continuity: ${summary.indicators.focusContinuity} (${summary.pauses.perFocusHour.toFixed(1)} pauses/hour; average uninterrupted segment ${Math.round(summary.focus.averageMinutes)}m).`,
     `Task stability: ${summary.indicators.taskStability} (${summary.switching.perFocusHour.toFixed(1)} switches/hour).`,
-    `Work consistency: ${summary.indicators.workConsistency} (${Math.round(summary.focus.activeDays)} active days; median session ${Math.round(summary.focus.medianMinutes)}m).`,
+    `Work consistency: ${summary.indicators.workConsistency} (${Math.round(summary.focus.activeDays)} active days; median interval ${Math.round(summary.focus.medianMinutes)}m).`,
   ];
   if (summary.comparison.focusMinutes > 0) lines.push(`Compared with the previous period: ${Math.round(summary.focus.totalMinutes)}m focus now versus ${Math.round(summary.comparison.focusMinutes)}m before.`);
   if (summary.pauses.count > 0) lines.push(`Pause reasons: ${Object.entries(summary.pauses.reasonCounts).map(([reason, count]) => `${reason} ${count}`).join(", ")}.`);

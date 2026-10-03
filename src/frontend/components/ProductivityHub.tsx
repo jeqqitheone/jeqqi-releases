@@ -45,7 +45,7 @@ function dayKey(value: string | number | Date): string {
 
 function formatEta(timestamp: number | null): string {
   if (timestamp == null) return "Set an estimate to calculate";
-  return new Date(timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return new Date(timestamp).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 function rangeStart(range: Range, now = new Date()): number | null {
@@ -65,12 +65,13 @@ function durationText(minutes: number): string {
 function projectedFinish(task: TaskRecord, actual: number, state: TimerState, balance: number, now: number): number | null {
   if (task.estimateMinutes == null) return null;
   if (state.mode === "off_duty") return null;
+  const projectionTime = state.mode === "tracking_paused" ? state.trackingPausedAt! : now;
   const remaining = Math.max(task.estimateMinutes - actual, 0);
-  if (remaining === 0) return now;
+  if (remaining === 0) return projectionTime;
 
   const futureBreak = remaining * state.breakFraction;
   const availableBreak = Math.max(0, balance + futureBreak);
-  return now + (remaining + availableBreak) * 60000;
+  return projectionTime + (remaining + availableBreak) * 60000;
 }
 
 function updateStore(setStore: ProductivityHubProps["setStore"], update: (store: ProductivityStore) => ProductivityStore): void {
@@ -151,6 +152,10 @@ function LocalTimelineView({ store }: { store: ProductivityStore }) {
     resume_started: "Returned from Away",
     off_duty_started: "Went Off Duty",
     active_period_started: "Active work period started",
+    session_started: "Start Session",
+    session_ended: "End Session",
+    tracking_paused: "Pause Tracking",
+    tracking_resumed: "Resume Work",
     task_changed: "Changed task",
     task_completed: "Completed task",
     task_reopened: "Reopened task",
@@ -174,7 +179,6 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
   const [dueTime, setDueTime] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("Medium");
   const [estimateError, setEstimateError] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [sortBy, setSortBy] = useState("created");
@@ -228,7 +232,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
     updateTask(task, { subtasks: [...task.subtasks, { id: crypto.randomUUID(), title: subtaskTitle, completed: false, order: task.subtasks.length }] });
     setSubtaskDrafts((previous) => ({ ...previous, [task.id]: "" }));
   };
-  const visibleTasks = store.tasks.filter((task) => (statusFilter === "all" || task.status === statusFilter) && (!categoryFilter || task.category === categoryFilter) && (!priorityFilter || task.priority === priorityFilter)).sort((left, right) => {
+  const visibleTasks = store.tasks.filter((task) => task.status === "open" && (!categoryFilter || task.category === categoryFilter) && (!priorityFilter || task.priority === priorityFilter)).sort((left, right) => {
     if (sortBy === "priority") return TASK_PRIORITIES.indexOf(right.priority) - TASK_PRIORITIES.indexOf(left.priority);
     if (sortBy === "due") return (left.dueDate ?? "9999").localeCompare(right.dueDate ?? "9999");
     if (sortBy === "estimate") return (right.estimateMinutes ?? 0) - (left.estimateMinutes ?? 0);
@@ -240,7 +244,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
     <section className="productivity-shell">
       {activeTask && (
         <Card className="active-task-panel">
-          <CardHeader>Active task</CardHeader>
+          <div className="active-task-heading"><CardHeader>Active task</CardHeader><TaskScheduleBadge task={activeTask} projected={projectedFinish(activeTask, activeActual, timerState, breakBalance, now)} now={now} /></div>
           <div className="text-lg font-semibold">{activeTask.title}</div>
           {activeTask.category && <div className="text-xs text-gray-500">{activeTask.category}</div>}
           <TaskProgress task={activeTask} actual={activeActual} />
@@ -258,7 +262,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
       {/* TODO: human review of the English task-management summary. */}
       <section className="task-management" data-workspace-view="tasks" aria-label="Tasks" hidden={view !== "tasks"}>
         <div className="tasks-toolbar">
-          <h2>Tasks ({store.tasks.length})</h2>
+          <h2>Tasks ({store.tasks.filter(task => task.status === "open").length})</h2>
           {/* TODO: human review of the English task-creation and Cancel labels. */}
           <details className="task-create" open={creating} onToggle={event => setCreating(event.currentTarget.open)}>
             <summary>+ Add Task</summary>
@@ -275,8 +279,8 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
           </details>
         </div>
         {store.pendingCategoryMigrationIds.length > 0 && <p className="text-sm text-orange-600 mb-2">Choose a category for migrated tasks with legacy categories.</p>}
-        <div className="task-filters"><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All completion</option><option value="open">Incomplete</option><option value="completed">Completed</option></select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select><select value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)}><option value="">All priorities</option>{TASK_PRIORITIES.map((item) => <option key={item}>{item}</option>)}</select><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="created">Newest</option><option value="priority">Priority</option><option value="due">Due date</option><option value="estimate">Estimate</option><option value="actual">Actual focus</option></select></div>
-        {store.tasks.length === 0 && <p className="text-sm text-gray-500">No tasks yet.</p>}
+        <div className="task-filters"><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select><select value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)}><option value="">All priorities</option>{TASK_PRIORITIES.map((item) => <option key={item}>{item}</option>)}</select><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="created">Newest</option><option value="priority">Priority</option><option value="due">Due date</option><option value="estimate">Estimate</option><option value="actual">Actual focus</option></select></div>
+        {visibleTasks.length === 0 && <p className="text-sm text-gray-500">No tasks yet.</p>}
         <div className="space-y-2 task-list-window" role="region" aria-label="Task list" tabIndex={0}>
           {visibleTasks.map((task) => {
             const actual = actualFocusMinutes(store, task.id, now);
@@ -284,13 +288,20 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
               <div key={task.id} className={`task-row ${store.activeTaskId === task.id ? "task-active" : ""} ${task.status === "completed" ? "task-completed" : ""}`}>
                 <button type="button" className="task-select" onClick={() => select(task.id)} disabled={task.status === "completed"} aria-label={`Select ${task.title}`}>{store.activeTaskId === task.id ? "*" : ""}</button>
                 <div className="flex-1 min-w-0">
+                  {/* TODO: human review of the task summary labels supplied in the specification. */}
+                  <strong className="task-title">{task.title}</strong>
+                  <div className="task-summary">{task.category} · {task.priority}</div>
+                  <TaskProgress task={task} actual={actual} />
+                  <TaskScheduleBadge task={task} projected={projectedFinish(task, actual, timerState, breakBalance, now)} now={now} />
+                  {task.dueDate && <div className="task-summary">{formatTaskDate(task.dueDate, true)}{task.dueTime ? ` · ${formatTaskTime(task.dueTime)}` : ""}</div>}
+                  <details className="task-edit"><summary>Edit</summary>
                   <textarea value={task.title} onChange={(event) => updateTask(task, { title: event.target.value })} rows={2} className="task-title-input" />
                   <div className="text-xs text-gray-500"><select value={task.category ?? ""} onChange={(event) => { const value = event.target.value as TaskCategory; updateTask(task, { category: value, legacyCategory: null }); updateStore(setStore, (previous) => ({ ...previous, pendingCategoryMigrationIds: previous.pendingCategoryMigrationIds.filter((id) => id !== task.id) })); }}><option value="" disabled>Choose category</option>{TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select> <select value={task.priority} onChange={(event) => updateTask(task, { priority: event.target.value as TaskPriority })}><option>Low</option><option>Medium</option><option>High</option></select> · Focused {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}</div>
-                  <div className="flex flex-wrap gap-1 text-xs text-gray-500"><input type="date" value={task.dueDate ?? ""} onChange={(event) => updateTask(task, { dueDate: event.target.value || null })} /><input type="time" value={task.dueTime ?? ""} onChange={(event) => updateTask(task, { dueTime: event.target.value || null })} />{task.dueDate && <span>Due {formatTaskDate(task.dueDate)}{task.dueTime ? ` • ${formatTaskTime(task.dueTime)}` : ""}</span>}<span className="deadline-label">{getDeadlineLabel(task, now)}</span></div>
-                  {task.estimateMinutes != null && <div className="task-progress-track"><div className="task-progress-fill" style={{ width: `${Math.min(100, (actual / task.estimateMinutes) * 100)}%` }} /></div>}
+                  <div className="task-date-edit"><input aria-label="Due date" type="date" value={task.dueDate ?? ""} onChange={(event) => updateTask(task, { dueDate: event.target.value || null })} /><input aria-label="Due time" type="time" value={task.dueTime ?? ""} onChange={(event) => updateTask(task, { dueTime: event.target.value || null })} /></div>
                   {task.subtasks.length > 0 && <div className="text-xs text-gray-500">{task.subtasks.filter((item) => item.completed).length} / {task.subtasks.length} subtasks complete</div>}
                   <div className="flex gap-1 mt-1"><Input value={subtaskDrafts[task.id] ?? ""} onChange={(value) => setSubtaskDrafts((previous) => ({ ...previous, [task.id]: value }))} placeholder="Add subtask" /><button type="button" className="text-xs" onClick={() => addSubtask(task)}>Add</button></div>
                   {task.subtasks.map((subtask) => <label key={subtask.id} className="block text-xs text-gray-600"><input type="checkbox" checked={subtask.completed} onChange={() => updateTask(task, { subtasks: task.subtasks.map((item) => item.id === subtask.id ? { ...item, completed: !item.completed } : item) })} /> {subtask.title}</label>)}
+                  </details>
                 </div>
                 <div className="flex flex-wrap gap-1 justify-end">
                   <button type="button" className="text-xs" onClick={() => complete(task)}>{task.status === "completed" ? "Reopen" : "Complete"}</button>
@@ -312,34 +323,29 @@ function TaskProgress({ task, actual }: { task: TaskRecord; actual: number }) {
   return <div className="mt-2"><div className="text-sm text-gray-600">Focused: {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{percentage != null && ` (${Math.round(percentage)}%)`}</div>{percentage != null && <div className="task-progress-track"><div className="task-progress-fill" style={{ width: `${Math.min(100, percentage)}%` }} /></div>}{task.estimateMinutes != null && actual > task.estimateMinutes && <div className="text-xs text-orange-600 mt-1">{durationText(actual - task.estimateMinutes)} over estimate</div>}</div>;
 }
 
-const DEADLINE_LIMITED_MARGIN_MINUTES = 30;
-const DEADLINE_AT_RISK_MARGIN_MINUTES = 120;
+// TODO: human review of the canonical schedule labels supplied in the specification.
+function taskSchedule(task: TaskRecord, projected: number | null, now: number) {
+  const deadline = task.dueDate ? taskDeadlineTimestamp(task.dueDate, task.dueTime) : null;
+  const margin = deadline === null || projected === null ? null : (deadline - projected) / 60000;
+  const tone = deadline === null ? "neutral" : now > deadline || projected !== null && projected > deadline ? "past-due" : projected === null ? "neutral" : margin! <= 120 ? "tight" : "on-track";
+  const label = deadline === null ? "No due date" : { "past-due": "Past due", tight: "Tight", "on-track": "On track", neutral: "Upcoming" }[tone];
+  return { tone, label, margin };
+}
 
-function getDeadlineLabel(task: TaskRecord, now: number): string {
-  if (!task.dueDate) return "No Due Date";
-  const deadline = taskDeadlineTimestamp(task.dueDate, task.dueTime);
-  if (task.status === "completed") return task.completedAt && Date.parse(task.completedAt) <= deadline ? "Completed On Time" : "Completed Late";
-  if (now > deadline) return "Overdue";
-  return new Date(deadline).toDateString() === new Date(now).toDateString() ? "Due Today" : "Upcoming";
+function TaskScheduleBadge({ task, projected, now }: { task: TaskRecord; projected: number | null; now: number }) {
+  const schedule = taskSchedule(task, projected, now);
+  return <span className="task-schedule-badge" data-status={schedule.tone}>{schedule.label}</span>;
 }
 
 function DeadlineStatus({ task, projected, now }: { task: TaskRecord; projected: number | null; now: number }) {
-  if (!task.dueDate) return <div className="text-sm text-gray-600 mt-2">Projected finish: {formatEta(projected)}</div>;
-  const deadline = taskDeadlineTimestamp(task.dueDate, task.dueTime);
-  const margin = projected == null ? null : (deadline - projected) / 60000;
-  const deadlineStatus = task.status === "completed"
-    ? task.completedAt && Date.parse(task.completedAt) <= deadline ? "Completed On Time" : "Completed Late"
-    : now > deadline ? "Overdue" : new Date(deadline).toDateString() === new Date(now).toDateString() ? "Due Today" : "Upcoming";
-  const status = task.status === "open" && now > deadline
-    ? "Overdue"
-    : projected != null && projected > deadline
-    ? "Projected past deadline"
-    : margin != null && margin <= DEADLINE_LIMITED_MARGIN_MINUTES
-    ? "Limited margin"
-    : margin != null && margin <= DEADLINE_AT_RISK_MARGIN_MINUTES
-    ? "At risk"
-    : "On track";
-  return <div className="text-sm text-gray-600 mt-2"><strong>{deadlineStatus}</strong> · Due {formatTaskDate(task.dueDate, true)}{task.dueTime ? ` at ${formatTaskTime(task.dueTime)}` : ""} · Projected finish: {formatEta(projected)} · Margin: {margin == null ? "n/a" : durationText(Math.abs(margin))} · <span>{status}</span></div>;
+  const { margin } = taskSchedule(task, projected, now);
+  return <div className="active-task-schedule">
+    <dl className="task-deadline-metadata">
+      <div><dt>Due</dt><dd>{task.dueDate ? `${formatTaskDate(task.dueDate, true)}${task.dueTime ? ` at ${formatTaskTime(task.dueTime)}` : ""}` : "—"}</dd></div>
+      <div><dt>Projected</dt><dd>{projected === null && task.estimateMinutes !== null ? "Off Duty" : formatEta(projected)}</dd></div>
+      <div><dt>Margin</dt><dd>{margin === null ? "n/a" : `${margin < 0 ? "-" : "+"}${durationText(Math.abs(margin))}`}</dd></div>
+    </dl>
+  </div>;
 }
 
 function DashboardView({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
@@ -351,7 +357,7 @@ function DashboardView({ store, breakBalance, now }: { store: ProductivityStore;
   const days = Array.from(new Set([...segments.map(segment => dayKey(segment.startedAt)), ...manualWork(store, null, today).map(entry => entry.date)]));
   const dueToday = store.tasks.filter((task) => task.status === "open" && task.dueDate === today);
   const overdue = store.tasks.filter((task) => task.status === "open" && task.dueDate && task.dueDate < today);
-  return <Card><CardHeader>Today</CardHeader><div className="metric-grid"><Metric label="Focus today" value={`${durationText(todayFocus)} / ${durationText(goal)}`} /><Metric label="Sessions today" value={String(segments.filter((segment) => dayKey(segment.startedAt) === today).length)} /><Metric label="Break balance" value={formatMinutes(breakBalance)} /><Metric label="Completed today" value={String(completedToday)} /><Metric label="Active days" value={String(days.length)} /></div><div className="task-progress-track mt-4"><div className="task-progress-fill" style={{ width: `${goal > 0 ? Math.min(100, todayFocus / goal * 100) : 0}%` }} /></div><div className="text-xs text-gray-500 mt-1">Daily focus goal: {durationText(goal)}</div><div className="mt-4 text-sm"><strong>Due today:</strong> {dueToday.length ? dueToday.map((task) => task.title).join(", ") : "none"}</div><div className="mt-1 text-sm text-red-600"><strong>Overdue:</strong> {overdue.length ? overdue.map((task) => task.title).join(", ") : "none"}</div><div className="mt-5 text-sm text-gray-600">{breakBalance < -5 ? "Regularly exceeding earned break time" : breakBalance > 5 ? "Taking substantially less rest than earned" : "Approximately balanced"}</div></Card>;
+  return <Card><CardHeader>Today</CardHeader><div className="metric-grid"><Metric label="Focus today" value={`${durationText(todayFocus)} / ${durationText(goal)}`} /><Metric label="Focus intervals today" value={String(segments.filter((segment) => dayKey(segment.startedAt) === today).length)} /><Metric label="Break balance" value={formatMinutes(breakBalance)} /><Metric label="Completed today" value={String(completedToday)} /><Metric label="Active days" value={String(days.length)} /></div><div className="task-progress-track mt-4"><div className="task-progress-fill" style={{ width: `${goal > 0 ? Math.min(100, todayFocus / goal * 100) : 0}%` }} /></div><div className="text-xs text-gray-500 mt-1">Daily focus goal: {durationText(goal)}</div><div className="mt-4 text-sm"><strong>Due today:</strong> {dueToday.length ? dueToday.map((task) => task.title).join(", ") : "none"}</div><div className="mt-1 text-sm text-red-600"><strong>Overdue:</strong> {overdue.length ? overdue.map((task) => task.title).join(", ") : "none"}</div><div className="mt-5 text-sm text-gray-600">{breakBalance < -5 ? "Regularly exceeding earned break time" : breakBalance > 5 ? "Taking substantially less rest than earned" : "Approximately balanced"}</div></Card>;
 }
 
 // TODO: human review of manual accounting labels and the timed-segment chart explanation.
@@ -370,7 +376,7 @@ function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }
   const taskRows = summary.tasks.filter((row) => row.minutes > 0).map((row) => ({ task: store.tasks.find((task) => task.id === row.taskId) ?? { title: row.label, id: row.taskId ?? "no-task", estimateMinutes: null }, actual: row.minutes, sessions: row.sessions }));
   const byCategory = new Map(summary.tasks.reduce((groups, row) => groups.set(row.category, (groups.get(row.category) ?? 0) + row.minutes), new Map<string, number>()));
   const hours = Array.from({ length: 24 }, (_, hour) => segments.filter((segment) => new Date(segment.startedAt).getHours() === hour).reduce((sum, segment) => sum + (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000, 0));
-   return <Card><CardHeader>Analytics</CardHeader><div className="flex flex-wrap gap-1 mb-4">{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map((item) => <button type="button" key={item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)}>{item}</button>)}</div><div className="analytics-metrics"><Metric label="Total focus" value={durationText(total)} /><Metric label="Focus sessions" value={String(segments.length)} /><Metric label="Average session" value={durationText(summary.focus.averageMinutes)} /><Metric label="Longest session" value={durationText(Math.max(0, ...segments.map((segment) => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} /><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /><Metric label="Away time" value={durationText(summary.away.totalMinutes)} /><Metric label="Away share" value={`${summary.away.shareOfTrackedTime.toFixed(0)}%`} /></div><BreakAnalyticsPanel data={summary.debt} /><BehaviorScorePanel days={store.behaviorDays ?? []} /><h4 className="text-sm font-semibold mt-5 mb-2">Focus by task</h4>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} session{sessions === 1 ? "" : "s"}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Time of day</h4><div className="hour-bars">{hours.map((minutes, hour) => <div key={hour} className="hour-bar" title={`${hour}:00 ${durationText(minutes)}`}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }} /><span>{hour}</span></div>)}</div><div className="text-xs text-gray-500 mt-3">Time-of-day chart includes timed segments only. Pause is neither focus nor break.</div></Card>;
+   return <Card><CardHeader>Analytics</CardHeader><div className="flex flex-wrap gap-1 mb-4">{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map((item) => <button type="button" key={item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)}>{item}</button>)}</div><div className="analytics-metrics"><Metric label="Total focus" value={durationText(total)} /><Metric label="Focus intervals" value={String(segments.length)} /><Metric label="Average interval" value={durationText(summary.focus.averageMinutes)} /><Metric label="Longest interval" value={durationText(Math.max(0, ...segments.map((segment) => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} /><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /><Metric label="Away time" value={durationText(summary.away.totalMinutes)} /><Metric label="Away share" value={`${summary.away.shareOfTrackedTime.toFixed(0)}%`} /></div><BreakAnalyticsPanel data={summary.debt} /><BehaviorScorePanel days={store.behaviorDays ?? []} /><h4 className="text-sm font-semibold mt-5 mb-2">Focus by task</h4>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} interval{sessions === 1 ? "" : "s"}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="flex justify-between text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span></div>)}<h4 className="text-sm font-semibold mt-5 mb-2">Time of day</h4><div className="hour-bars">{hours.map((minutes, hour) => <div key={hour} className="hour-bar" title={`${hour}:00 ${durationText(minutes)}`}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }} /><span>{hour}</span></div>)}</div><div className="text-xs text-gray-500 mt-3">Time-of-day chart includes timed segments only. Pause is neither focus nor break.</div></Card>;
 }
 
 function DataAnalysisPanel({ store, now }: { store: ProductivityStore; now: number }) {
@@ -393,7 +399,20 @@ function TaskHistoryView({ store, setStore, now }: { store: ProductivityStore; s
     return (!taskFilter || (taskFilter === "__none" ? segment.taskId === null : segment.taskId === taskFilter)) && (!categoryFilter || task?.category === categoryFilter) && (fromTime == null || startedAt >= fromTime) && (toTime == null || startedAt <= toTime);
   }).slice().reverse();
   const updateSegment = (segment: typeof segments[number], patch: Partial<typeof segment>) => updateStore(setStore, (previous) => ({ ...previous, segments: previous.segments.map((item) => item.startedAt === segment.startedAt && item.endedAt === segment.endedAt ? { ...item, ...patch } : item) }));
-  return <Card><CardHeader>Task focus history</CardHeader><div className="flex flex-wrap gap-2 mb-3"><select value={taskFilter} onChange={(event) => setTaskFilter(event.target.value)}><option value="">All tasks</option><option value="__none">No task</option>{store.tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select><label className="text-xs">From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label className="text-xs">To <input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label></div>{segments.length === 0 ? <p className="text-sm text-gray-500">No task focus history yet.</p> : <div className="space-y-1">{segments.map((segment, index) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return <div key={`${segment.startedAt}-${index}`} className="flex flex-col sm:flex-row sm:justify-between text-sm border-b border-gray-100 py-1"><span>{task?.title ?? "No task"}{task?.category ? ` · ${task.category}` : ""}</span><span className="text-gray-500">{new Date(segment.startedAt).toLocaleString()} · {durationText(minutes)} <input aria-label="Session tags" className="ml-1 w-28" placeholder="tag1, tag2" value={(segment.tags ?? []).join(", ")} onChange={(event) => updateSegment(segment, { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></span></div>; })}</div>}</Card>;
+  const completed = store.tasks.filter(task => task.status === "completed" && (!taskFilter || task.id === taskFilter) &&
+    (!categoryFilter || task.category === categoryFilter) && (!from || (task.completedAt ?? "") >= from) &&
+    (!to || (task.completedAt ?? "").slice(0, 10) <= to)).sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+  const reopen = (id: string) => updateStore(setStore, previous => appendProductivityEvent({ ...previous,
+    tasks: previous.tasks.map(task => task.id === id ? { ...task, status: "open" as const } : task),
+  }, "task_reopened", Date.now(), { taskId: id }));
+  return <><Card><CardHeader>Task history</CardHeader>
+    {/* TODO: human review of completed-task archive labels supplied in the specification. */}
+    <div className="completed-task-archive">{completed.map(task => <div key={task.id} className="completed-task-row">
+      <div><strong>{task.title}</strong><div className="task-summary">{task.category} · {task.priority} · {task.completedAt && new Date(task.completedAt).toLocaleString()}</div>
+      <div className="task-summary">Focused {durationText(actualFocusMinutes(store, task.id, now))}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{task.dueDate ? ` · Due ${formatTaskDate(task.dueDate, true)}` : ""} · {task.subtasks.filter(item => item.completed).length} / {task.subtasks.length} subtasks complete</div></div>
+      <button type="button" className="quick-adjust" onClick={() => reopen(task.id)}>Reopen Task</button>
+    </div>)}</div></Card>
+    <Card><CardHeader>Task focus history</CardHeader><div className="flex flex-wrap gap-2 mb-3"><select value={taskFilter} onChange={(event) => setTaskFilter(event.target.value)}><option value="">All tasks</option><option value="__none">No task</option>{store.tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select><label className="text-xs">From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label className="text-xs">To <input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label></div>{segments.length === 0 ? <p className="text-sm text-gray-500">No task focus history yet.</p> : <div className="space-y-1">{segments.map((segment, index) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return <div key={`${segment.startedAt}-${index}`} className="flex flex-col sm:flex-row sm:justify-between text-sm border-b border-gray-100 py-1"><span>{task?.title ?? "No task"}{task?.category ? ` · ${task.category}` : ""}</span><span className="text-gray-500">{new Date(segment.startedAt).toLocaleString()} · {durationText(minutes)} <input aria-label="Interval tags" className="ml-1 w-28" placeholder="tag1, tag2" value={(segment.tags ?? []).join(", ")} onChange={(event) => updateSegment(segment, { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></span></div>; })}</div>}</Card></>;
 }
 
 function Metric({ label, value }: { label: string; value: string }) { return <div className="metric"><div className="text-lg font-semibold">{value}</div><div className="text-xs text-gray-500">{label}</div></div>; }

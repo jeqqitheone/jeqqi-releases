@@ -15,6 +15,7 @@ interface TimerDisplayProps {
   onTakeBreak: () => void;
   onResumeWork: () => void;
   onPause: () => void;
+  onPauseTracking?: () => void;
   onResumePausedWork: () => void;
   onOffDuty: () => void;
   onResumeOffDuty: () => void;
@@ -38,6 +39,7 @@ export function TimerDisplay({
   onTakeBreak,
   onResumeWork,
   onPause,
+  onPauseTracking,
   onResumePausedWork,
   onOffDuty,
   onResumeOffDuty,
@@ -54,6 +56,7 @@ export function TimerDisplay({
     working: "bg-green-100 pulse-work",
     breaking: "bg-blue-100 pulse-break",
     paused: "bg-amber-100",
+    tracking_paused: "bg-gray-100",
     off_duty: "bg-gray-100",
     idle: "bg-gray-100",
   };
@@ -73,6 +76,7 @@ export function TimerDisplay({
             {state.mode === "working" && "Working"}
             {state.mode === "breaking" && "Breaking"}
             {state.mode === "paused" && "Away"}
+            {state.mode === "tracking_paused" && "Paused"}
             {state.mode === "off_duty" && "Off Duty"}
           </div>
         </div>
@@ -93,6 +97,7 @@ export function TimerDisplay({
         onTakeBreak={onTakeBreak}
         onResumeWork={onResumeWork}
         onPause={onPause}
+        onPauseTracking={onPauseTracking}
         onResumePausedWork={onResumePausedWork}
         onOffDuty={onOffDuty}
         onResumeOffDuty={onResumeOffDuty}

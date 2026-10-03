@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { formatTime, formatMinutes } from "../../shared/utils.ts";
-import type { TaskRecord, TimerState } from "../../shared/types.ts";
+import type { ProductivityEventType, TaskRecord, TimerState } from "../../shared/types.ts";
 import { logEvent } from "../utils/event-log.ts";
 import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, getNotificationsEnabled, getNotificationThresholdHours } from "../utils/passphrase.ts";
 
@@ -26,8 +26,10 @@ interface TimerContainerProps {
   walletBalance?: (balance: number) => number;
   setState: React.Dispatch<React.SetStateAction<TimerState>>;
   showNotification: (message: string, type?: "success" | "info" | "warning") => void;
-  onFocusBoundary?: (kind: "start" | "stop", timestamp: number) => void;
-  onProductivityEvent?: (type: "break_started" | "break_ended" | "pause_started" | "resume_started" | "away_started" | "off_duty_started" | "active_period_started", timestamp: number, metadata?: Record<string, string | number | null>) => void;
+  onFocusBoundary?: (kind: "start" | "stop", timestamp: number, terminal?: string) => void;
+  onProductivityEvent?: (type: ProductivityEventType, timestamp: number, metadata?: Record<string, string | number | null>) => void;
+  onEndSession?: () => void;
+  onBeforeStartSession?: () => void;
   onAwayReasonSelect?: (reason: string, reasonDetail?: string) => void;
   onBreakActivitySelect?: (activity: string, labelDetail?: string) => void;
   awayReasonOpen?: boolean;
@@ -44,6 +46,8 @@ export const TimerContainer = React.memo(function TimerContainer({
   setState,
   showNotification,
   onFocusBoundary,
+  onEndSession,
+  onBeforeStartSession,
   onProductivityEvent,
   onAwayReasonSelect,
   onBreakActivitySelect,
@@ -65,98 +69,63 @@ export const TimerContainer = React.memo(function TimerContainer({
     return () => clearInterval(interval);
   }, [state.mode]);
 
+  // TODO: human review of the session lifecycle action labels supplied in the specification.
   const startWork = useCallback(() => {
+    onBeforeStartSession?.();
     setSessionIntent(null);
     setBreaksSinceIntent(0);
     onboarding.complete("started_timer");
     logEvent("work_started");
     const result = TimerActions.startWork(state);
     setState(result.newState);
-    if (result.currentTime) {
-      setCurrentTime(result.currentTime);
-      onFocusBoundary?.("start", result.currentTime);
-    }
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, setState, showNotification, onboarding, onFocusBoundary]);
+    setCurrentTime(result.currentTime!);
+    onFocusBoundary?.("start", result.currentTime!);
+    onProductivityEvent?.("session_started", result.currentTime!, { balanceAtStart: result.newState.savedBreakMinutes, sessionId: result.newState.sessionId! });
+    showNotification(result.notification!.message, result.notification!.type);
+  }, [state, setState, showNotification, onboarding, onFocusBoundary, onProductivityEvent, onBeforeStartSession]);
+
+  const transition = useCallback((mode: "working" | "breaking" | "paused" | "tracking_paused") => {
+    const result = TimerActions.transitionTracking(state, mode);
+    const at = result.currentTime!;
+    setState(result.newState);
+    setCurrentTime(at);
+    if (state.mode === "working") onFocusBoundary?.("stop", at, ...(mode === "tracking_paused" ? ["tracking_paused"] : []));
+    const closing = { breaking: "break_ended", paused: "resume_started", tracking_paused: "tracking_resumed" } as const;
+    const end = closing[state.mode as keyof typeof closing];
+    if (end) onProductivityEvent?.(end, at, { balanceAtEnd: result.newState.savedBreakMinutes });
+    if (mode === "working") onFocusBoundary?.("start", at);
+    const starting = { breaking: "break_started", paused: "away_started", tracking_paused: "tracking_paused" } as const;
+    const start = starting[mode as keyof typeof starting];
+    if (start) onProductivityEvent?.(start, at, { balanceAtStart: result.newState.savedBreakMinutes, ratio: 1 / state.breakFraction });
+    const notifications = {
+      "working:breaking": () => TimerActions.takeBreak(state, walletBalance).notification!,
+      "breaking:working": () => TimerActions.resumeWork(state, walletBalance).notification!,
+      "working:paused": () => TimerActions.pauseWork(state).notification!,
+      "paused:working": () => TimerActions.resumePausedWork(state).notification!,
+    };
+    const notification = notifications[`${state.mode}:${mode}` as keyof typeof notifications]?.();
+    if (notification) showNotification(notification.message, notification.type);
+  }, [state, setState, onFocusBoundary, onProductivityEvent, walletBalance, showNotification]);
 
   const takeBreak = useCallback(() => {
     incrementBreaksSinceIntent();
     logEvent("break_started");
-    const result = TimerActions.takeBreak(state, walletBalance);
-    setState(result.newState);
-    if (result.currentTime) {
-      setCurrentTime(result.currentTime);
-      onFocusBoundary?.("stop", result.currentTime);
-      onProductivityEvent?.("break_started", result.currentTime, { balanceAtStart: result.newState.savedBreakMinutes, ratio: result.newState.breakFraction ? 1 / result.newState.breakFraction : null });
-    }
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, walletBalance, setState, showNotification, onFocusBoundary]);
-
-  const resumeWork = useCallback(() => {
-    logEvent("work_resumed");
-    const result = TimerActions.resumeWork(state, walletBalance);
-    setState(result.newState);
-    if (result.currentTime) {
-      setCurrentTime(result.currentTime);
-      onFocusBoundary?.("start", result.currentTime);
-      onProductivityEvent?.("break_ended", result.currentTime, { balanceAtEnd: result.newState.savedBreakMinutes });
-    }
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, walletBalance, setState, showNotification, onFocusBoundary]);
-
-  const handlePause = useCallback(() => {
-    logEvent("pause_started");
-    const result = TimerActions.pauseWork(state);
-    setState(result.newState);
-    if (result.currentTime) {
-      setCurrentTime(result.currentTime);
-      onFocusBoundary?.("stop", result.currentTime);
-      onProductivityEvent?.("away_started", result.currentTime, { balanceAtStart: result.newState.savedBreakMinutes });
-    }
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, setState, showNotification, onFocusBoundary]);
-
+    transition("breaking");
+  }, [transition]);
+  const resumeWork = useCallback(() => { logEvent("work_resumed"); transition("working"); }, [transition]);
+  const handlePause = useCallback(() => { logEvent("pause_started"); transition("paused"); }, [transition]);
+  const handlePauseTracking = useCallback(() => transition("tracking_paused"), [transition]);
   const handleOffDuty = useCallback(() => {
+    if (onEndSession) { onEndSession(); return; }
     const now = Date.now();
-    const result = TimerActions.startOffDuty(state);
+    const result = TimerActions.startOffDuty(state, now);
     setState(result.newState);
-    setCurrentTime(result.currentTime ?? now);
+    setCurrentTime(now);
     onFocusBoundary?.("stop", now);
     onProductivityEvent?.("off_duty_started", now, { balanceAtEnd: result.newState.savedBreakMinutes });
-    if (result.notification) showNotification(result.notification.message, result.notification.type);
-  }, [state, setState, showNotification, onFocusBoundary, onProductivityEvent]);
-
-  const handleResumeOffDuty = useCallback(() => {
-    const result = TimerActions.resumeOffDuty(state);
-    setState(result.newState);
-    if (result.currentTime) {
-      setCurrentTime(result.currentTime);
-      onFocusBoundary?.("start", result.currentTime);
-      onProductivityEvent?.("active_period_started", result.currentTime);
-    }
-    if (result.notification) showNotification(result.notification.message, result.notification.type);
-  }, [state, setState, showNotification, onFocusBoundary, onProductivityEvent]);
-
-  const handleResumePausedWork = useCallback(() => {
-    const result = TimerActions.resumePausedWork(state);
-    setState(result.newState);
-    if (result.currentTime) {
-      setCurrentTime(result.currentTime);
-      onFocusBoundary?.("start", result.currentTime);
-      onProductivityEvent?.("resume_started", result.currentTime);
-    }
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, setState, showNotification, onFocusBoundary]);
+  }, [state, setState, onFocusBoundary, onProductivityEvent, onEndSession]);
+  const handleResumeOffDuty = startWork;
+  const handleResumePausedWork = resumeWork;
 
   const effectiveSavedBreakMinutes = useMemo(() => {
     if (state.mode === "working" && state.workStartTime) {
@@ -227,6 +196,7 @@ export const TimerContainer = React.memo(function TimerContainer({
         onTakeBreak={takeBreak}
         onResumeWork={resumeWork}
         onPause={handlePause}
+        onPauseTracking={handlePauseTracking}
         onResumePausedWork={handleResumePausedWork}
         onOffDuty={handleOffDuty}
         onResumeOffDuty={handleResumeOffDuty}

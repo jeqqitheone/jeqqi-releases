@@ -40,9 +40,12 @@ function validateJson(value: unknown): void {
 
 function validateTimer(value: unknown): asserts value is Data {
   assertLocal(object(value));
-  assertLocal(["idle", "working", "breaking", "paused", "off_duty"].includes(value.mode as string));
+  assertLocal(["idle", "working", "breaking", "paused", "tracking_paused", "off_duty"].includes(value.mode as string));
   assertLocal([value.workStartTime, value.breakStartTime, value.sessionStartedAt].every(item => nullable(item, timestamp)));
   assertLocal(finite(value.savedBreakMinutes) && finite(value.breakFraction) && value.breakFraction > 0);
+  assertLocal(optional(value.sessionId, item => text(item) && item.length > 0));
+  assertLocal([value.sessionEndedAt, value.trackingPausedAt].every(item => optional(item, part => nullable(part, timestamp))));
+  assertLocal(value.mode !== "tracking_paused" || timestamp(value.trackingPausedAt));
   assertLocal(nonnegative(value.totalWorkTime) && nonnegative(value.totalBreakTime));
   assertLocal(value.mode !== "working" || finite(value.workStartTime));
   assertLocal(value.mode !== "breaking" || finite(value.breakStartTime));
@@ -96,6 +99,7 @@ function validateProductivity(value: unknown): asserts value is Data {
   assertLocal(new Set((days as Array<{ date: string }>).map(day => day.date)).size === days.length);
   for (const session of (value.sessionHistory as Data[] | undefined) ?? []) {
     assertLocal(nonnegative(session.workTime) && nonnegative(session.breakTime));
+    assertLocal(optional(session.pausedTime, nonnegative) && optional(session.explicitSession, item => typeof item === "boolean"));
     assertLocal(optional(session.awayTime, nonnegative) && optional(session.breakFraction, item => finite(item) && item > 0));
     assertLocal(Date.parse(session.endedAt as string) >= Date.parse(session.startedAt as string));
     assertLocal(optional(session.intent, item => nullable(item, text)) && optional(session.taskId, item => nullable(item, text)));

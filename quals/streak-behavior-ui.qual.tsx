@@ -179,7 +179,7 @@ describe("Behavior Score presentation", () => {
     const renderer = mount(<ProductivityHub store={store} setStore={() => {}} timerState={timer()} breakBalance={0} />);
     openView(renderer, "Task history");
     expect(renderer.root.findAllByProps({ "aria-label": "Focus rating" })).toHaveLength(0);
-    expect(renderer.root.findAllByProps({ "aria-label": "Session tags" })).toHaveLength(1);
+    expect(renderer.root.findAllByProps({ "aria-label": "Interval tags" })).toHaveLength(1);
     expect(loadProductivity().segments[0]).toMatchObject({ focusRating: 4, tags: ["studium"] });
   });
 

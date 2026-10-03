@@ -9,7 +9,7 @@ export function breakBalanceAt(state: TimerState, at: number): number {
     : state.savedBreakMinutes;
 }
 
-export function recordBehaviorBoundary(store: ProductivityStore, state: TimerState, kind: "start" | "stop", at: number, terminal?: "session_complete"): ProductivityStore {
+export function recordBehaviorBoundary(store: ProductivityStore, state: TimerState, kind: "start" | "stop", at: number, terminal?: string): ProductivityStore {
   const withFocus = kind === "start" ? beginFocus(store, at) : commitFocus(store, at);
   return appendProductivityEvent(withFocus, kind === "start" ? "focus_started" : "focus_stopped", at, {
     behaviorVersion: 1,

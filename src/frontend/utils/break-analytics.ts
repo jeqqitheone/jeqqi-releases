@@ -43,7 +43,7 @@ const finite = (value: unknown): value is number => typeof value === "number" &&
 const time = (event: ProductivityEvent) => Date.parse(event.timestamp);
 const ratioOf = (event: ProductivityEvent): number | null => finite(event.metadata?.breakFraction) ? 1 / event.metadata.breakFraction
   : finite(event.metadata?.ratio) ? event.metadata.ratio : null;
-const pointTypes = new Set(["focus_started", "focus_stopped", "break_started", "break_ended", "away_started", "pause_started", "resume_started", "off_duty_started", "behavior_sample", "break_balance_changed", "debt_began", "debt_repaid"]);
+const pointTypes = new Set(["focus_started", "focus_stopped", "break_started", "break_ended", "away_started", "pause_started", "resume_started", "off_duty_started", "tracking_paused", "tracking_resumed", "behavior_sample", "break_balance_changed", "debt_began", "debt_repaid"]);
 
 function nativePoints(store: ProductivityStore): Point[] {
   const events = [...new Map([...(store.sessionHistory ?? []).flatMap(session => session.events ?? []), ...store.timelineEvents]
@@ -56,7 +56,12 @@ function nativePoints(store: ProductivityStore): Point[] {
   let mode: Mode = "unknown"; let ratio: number | null = null;
   return ordered.flatMap(({ at, event }): Point[] => {
     assertLocal(finite(at));
-    if (event === null) { mode = "hold"; ratio = null; return [{ at, balance: 0, mode, ratio, reset: true }]; }
+    if (event === null) {
+      const reset = (store.timerEvents ?? []).find(item => item.eventType === "session_reset" && item.timestamp === at);
+      mode = reset?.metadata?.activeMode === "working" ? "work" : reset?.metadata?.activeMode === "breaking" ? "break" : "hold";
+      ratio = finite(reset?.metadata?.breakFraction) ? 1 / reset.metadata.breakFraction : null;
+      return [{ at, balance: 0, mode, ratio, reset: true }];
+    }
     if (!pointTypes.has(event.type)) return [];
     const value = event.metadata?.balanceMinutes ?? event.metadata?.balanceAtStart ?? event.metadata?.balanceAtEnd;
     const recordedRatio = ratioOf(event);
@@ -64,7 +69,7 @@ function nativePoints(store: ProductivityStore): Point[] {
     const modes: Partial<Record<ProductivityEvent["type"], Mode>> = {
       focus_started: "work", focus_stopped: event.metadata?.sourceMode === "breaking" ? "break" : "hold",
       break_started: "break", break_ended: mode === "break" ? "hold" : mode,
-      away_started: "hold", pause_started: "hold", off_duty_started: "hold",
+      tracking_paused: "hold", away_started: "hold", pause_started: "hold", off_duty_started: "hold",
     };
     mode = modes[event.type] ?? mode;
     ratio = recordedRatio ?? (event.type === "focus_started" || event.type === "break_started" ? null : ratio);

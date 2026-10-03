@@ -1,4 +1,5 @@
 ﻿import type { TimerState } from "../../shared/types.ts";
+import { assertLocal } from "./local-records.ts";
 import { formatMinutes } from "../../shared/utils.ts";
 
 export interface TimerActionResult {
@@ -26,10 +27,15 @@ export function startWork(currentState: TimerState): TimerActionResult {
       mode: "working",
       workStartTime: now,
       breakStartTime: null,
-      sessionStartedAt: currentState.sessionStartedAt ?? now,
+      sessionStartedAt: now,
+      sessionId: `session:${crypto.randomUUID()}`,
+      sessionEndedAt: null,
+      trackingPausedAt: null,
+      totalWorkTime: 0,
+      totalBreakTime: 0,
     },
     notification: {
-      message: "Work session started! Focus time!",
+      message: "Start Session",
       type: "success",
     },
     currentTime: now,
@@ -176,6 +182,7 @@ export function startOffDuty(currentState: TimerState, now = Date.now()): TimerA
       newState: {
         ...baseState,
         mode: "off_duty",
+      sessionEndedAt: now,
         workStartTime: null,
         breakStartTime: null,
         savedBreakMinutes: baseState.savedBreakMinutes + earnedBreakTime,
@@ -196,6 +203,7 @@ export function startOffDuty(currentState: TimerState, now = Date.now()): TimerA
     newState: {
       ...baseState,
       mode: "off_duty",
+      sessionEndedAt: now,
       workStartTime: null,
       breakStartTime: null,
     },
@@ -205,18 +213,7 @@ export function startOffDuty(currentState: TimerState, now = Date.now()): TimerA
 }
 
 export function resumeOffDuty(currentState: TimerState): TimerActionResult {
-  const now = Date.now();
-  return {
-    newState: {
-      ...currentState,
-      mode: "working",
-      workStartTime: now,
-      breakStartTime: null,
-      sessionStartedAt: currentState.sessionStartedAt ?? now,
-    },
-    notification: { message: "Work resumed", type: "success" },
-    currentTime: now,
-  };
+  return startWork(currentState);
 }
 
 /**
@@ -278,3 +275,29 @@ export function resetSession(currentState: TimerState): TimerActionResult {
 }
 
 
+
+// Settle the outgoing interval once; all active states share the same session.
+export function transitionTracking(currentState: TimerState, mode: "working" | "breaking" | "paused" | "tracking_paused", now = Date.now()): TimerActionResult {
+  assertLocal(!["idle", "off_duty"].includes(currentState.mode));
+  const settled = startOffDuty(currentState, now).newState;
+  return { newState: { ...settled, mode,
+    sessionEndedAt: null,
+    workStartTime: mode === "working" ? now : null,
+    breakStartTime: mode === "breaking" ? now : null,
+    trackingPausedAt: mode === "tracking_paused" ? now : null,
+  }, currentTime: now };
+}
+
+export function pauseTracking(currentState: TimerState): TimerActionResult {
+  return transitionTracking(currentState, "tracking_paused");
+}
+
+export function clearBreakWallet(currentState: TimerState, now = Date.now()): TimerActionResult {
+  const settled = startOffDuty(currentState, now).newState;
+  return { newState: { ...settled, mode: currentState.mode,
+    sessionEndedAt: currentState.sessionEndedAt,
+    workStartTime: currentState.mode === "working" ? now : null,
+    breakStartTime: currentState.mode === "breaking" ? now : null,
+    savedBreakMinutes: 0,
+  }, currentTime: now };
+}

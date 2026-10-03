@@ -2,7 +2,7 @@
 
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
-import type { TimerState } from "../shared/types.ts";
+import type { ProductivityEventType, TimerState } from "../shared/types.ts";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
 import { Button } from "./components/Button.tsx";
 import { AccountControl } from "./components/AccountControl.tsx";
@@ -10,7 +10,6 @@ import { Notification } from "./components/Notification.tsx";
 import { TimerContainer } from "./components/TimerContainer.tsx";
 import { Container } from "./components/ui/index.ts";
 import * as TimerActions from "./utils/timer-actions.ts";
-import { archiveSession } from "./utils/history-api.ts";
 import { useOnboarding } from "./hooks/useOnboarding.ts";
 import { useFocusMode } from "./hooks/useFocusMode.ts";
 import { getSessionIntent } from "./utils/passphrase.ts";
@@ -34,14 +33,14 @@ import { applyAppearance } from "./utils/appearance.ts";
 import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
 import { HelpText } from "./components/HelpText.tsx";
 import { HeadlineStats } from "./components/HeadlineStats.tsx";
-import { localSessions } from "./utils/local-history.ts";
+import { localSessions, persistSession } from "./utils/local-history.ts";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
   const checkpoints = store.checkpointMinutes;
   const elapsed = store.openTaskStartedAt == null ? 0 : (now - store.openTaskStartedAt) / 60000;
   const nextCheckpoint = checkpoints.find((checkpoint) => checkpoint > elapsed);
-  return <div className="focus-mode-status" aria-live="polite"><div><strong>{activeTask?.title ?? "No task"}</strong> · {timerState.mode}</div><div>Break balance: {formatMinutesForFocusMode(breakBalance)}</div><div>{nextCheckpoint ? `Next checkpoint: ${nextCheckpoint}m` : "No checkpoint pending"}</div></div>;
+  return <div className="focus-mode-status" aria-live="polite"><div><strong>{activeTask?.title ?? "No task"}</strong> · {{ idle: "Ready to start", working: "Working", breaking: "Breaking", paused: "Away", tracking_paused: "Paused", off_duty: "Off Duty" }[timerState.mode]}</div><div>Break balance: {formatMinutesForFocusMode(breakBalance)}</div><div>{nextCheckpoint ? `Next checkpoint: ${nextCheckpoint}m` : "No checkpoint pending"}</div></div>;
 }
 
 function formatMinutesForFocusMode(minutes: number): string {
@@ -77,6 +76,9 @@ function App() {
     saveProductivity(nextStore);
     setProductivity(nextStore);
     if (cutoff !== undefined) {
+      persistSession({ workTime: nextState.totalWorkTime, breakTime: nextState.totalBreakTime, breakFraction: nextState.breakFraction,
+        sessionStartedAt: nextState.sessionStartedAt, sessionId: nextState.sessionId, endedAt: cutoff, explicitSession: true });
+      setProductivity(loadProductivity());
       previousBalanceRef.current = nextState.savedBreakMinutes;
       setState(nextState);
       const result = await saveState(nextState);
@@ -94,9 +96,9 @@ function App() {
     saveProductivity(productivity);
   }, [productivity]);
 
-  const handleFocusBoundary = useCallback((kind: "start" | "stop", timestamp: number) => {
+  const handleFocusBoundary = useCallback((kind: "start" | "stop", timestamp: number, terminal?: string) => {
     setProductivity((previous) => {
-      const next = updateBehaviorDays(recordBehaviorBoundary(previous, state, kind, timestamp), state, timestamp);
+      const next = updateBehaviorDays(recordBehaviorBoundary(previous, state, kind, timestamp, terminal), state, timestamp);
       saveProductivity(next);
       return next;
     });
@@ -110,7 +112,7 @@ function App() {
     });
   }, [state.mode]);
 
-  const handleProductivityEvent = useCallback((type: "break_started" | "break_ended" | "pause_started" | "resume_started" | "away_started" | "off_duty_started" | "active_period_started", timestamp: number, metadata?: Record<string, string | number | null>) => {
+  const handleProductivityEvent = useCallback((type: ProductivityEventType, timestamp: number, metadata?: Record<string, string | number | null>) => {
     setProductivity((previous) => {
       const next = updateBehaviorDays(appendProductivityEvent(previous, type, timestamp, metadata), state, timestamp);
       saveProductivity(next);
@@ -219,48 +221,47 @@ function App() {
     setState(previous => ({ ...previous, breakFraction: fraction }));
   };
 
-  const resetSession = useCallback(async () => {
+  const archiveFrozenSession = useCallback(() => {
+    if (state.mode !== "off_duty" || state.sessionStartedAt === null ||
+      (productivity.sessionHistory ?? []).some(row => state.sessionId ? row.id === state.sessionId : Date.parse(row.startedAt) === state.sessionStartedAt)) return;
+    const boundary = [...productivity.timelineEvents].reverse().find(event => event.type === "off_duty_started");
+    persistSession({ workTime: state.totalWorkTime, breakTime: state.totalBreakTime, breakFraction: state.breakFraction,
+      sessionStartedAt: state.sessionStartedAt, sessionId: state.sessionId, endedAt: state.sessionEndedAt ?? (boundary ? Date.parse(boundary.timestamp) : Date.now()) });
+    setHistoryVersion(value => value + 1);
+  }, [state, productivity]);
+
+  const [confirmWalletClear, setConfirmWalletClear] = useState(false);
+  const endSession = useCallback(() => {
     // Capture intent from localStorage BEFORE resetting anything
     const intent = getSessionIntent();
 
     // Calculate final work/break including any in-progress segment
-    let finalWorkTime = state.totalWorkTime;
-    let finalBreakTime = state.totalBreakTime;
     const now = Date.now();
-    const completed = clearManualWallet(updateBehaviorDays(recordBehaviorBoundary(productivity, state, "stop", now, "session_complete"), state, now));
-    saveProductivity(completed);
-    setProductivity(completed);
-    if (state.mode === "working" && state.workStartTime) {
-      finalWorkTime += (now - state.workStartTime) / 1000 / 60;
-    }
-    if (state.mode === "breaking" && state.breakStartTime) {
-      const breakDuration = (now - state.breakStartTime) / 1000 / 60;
-      finalBreakTime += breakDuration;
-    }
+    const ended = TimerActions.startOffDuty(state, now).newState;
+    const completed = appendProductivityEvent(appendProductivityEvent(recordBehaviorBoundary(productivity, state, "stop", now, "off_duty"),
+      "off_duty_started", now, { balanceAtEnd: ended.savedBreakMinutes }), "session_ended", now);
+    saveProductivity(updateBehaviorDays(completed, ended, now));
+    persistSession({ workTime: ended.totalWorkTime, breakTime: ended.totalBreakTime, breakFraction: ended.breakFraction,
+      sessionStartedAt: ended.sessionStartedAt, sessionId: ended.sessionId, endedAt: now, explicitSession: true, intent });
+    setProductivity(loadProductivity());
+    setState(ended);
+    setHistoryVersion(value => value + 1);
+  }, [state, productivity]);
 
-    logEvent("session_reset", { totalWorkTime: finalWorkTime, totalBreakTime: finalBreakTime });
-
-    if (finalWorkTime > 0) {
-      const ok = await archiveSession({
-        intent,
-        workTime: finalWorkTime,
-        breakTime: finalBreakTime,
-        breakFraction: state.breakFraction,
-        sessionStartedAt: state.sessionStartedAt,
-        endedAt: now,
-      });
-      if (ok) {
-        setHistoryVersion((v) => v + 1);
-        setProductivity(loadProductivity());
-      }
-    }
-
-    const result = TimerActions.resetSession(state);
-    setState(result.newState);
-    if (result.notification) {
-      showNotification(result.notification.message, result.notification.type);
-    }
-  }, [state, productivity, showNotification]);
+  const clearWallet = useCallback(() => {
+    const now = Date.now();
+    const cleared = TimerActions.clearBreakWallet(state, now).newState;
+    const endedFocus = state.mode === "working" ? recordBehaviorBoundary(productivity, state, "stop", now, "day_boundary") : productivity;
+    const clearedFocus = state.mode === "working" ? recordBehaviorBoundary(endedFocus, cleared, "start", now) : endedFocus;
+    const endedBreak = state.mode === "breaking" ? appendProductivityEvent(clearedFocus, "break_ended", now, { balanceAtEnd: breakBalanceAt(state, now) }) : clearedFocus;
+    const restarted = state.mode === "breaking" ? appendProductivityEvent(endedBreak, "break_started", now, { balanceAtStart: 0, ratio: 1 / state.breakFraction }) : endedBreak;
+    const next = clearManualWallet(restarted);
+    logEvent("session_reset", { totalWorkTime: cleared.totalWorkTime, totalBreakTime: cleared.totalBreakTime, activeMode: state.mode, breakFraction: state.breakFraction });
+    saveProductivity(next);
+    setProductivity(loadProductivity());
+    setState(cleared);
+    setConfirmWalletClear(false);
+  }, [state, productivity]);
 
   const nativeBreakBalance = breakBalanceAt(state, clock);
   const walletBalance = useCallback((balance: number) => manualWalletBalance(productivity, balance), [productivity]);
@@ -355,6 +356,8 @@ function App() {
         breakActivityOpen={breakActivityOpen}
         tasks={productivity.tasks}
         activeTaskId={productivity.activeTaskId}
+        onEndSession={endSession}
+        onBeforeStartSession={archiveFrozenSession}
         onTaskChange={handleTaskChange}
         onboarding={onboarding}
       />
@@ -365,13 +368,15 @@ function App() {
       <div className="reset-session-control text-center space-y-2">
         {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (
           <>
-            <Button type="button" onClick={resetSession} variant="danger" size="md" disabled={state.mode === "idle" && state.totalWorkTime === 0}>
-              Reset Session
+            <Button type="button" onClick={() => setConfirmWalletClear(true)} variant="danger" size="sm">
+              Clear Break Wallet
             </Button>
+            {/* TODO: human review of the wallet clear confirmation. */}
+            {confirmWalletClear && <div className="wallet-clear-confirmation"><Button type="button" onClick={clearWallet} variant="danger" size="sm">Confirm</Button><Button type="button" onClick={() => setConfirmWalletClear(false)} variant="secondary" size="sm">Cancel</Button></div>}
             {onboarding.isTipVisible("seen_reset_session") && (
               <div className="mt-2">
                 <OnboardingTip onDismiss={() => onboarding.dismissTip("seen_reset_session")}>
-                  <p>Use <strong>Reset Session</strong> to end your current session and start fresh. Your session will be saved to history.</p>
+                  <p>Use <strong>Clear Break Wallet</strong> to clear your break balance.</p>
                 </OnboardingTip>
               </div>
             )}
