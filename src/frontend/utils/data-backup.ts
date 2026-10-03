@@ -5,6 +5,7 @@ import { validateBehaviorScore } from "./behavior-score.ts";
 import { validateBehaviorDay } from "./behavior-days.ts";
 import { validateManualStore } from "./manual-accounting.ts";
 import { idleSettings } from "./system-idle.ts";
+import { coldTurkeySettings } from "./cold-turkey-policy.ts";
 
 export const BACKUP_KEYS = [
   "jeqqi.timerStateVersion", "jeqqi.preferences", "jeqqi.onboarding",
@@ -124,6 +125,7 @@ function validateSetting(key: string, value: string | null): void {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);
       assertLocal(Object.entries(parsed).every(([name, item]) => !obsoletePreference(name) && text(item)));
       idleSettings(parsed as Record<string, string>);
+      coldTurkeySettings(parsed as Record<string, string>);
     },
     "jeqqi.onboarding": raw => {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);

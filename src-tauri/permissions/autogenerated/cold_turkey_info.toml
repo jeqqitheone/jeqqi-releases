@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cold-turkey-info"
+description = "Enables the cold_turkey_info command without any pre-configured scope."
+commands.allow = ["cold_turkey_info"]
+
+[[permission]]
+identifier = "deny-cold-turkey-info"
+description = "Denies the cold_turkey_info command without any pre-configured scope."
+commands.deny = ["cold_turkey_info"]

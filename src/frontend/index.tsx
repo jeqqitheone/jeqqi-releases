@@ -34,6 +34,7 @@ import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
 import { HelpText } from "./components/HelpText.tsx";
 import { HeadlineStats } from "./components/HeadlineStats.tsx";
 import { localSessions, persistSession } from "./utils/local-history.ts";
+import { useColdTurkey } from "./hooks/useColdTurkey.ts";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -266,6 +267,7 @@ function App() {
   const nativeBreakBalance = breakBalanceAt(state, clock);
   const walletBalance = useCallback((balance: number) => manualWalletBalance(productivity, balance), [productivity]);
   const currentBreakBalance = walletBalance(nativeBreakBalance);
+  useColdTurkey(() => ({ state, breakBalance: currentBreakBalance, loading: isLoading }));
   const handleManualCommand = (command: ManualCommand) => setProductivity(previous => {
     const at = Date.now();
     const corrected = command.action === "add" && command.data.kind === "wallet_reset"

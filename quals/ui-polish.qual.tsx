@@ -67,8 +67,8 @@ test("desktop Settings has explicit spanning grid areas and readable two-column 
   const css = readFileSync(new URL("../src/frontend/style.css", import.meta.url), "utf8");
   expect(css).toContain('"timer notifications data"');
   expect(css).toContain('"timer appearance profile"');
-  expect(css).toContain('"updates . profile"');
-  expect(css).toContain('"updates . advanced"');
+  expect(css).toContain('"updates coldturkey profile"');
+  expect(css).toContain('"updates coldturkey advanced"');
   expect(css).toMatch(/\.notification-types\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
   expect(css).toContain(".settings-screen.settings-screen { height: 100dvh; }");
   expect(css).not.toMatch(/\.settings-workspace\s*\{[^}]*overflow(?:-y)?:\s*hidden/);

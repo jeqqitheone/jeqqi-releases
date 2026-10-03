@@ -1,0 +1,154 @@
+/** @jsxImportSource react */
+import { useState } from "react";
+import { WorkspaceOverlay } from "./WorkspaceOverlay.tsx";
+import { useColdTurkey, readColdTurkeyRuntime } from "../hooks/useColdTurkey.ts";
+import { coldTurkeyInfo, type ColdTurkeyInfo, type ColdTurkeyDevControl } from "../utils/cold-turkey-adapter.ts";
+import { DEFAULT_COLD_TURKEY, saveColdTurkeySettings, validBlockName, type ColdTurkeySettings } from "../utils/cold-turkey-policy.ts";
+import type { ColdTurkeyCommand, ColdTurkeyStatus } from "../utils/cold-turkey-sync.ts";
+
+// TODO: human review of specification-provided English and new Latin copy throughout this feature.
+const ERRORS: Record<string, string> = {
+  missing: "Cold Turkey unavailable", tray_running: "Cold Turkey must be exited from the tray",
+  invalid_name: "Block name is invalid.", configuration_invalid: "Cold Turkey setup needs attention",
+  discovery_failed: "Cold Turkey unavailable", unavailable: "Cold Turkey unavailable",
+  spawn_failed: "Cold Turkey unavailable", process_failed: "Cold Turkey setup needs attention",
+  timeout: "The command outcome is unknown; check Cold Turkey.",
+};
+const OPTIONS: Array<[keyof Omit<ColdTurkeySettings, "enabled" | "blockName">, string]> = [
+  ["allowPositiveBreak", "Allow distractions during Break when Break Wallet is positive"],
+  ["blockAway", "Keep distractions blocked during Away"], ["blockPause", "Block during Pause"],
+  ["allowOffDuty", "Allow distractions while Off Duty"], ["unrestrictedWeekends", "Unrestricted on weekends"],
+];
+const STEPS = ["Detection", "Preparation", "Cold Turkey block name", "Test", "Behavior", "Finish"];
+function Receipt({ status }: { status: ColdTurkeyStatus }) {
+  const outcome = status.busy ? "…" : status.result === null ? "—" : {
+    start: status.result.success ? "Start succeeded" : "Could not start block",
+    stop: status.result.success ? "Stop succeeded" : "Could not stop block",
+  }[status.lastCommand ?? "stop"];
+  return <div className="cold-turkey-receipt" aria-live="polite">
+    <div>Desired: {{ BLOCK: "Blocked", ALLOW: "Allowed", DISABLED: "Disabled" }[status.desired]}</div>
+    <div>Reason: {status.reason}</div>
+    <div>Last command: {status.lastCommand === null ? "—" : outcome}{status.result?.mock && " · Simulated"}</div>
+    <div>Last sync: {status.syncedAt === null ? "—" : new Date(status.syncedAt).toLocaleTimeString()}</div>
+    {status.result?.error && <p role="alert">{ERRORS[status.result.error] ?? "Cold Turkey setup needs attention"}</p>}
+  </div>;
+}
+
+function DevMode({ control, disabled, onChange }: {
+  control: ColdTurkeyDevControl; disabled: boolean; onChange: (enabled: boolean) => Promise<void>;
+}) {
+  return control.dev && <div className="cold-turkey-dev" data-real={control.realEnabled}>
+    <p>{control.realEnabled ? "Dev mode: REAL Cold Turkey control is enabled for this session." : "Dev mode: Cold Turkey commands are simulated."}</p>
+    {control.canEnableReal && <label><input type="checkbox" aria-label="Allow real Cold Turkey control for this Dev session" checked={control.realEnabled} disabled={disabled}
+      onChange={event => { void onChange(event.target.checked); }} />Allow real Cold Turkey control for this Dev session</label>}
+  </div>;
+}
+
+export function ColdTurkeySection() {
+  const runtime = useColdTurkey(readColdTurkeyRuntime);
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [draft, setDraft] = useState(DEFAULT_COLD_TURKEY);
+  const [info, setInfo] = useState<ColdTurkeyInfo | null>(null);
+  const realDev = runtime.devControl.realEnabled;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [tested, setTested] = useState<{ start: boolean; stop: boolean }>({ start: false, stop: false });
+  const [testStarted, setTestStarted] = useState(false);
+  const attention = error ?? runtime.error;
+  const canCommand = validBlockName(draft.blockName) && info !== null
+    && (info.dev && !realDev || info.executable !== null && !info.uiRunning && info.error === null);
+
+  const action = async (work: () => Promise<void>) => {
+    setBusy(true); setError(null);
+    try { await work(); }
+    catch { setError("configuration_invalid"); }
+    finally { setBusy(false); }
+  };
+  const detect = async () => { setInfo(null); setInfo(await coldTurkeyInfo()); };
+  const configure = () => {
+    runtime.suspend(true); setDraft(runtime.settings); setStep(0); setTested({ start: false, stop: false });
+    setTestStarted(false); setOpen(true); void action(detect);
+  };
+  const close = () => {
+    if (busy || testStarted) return;
+    setOpen(false); runtime.suspend(false); void runtime.retry();
+  };
+  const command = async (command: ColdTurkeyCommand) => {
+    if (!canCommand || busy) return;
+    await action(async () => {
+      // Even a failed Start may have changed external state; require an explicit Stop before closing.
+      if (command === "start") setTestStarted(true);
+      await runtime.command(draft.blockName, command);
+      const success = runtimeStatus().result?.success === true;
+      if (command === "stop" && success) setTestStarted(false);
+      setTested(previous => ({ ...previous, [command]: success }));
+    });
+  };
+  const runtimeStatus = () => runtime.getStatus();
+  const finish = () => action(async () => {
+    const old = runtime.settings;
+    if (old.enabled && old.blockName !== draft.blockName) {
+      await runtime.command(old.blockName, "stop");
+      if (!runtimeStatus().result?.success) return;
+    }
+    const config = { ...draft, enabled: true };
+    await saveColdTurkeySettings(config); runtime.update(config); setOpen(false); runtime.suspend(false); await runtime.retry();
+  });
+  const disconnect = () => action(async () => {
+    runtime.suspend(true);
+    await runtime.command(runtime.settings.blockName, "stop");
+    await saveColdTurkeySettings(DEFAULT_COLD_TURKEY); runtime.update(DEFAULT_COLD_TURKEY);
+    runtime.suspend(false); await runtime.retry();
+  });
+
+  const enableReal = (enabled: boolean) => action(async () => {
+    await runtime.devOptIn(enabled); setTested({ start: false, stop: false });
+  });
+
+  return <>
+    <section id="cold-turkey" className="bg-white">
+      <h2>Cold Turkey Integration</h2>
+      {!open && <DevMode control={runtime.devControl} disabled={busy} onChange={enableReal} />}
+      {!runtime.settings.enabled && <p>Use a Cold Turkey block based on your J.E.Q.Q.I. work/rest state.</p>}
+      {runtime.settings.enabled && <><p>Status: {attention || runtime.status.result?.success === false ? "Needs attention" : "Connected"}</p>
+        <p className="cold-turkey-name" title={runtime.settings.blockName}>Block: {runtime.settings.blockName}</p></>}
+      {(runtime.settings.enabled || runtime.status.lastCommand !== null) && <Receipt status={runtime.status} />}
+      {attention && <p role="alert">{ERRORS[attention] ?? "Cold Turkey setup needs attention"}</p>}
+      <div className="cold-turkey-actions">
+        <button type="button" disabled={busy} onClick={configure}>{runtime.settings.enabled ? "Configure" : "Set Up Cold Turkey"}</button>
+        {runtime.settings.enabled && <>
+          <button type="button" disabled={busy} onClick={configure}>Test</button>
+          <button type="button" disabled={busy} onClick={() => { void runtime.retry(); }}>Retry</button>
+          <button type="button" disabled={busy} onClick={() => { void disconnect(); }}>Disconnect</button>
+        </>}
+      </div>
+    </section>
+    {open && <WorkspaceOverlay title="Cold Turkey Integration" onClose={close} closeDisabled={busy || testStarted}>
+      <div className="cold-turkey-wizard" aria-busy={busy}>
+        <h3>{step + 1}. {STEPS[step]}</h3>
+        <p>{info?.executable ? "Cold Turkey detected" : "Cold Turkey not detected"}</p>
+        <DevMode control={runtime.devControl} disabled={busy || testStarted} onChange={enableReal} />
+        {info?.uiRunning && (!info.dev || realDev) && <p role="alert">Cold Turkey must be exited from the system tray before J.E.Q.Q.I. can control the selected block.</p>}
+        <button type="button" disabled={busy} onClick={() => { void action(detect); }}>Check Again</button>
+        {step === 1 && <><ol><li>Configure your block in Cold Turkey.</li><li>Make sure the block is unlocked.</li><li>Close the Cold Turkey window.</li><li>Right-click its tray icon and choose Exit.</li><li>Return to J.E.Q.Q.I. and test the integration.</li></ol>
+          <p>Choose a continuous block without schedules, automatic starts, breaks, or computer shutdown.</p></>}
+        {step >= 2 && <label>Cold Turkey block name<input aria-label="Cold Turkey block name" aria-invalid={!validBlockName(draft.blockName)} maxLength={120} value={draft.blockName} disabled={busy || testStarted} onChange={event => {
+          setDraft(previous => ({ ...previous, blockName: event.target.value })); setTested({ start: false, stop: false });
+        }} /></label>}
+        {step >= 2 && !validBlockName(draft.blockName) && <p>Enter the exact name (1–120 characters), without leading or trailing spaces, quotes, backslashes, or control characters.</p>}
+        {step === 2 && <p>Create an unlocked block with this name in Cold Turkey first.<br />J.E.Q.Q.I. controls when the block runs; Cold Turkey controls what it blocks.</p>}
+        {step >= 3 && <><div className="cold-turkey-actions"><button type="button" disabled={busy || !canCommand} onClick={() => { void command("start"); }}>Start Test Block</button>
+          <button type="button" disabled={busy || !canCommand} onClick={() => { void command("stop"); }}>Stop Test Block</button></div>
+          <p>Only the process result is reported; external block status is unknown. Verify the block yourself. After Start, a successful Stop is required before closing.</p><Receipt status={runtime.status} /></>}
+        {step >= 4 && <div className="cold-turkey-options">{OPTIONS.map(([key, label]) => <label key={key}><input type="checkbox" disabled={busy} checked={draft[key]} onChange={event => setDraft(previous => ({ ...previous, [key]: event.target.checked }))} />{label}</label>)}</div>}
+        {attention && <p role="alert">{ERRORS[attention] ?? "Cold Turkey setup needs attention"}</p>}
+        <div className="cold-turkey-actions">
+          <button type="button" disabled={busy || testStarted || step === 0} onClick={() => setStep(value => value - 1)}>Back</button>
+          <button type="button" disabled={busy || testStarted || step === 5 || (step === 0 && !(info?.dev && !realDev || info?.executable && !info.uiRunning && !info.error)) || (step === 2 && !validBlockName(draft.blockName)) || (step >= 3 && !(tested.start && tested.stop))} onClick={() => setStep(value => value + 1)}>Continue</button>
+          <button type="button" disabled={busy || testStarted || step !== 5 || !canCommand || !tested.start || !tested.stop} onClick={() => { void finish(); }}>Finish Setup</button>
+        </div>
+      </div>
+    </WorkspaceOverlay>}
+  </>;
+}

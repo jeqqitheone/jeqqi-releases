@@ -5,5 +5,5 @@
   "windows": [
     "main"
   ],
-  "permissions": ["allow-system-idle", "allow-updater-info", "allow-updater-check", "updater:allow-download", "updater:allow-install", "core:resources:allow-close"]
+  "permissions": ["allow-system-idle", "allow-updater-info", "allow-updater-check", "updater:allow-download", "updater:allow-install", "core:resources:allow-close", "allow-cold-turkey-info", "allow-cold-turkey-request", "allow-cold-turkey-dev-control"]
 }

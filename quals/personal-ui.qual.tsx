@@ -125,13 +125,13 @@ test("Main alone owns ratio and collapsed Getting Started; Settings retains only
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
 });
 
-test("Settings uses seven direct grid cards instead of separate column stacks", async () => {
+test("Settings uses eight direct grid cards instead of separate column stacks", async () => {
   const settings = await mount("settings");
   const workspace = settings.root.findByProps({ className: "settings-workspace" });
   const grid = (settings.toJSON() as ReactTestRendererJSON).children!.find(child => typeof child !== "string" && child.props.className === "settings-workspace") as ReactTestRendererJSON;
-  expect(grid.children).toHaveLength(7);
+  expect(grid.children).toHaveLength(8);
   expect(grid.children!.map(child => (child as ReactTestRendererJSON).props.id ?? (child as ReactTestRendererJSON).props.className)).toEqual([
-    "settings-timer bg-white", "notifications", expect.stringContaining("settings-appearance"), "updates", "data-management", "local-profile", "settings-advanced bg-white",
+    "settings-timer bg-white", "notifications", expect.stringContaining("settings-appearance"), "updates", "data-management", "local-profile", "cold-turkey", "settings-advanced bg-white",
   ]);
   const rendered = JSON.stringify(grid);
   for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data Management", "Local Profile", "Advanced", "Focus Mode"]) expect(rendered).toContain(heading);

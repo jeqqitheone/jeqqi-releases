@@ -26,6 +26,7 @@ import { UpdatesSection } from "./components/UpdatesSection.tsx";
 import { persistSession } from "./utils/local-history.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
+import { ColdTurkeySection } from "./components/ColdTurkeySection.tsx";
 
 // --- Break Fraction Presets ---
 
@@ -404,6 +405,7 @@ function SettingsPage() {
           <UpdatesSection />
           <DataManagementSection />
           <LocalProfileSection onSaved={() => setNotification(value => value + 1)} />
+          <ColdTurkeySection />
           {/* TODO: human review of the specification-provided Advanced heading. */}
           <details className="settings-advanced bg-white"><summary>Advanced</summary>
             <div className="settings-advanced-content">

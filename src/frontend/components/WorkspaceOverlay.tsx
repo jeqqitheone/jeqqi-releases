@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "re
 import { assertLocal } from "../utils/local-records.ts";
 
 // TODO: human review of the English overlay Close label.
-export function WorkspaceOverlay({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function WorkspaceOverlay({ title, onClose, children, closeDisabled = false }: { title: string; onClose: () => void; children: ReactNode; closeDisabled?: boolean }) {
   const titleId = useId();
   const previousFocus = useRef(document.activeElement as HTMLElement | null);
   useEffect(() => () => previousFocus.current?.focus(), []);
@@ -24,7 +24,7 @@ export function WorkspaceOverlay({ title, onClose, children }: { title: string; 
 
   return <div className="workspace-overlay" role="dialog" aria-modal={true} aria-labelledby={titleId} onKeyDown={keyDown}>
     <div className="overlay-panel">
-      <div className="overlay-header"><h2 id={titleId}>{title}</h2><button type="button" className="quick-adjust" autoFocus onClick={onClose}>Close</button></div>
+      <div className="overlay-header"><h2 id={titleId}>{title}</h2><button type="button" className="quick-adjust" autoFocus disabled={closeDisabled} onClick={onClose}>Close</button></div>
       <div className="overlay-content">{children}</div>
     </div>
   </div>;
