@@ -42,7 +42,7 @@ test("version CLI validates the exact v<app-version> release tag", () => {
   const valid = spawnSync(process.execPath, [script, `v${version}`], { encoding: "utf8" });
   expect(valid.status, valid.stderr).toBe(0);
   expect(valid.stdout.trim()).toBe(version);
-  for (const tag of [version, "v1.0.0", `v${version}-extra`]) {
+  for (const tag of [version, "v0.1.5", "v1.0.0", `v${version}-extra`]) {
     expect(spawnSync(process.execPath, [script, tag], { encoding: "utf8" }).status).not.toBe(0);
   }
 });

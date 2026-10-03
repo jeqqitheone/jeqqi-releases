@@ -1,6 +1,6 @@
 # Built-in updater
 
-The owner reports that the first real production updater qualification succeeded: installed **0.1.4** detected public GitHub **0.1.5** through Settings -> Check for Updates, Update Now installed the signed update successfully, the app relaunched as **0.1.5**, and production data survived. The earlier manual 0.1.4 bootstrap over 0.1.3 had also succeeded. Installed production is now **0.1.5**, and source application versions remain **0.1.5**. The asset-only host is **jeqqitheone/jeqqi-releases**; the real public key and endpoint remain unchanged. This is owner-reported production evidence. The Settings/toast/language polish pass changes presentation only and does not build/install a new production release or publish anything.
+The owner reports that the first real production updater qualification succeeded: installed **0.1.4** detected public GitHub **0.1.5** through Settings -> Check for Updates, Update Now installed the signed update successfully, the app relaunched as **0.1.5**, and production data survived. The earlier manual 0.1.4 bootstrap over 0.1.3 had also succeeded. Installed production is now **0.1.5**, and source application versions are prepared as **0.1.6**. The asset-only host is **jeqqitheone/jeqqi-releases**; the real public key and endpoint remain unchanged. This is owner-reported production evidence. The Settings/toast/language polish pass changes presentation only and does not build/install a new production release or publish anything.
 
 ## Architecture and Settings
 
@@ -65,18 +65,18 @@ The installed CLI's `src/bundle.rs` and `src/signer/generate.rs` confirm these b
 
 ## Application version rules
 
-Tauri's application version is authoritative: source is currently **0.1.5**, and installed production is **0.1.5** according to the owner's completed updater qualification. The source polish changes have not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
+Tauri's application version is authoritative: source is currently **0.1.6**, and installed production is **0.1.5** according to the owner's completed updater qualification. The source polish changes have not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
 
 `scripts/release-version.mts` rejects missing, duplicate, unsupported, malformed, or mismatched explicit application-version declarations. It ignores dependency versions and npm's independent version. It prints only the validated application version. Its optional argument must be exactly `v<application-version>`:
 
 ```powershell
 npm.cmd run release:validate
-npm.cmd run release:validate -- v0.1.5
+npm.cmd run release:validate -- v0.1.6
 ```
 
 Tauri's `beforeBuildCommand` is now `npm.cmd run release:prepare`, which validates before invoking the unchanged Vite build. This hook also applies to direct `cargo tauri build` and isolated Dev builds. The manifest CLI calls the same validator. The prepared workflow validates its requested release tag before building. Do not bypass the hook or override release configuration with `--config`, `TAURI_CONFIG`, `--no-sign`, a different target, or a different output directory in the production procedure below.
 
-The intentional 0.1.5 bump is complete in exactly these application-version sources: `src-tauri/tauri.conf.json`'s top-level `version`, `src-tauri/Cargo.toml`'s `[package].version`, and the `app` package's version in `src-tauri/Cargo.lock`. The current-release expectations and manifest CLI fixture in `quals/updater-release.qual.ts` now follow 0.1.5; unrelated fixture-version quals and dependency versions remain unchanged. For a later intentional release bump, edit the first two sources together, then run `cargo check --manifest-path src-tauri/Cargo.toml` to refresh and check the app's lock entry. Review the lock diff, update current-release quals, validate the exact new tag, and rerun the full suite before signing. Node package versions remain 1.0.0. The next step is the manual private signed 0.1.5 build, not another version bump.
+The intentional 0.1.6 bump is complete in exactly these application-version sources: `src-tauri/tauri.conf.json`'s top-level `version`, `src-tauri/Cargo.toml`'s `[package].version`, and the `app` package's version in `src-tauri/Cargo.lock`. The current-release expectations and manifest CLI fixture in `quals/updater-release.qual.ts` follow 0.1.6; `quals/release-version.qual.ts` also rejects the previous `v0.1.5` tag. Unrelated fixture versions and dependency versions remain unchanged. Node package versions remain 1.0.0. The exact release tag is **v0.1.6**. This preparation includes the already-merged session, task, lifetime stats, presentation, Settings, analytics, and updater work; it adds no features. Production remains installed as 0.1.5. Signing, production installer creation/installation, and GitHub publication are outside this preparation. The historical 0.1.5 procedure below is retained as a record of that release.
 
 ## Windows artifacts and manifest
 
