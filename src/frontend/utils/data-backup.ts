@@ -6,8 +6,10 @@ import { validateBehaviorDay } from "./behavior-days.ts";
 import { validateManualStore } from "./manual-accounting.ts";
 import { idleSettings } from "./system-idle.ts";
 import { coldTurkeySettings } from "./cold-turkey-policy.ts";
+import { SCHOOL_KEY, validateSchoolStore, validateSchoolTask, schoolBackup, loadSchoolStore } from "./school-youtube.ts";
 
 export const BACKUP_KEYS = [
+  SCHOOL_KEY,
   "jeqqi.timerStateVersion", "jeqqi.preferences", "jeqqi.onboarding",
   "thirdtimer_local_profile_v1", "thirdtimer_notification_preferences_v1", "thirdtimer_help_seen",
   "timer_display_name", "notifications_enabled", "notification_threshold_hours",
@@ -54,6 +56,7 @@ function validateTimer(value: unknown): asserts value is Data {
 
 function validateTask(value: unknown): void {
   assertLocal(object(value));
+  validateSchoolTask(value);
   assertLocal(text(value.id) && text(value.title) && ["open", "completed"].includes(value.status as string));
   assertLocal(nonnegative(value.actualFocusMinutes) && nullable(value.estimateMinutes, nonnegative) && date(value.createdAt));
   assertLocal(nullable(value.category, text) && optional(value.legacyCategory, item => nullable(item, text)));
@@ -121,6 +124,7 @@ function validateSetting(key: string, value: string | null): void {
   assertLocal(value === null || text(value));
   if (value === null) return;
   const validators: Record<string, (raw: string) => void> = {
+    [SCHOOL_KEY]: raw => validateSchoolStore(JSON.parse(raw)),
     "jeqqi.preferences": raw => {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);
       assertLocal(Object.entries(parsed).every(([name, item]) => !obsoletePreference(name) && text(item)));
@@ -152,12 +156,21 @@ function validateBackup(value: unknown): asserts value is Data {
   if (Object.hasOwn(value, "timerState") && value.timerState !== null) validateTimer(value.timerState);
   assertLocal(optional(value.localStorage, object));
   Object.entries((value.localStorage as Data | undefined) ?? {}).forEach(([key, raw]) => validateSetting(key, raw as string | null));
+  const preferences = JSON.parse(((value.localStorage as Data | undefined)?.["jeqqi.preferences"] as string | null | undefined) ?? "{}");
+  const schoolRaw = (value.localStorage as Data | undefined)?.[SCHOOL_KEY];
+  if (schoolRaw !== null && schoolRaw !== undefined) {
+    const school = JSON.parse(schoolRaw as string);
+    const general = coldTurkeySettings(preferences);
+    assertLocal(school.settings.blockName === "" || school.settings.blockName !== general.blockName);
+    assertLocal(school.pending?.patch.blockName === undefined || school.pending.patch.blockName !== general.blockName);
+  }
 }
 
 export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
   const productivity: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(DEFAULT_STORE));
   const timerState: unknown = timerSnapshot ?? JSON.parse(localStorage.getItem("jeqqi.timerState") ?? "null");
   const settings = Object.fromEntries(BACKUP_KEYS.map(key => [key, localStorage.getItem(key)]));
+  if (settings[SCHOOL_KEY] !== null) settings[SCHOOL_KEY] = JSON.stringify(schoolBackup(JSON.parse(settings[SCHOOL_KEY]!), Date.now()));
   if (settings["jeqqi.preferences"] !== null) {
     const preferences: unknown = JSON.parse(settings["jeqqi.preferences"]);assertLocal(object(preferences));
     settings["jeqqi.preferences"] = JSON.stringify(Object.fromEntries(Object.entries(preferences).filter(([key]) => !obsoletePreference(key))));
@@ -170,11 +183,15 @@ export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
 export function restoreFullBackup(content: string): void {
   const backup: unknown = JSON.parse(content);
   validateBackup(backup);
+  const currentSchool = loadSchoolStore();
+  assertLocal(currentSchool.activeId === null && !currentSchool.history.some(pass => pass.intervals.some(interval => interval.endedAt === null)));
   const writes: Record<string, string | null> = {
+    [SCHOOL_KEY]: null,
     ...(backup.localStorage as Record<string, string | null> | undefined),
     [STORAGE_KEY]: JSON.stringify(backup.productivity ?? backup),
     ...(Object.hasOwn(backup, "timerState") ? { "jeqqi.timerState": backup.timerState === null ? null : JSON.stringify(backup.timerState) } : {}),
   };
+  if (writes[SCHOOL_KEY] !== null) writes[SCHOOL_KEY] = JSON.stringify(schoolBackup(JSON.parse(writes[SCHOOL_KEY]!), Date.now()));
   const previous = Object.fromEntries(Object.keys(writes).map(key => [key, localStorage.getItem(key)]));
   const apply = (entries: Record<string, string | null>) => {
     for (const [key, value] of Object.entries(entries)) {

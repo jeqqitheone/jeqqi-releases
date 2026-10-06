@@ -27,6 +27,7 @@ import { persistSession } from "./utils/local-history.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
 import { ColdTurkeySection } from "./components/ColdTurkeySection.tsx";
+import { endSchoolAccessBeforeDataChange } from "./utils/school-youtube-runtime.ts";
 
 // --- Break Fraction Presets ---
 
@@ -57,6 +58,7 @@ function DataManagementSection() {
   };
   const restoreBackup = async (file: File) => {
     try {
+      await endSchoolAccessBeforeDataChange();
       restoreFullBackup(await file.text());
       window.location.assign("/");
     } catch {
@@ -83,6 +85,7 @@ function DataManagementSection() {
     setWorking(true);
     setError("");
     try {
+      await endSchoolAccessBeforeDataChange();
       await wipeAllData({ keepAppearance });
       window.location.assign("/");
     } catch {

@@ -35,6 +35,8 @@ import { HelpText } from "./components/HelpText.tsx";
 import { HeadlineStats } from "./components/HeadlineStats.tsx";
 import { localSessions, persistSession } from "./utils/local-history.ts";
 import { useColdTurkey } from "./hooks/useColdTurkey.ts";
+import { useSchoolYoutube } from "./hooks/useSchoolYoutube.ts";
+import { SchoolYoutubeAccess } from "./components/SchoolYoutubeAccess.tsx";
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -267,7 +269,10 @@ function App() {
   const nativeBreakBalance = breakBalanceAt(state, clock);
   const walletBalance = useCallback((balance: number) => manualWalletBalance(productivity, balance), [productivity]);
   const currentBreakBalance = walletBalance(nativeBreakBalance);
-  useColdTurkey(() => ({ state, breakBalance: currentBreakBalance, loading: isLoading }));
+  const coldTurkey = useColdTurkey(() => ({ state, breakBalance: currentBreakBalance, loading: isLoading }));
+  const schoolYoutube = useSchoolYoutube({ task: productivity.tasks.find(task => task.id === productivity.activeTaskId) ?? null,
+    state, adapterUsable: false, pending: isLoading || revision.current !== renderedRevision },
+    { runtimeId: coldTurkey.devControl.runtimeId, mock: coldTurkey.devControl.dev && !coldTurkey.devControl.realEnabled, generalName: coldTurkey.settings.blockName }, coldTurkey.observedAt);
   const handleManualCommand = (command: ManualCommand) => setProductivity(previous => {
     const at = Date.now();
     const corrected = command.action === "add" && command.data.kind === "wallet_reset"
@@ -390,7 +395,8 @@ function App() {
       </div>
       <div className="context-column">
       {focusMode.enabled ? (
-        <FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
+        <><FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
+          <SchoolYoutubeAccess runtime={schoolYoutube} now={clock} working={state.mode === "working"} /></>
       ) : (
         <ProductivityHub
           store={productivity}
@@ -398,6 +404,7 @@ function App() {
           timerState={state}
           breakBalance={currentBreakBalance}
           historyVersion={historyVersion}
+          schoolYoutube={schoolYoutube}
         />
       )}
       </div>

@@ -33,6 +33,9 @@ export interface TaskRecord {
   dueTime: string | null;
   priority: TaskPriority;
   subtasks: SubtaskRecord[];
+  requiresYoutube?: boolean;
+  youtubeRequestedAt?: number | null;
+  youtubeEligibleAt?: number | null;
 }
 
 export type TaskCategory = "School" | "Work" | "Personal";

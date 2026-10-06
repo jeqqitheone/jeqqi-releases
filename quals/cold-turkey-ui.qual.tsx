@@ -68,9 +68,9 @@ test("malformed names never reach a native command", async () => {
 });
 test("unconfigured defaults OFF, manual Start/Stop receipts are clearly simulated and setup persists only configuration", async () => {
   await mount(); expect(rendered()).toContain("Set Up Cold Turkey"); expect(localStorage.getItem("jeqqi.preferences")).toBeNull();
-  await nameStep(); expect(rendered()).toContain("Cold Turkey not detected");
+  await nameStep(); expect(rendered()).toContain("Native Cold Turkey detection is unavailable in browser preview.");
   await click("Start Test Block"); expect(rendered()).toContain("Simulated"); expect(button("Continue").props.disabled).toBe(true);
-  await click("Stop Test Block"); await next(); expect(r.root.findAllByProps({ type: "checkbox" })).toHaveLength(5);
+  await click("Stop Test Block"); await next(); expect(r.root.findByProps({ role: "dialog" }).findAllByProps({ type: "checkbox" })).toHaveLength(5);
   await next(); await click("Finish Setup");
   expect(coldTurkeySettings(JSON.parse(localStorage.getItem("jeqqi.preferences")!))).toEqual({ ...DEFAULT_COLD_TURKEY, enabled: true, blockName: "Qual Owned Block" });
   expect(rendered()).toContain("Connected"); expect(rendered()).not.toContain("Confirmed"); expect(invoke).not.toHaveBeenCalled();

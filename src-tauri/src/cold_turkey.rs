@@ -6,7 +6,7 @@ use tauri::Manager;
 const EXECUTABLE: &str = "Cold Turkey Blocker.exe";
 static COMMAND_LOCK: Mutex<()> = Mutex::new(());
 
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Action { Start, Stop }
 impl Action {
@@ -17,22 +17,35 @@ impl Action {
 pub enum Failure { InvalidName, Missing, TrayRunning, DiscoveryFailed, SpawnFailed, ProcessFailed, Timeout }
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Receipt { success: bool, exit_code: Option<i32>, error: Option<Failure>, mock: bool }
+pub struct Receipt {
+    success: bool, exit_code: Option<i32>, error: Option<Failure>, mock: bool, dispatch: Dispatch,
+}
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Dispatch { block_name: String, action: Action, args: Option<[String; 2]> }
 struct Installation { executable: PathBuf, ui_running: bool }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Info { executable: Option<String>, ui_running: bool, dev: bool, error: Option<Failure> }
 
-#[derive(Default)]
-struct DevSession { real_enabled: bool, page_url: Option<String> }
+struct DevSession { real_enabled: bool, page_url: Option<String>, nonce: String, epoch: u64 }
+impl Default for DevSession {
+    fn default() -> Self {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let serial = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let started = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("System time is invalid.").as_nanos();
+        Self { real_enabled: false, page_url: None, nonce: format!("{}:{started}:{serial}", std::process::id()), epoch: 0 }
+    }
+}
 #[derive(Default)]
 pub struct DevControl { inner: Mutex<DevSession> }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct DevPermission { dev: bool, real_enabled: bool, can_enable_real: bool }
+pub struct DevPermission { dev: bool, real_enabled: bool, can_enable_real: bool, runtime_id: String }
 impl DevControl {
     pub fn page_started(&self, url: &str) {
         let mut session = self.inner.lock().expect("Cold Turkey Dev permission lock poisoned");
+        session.epoch += u64::from(session.page_url.as_deref() == Some(url));
         session.real_enabled &= session.page_url.as_deref() != Some(url);
         session.page_url = Some(url.to_owned());
     }
@@ -41,7 +54,7 @@ impl DevControl {
         if enabled == Some(true) && !can_enable_real { return Err("dev_only".into()); }
         let mut session = self.inner.lock().expect("Cold Turkey Dev permission lock poisoned");
         session.real_enabled = enabled.unwrap_or(session.real_enabled) && can_enable_real;
-        Ok(DevPermission { dev: dev_mode(identifier, debug), real_enabled: session.real_enabled, can_enable_real })
+        Ok(DevPermission { dev: dev_mode(identifier, debug), real_enabled: session.real_enabled, can_enable_real, runtime_id: format!("{}:{}", session.nonce, session.epoch) })
     }
 }
 
@@ -59,16 +72,20 @@ fn valid_name(name: &str) -> bool {
 fn perform(name: &str, action: Action, dev: bool, dev_opt_in: bool,
     discover: impl FnOnce() -> Result<Installation, Failure>,
     runner: impl FnOnce(&Path, [&str; 2]) -> Result<i32, Failure>) -> Receipt {
-    let failure = |error| Receipt { success: false, exit_code: None, error: Some(error), mock: false };
+    let receipt = |success, exit_code, error, mock, args| Receipt { success, exit_code, error, mock,
+        dispatch: Dispatch { block_name: name.to_owned(), action, args },
+    };
+    let failure = |error| receipt(false, None, Some(error), false, None);
     if !valid_name(name) { return failure(Failure::InvalidName); }
-    if dev && !dev_opt_in { return Receipt { success: true, exit_code: None, error: None, mock: true }; }
+    if dev && !dev_opt_in { return receipt(true, None, None, true, None); }
     let installation = match discover() { Ok(value) => value, Err(error) => return failure(error) };
     if installation.ui_running { return failure(Failure::TrayRunning); }
     assert!(installation.executable.is_absolute());
     assert_eq!(installation.executable.file_name().and_then(|s| s.to_str()), Some(EXECUTABLE));
-    match runner(&installation.executable, [action.flag(), name]) {
-        Ok(code) => Receipt { success: code == 0, exit_code: Some(code), error: (code != 0).then_some(Failure::ProcessFailed), mock: false },
-        Err(error) => failure(error),
+    let args = [action.flag(), name];
+    match runner(&installation.executable, args) {
+        Ok(code) => receipt(code == 0, Some(code), (code != 0).then_some(Failure::ProcessFailed), false, Some(args.map(str::to_owned))),
+        Err(error) => receipt(false, None, Some(error), false, Some(args.map(str::to_owned))),
     }
 }
 
@@ -149,6 +166,20 @@ mod quals {
     use std::cell::RefCell;
 
     #[test]
+    fn school_runtime_identity_survives_navigation_and_changes_on_reload_or_restart() {
+        let session = DevControl::default();
+        session.page_started("http://127.0.0.1:1421/");
+        let first = session.update(None, "com.jeqqi.desktop.dev", true).unwrap().runtime_id;
+        session.page_started("http://127.0.0.1:1421/settings.html");
+        assert_eq!(first, session.update(None, "com.jeqqi.desktop.dev", true).unwrap().runtime_id);
+        session.page_started("http://127.0.0.1:1421/");
+        assert_eq!(first, session.update(None, "com.jeqqi.desktop.dev", true).unwrap().runtime_id);
+        session.page_started("http://127.0.0.1:1421/");
+        assert_ne!(first, session.update(None, "com.jeqqi.desktop.dev", true).unwrap().runtime_id);
+        assert_ne!(first, DevControl::default().update(None, "com.jeqqi.desktop.dev", true).unwrap().runtime_id);
+    }
+
+    #[test]
     fn dev_permission_survives_navigation_but_resets_on_reload_and_restart() {
         let session = DevControl::default();
         session.page_started("http://127.0.0.1:1421/");
@@ -186,6 +217,39 @@ mod quals {
 
     fn installed() -> Installation {
         Installation { executable: std::path::PathBuf::from(r"C:\Program Files\Cold Turkey\Cold Turkey Blocker.exe"), ui_running: false }
+    }
+    #[test]
+    fn school_receipts_bind_exact_user_name_and_action_to_two_runner_arguments() {
+        for name in ["Alpha", "My School Video Block", "YouTube", "J.E.Q.Q.I. Test", "J.E.Q.Q.I. YouTube"] {
+            for action in [Action::Start, Action::Stop] {
+                let receipt = perform(name, action, true, true, || Ok(installed()), |_, args| {
+                    assert_eq!(args, [action.flag(), name]); Ok(0)
+                });
+                assert_eq!(receipt.dispatch.block_name, name);
+                assert_eq!(receipt.dispatch.action, action);
+                assert_eq!(receipt.dispatch.args, Some([action.flag().to_owned(), name.to_owned()]));
+                assert!(receipt.success && !receipt.mock);
+                let json = serde_json::to_value(&receipt).unwrap();
+                assert_eq!(json["dispatch"]["blockName"], name);
+                assert_eq!(json["dispatch"]["action"], match action { Action::Start => "start", Action::Stop => "stop" });
+                assert_eq!(json["dispatch"]["args"][1], name);
+            }
+        }
+    }
+    #[test]
+    fn simulated_school_receipt_has_target_but_no_process_arguments() {
+        let receipt = perform("Alpha", Action::Start, true, false, || panic!("Discovery forbidden"), |_, _| panic!("Process forbidden"));
+        assert!(receipt.mock && receipt.success);
+        assert_eq!(receipt.dispatch.block_name, "Alpha"); assert_eq!(receipt.dispatch.action, Action::Start);
+        assert_eq!(receipt.dispatch.args, None); assert_eq!(receipt.exit_code, None);
+    }
+    #[test]
+    fn school_prerequisite_and_runner_failures_distinguish_no_dispatch_from_attempted_arguments() {
+        let tray = perform("Alpha", Action::Start, true, true, || Ok(Installation { ui_running: true, ..installed() }), |_, _| panic!("Process forbidden"));
+        assert_eq!(tray.dispatch.args, None); assert_eq!(tray.error, Some(Failure::TrayRunning));
+        let timeout = perform("Alpha", Action::Start, true, true, || Ok(installed()), |_, _| Err(Failure::Timeout));
+        assert_eq!(timeout.dispatch.args, Some(["-start".into(), "Alpha".into()]));
+        assert_eq!(timeout.error, Some(Failure::Timeout)); assert!(!timeout.success);
     }
     #[test]
     fn exact_start_and_stop_arguments_keep_spaces_in_one_argument() {

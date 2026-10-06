@@ -1,7 +1,8 @@
 import type { ColdTurkeySettings, ColdTurkeyPolicy, ColdTurkeyReason, ColdTurkeyDecision } from "./cold-turkey-policy.ts";
 
 export type ColdTurkeyCommand = "start" | "stop";
-export interface ColdTurkeyResult { success: boolean; exitCode: number | null; error: string | null; mock: boolean }
+export interface ColdTurkeyDispatch { blockName: string; action: ColdTurkeyCommand; args: [string, string] | null }
+export interface ColdTurkeyResult { success: boolean; exitCode: number | null; error: string | null; mock: boolean; dispatch?: ColdTurkeyDispatch }
 export type ColdTurkeyAdapter = (blockName: string, command: ColdTurkeyCommand) => Promise<ColdTurkeyResult>;
 export interface ColdTurkeyStatus {
   desired: ColdTurkeyPolicy; reason: ColdTurkeyReason; blockName: string | null; lastCommand: ColdTurkeyCommand | null;

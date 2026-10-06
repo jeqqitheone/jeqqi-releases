@@ -1,6 +1,7 @@
 import type { TimerState } from "../../shared/types.ts";
 import { assertLocal } from "./local-records.ts";
 import { getPreferences, setPreferences } from "./settings-api.ts";
+import { loadSchoolStore } from "./school-youtube.ts";
 
 export interface ColdTurkeySettings {
   enabled: boolean;
@@ -35,6 +36,8 @@ export function coldTurkeySettings(preferences: Record<string, string>): ColdTur
 }
 export const loadColdTurkeySettings = async () => coldTurkeySettings(await getPreferences());
 export async function saveColdTurkeySettings(settings: ColdTurkeySettings): Promise<void> {
+  const school = loadSchoolStore();
+  assertLocal(settings.blockName === "" || settings.blockName !== school.settings.blockName && settings.blockName !== school.pending?.patch.blockName);
   const value = { cold_turkey: JSON.stringify(settings) };
   coldTurkeySettings(value);
   await setPreferences({ ...await getPreferences(), ...value });

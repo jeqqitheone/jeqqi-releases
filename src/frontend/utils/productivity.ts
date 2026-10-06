@@ -4,6 +4,7 @@ import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEv
 import type { BehaviorDay, SessionRecord } from "../../shared/types.ts";
 
 import { manualWork, validateManualStore, type ManualEntry, type ManualWalletClear } from "./manual-accounting.ts";
+import { validateSchoolTask } from "./school-youtube.ts";
 
 export interface ProductivityStore {
   manualEntries?: ManualEntry[];
@@ -136,11 +137,13 @@ function loadLegacyProductivity(): ProductivityStore {
 export function loadProductivity(): ProductivityStore {
   const store = loadLegacyProductivity();
   validateManualStore(store);
+  store.tasks.forEach(validateSchoolTask);
   return store;
 }
 
 export function saveProductivity(store: ProductivityStore): void {
   validateManualStore(store);
+  store.tasks.forEach(validateSchoolTask);
   const persisted = readProductivityData();
   const records = mergeLocalRecords(store as unknown as Record<string, unknown>, persisted);
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...persisted, ...store, ...records }));

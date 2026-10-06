@@ -27,6 +27,9 @@ import {
 import { prepareBreakHistory, summarizeBreakHistory } from "../utils/break-analytics.ts";
 import { BreakAnalyticsPanel } from "./BreakAnalyticsPanel.tsx";
 import { manualTotals, manualWork } from "../utils/manual-accounting.ts";
+import { SchoolYoutubeAccess, SchoolTaskYoutube } from "./SchoolYoutubeAccess.tsx";
+import type { SchoolYoutubeRuntime } from "../hooks/useSchoolYoutube.ts";
+import { DEFAULT_SCHOOL, schoolTaskPatch } from "../utils/school-youtube.ts";
 
 interface ProductivityHubProps {
   store: ProductivityStore;
@@ -34,6 +37,7 @@ interface ProductivityHubProps {
   timerState: TimerState;
   breakBalance: number;
   historyVersion?: number;
+  schoolYoutube?: SchoolYoutubeRuntime;
 }
 
 type View = "tasks" | "dashboard" | "analytics" | "history" | "taskHistory" | "timeline";
@@ -71,7 +75,7 @@ function updateStore(setStore: ProductivityHubProps["setStore"], update: (store:
   });
 }
 
-export function ProductivityHub({ store, setStore, timerState, breakBalance, historyVersion = 0 }: ProductivityHubProps) {
+export function ProductivityHub({ store, setStore, timerState, breakBalance, historyVersion = 0, schoolYoutube }: ProductivityHubProps) {
   const [view, setView] = useState<View>("tasks");
   const [now, setNow] = useState(Date.now());
 
@@ -106,7 +110,7 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance, his
   const activeActual = activeTask ? actualFocusMinutes(store, activeTask.id, now) : 0;
 
   return (
-    <TasksView store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} now={now} activeTask={activeTask} activeActual={activeActual} view={view}
+    <TasksView store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} schoolYoutube={schoolYoutube} now={now} activeTask={activeTask} activeActual={activeActual} view={view}
       navigation={<nav className="productivity-nav" aria-label="Workspace views">
         {([
           ["tasks", "Tasks"],
@@ -159,10 +163,12 @@ function LocalTimelineView({ store }: { store: ProductivityStore }) {
   return <Card><CardHeader>Timeline</CardHeader>{events.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : <div className="space-y-1">{events.map((event) => <div key={event.id} className="flex justify-between gap-2 text-sm border-b border-gray-100 py-1"><span>{labels[event.type] ?? event.type}{event.metadata?.checkpointMinutes ? `: ${event.metadata.checkpointMinutes}m` : ""}</span><span className="text-gray-500 whitespace-nowrap">{new Date(event.timestamp).toLocaleString()}</span></div>)}</div>}</Card>;
 }
 
-function TasksView({ store, setStore, timerState, breakBalance, now, activeTask, activeActual, view, navigation, children }: ProductivityHubProps & { now: number; activeTask: TaskRecord | null; activeActual: number; view: View; navigation: React.ReactNode; children: React.ReactNode }) {
+function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, now, activeTask, activeActual, view, navigation, children }: ProductivityHubProps & { now: number; activeTask: TaskRecord | null; activeActual: number; view: View; navigation: React.ReactNode; children: React.ReactNode }) {
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<TaskCategory>("Personal");
+  const [requiresYoutube, setRequiresYoutube] = useState(false);
+  const eligibilityDelay = schoolYoutube?.status.store.settings.eligibilityDelay ?? DEFAULT_SCHOOL.eligibilityDelay;
   const [estimate, setEstimate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [dueTime, setDueTime] = useState("");
@@ -180,10 +186,11 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
     if (!title.trim()) return;
     const parsed = parseDurationInput(estimate);
     if (parsed.error) { setEstimateError(parsed.error); return; }
-    const task = createTask(title, category, parsed.minutes, { dueDate: dueDate || null, dueTime: dueTime || null, priority });
+    const task = schoolTaskPatch(createTask(title, category, parsed.minutes, { dueDate: dueDate || null, dueTime: dueTime || null, priority }), { requiresYoutube }, eligibilityDelay, Date.now());
     updateStore(setStore, (previous) => appendProductivityEvent({ ...previous, tasks: [...previous.tasks, task], activeTaskId: previous.activeTaskId ?? task.id }, "task_changed", Date.now(), { oldTaskId: previous.activeTaskId, newTaskId: previous.activeTaskId ?? task.id }));
     setTitle(""); setCategory("Personal"); setEstimate(""); setDueDate(""); setDueTime(""); setPriority("Medium"); setEstimateError("");
     setCreating(false);
+    setRequiresYoutube(false);
   };
 
   const select = (taskId: string) => updateStore(setStore, (previous) => switchTask(previous, taskId, Date.now(), timerState.mode === "working"));
@@ -215,7 +222,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
     updateStore(setStore, (previous) => appendProductivityEvent({ ...previous, tasks: previous.tasks.map((item) => item.id === task.id ? { ...item, estimateMinutes: minutes } : item) }, "estimate_changed", Date.now(), { taskId: task.id, deltaMinutes: minutes == null ? -oldMinutes : minutes - oldMinutes }));
     setEditingId(null);
   };
-  const updateTask = (task: TaskRecord, patch: Partial<TaskRecord>) => updateStore(setStore, (previous) => ({ ...previous, tasks: previous.tasks.map((item) => item.id === task.id ? { ...item, ...patch } : item) }));
+  const updateTask = (task: TaskRecord, patch: Partial<TaskRecord>) => updateStore(setStore, (previous) => ({ ...previous, tasks: previous.tasks.map((item) => item.id === task.id ? schoolTaskPatch(item, patch, eligibilityDelay, Date.now()) : item) }));
   const addSubtask = (task: TaskRecord) => {
     const subtaskTitle = subtaskDrafts[task.id]?.trim();
     if (!subtaskTitle) return;
@@ -247,6 +254,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
           {editingId === activeTask.id && estimateError && <p className="text-sm text-red-600 mt-2">{estimateError}</p>}
         </Card>
       )}
+      {schoolYoutube && <SchoolYoutubeAccess runtime={schoolYoutube} now={now} working={timerState.mode === "working"} />}
       {navigation}
       <div className="workspace-content" data-view={view} role="region" aria-label="Workspace" tabIndex={0}>
       {/* TODO: human review of the English task-management summary. */}
@@ -258,7 +266,8 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
             <summary>+ Add Task</summary>
         <div className="task-create-form">
           <textarea value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Task title" rows={2} className="task-title-input" />
-          <select value={category} onChange={(event) => setCategory(event.target.value as TaskCategory)}><option value="School">School</option><option value="Work">Work</option><option value="Personal">Personal</option></select>
+          <select value={category} onChange={(event) => { setCategory(event.target.value as TaskCategory); setRequiresYoutube(event.target.value === "School" && requiresYoutube); }}><option value="School">School</option><option value="Work">Work</option><option value="Personal">Personal</option></select>
+          <label><input type="checkbox" aria-label="Requires YouTube for new task" checked={requiresYoutube} disabled={category !== "School"} onChange={event => setRequiresYoutube(event.target.checked)} />Requires YouTube</label>
           <Input type="text" value={estimate} onChange={setEstimate} placeholder="Estimate (e.g. 1h 30m)" />
           <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
           <input type="time" value={dueTime} onChange={(event) => setDueTime(event.target.value)} />
@@ -289,6 +298,7 @@ function TasksView({ store, setStore, timerState, breakBalance, now, activeTask,
                   <textarea value={task.title} onChange={(event) => updateTask(task, { title: event.target.value })} rows={2} className="task-title-input" />
                   <div className="text-xs text-gray-500"><select value={task.category ?? ""} onChange={(event) => { const value = event.target.value as TaskCategory; updateTask(task, { category: value, legacyCategory: null }); updateStore(setStore, (previous) => ({ ...previous, pendingCategoryMigrationIds: previous.pendingCategoryMigrationIds.filter((id) => id !== task.id) })); }}><option value="" disabled>Choose category</option>{TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select> <select value={task.priority} onChange={(event) => updateTask(task, { priority: event.target.value as TaskPriority })}><option>Low</option><option>Medium</option><option>High</option></select> · Focused {durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}</div>
                   <div className="task-date-edit"><input aria-label="Due date" type="date" value={task.dueDate ?? ""} onChange={(event) => updateTask(task, { dueDate: event.target.value || null })} /><input aria-label="Due time" type="time" value={task.dueTime ?? ""} onChange={(event) => updateTask(task, { dueTime: event.target.value || null })} /></div>
+                  <SchoolTaskYoutube task={task} eligibilityDelay={eligibilityDelay} onChange={checked => updateTask(task, { requiresYoutube: checked })} />
                   {task.subtasks.length > 0 && <div className="text-xs text-gray-500">{task.subtasks.filter((item) => item.completed).length} / {task.subtasks.length} subtasks complete</div>}
                   <div className="flex gap-1 mt-1"><Input value={subtaskDrafts[task.id] ?? ""} onChange={(value) => setSubtaskDrafts((previous) => ({ ...previous, [task.id]: value }))} placeholder="Add subtask" /><button type="button" className="text-xs" onClick={() => addSubtask(task)}>Add</button></div>
                   {task.subtasks.map((subtask) => <label key={subtask.id} className="block text-xs text-gray-600"><input type="checkbox" checked={subtask.completed} onChange={() => updateTask(task, { subtasks: task.subtasks.map((item) => item.id === subtask.id ? { ...item, completed: !item.completed } : item) })} /> {subtask.title}</label>)}

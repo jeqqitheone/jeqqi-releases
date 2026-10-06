@@ -1,10 +1,18 @@
 /** @jsxImportSource react */
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import { WorkspaceOverlay } from "./WorkspaceOverlay.tsx";
 import { useColdTurkey, readColdTurkeyRuntime } from "../hooks/useColdTurkey.ts";
 import { coldTurkeyInfo, type ColdTurkeyInfo, type ColdTurkeyDevControl } from "../utils/cold-turkey-adapter.ts";
 import { DEFAULT_COLD_TURKEY, saveColdTurkeySettings, validBlockName, type ColdTurkeySettings } from "../utils/cold-turkey-policy.ts";
 import type { ColdTurkeyCommand, ColdTurkeyStatus } from "../utils/cold-turkey-sync.ts";
+import { useSchoolYoutube } from "../hooks/useSchoolYoutube.ts";
+import { SchoolYoutubeSettings } from "./SchoolYoutubeSettings.tsx";
+import { loadProductivity } from "../utils/productivity.ts";
+import { initialTimerState } from "../utils/local-startup.ts";
+import { assertLocal } from "../utils/local-records.ts";
+import { loadSchoolStore, type SchoolInput } from "../utils/school-youtube.ts";
+import { coldTurkeyDetection } from "../utils/cold-turkey-detection.ts";
 
 // TODO: human review of specification-provided English and new Latin copy throughout this feature.
 const ERRORS: Record<string, string> = {
@@ -46,18 +54,35 @@ function DevMode({ control, disabled, onChange }: {
 
 export function ColdTurkeySection() {
   const runtime = useColdTurkey(readColdTurkeyRuntime);
+  const [schoolInput, setSchoolInput] = useState<{ input: SchoolInput; observedAt: number | null }>({ input: { state: initialTimerState(), task: null, adapterUsable: false, pending: true }, observedAt: null });
+  const school = useSchoolYoutube(schoolInput.input, { runtimeId: runtime.devControl.runtimeId,
+    mock: runtime.devControl.dev && !runtime.devControl.realEnabled, generalName: runtime.settings.blockName }, schoolInput.observedAt);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(DEFAULT_COLD_TURKEY);
   const [info, setInfo] = useState<ColdTurkeyInfo | null>(null);
+  const [detectionFailure, setDetectionFailure] = useState<string | null>(null);
+  const detection = coldTurkeyDetection(info, detectionFailure, isTauri());
   const realDev = runtime.devControl.realEnabled;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tested, setTested] = useState<{ start: boolean; stop: boolean }>({ start: false, stop: false });
   const [testStarted, setTestStarted] = useState(false);
   const attention = error ?? runtime.error;
+  const schoolStore = loadSchoolStore();
+  const collision = draft.blockName !== "" && (draft.blockName === schoolStore.settings.blockName || draft.blockName === schoolStore.pending?.patch.blockName);
   const canCommand = validBlockName(draft.blockName) && info !== null
-    && (info.dev && !realDev || info.executable !== null && !info.uiRunning && info.error === null);
+    && !collision && (info.dev && !realDev || info.executable !== null && !info.uiRunning && info.error === null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (runtime.observedAt === null) return;
+    void readColdTurkeyRuntime().then(captured => {
+      const store = loadProductivity();
+      if (!cancelled) setSchoolInput({ input: { state: captured.state, task: store.tasks.find(task => task.id === store.activeTaskId) ?? null, adapterUsable: false, pending: false }, observedAt: runtime.observedAt });
+    }).catch(() => { if (!cancelled) { void school.end(); setError("configuration_invalid"); } });
+    return () => { cancelled = true; };
+  }, [runtime.observedAt]);
 
   const action = async (work: () => Promise<void>) => {
     setBusy(true); setError(null);
@@ -65,7 +90,11 @@ export function ColdTurkeySection() {
     catch { setError("configuration_invalid"); }
     finally { setBusy(false); }
   };
-  const detect = async () => { setInfo(null); setInfo(await coldTurkeyInfo()); };
+  const detect = async () => {
+    setInfo(null); setDetectionFailure(null);
+    try { setInfo(await coldTurkeyInfo()); }
+    catch (failure) { setDetectionFailure(failure instanceof Error ? failure.message : String(failure)); }
+  };
   const configure = () => {
     runtime.suspend(true); setDraft(runtime.settings); setStep(0); setTested({ start: false, stop: false });
     setTestStarted(false); setOpen(true); void action(detect);
@@ -103,6 +132,7 @@ export function ColdTurkeySection() {
   });
 
   const enableReal = (enabled: boolean) => action(async () => {
+    if (!enabled || schoolStore.activeId !== null) assertLocal(await school.canDisableReal());
     await runtime.devOptIn(enabled); setTested({ start: false, stop: false });
   });
 
@@ -123,13 +153,15 @@ export function ColdTurkeySection() {
           <button type="button" disabled={busy} onClick={() => { void disconnect(); }}>Disconnect</button>
         </>}
       </div>
+      <SchoolYoutubeSettings runtime={school} generalName={runtime.settings.blockName} now={runtime.observedAt ?? Date.now()} />
     </section>
     {open && <WorkspaceOverlay title="Cold Turkey Integration" onClose={close} closeDisabled={busy || testStarted}>
       <div className="cold-turkey-wizard" aria-busy={busy}>
         <h3>{step + 1}. {STEPS[step]}</h3>
-        <p>{info?.executable ? "Cold Turkey detected" : "Cold Turkey not detected"}</p>
+        <p>{detection.title}</p>
+        {detection.detail && <p role="alert">{detection.detail}</p>}
         <DevMode control={runtime.devControl} disabled={busy || testStarted} onChange={enableReal} />
-        {info?.uiRunning && (!info.dev || realDev) && <p role="alert">Cold Turkey must be exited from the system tray before J.E.Q.Q.I. can control the selected block.</p>}
+        {info?.uiRunning && <p role="alert">Cold Turkey must be exited from the system tray before J.E.Q.Q.I. can control the selected block.</p>}
         <button type="button" disabled={busy} onClick={() => { void action(detect); }}>Check Again</button>
         {step === 1 && <><ol><li>Configure your block in Cold Turkey.</li><li>Make sure the block is unlocked.</li><li>Close the Cold Turkey window.</li><li>Right-click its tray icon and choose Exit.</li><li>Return to J.E.Q.Q.I. and test the integration.</li></ol>
           <p>Choose a continuous block without schedules, automatic starts, breaks, or computer shutdown.</p></>}
@@ -137,6 +169,7 @@ export function ColdTurkeySection() {
           setDraft(previous => ({ ...previous, blockName: event.target.value })); setTested({ start: false, stop: false });
         }} /></label>}
         {step >= 2 && !validBlockName(draft.blockName) && <p>Enter the exact name (1–120 characters), without leading or trailing spaces, quotes, backslashes, or control characters.</p>}
+        {step >= 2 && collision && <p role="alert">Require the School YouTube block name to be different from the general Cold Turkey integration block name.</p>}
         {step === 2 && <p>Create an unlocked block with this name in Cold Turkey first.<br />J.E.Q.Q.I. controls when the block runs; Cold Turkey controls what it blocks.</p>}
         {step >= 3 && <><div className="cold-turkey-actions"><button type="button" disabled={busy || !canCommand} onClick={() => { void command("start"); }}>Start Test Block</button>
           <button type="button" disabled={busy || !canCommand} onClick={() => { void command("stop"); }}>Stop Test Block</button></div>

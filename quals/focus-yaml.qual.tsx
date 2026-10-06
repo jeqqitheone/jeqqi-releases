@@ -48,7 +48,7 @@ async function mountSettings() {
   let renderer!: ReactTestRenderer;
   await act(async () => { renderer = create(rootCapture.element as React.ReactElement); });
   renderers.add(renderer);
-  const focus = () => renderer.root.findAllByType("section").find(section => section.findAllByType("textarea").length === 1)!;
+  const focus = () => renderer.root.findAllByType("section").find(section => section.findAllByType("h2").some(heading => heading.children.join("") === "Focus Mode"))!;
   return {
     yaml: () => focus().findByType("textarea").props.value as string,
     save: async (raw: string) => {

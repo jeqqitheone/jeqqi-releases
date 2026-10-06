@@ -19,6 +19,7 @@ export function useColdTurkey(read: () => ColdTurkeyRuntime | Promise<ColdTurkey
   const [settings, setSettings] = useState(DEFAULT_COLD_TURKEY);
   const [status, setStatus] = useState<ColdTurkeyStatus>({ desired: "DISABLED", reason: "Integration disabled", blockName: null, lastCommand: null, result: null, syncedAt: null, busy: false });
   const [devControl, setDevControl] = useState(MOCK_DEV_CONTROL);
+  const [observedAt, setObservedAt] = useState<number | null>(null);
   const permission = useRef<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(false);
@@ -45,6 +46,7 @@ export function useColdTurkey(read: () => ColdTurkeyRuntime | Promise<ColdTurkey
         permission.current = control.realEnabled;
         setDevControl(previous => JSON.stringify(previous) === JSON.stringify(control) ? previous : control);
         setSettings(previous => JSON.stringify(previous) === JSON.stringify(config) ? previous : config);
+        setObservedAt(now);
         if (suspended.current) return;
         const runtime = await current.current();
         if (!mounted.current || version !== revision.current || suspended.current || runtime.loading) return;
@@ -71,7 +73,7 @@ export function useColdTurkey(read: () => ColdTurkeyRuntime | Promise<ColdTurkey
   }, []);
   useEffect(() => { void pollRef.current(); });
   return {
-    settings, status, error, devControl,
+    settings, status, error, devControl, observedAt,
     getStatus: () => sync.current!.status,
     suspend: (value: boolean) => { revision.current++; suspended.current = value; force.current = true; },
     retry: async () => { force.current = true; await pollRef.current(); },
