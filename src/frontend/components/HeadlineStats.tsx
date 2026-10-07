@@ -1,4 +1,5 @@
 /** @jsxImportSource react */
+import type { ReactNode } from "react";
 import type { SessionRecord, TimerState } from "../../shared/types.ts";
 import { formatMinutes } from "../../shared/utils.ts";
 import type { ProductivityStore } from "../utils/productivity.ts";
@@ -8,12 +9,14 @@ import { SessionStatsDisplay } from "./SessionStats.tsx";
 import { OnboardingTip } from "./OnboardingTip.tsx";
 
 // TODO: human review of the English headline labels and session explanation.
-export function HeadlineStats({ state, store, history, now, onboarding }: {
+export function HeadlineStats({ state, store, history, now, onboarding, sessionActions }: {
   state: TimerState; store: ProductivityStore; history: SessionRecord[]; now: number; onboarding: UseOnboardingReturn;
+  sessionActions?: ReactNode;
 }) {
   const stats = headlineStats(state, store, history, now);
   return <div className="stats-pair">
     <SessionStatsDisplay title="Session Stats" stats={stats.session} formatMinutes={formatMinutes}>
+      <div className="session-stats-actions">
       <details className="session-details">
       <summary>Session details</summary>
       <dl className="session-durations">
@@ -21,6 +24,8 @@ export function HeadlineStats({ state, store, history, now, onboarding }: {
         <div><dt>Elapsed since session start</dt><dd>{formatMinutes(stats.elapsed)}</dd></div>
       </dl>
       </details>
+      {sessionActions}
+      </div>
       {onboarding.isTipVisible("seen_stats") && <OnboardingTip onDismiss={() => {
         onboarding.dismissTip("seen_stats"); onboarding.complete("seen_break_fraction");
       }}>

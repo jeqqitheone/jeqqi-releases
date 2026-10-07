@@ -35,7 +35,7 @@ export function productivity(overrides: Partial<ProductivityStore> = {}): Produc
       completedAt: null,
       dueDate: null,
       dueTime: null,
-      priority: "Medium",
+      expectedEffort: 5,
       subtasks: [],
     }],
     ...overrides,

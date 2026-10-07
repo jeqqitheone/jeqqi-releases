@@ -37,6 +37,7 @@ test("Reset Session clears the session and retains lifetime after archiving", ()
   const before = headlineStats(state, store, localSessions(), at);
   persistSession({ workTime: 30, breakTime: 10, breakFraction: state.breakFraction,
     sessionStartedAt: T0, endedAt: at });
+  vi.setSystemTime(new Date(2026, 9, 3, 12));
   const reset = actions.resetSession(state).newState;
   const after = headlineStats(reset, store, localSessions(), at);
   expect(after.session).toEqual({ workTime: 0, breakTime: 0, efficiency: 0 });

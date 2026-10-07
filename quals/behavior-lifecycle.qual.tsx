@@ -11,7 +11,10 @@ import { persistSession, readLocalRecords } from "../src/frontend/utils/local-hi
 import { loadProductivity, saveProductivity, switchTask } from "../src/frontend/utils/productivity.ts";
 import { writeLocalRecords } from "../src/frontend/utils/local-records.ts";
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
-import { MINUTE, T0, productivity, timer } from "./fixtures.ts";
+import { MINUTE, T0 as WEEKDAY_T0, productivity, timer } from "./fixtures.ts";
+// Reset accounting scenarios use an actual Saturday, without bypassing the calendar policy.
+const T0 = WEEKDAY_T0 + 2 * 86400000;
+beforeEach(() => vi.setSystemTime(T0));
 
 const rootCapture = vi.hoisted(() => ({ element: null as unknown }));
 const nativeIdle = vi.hoisted(() => ({ snapshot: null as SystemIdle | null, pending: null as Promise<SystemIdle | null> | null, error: null as Error | null, calls: 0 }));
@@ -25,8 +28,8 @@ vi.mock("../src/frontend/utils/system-idle.ts", async importOriginal => ({
 }));
 beforeEach(() => { nativeIdle.snapshot = null; nativeIdle.pending = null; nativeIdle.error = null; nativeIdle.calls = 0; });
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { rootCapture.element = element; } }) }));
-vi.mock("../src/frontend/components/TimerDisplay.tsx", () => ({ TimerDisplay: () => null }));
-vi.mock("../src/frontend/components/SessionStats.tsx", () => ({ SessionStatsDisplay: () => null }));
+vi.mock("../src/frontend/components/TimerDisplay.tsx", () => ({ TimerDisplay: ({ walletControls }: { walletControls?: React.ReactNode }) => <>{walletControls}</> }));
+vi.mock("../src/frontend/components/SessionStats.tsx", () => ({ SessionStatsDisplay: ({ children }: { children?: React.ReactNode }) => <>{children}</> }));
 vi.mock("../src/frontend/components/ProductivityHub.tsx", () => ({ ProductivityHub: () => null }));
 
 const renderers = new Set<ReactTestRenderer>();
@@ -53,7 +56,7 @@ async function mount() {
     task: async (id: string | null) => { await act(async () => { display().onTaskChange(id); }); },
     reset: async () => {
       await act(async () => { display().onOffDuty(); });
-      const clear = () => renderer.root.findAllByType(Button).filter(button => button.props.children === "Clear Break Wallet").at(-1)!;
+      const clear = () => renderer.root.findByProps({ "aria-label": "Clear Break Wallet" });
       await act(async () => { clear().props.onClick(); });
       await act(async () => { renderer.root.findAllByType(Button).find(button => button.props.children === "Confirm")!.props.onClick(); });
     },
@@ -75,7 +78,7 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
   test.each(["onPause", "onPauseTracking"] as const)("wallet clear preserves the whole %s interval inside its session", async action => {
     await seed(); const app = await mount(); await app.action("onStartWork"); await at(2); await app.action(action);
     await at(10);
-    await act(async () => app.renderer.root.findAllByType(Button).find(button => button.props.children === "Clear Break Wallet")!.props.onClick());
+    await act(async () => app.renderer.root.findByProps({ "aria-label": "Clear Break Wallet" }).props.onClick());
     await act(async () => app.renderer.root.findAllByType(Button).find(button => button.props.children === "Confirm")!.props.onClick());
     await at(20); await app.action("onOffDuty");
     expect(archive().awayTime).toBe(action === "onPause" ? 18 : 0);
@@ -126,9 +129,9 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
     await at(1445);
     await app.action("onOffDuty");
     expect(readLocalRecords().sessionHistory).toHaveLength(1);
-    expect(archive().pausedTime).toBe(1440);
+    expect(archive().pausedTime).toBeCloseTo(1440 + (origin === "onTakeBreak" ? 4 / 3 : 0) + (target === "onTakeBreak" ? 1 - Math.min(1, frozen.savedBreakMinutes) : 0), 9);
     expect(archive().workTime).toBe(frozen.totalWorkTime + Number(target === "onResumeWork"));
-    expect(archive().breakTime).toBe(frozen.totalBreakTime + Number(target === "onTakeBreak"));
+    expect(archive().breakTime).toBeCloseTo(frozen.totalBreakTime + (target === "onTakeBreak" ? Math.min(1, frozen.savedBreakMinutes) : 0), 9);
   });
 
   test("Work stopped for Paused is neutral to Behavior Score and End Session freezes one explicit session", async () => {
@@ -145,17 +148,17 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
     await seed(); const app = await mount(); await app.action("onStartWork"); await at(30);
     if (mode === "breaking") await app.action("onTakeBreak");
     await at(40);
-    const clear = app.renderer.root.findAllByType(Button).find(button => button.props.children === "Clear Break Wallet")!;
+    const clear = app.renderer.root.findByProps({ "aria-label": "Clear Break Wallet" });
     await act(async () => clear.props.onClick());
     await act(async () => app.renderer.root.findAllByType(Button).find(button => button.props.children === "Confirm")!.props.onClick());
-    expect(app.renderer.root.findByType(TimerDisplay).props.state.mode).toBe(mode);
+    expect(app.renderer.root.findByType(TimerDisplay).props.state.mode).toBe(mode === "breaking" ? "tracking_paused" : mode);
     await at(50); await app.action("onOffDuty");
     expect(archive().workTime).toBe(mode === "working" ? 50 : 30);
-    expect(archive().breakTime).toBe(mode === "breaking" ? 20 : 0);
+    expect(archive().breakTime).toBe(mode === "breaking" ? 10 : 0);
     const { prepareBreakHistory, summarizeBreakHistory } = await import("../src/frontend/utils/break-analytics.ts");
     const summary = summarizeBreakHistory(prepareBreakHistory(loadProductivity()), null, T0 + 50 * MINUTE);
     expect(summary.breakEarnedMinutes).toBeCloseTo((mode === "working" ? 50 : 30) / 3);
-    expect(summary.breakTakenMinutes).toBe(mode === "breaking" ? 20 : 0);
+    expect(summary.breakTakenMinutes).toBe(mode === "breaking" ? 10 : 0);
   });
 
   test("changing idle settings while a native observation is pending discards that observation", async () => {
@@ -248,7 +251,7 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
     const first = structuredClone(loadProductivity().behaviorDays![0].behaviorScore);
     await at(1440);
     await app.action("onResumeOffDuty");
-    expect(loadProductivity().behaviorDays?.map(day => day.date)).toEqual(["2026-10-01", "2026-10-02"]);
+    expect(loadProductivity().behaviorDays?.map(day => day.date)).toEqual(["2026-10-03", "2026-10-04"]);
     expect(loadProductivity().behaviorDays![0].behaviorScore).toEqual(first);
     await at(1500);
     await app.action("onOffDuty");
@@ -363,15 +366,15 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
     const app = await mount();
     const control = app.renderer.root.findByType(CheckInControl);
     await act(async () => { control.findByType(Button).props.onClick(); });
-    expect(control.props.store.checkInDates).toEqual(["2026-09-30", "2026-10-01"]);
+    expect(control.props.store.checkInDates).toEqual(["2026-09-30", "2026-10-03"]);
     expect(control.findByType(Button).props.children).toBe("Today Logged");
     expect(loadProductivity().timelineEvents.filter(event => event.type === "check_in_logged")).toHaveLength(1);
     app.unmount();
     const reloaded = await mount();
-    expect(reloaded.renderer.root.findByType(CheckInControl).props.store.checkInDates).toEqual(["2026-09-30", "2026-10-01"]);
+    expect(reloaded.renderer.root.findByType(CheckInControl).props.store.checkInDates).toEqual(["2026-09-30", "2026-10-03"]);
   });
 
-  test("real debt and recovery update the same daily score while preserving completed timer archives", async () => {
+  test("bounded Break updates the same daily score while preserving completed timer archives", async () => {
     await seed();
     const app = await mount();
     await app.action("onStartWork");
@@ -390,11 +393,11 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
     expect(records.map(record => record.workTime)).toEqual([60, 105]);
     expect(first?.total).toBe(100);
     expect(loadProductivity().behaviorDays).toHaveLength(1);
-    expect(dailyScore()).toMatchObject({ total: 83, breakDiscipline: 15, debtRecovery: 18 });
-    expect(dailyScore()?.metrics).toMatchObject({ focusMinutes: 165, breakMinutes: 35, maxDebtMinutes: 15, endDebtMinutes: 0 });
+    expect(dailyScore()).toMatchObject({ total: 100, breakDiscipline: 30, debtRecovery: 20 });
+    expect(dailyScore()?.metrics).toMatchObject({ focusMinutes: 165, breakMinutes: 20, maxDebtMinutes: 0, endDebtMinutes: 0 });
   });
 
-  test("reset during Break captures the deepest and remaining debt and closes rest", async () => {
+  test("wallet reset after automatic Break exhaustion preserves bounded rest and creates no debt", async () => {
     await seed();
     const app = await mount();
     await app.action("onStartWork");
@@ -402,8 +405,8 @@ describe("Automatic Behavior Score in the real App lifecycle", () => {
     await app.action("onTakeBreak");
     await at(95);
     await app.reset();
-    expect(dailyScore()).toMatchObject({ total: 65, breakDiscipline: 15, debtRecovery: 0 });
-    expect(dailyScore()?.metrics).toMatchObject({ focusMinutes: 60, breakMinutes: 35, maxDebtMinutes: 15, endDebtMinutes: 15 });
+    expect(dailyScore()).toMatchObject({ total: 100, breakDiscipline: 30, debtRecovery: 20 });
+    expect(dailyScore()?.metrics).toMatchObject({ focusMinutes: 60, breakMinutes: 20, maxDebtMinutes: 0, endDebtMinutes: 0 });
   });
 
   test("Off Duty pauses the canonical session; terminal micros are exempt when it is archived", async () => {

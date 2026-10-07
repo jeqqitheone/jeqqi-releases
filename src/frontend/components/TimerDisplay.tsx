@@ -1,5 +1,5 @@
 ﻿/** @jsxImportSource react */
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { ActionButtons } from "./ActionButtons.tsx";
 import { Card } from "./Card.tsx";
@@ -27,6 +27,7 @@ interface TimerDisplayProps {
   activeTaskId: string | null;
   onTaskChange: (taskId: string | null) => void;
   onboarding: UseOnboardingReturn;
+  walletControls?: ReactNode;
 }
 
 export function TimerDisplay({
@@ -51,6 +52,7 @@ export function TimerDisplay({
   activeTaskId,
   onTaskChange,
   onboarding,
+  walletControls,
 }: TimerDisplayProps) {
   const stateClasses = {
     working: "bg-green-100 pulse-work",
@@ -88,11 +90,13 @@ export function TimerDisplay({
           <div className="wallet-value">{formatMinutes(savedBreakMinutes)}</div>
           {/* TODO: human review of the English available/debt status labels. */}
           <div className="wallet-state">{walletState}</div>
+          {walletControls}
         </div>
 
       <div className="timer-actions">
       <ActionButtons
         state={state}
+        breakAvailable={savedBreakMinutes > 0}
         onStartWork={onStartWork}
         onTakeBreak={onTakeBreak}
         onResumeWork={onResumeWork}

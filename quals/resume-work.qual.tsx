@@ -31,7 +31,7 @@ async function mount() {
   const display = () => renderer.root.findByType(TimerDisplay).props as ComponentProps<typeof TimerDisplay>;
   return { renderer, display,
     action: async (name: "onStartWork" | "onOffDuty" | "onResumeOffDuty" | "onTakeBreak" | "onResumeWork" | "onPause" | "onResumePausedWork") => { await act(async () => { display()[name](); }); },
-    analytics: async () => { await act(async () => { renderer.root.findAllByType("button").find(button => button.props.children === "Analytics")!.props.onClick(); }); },
+    analytics: async () => { await act(async () => { renderer.root.findAllByType("button").find(button => button.props.children === "Dashboard")!.props.onClick(); }); await act(async () => { renderer.root.findAllByType("button").find(button => button.props.children === "Analytics")!.props.onClick(); }); },
     unmount: () => { act(() => renderer.unmount()); renderers.delete(renderer); },
   };
 }

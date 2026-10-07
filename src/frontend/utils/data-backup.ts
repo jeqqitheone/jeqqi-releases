@@ -1,12 +1,12 @@
-﻿import type { TimerState } from "../../shared/types.ts";
-import { DEFAULT_STORE } from "./productivity.ts";
-import { assertLocal, STORAGE_KEY, readLocalRecords, validateProductivityEvent } from "./local-records.ts";
-import { validateBehaviorScore } from "./behavior-score.ts";
-import { validateBehaviorDay } from "./behavior-days.ts";
-import { validateManualStore } from "./manual-accounting.ts";
+﻿import { dataShape, validateProductivity, validateTimer } from "./accounting-validation.ts";
+import type { TimerState } from "../../shared/types.ts";
+import { recoverAccounting } from "./accounting-persistence.ts";
+import { migrateTaskEffort } from "./task-effort.ts";
+import { DEFAULT_STORE, type ProductivityStore } from "./productivity.ts";
+import { assertLocal, STORAGE_KEY } from "./local-records.ts";
 import { idleSettings } from "./system-idle.ts";
 import { coldTurkeySettings } from "./cold-turkey-policy.ts";
-import { SCHOOL_KEY, validateSchoolStore, validateSchoolTask, schoolBackup, loadSchoolStore } from "./school-youtube.ts";
+import { SCHOOL_KEY, validateSchoolStore, schoolBackup, loadSchoolStore } from "./school-youtube.ts";
 
 export const BACKUP_KEYS = [
   SCHOOL_KEY,
@@ -24,97 +24,13 @@ export interface FullBackup {
 }
 
 type Data = Record<string, unknown>;
-const object = (value: unknown): value is Data => value !== null && typeof value === "object" && !Array.isArray(value);
-const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
-const timestamp = (value: unknown): value is number => finite(value) && Number.isFinite(new Date(value).getTime());
-const nonnegative = (value: unknown): value is number => finite(value) && value >= 0;
-const date = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
-const optional = (value: unknown, valid: (value: unknown) => boolean) => value === undefined || valid(value);
-const nullable = (value: unknown, valid: (value: unknown) => boolean) => value === null || valid(value);
-const text = (value: unknown): value is string => typeof value === "string";
+const { object, finite, date, optional, text } = dataShape;
 
 function validateJson(value: unknown): void {
   assertLocal(typeof value !== "number" || finite(value));
   if (value !== null && typeof value === "object") {
     assertLocal(Object.keys(value).every(key => !["__proto__", "constructor", "prototype"].includes(key)));
     Object.values(value).forEach(validateJson);
-  }
-}
-
-function validateTimer(value: unknown): asserts value is Data {
-  assertLocal(object(value));
-  assertLocal(["idle", "working", "breaking", "paused", "tracking_paused", "off_duty"].includes(value.mode as string));
-  assertLocal([value.workStartTime, value.breakStartTime, value.sessionStartedAt].every(item => nullable(item, timestamp)));
-  assertLocal(finite(value.savedBreakMinutes) && finite(value.breakFraction) && value.breakFraction > 0);
-  assertLocal(optional(value.sessionId, item => text(item) && item.length > 0));
-  assertLocal([value.sessionEndedAt, value.trackingPausedAt].every(item => optional(item, part => nullable(part, timestamp))));
-  assertLocal(value.mode !== "tracking_paused" || timestamp(value.trackingPausedAt));
-  assertLocal(nonnegative(value.totalWorkTime) && nonnegative(value.totalBreakTime));
-  assertLocal(value.mode !== "working" || finite(value.workStartTime));
-  assertLocal(value.mode !== "breaking" || finite(value.breakStartTime));
-}
-
-function validateTask(value: unknown): void {
-  assertLocal(object(value));
-  validateSchoolTask(value);
-  assertLocal(text(value.id) && text(value.title) && ["open", "completed"].includes(value.status as string));
-  assertLocal(nonnegative(value.actualFocusMinutes) && nullable(value.estimateMinutes, nonnegative) && date(value.createdAt));
-  assertLocal(nullable(value.category, text) && optional(value.legacyCategory, item => nullable(item, text)));
-  assertLocal(optional(value.completedAt, item => nullable(item, date)));
-  assertLocal(optional(value.dueDate, item => nullable(item, date)));
-  assertLocal(optional(value.dueTime, item => nullable(item, part => text(part) && /^([01]\d|2[0-3]):[0-5]\d$/.test(part))));
-  assertLocal(optional(value.priority, item => ["Low", "Medium", "High"].includes(item as string)));
-  assertLocal(optional(value.subtasks, Array.isArray));
-  (value.subtasks as unknown[] | undefined)?.forEach(item => {
-    assertLocal(object(item) && text(item.id) && text(item.title) && typeof item.completed === "boolean" && finite(item.order));
-  });
-}
-
-function validateSegment(value: unknown): void {
-  assertLocal(object(value) && nullable(value.taskId, text) && date(value.startedAt) && date(value.endedAt));
-  assertLocal(Date.parse(value.endedAt as string) >= Date.parse(value.startedAt as string));
-  assertLocal(optional(value.focusRating, item => [1, 2, 3, 4, 5].includes(item as number)));
-  assertLocal(optional(value.tags, item => Array.isArray(item) && item.every(text)));
-}
-
-function validateProductivity(value: unknown): asserts value is Data {
-  assertLocal(object(value) && Array.isArray(value.tasks) && Array.isArray(value.segments) && nonnegative(value.dailyGoalMinutes));
-  validateManualStore(value as unknown as import("./productivity.ts").ProductivityStore);
-  value.tasks.forEach(validateTask);
-  value.segments.forEach(validateSegment);
-  assertLocal(new Set(value.tasks.map(task => task.id)).size === value.tasks.length);
-  assertLocal(optional(value.activeTaskId, item => nullable(item, text)));
-  assertLocal(optional(value.openTaskStartedAt, item => nullable(item, timestamp)));
-  assertLocal(value.activeTaskId == null || value.tasks.some(task => task.id === value.activeTaskId));
-  assertLocal(optional(value.appearance, item => ["system", "light", "dark"].includes(item as string)));
-  for (const key of ["checkInDates", "pendingCategoryMigrationIds", "checkpointMinutes", "timelineEvents"]) {
-    assertLocal(value[key] === undefined || Array.isArray(value[key]));
-  }
-  const checkIns = value.checkInDates as unknown[] | undefined;
-  assertLocal(checkIns?.every(date) ?? true);
-  assertLocal((value.pendingCategoryMigrationIds as unknown[] | undefined)?.every(text) ?? true);
-  assertLocal((value.checkpointMinutes as unknown[] | undefined)?.every(item => finite(item) && item > 0) ?? true);
-  (value.timelineEvents as unknown[] | undefined)?.forEach(validateProductivityEvent);
-  assertLocal(optional(value.timerEvents, Array.isArray) && optional(value.sessionHistory, Array.isArray));
-  readLocalRecords(value);
-  assertLocal(optional(value.behaviorDays, Array.isArray));
-  const days = (value.behaviorDays as unknown[] | undefined) ?? [];
-  days.forEach(validateBehaviorDay);
-  assertLocal(new Set((days as Array<{ date: string }>).map(day => day.date)).size === days.length);
-  for (const session of (value.sessionHistory as Data[] | undefined) ?? []) {
-    assertLocal(nonnegative(session.workTime) && nonnegative(session.breakTime));
-    assertLocal(optional(session.pausedTime, nonnegative) && optional(session.explicitSession, item => typeof item === "boolean"));
-    assertLocal(optional(session.awayTime, nonnegative) && optional(session.breakFraction, item => finite(item) && item > 0));
-    assertLocal(Date.parse(session.endedAt as string) >= Date.parse(session.startedAt as string));
-    assertLocal(optional(session.intent, item => nullable(item, text)) && optional(session.taskId, item => nullable(item, text)));
-    assertLocal(optional(session.category, item => nullable(item, text)));
-    assertLocal(optional(session.focusSegments, Array.isArray) && optional(session.events, Array.isArray));
-    (session.focusSegments as unknown[] | undefined)?.forEach(validateSegment);
-    (session.events as unknown[] | undefined)?.forEach(validateProductivityEvent);
-    [session.behaviorScore].filter(score => score !== undefined).forEach(validateBehaviorScore);
-  }
-  for (const event of (value.timerEvents as Data[] | undefined) ?? []) {
-    assertLocal(timestamp(event.timestamp) && optional(event.id, item => text(item) || finite(item)) && optional(event.metadata, object));
   }
 }
 
@@ -167,6 +83,7 @@ function validateBackup(value: unknown): asserts value is Data {
 }
 
 export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
+  recoverAccounting();
   const productivity: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(DEFAULT_STORE));
   const timerState: unknown = timerSnapshot ?? JSON.parse(localStorage.getItem("jeqqi.timerState") ?? "null");
   const settings = Object.fromEntries(BACKUP_KEYS.map(key => [key, localStorage.getItem(key)]));
@@ -177,7 +94,7 @@ export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
   }
   const backup = { version: 1, productivity, timerState, localStorage: settings };
   validateBackup(backup);
-  return backup as FullBackup;
+  return { ...backup, productivity: migrateTaskEffort(backup.productivity as unknown as ProductivityStore) as unknown as Data } as FullBackup;
 }
 
 export function restoreFullBackup(content: string): void {
@@ -186,9 +103,10 @@ export function restoreFullBackup(content: string): void {
   const currentSchool = loadSchoolStore();
   assertLocal(currentSchool.activeId === null && !currentSchool.history.some(pass => pass.intervals.some(interval => interval.endedAt === null)));
   const writes: Record<string, string | null> = {
+    "jeqqi.accountingTransaction": null,
     [SCHOOL_KEY]: null,
     ...(backup.localStorage as Record<string, string | null> | undefined),
-    [STORAGE_KEY]: JSON.stringify(backup.productivity ?? backup),
+    [STORAGE_KEY]: JSON.stringify(migrateTaskEffort((backup.productivity ?? backup) as unknown as ProductivityStore)),
     ...(Object.hasOwn(backup, "timerState") ? { "jeqqi.timerState": backup.timerState === null ? null : JSON.stringify(backup.timerState) } : {}),
   };
   if (writes[SCHOOL_KEY] !== null) writes[SCHOOL_KEY] = JSON.stringify(schoolBackup(JSON.parse(writes[SCHOOL_KEY]!), Date.now()));

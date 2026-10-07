@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import type { ProductivityEvent } from "../src/shared/types.ts";
 import { prepareBreakHistory, summarizeBreakHistory } from "../src/frontend/utils/break-analytics.ts";
 import { buildAnalyticsSummary } from "../src/frontend/utils/analytics-engine.ts";
@@ -6,7 +6,10 @@ import { applyManualCommand, clearManualWallet, manualWalletBalance, type Manual
 import { loadProductivity, saveProductivity } from "../src/frontend/utils/productivity.ts";
 import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-management.ts";
 import { legacyHistory } from "./legacy-history.fixture.ts";
-import { MINUTE, T0, productivity, timer } from "./fixtures.ts";
+import { MINUTE, T0 as WEEKDAY_T0, productivity, timer } from "./fixtures.ts";
+// Reset accounting scenarios use an actual Saturday, without bypassing the calendar policy.
+const T0 = WEEKDAY_T0 + 2 * 86400000;
+beforeEach(() => vi.setSystemTime(T0));
 
 const event = (type: ProductivityEvent["type"], minute: number, balance: number, fraction = 1 / 3, extra = {}): ProductivityEvent => ({
   id: `${type}:${minute}`, type, timestamp: new Date(T0 + minute * MINUTE).toISOString(),
@@ -20,8 +23,8 @@ const summary = (data = store(), from: number | null = null, end = 100) => summa
   from === null ? null : T0 + from * MINUTE, T0 + end * MINUTE);
 const add = (data: ReturnType<typeof store>, value: ManualData, at: number, id = "manual") => applyManualCommand(data,
   { action: "add", id: `add:${id}`, entryId: id, data: value }, T0 + at * MINUTE);
-const manualWork: ManualData = { kind: "work", date: "2026-10-01", minutes: 30, ratio: 3, note: "", taskId: null, taskTitle: null };
-const manualBreak: ManualData = { kind: "break", date: "2026-10-01", minutes: 12, note: "" };
+const manualWork: ManualData = { kind: "work", date: "2026-10-03", minutes: 30, ratio: 3, note: "", taskId: null, taskTitle: null };
+const manualBreak: ManualData = { kind: "break", date: "2026-10-03", minutes: 12, note: "" };
 
 test("one continuous episode has historical totals and Work repayment, independent of live balance", () => {
   const result = summary();
@@ -90,8 +93,8 @@ test("midnight slices debt without starting a second episode", () => {
 
 test.each(["wallet_adjustment", "wallet_reset"] as const)("%s resolves debt administratively without Work repayment", kind => {
   const base = store([...cycle.slice(0, 4), event("off_duty_started", 50, -10)]);
-  const data = kind === "wallet_adjustment" ? { kind, delta: 10, date: "2026-10-01", note: "" }
-    : { kind, balanceBefore: -10, date: "2026-10-01", note: "" };
+  const data = kind === "wallet_adjustment" ? { kind, delta: 10, date: "2026-10-03", note: "" }
+    : { kind, balanceBefore: -10, date: "2026-10-03", note: "" };
   const result = summary(add(base, data, 60));
   expect(result.adjustedEpisodeCount).toBe(kind === "wallet_adjustment" ? 1 : 0);
   expect(result.resetEpisodeCount).toBe(kind === "wallet_reset" ? 1 : 0); expect(result.repaidEpisodeCount).toBe(0);
@@ -117,7 +120,7 @@ test("manual Work repays known effective debt at posting time using its own reco
 
 test("manual Break and negative corrections keep their origins distinct", () => {
   const base = store([event("off_duty_started", 0, 0)]);
-  const result = summary(add(add(base, { kind: "wallet_adjustment", delta: -4, date: "2026-10-01", note: "" }, 5, "correction"), manualBreak, 10));
+  const result = summary(add(add(base, { kind: "wallet_adjustment", delta: -4, date: "2026-10-03", note: "" }, 5, "correction"), manualBreak, 10));
   expect(result.episodeCount).toBe(0); expect(result.correctionEpisodeCount).toBe(1);
   expect(result.breakEarnedMinutes).toBe(0); expect(result.breakTakenMinutes).toBe(12);
   expect(result.correctionMinutes).toBe(-4); expect(result.utilization).toBeNull();
@@ -125,14 +128,14 @@ test("manual Break and negative corrections keep their origins distinct", () => 
 });
 
 test("partial administrative relief followed by Work recovery is a mixed resolution", () => {
-  const data = add(store(), { kind: "wallet_adjustment", delta: 3, date: "2026-10-01", note: "" }, 55);
+  const data = add(store(), { kind: "wallet_adjustment", delta: 3, date: "2026-10-03", note: "" }, 55);
   const result = summary(data);
   expect(result.repaidEpisodeCount).toBe(0); expect(result.mixedEpisodeCount).toBe(1);
   expect(result.debtRepaidMinutes).toBeCloseTo(7); expect(result.averageRepaymentMinutes).toBeNull();
 });
 
 test("known direct corrections remain visible even without a native wallet baseline", () => {
-  const result = summary(add(store([]), { kind: "wallet_adjustment", delta: 15, date: "2026-10-01", note: "" }, 10));
+  const result = summary(add(store([]), { kind: "wallet_adjustment", delta: 15, date: "2026-10-03", note: "" }, 10));
   expect(result.correctionMinutes).toBe(15); expect(result.breakEarnedMinutes).toBe(0);
 });
 
@@ -142,7 +145,7 @@ test("unknown within-Work ratio timing cannot fabricate clipped period earnings"
 });
 
 test("period end excludes future repayments and administrative movements", () => {
-  const data = add(store(), { kind: "wallet_adjustment", delta: 3, date: "2026-10-01", note: "" }, 55);
+  const data = add(store(), { kind: "wallet_adjustment", delta: 3, date: "2026-10-03", note: "" }, 55);
   const result = summary(data, 40, 52);
   expect(result.repaidEpisodeCount).toBe(0); expect(result.correctionAffectedEpisodeCount).toBe(0);
   expect(result.episodes[0]).toMatchObject({ endedAt: null, resolution: "open", correctedAt: null });

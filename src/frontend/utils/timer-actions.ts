@@ -1,5 +1,7 @@
 ﻿import type { TimerState } from "../../shared/types.ts";
 import { assertLocal } from "./local-records.ts";
+import { canResetWallet, breakMinutesAt, breakNativeAt, breakBudget, inactiveBreak, runStartAt } from "./timer-policy.ts";
+export { canResetWallet } from "./timer-policy.ts";
 import { formatMinutes } from "../../shared/utils.ts";
 
 export interface TimerActionResult {
@@ -25,6 +27,8 @@ export function startWork(currentState: TimerState): TimerActionResult {
     newState: {
       ...currentState,
       mode: "working",
+      ...inactiveBreak,
+      runStartedAt: now,
       workStartTime: now,
       breakStartTime: null,
       sessionStartedAt: now,
@@ -59,14 +63,17 @@ export function takeBreak(currentState: TimerState, walletBalance = (balance: nu
   const workDuration = (now - currentState.workStartTime) / 1000 / 60; // minutes
   const earnedBreakTime = workDuration * currentState.breakFraction;
   const totalAvailableBreak = currentState.savedBreakMinutes + earnedBreakTime;
+  if (walletBalance(totalAvailableBreak) <= 0) return { newState: currentState };
 
   return {
     newState: {
       ...currentState,
       mode: "breaking",
+      runStartedAt: now,
       breakStartTime: now,
       workStartTime: null,
       savedBreakMinutes: totalAvailableBreak,
+      ...breakBudget(totalAvailableBreak, walletBalance(totalAvailableBreak), walletBalance(0), now),
       totalWorkTime: currentState.totalWorkTime + workDuration,
     },
     notification: {
@@ -91,8 +98,8 @@ export function resumeWork(currentState: TimerState, walletBalance = (balance: n
   }
 
   const now = Date.now();
-  const breakDuration = (now - currentState.breakStartTime) / 1000 / 60; // minutes
-  const remainingBreakTime = currentState.savedBreakMinutes - breakDuration;
+  const breakDuration = breakMinutesAt(currentState, now); // minutes
+  const remainingBreakTime = breakNativeAt(currentState, now);
 
   const availableBalance = walletBalance(remainingBreakTime);
   const notification = availableBalance >= 0
@@ -103,6 +110,8 @@ export function resumeWork(currentState: TimerState, walletBalance = (balance: n
     newState: {
       ...currentState,
       mode: "working",
+      ...inactiveBreak,
+      runStartedAt: now,
       workStartTime: now,
       breakStartTime: null,
       savedBreakMinutes: remainingBreakTime,
@@ -161,6 +170,8 @@ export function resumePausedWork(currentState: TimerState): TimerActionResult {
     newState: {
       ...currentState,
       mode: "working",
+      ...inactiveBreak,
+      runStartedAt: now,
       workStartTime: now,
       breakStartTime: null,
     },
@@ -182,6 +193,8 @@ export function startOffDuty(currentState: TimerState, now = Date.now()): TimerA
       newState: {
         ...baseState,
         mode: "off_duty",
+        ...inactiveBreak,
+        runStartedAt: null,
       sessionEndedAt: now,
         workStartTime: null,
         breakStartTime: null,
@@ -194,8 +207,8 @@ export function startOffDuty(currentState: TimerState, now = Date.now()): TimerA
   }
 
   if (baseState.mode === "breaking" && baseState.breakStartTime !== null) {
-    const breakDuration = (now - baseState.breakStartTime) / 1000 / 60;
-    baseState.savedBreakMinutes -= breakDuration;
+    const breakDuration = breakMinutesAt(baseState, now);
+    baseState.savedBreakMinutes = breakNativeAt(baseState, now);
     baseState.totalBreakTime += breakDuration;
   }
 
@@ -203,6 +216,8 @@ export function startOffDuty(currentState: TimerState, now = Date.now()): TimerA
     newState: {
       ...baseState,
       mode: "off_duty",
+      ...inactiveBreak,
+      runStartedAt: null,
       sessionEndedAt: now,
       workStartTime: null,
       breakStartTime: null,
@@ -225,7 +240,10 @@ export function resumeOffDuty(currentState: TimerState): TimerActionResult {
  */
 export function takeBigBreak(currentState: TimerState): TimerActionResult {
   const now = Date.now();
-  const newState = { ...currentState };
+  // The voluntary Break budget supersedes the legacy all-at-once consumption described above.
+  const result = transitionTracking(currentState, "breaking", now);
+  if (result.newState === currentState) return result;
+  const newState = result.newState;
 
   if (currentState.mode === "working" && currentState.workStartTime) {
     const workDuration = (now - currentState.workStartTime) / 1000 / 60;
@@ -236,9 +254,10 @@ export function takeBigBreak(currentState: TimerState): TimerActionResult {
     newState: {
       ...newState,
       mode: "breaking",
+      runStartedAt: now,
       breakStartTime: now,
       workStartTime: null,
-      savedBreakMinutes: 0, // Big breaks consume all saved time
+      savedBreakMinutes: newState.savedBreakMinutes, // Big breaks consume all saved time
     },
     notification: {
       message: "Big break started (meal time)",
@@ -256,6 +275,7 @@ export function takeBigBreak(currentState: TimerState): TimerActionResult {
  * @returns A TimerActionResult with the timer reset to idle state and all timing data cleared
  */
 export function resetSession(currentState: TimerState): TimerActionResult {
+  if (!canResetWallet()) return { newState: currentState };
   return {
     newState: {
       mode: "idle",
@@ -277,10 +297,15 @@ export function resetSession(currentState: TimerState): TimerActionResult {
 
 
 // Settle the outgoing interval once; all active states share the same session.
-export function transitionTracking(currentState: TimerState, mode: "working" | "breaking" | "paused" | "tracking_paused", now = Date.now()): TimerActionResult {
+export function transitionTracking(currentState: TimerState, mode: "working" | "breaking" | "paused" | "tracking_paused", now = Date.now(), walletBalance = (balance: number) => balance): TimerActionResult {
   assertLocal(!["idle", "off_duty"].includes(currentState.mode));
+  if (mode === currentState.mode) return { newState: currentState };
   const settled = startOffDuty(currentState, now).newState;
+  const available = walletBalance(settled.savedBreakMinutes);
+  if (mode === "breaking" && available <= 0) return { newState: currentState };
   return { newState: { ...settled, mode,
+    runStartedAt: ["working", "breaking"].includes(mode) ? now : null,
+    ...(mode === "breaking" ? breakBudget(settled.savedBreakMinutes, available, walletBalance(0), now) : inactiveBreak),
     sessionEndedAt: null,
     workStartTime: mode === "working" ? now : null,
     breakStartTime: mode === "breaking" ? now : null,
@@ -293,11 +318,22 @@ export function pauseTracking(currentState: TimerState): TimerActionResult {
 }
 
 export function clearBreakWallet(currentState: TimerState, now = Date.now()): TimerActionResult {
+  if (!canResetWallet(now)) return { newState: currentState };
   const settled = startOffDuty(currentState, now).newState;
   return { newState: { ...settled, mode: currentState.mode,
+    runStartedAt: runStartAt(currentState),
     sessionEndedAt: currentState.sessionEndedAt,
     workStartTime: currentState.mode === "working" ? now : null,
     breakStartTime: currentState.mode === "breaking" ? now : null,
     savedBreakMinutes: 0,
+    ...(currentState.mode === "breaking" ? breakBudget(0, 0, 0, now) : inactiveBreak),
   }, currentTime: now };
+}
+
+export function expireBreak(state: TimerState, now = Date.now(), walletBalance = (balance: number) => balance): TimerActionResult | null {
+  if (state.mode !== "breaking" || state.breakLimitAt == null || now < state.breakLimitAt) return null;
+  const at = state.breakLimitAt;
+  const settled = startOffDuty(state, at).newState;
+  return { newState: { ...settled, savedBreakMinutes: walletBalance(state.savedBreakMinutes) <= 0 ? state.savedBreakMinutes : 0 - walletBalance(0), mode: "tracking_paused", sessionEndedAt: null, trackingPausedAt: at,
+    breakLimitAt: null }, currentTime: at };
 }

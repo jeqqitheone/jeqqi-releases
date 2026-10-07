@@ -18,7 +18,7 @@ function mount(store = productivity(), state = timer()) {
   return { r, store: () => current };
 }
 const text = (r: ReactTestRenderer) => JSON.stringify(r.toJSON());
-function click(r: ReactTestRenderer, label: string) { act(() => r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick()); }
+function click(r: ReactTestRenderer, label: string) { act(() => r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() })); }
 
 test("completed task leaves Tasks immediately and is retained in Task history with Reopen Task", () => {
   const app = mount();
@@ -48,6 +48,6 @@ test.each([
 test("default task card uses compact summary with date editors in details", () => {
   const app = mount();
   const row = app.r.root.findAll(n => n.props.className?.split(" ").includes("task-row"))[0];
-  expect(row.findByType("details").props.open).toBeUndefined();
+  expect(row.findByType("details").props.open).toBe(false);
   expect(row.findByType("details").findByProps({ type: "date" })).toBeTruthy();
 });

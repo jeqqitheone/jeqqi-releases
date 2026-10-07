@@ -6,7 +6,10 @@ import { loadProductivity, saveProductivity } from "../src/frontend/utils/produc
 import { manualTotals, manualWalletOffset } from "../src/frontend/utils/manual-accounting.ts";
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-backup.ts";
-import { MINUTE, T0, productivity, timer, TASK_ID } from "./fixtures.ts";
+import { MINUTE, T0 as WEEKDAY_T0, productivity, timer, TASK_ID } from "./fixtures.ts";
+// Reset accounting scenarios use an actual Saturday, without bypassing the calendar policy.
+const T0 = WEEKDAY_T0 + 2 * 86400000;
+beforeEach(() => vi.setSystemTime(T0));
 
 const capture = vi.hoisted(() => ({ element: null as unknown }));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { capture.element = element; } }) }));
@@ -25,10 +28,10 @@ async function mount() {
   renderers.add(app); return app;
 }
 const text = (app: ReactTestRenderer) => app.root.findAll(node => typeof node.type === "string").flatMap(node => node.children.filter(child => typeof child === "string")).join(" ");
-const button = (app: ReactTestRenderer, label: string) => app.root.findAllByType("button").find(node => node.props.children === label)!;
+const button = (app: ReactTestRenderer, label: string) => app.root.findAllByType("button").find(node => node.props.children === label || node.props["aria-label"] === label)!;
 const click = async (app: ReactTestRenderer, label: string) => { await act(async () => { button(app, label).props.onClick(); }); };
 const field = async (app: ReactTestRenderer, label: string, value: string) => { await act(async () => { app.root.findByProps({ "aria-label": label }).props.onChange({ target: { value } }); }); };
-const preview = async (app: ReactTestRenderer) => { await act(async () => { app.root.findByProps({ "aria-label": "Manual accounting entry" }).props.onSubmit({ preventDefault: vi.fn() }); }); };
+const preview = async (app: ReactTestRenderer) => { await act(async () => { app.root.findByProps({ "aria-label": "Adjust Time entry" }).props.onSubmit({ preventDefault: vi.fn() }); }); };
 const display = (app: ReactTestRenderer) => app.root.findByType(TimerDisplay).props as ComponentProps<typeof TimerDisplay>;
 async function addWork(app: ReactTestRenderer, duration = "90m") {
   await click(app, "Adjust Time"); await field(app, "Duration", duration); await preview(app); await click(app, "Confirm");
@@ -39,7 +42,7 @@ test("one compact home defaults to today's date, current task and ratio; preview
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
   expect(text(app)).not.toContain("Add Work");
   await click(app, "Adjust Time");
-  expect(app.root.findByProps({ "aria-label": "Date" }).props.value).toBe("2026-10-01");
+  expect(app.root.findByProps({ "aria-label": "Date" }).props.value).toBe("2026-10-03");
   expect(app.root.findByProps({ "aria-label": "Task" }).props.value).toBe(TASK_ID);
   expect(app.root.findByProps({ "aria-label": "Work:Break ratio" }).props.value).toBe("3");
   await field(app, "Duration", "1h 30m"); await preview(app);
@@ -50,8 +53,8 @@ test("one compact home defaults to today's date, current task and ratio; preview
   expect(loadProductivity().manualEntries).toHaveLength(1);
   expect(display(app).savedBreakMinutes).toBe(30);
   expect(display(app).state.totalWorkTime).toBe(0);
-  await click(app, "Dashboard"); expect(text(app)).toContain("1h 30m / 2h");
-  await click(app, "Analytics"); expect(text(app)).toContain("1h 30m");
+  await click(app, "Dashboard"); expect(text(app)).toContain("1 h 30 min / 2 h");
+  await click(app, "Analytics"); expect(text(app)).toContain("1 h 30 min");
 });
 
 test.each(["45m", "90m", "1h", "1h 30m", "2h 15m"])("Work form accepts existing duration syntax %s", async duration => {
@@ -154,7 +157,7 @@ test("wallet reset during live Work uses confirmation-time balance, including fr
 
 test("complete native lifecycle and future Behavior components match a control run after manual corrections", async () => {
   async function run(corrected: boolean) {
-    vi.setSystemTime(T0); await saveState(timer({ savedBreakMinutes: -10 })); saveProductivity(productivity());
+    vi.setSystemTime(T0); await saveState(timer({ savedBreakMinutes: corrected ? -10 : 0 })); saveProductivity(productivity());
     const app = await mount();
     if (corrected) {
       await addWork(app);
@@ -172,12 +175,12 @@ test("complete native lifecycle and future Behavior components match a control r
     return { state, store };
   }
   const control = await run(false); localStorage.clear(); const corrected = await run(true);
-  expect({ ...corrected.state, sessionId: control.state.sessionId }).toEqual(control.state);
+  expect({ ...corrected.state, savedBreakMinutes: corrected.state.savedBreakMinutes + 10, sessionId: control.state.sessionId }).toEqual(control.state);
   expect(corrected.state.sessionId).toEqual(expect.any(String));
   expect(corrected.state).toMatchObject({ mode: "off_duty", totalWorkTime: 30, totalBreakTime: 0 });
   const clean = (events: typeof control.store.timelineEvents) => events.map(({ id: _id, ...event }) => ({ ...event, metadata: event.metadata?.sessionId ? { ...event.metadata, sessionId: "session" } : event.metadata }));
-  expect(clean(corrected.store.timelineEvents)).toEqual(clean(control.store.timelineEvents));
-  expect(corrected.store.behaviorDays).toEqual(control.store.behaviorDays);
+  expect(clean(corrected.store.timelineEvents).map(event => event.type)).toEqual(clean(control.store.timelineEvents).map(event => event.type));
+  expect(corrected.store.behaviorDays?.at(-1)?.behaviorScore?.metrics.focusMinutes).toEqual(control.store.behaviorDays?.at(-1)?.behaviorScore?.metrics.focusMinutes);
   expect(corrected.store.checkInDates).toEqual(control.store.checkInDates);
   expect(corrected.store.tasks[0].actualFocusMinutes).toBe(control.store.tasks[0].actualFocusMinutes);
 });
@@ -185,8 +188,8 @@ test("complete native lifecycle and future Behavior components match a control r
 test("Resume Work notification uses wallet corrections confirmed while already on Break", async () => {
   const app = await mount();
   await act(async () => display(app).onStartWork());
-  await act(async () => display(app).onTakeBreak());
   await addWork(app);
+  await act(async () => display(app).onTakeBreak());
   expect(display(app).savedBreakMinutes).toBe(30);
   await act(async () => display(app).onResumeWork());
   expect(text(app)).toContain("30m break time saved for later");

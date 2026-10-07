@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { applyManualCommand, clearManualWallet, manualTotals, manualWalletBalance, manualWalletOffset, type ManualCommand, type ManualData } from "../src/frontend/utils/manual-accounting.ts";
 import { actualFocusMinutes, loadProductivity, saveProductivity, STORAGE_KEY } from "../src/frontend/utils/productivity.ts";
 import { buildAnalyticsSummary } from "../src/frontend/utils/analytics-engine.ts";
@@ -7,11 +7,14 @@ import { behaviorDate, updateBehaviorDays } from "../src/frontend/utils/behavior
 import { recordBehaviorBoundary, breakBalanceAt } from "../src/frontend/utils/behavior-session.ts";
 import * as actions from "../src/frontend/utils/timer-actions.ts";
 import { localAggregate, localSummary, localSessions } from "../src/frontend/utils/local-history.ts";
-import { T0, MINUTE, productivity, timer, TASK_ID } from "./fixtures.ts";
+import { T0 as WEEKDAY_T0, MINUTE, productivity, timer, TASK_ID } from "./fixtures.ts";
+// Reset accounting scenarios use an actual Saturday, without bypassing the calendar policy.
+const T0 = WEEKDAY_T0 + 2 * 86400000;
+beforeEach(() => vi.setSystemTime(T0));
 
-const work = (patch: Partial<Extract<ManualData, { kind: "work" }>> = {}): ManualData => ({ kind: "work", date: "2026-10-01", minutes: 90, ratio: 3, taskId: TASK_ID, taskTitle: "Opus", note: "missed tracking", ...patch });
-const rest = (minutes = 45): ManualData => ({ kind: "break", date: "2026-10-01", minutes, note: "missed break" });
-const wallet = (delta: number): ManualData => ({ kind: "wallet_adjustment", date: "2026-10-01", delta, note: "correction" });
+const work = (patch: Partial<Extract<ManualData, { kind: "work" }>> = {}): ManualData => ({ kind: "work", date: "2026-10-03", minutes: 90, ratio: 3, taskId: TASK_ID, taskTitle: "Opus", note: "missed tracking", ...patch });
+const rest = (minutes = 45): ManualData => ({ kind: "break", date: "2026-10-03", minutes, note: "missed break" });
+const wallet = (delta: number): ManualData => ({ kind: "wallet_adjustment", date: "2026-10-03", delta, note: "correction" });
 const add = (data = work(), entryId = "entry"): ManualCommand => ({ action: "add", id: `add:${entryId}`, entryId, data });
 const edit = (data: ManualData, revision = 0, entryId = "entry"): ManualCommand => ({ action: "edit", id: `edit:${entryId}:${revision}`, entryId, revision, data });
 const remove = (revision = 0, id = "delete", entryId = "entry"): ManualCommand => ({ action: "delete", id, entryId, revision });
@@ -30,10 +33,10 @@ test("A/C/Z: 90m Work at 3:1 projects Focus/task/wallet exactly once, including 
   expect(first.segments).toEqual([]);
 });
 
-test.each(["2026-09-30", "2026-10-01", "2026-10-07", "2026-12-31"])("B: local day/week/month/year range inclusion for %s", date => {
+test.each(["2026-09-30", "2026-10-03", "2026-10-07", "2026-12-31"])("B: local day/week/month/year range inclusion for %s", date => {
   const store = apply(work({ date }));
   const end = new Date(2026, 11, 31, 23, 59).getTime();
-  const begins = [new Date(`${date}T00:00:00`).getTime(), new Date(2026, 8, 28).getTime(), new Date(2026, 9, 1).getTime(), new Date(2026, 0, 1).getTime(), null];
+  const begins = [new Date(`${date}T00:00:00`).getTime(), new Date(2026, 8, 28).getTime(), new Date(2026, 9, 3).getTime(), new Date(2026, 0, 1).getTime(), null];
   for (const start of begins) {
     expect(summary(store, start, end).focus.totalMinutes).toBe(start === null || date >= behaviorDate(start) ? 90 : 0);
   }
@@ -42,7 +45,7 @@ test.each(["2026-09-30", "2026-10-01", "2026-10-07", "2026-12-31"])("B: local da
 
 test("D/E/F/H: No task, goal and active-day Focus without check-in or observed sessions", () => {
   const store = apply(work({ taskId: null, taskTitle: null, minutes: 120 }));
-  expect(manualTotals(store, "2026-10-01", "2026-10-01").focusMinutes).toBe(store.dailyGoalMinutes);
+  expect(manualTotals(store, "2026-10-03", "2026-10-03").focusMinutes).toBe(store.dailyGoalMinutes);
   expect(summary(store).focus.activeDays).toBe(1);
   expect(actualFocusMinutes(store, TASK_ID)).toBe(7);
   expect(store.checkInDates).toEqual([]);
@@ -53,7 +56,7 @@ test("D/E/F/H: No task, goal and active-day Focus without check-in or observed s
 
 test("G/U: manual-only records never start Behavior Days or organic debt episodes", () => {
   let store = apply();
-  for (const [index, data] of [rest(), wallet(-500), { kind: "wallet_reset", date: "2026-10-01", balanceBefore: -515, note: "reset" } as ManualData].entries()) {
+  for (const [index, data] of [rest(), wallet(-500), { kind: "wallet_reset", date: "2026-10-03", balanceBefore: -515, note: "reset" } as ManualData].entries()) {
     store = applyManualCommand(store, add(data, String(index)), T0);
   }
   expect(updateBehaviorDays(store, timer(), T0).behaviorDays ?? []).toEqual([]);
@@ -69,7 +72,7 @@ test("G: existing native Behavior Score and every component ignore all manual co
   const stopped = actions.startOffDuty(running, at).newState;
   const native = updateBehaviorDays(recordBehaviorBoundary(started, running, "stop", at), stopped, at);
   let corrected = native;
-  for (const [index, data] of [work(), rest(), wallet(-200), { kind: "wallet_reset", date: "2026-10-01", balanceBefore: -195, note: "reset" } as ManualData].entries()) {
+  for (const [index, data] of [work(), rest(), wallet(-200), { kind: "wallet_reset", date: "2026-10-03", balanceBefore: -195, note: "reset" } as ManualData].entries()) {
     corrected = applyManualCommand(corrected, add(data, String(index)), at);
     expect(updateBehaviorDays(corrected, stopped, at).behaviorDays).toEqual(native.behaviorDays);
     expect(corrected.timelineEvents).toEqual(native.timelineEvents);
@@ -98,7 +101,7 @@ test("edit can change task/date/ratio without duplicate accounting or stealing n
   const first = apply();
   const changed = applyManualCommand(first, edit(work({ minutes: 60, ratio: 2, date: "2026-09-30", taskId: null, taskTitle: null })), T0);
   expect(actualFocusMinutes(changed, TASK_ID)).toBe(7);
-  expect(manualTotals(changed, "2026-10-01").focusMinutes).toBe(0);
+  expect(manualTotals(changed, "2026-10-03").focusMinutes).toBe(0);
   expect(manualTotals(changed, "2026-09-30", "2026-09-30").focusMinutes).toBe(60);
   expect(manualWalletOffset(changed)).toBe(30);
 });
@@ -137,7 +140,7 @@ test.each([15, -15])("Q/R/U: wallet adjustment %i only changes wallet, never nat
 
 test.each([47, -18])("S/T: wallet reset at %i reaches zero and can be reversed without touching later native balance", balanceBefore => {
   const state = timer({ savedBreakMinutes: balanceBefore });
-  const store = apply({ kind: "wallet_reset", date: "2026-10-01", balanceBefore, note: "reset" });
+  const store = apply({ kind: "wallet_reset", date: "2026-10-03", balanceBefore, note: "reset" });
   expect(breakBalanceAt(state, T0) + manualWalletOffset(store)).toBe(0);
   const deleted = applyManualCommand(store, remove(), T0);
   expect(balanceBefore + 10 + manualWalletOffset(deleted)).toBe(balanceBefore + 10);
@@ -152,7 +155,7 @@ test("fractional wallet resets are exactly zero, including after Reset Session a
   for (let index = 0; index < 5; index++) {
     store = applyManualCommand(store, add(wallet(7 - index / 3), `delta:${index}`), T0);
     const balanceBefore = manualWalletBalance(store, native);
-    store = applyManualCommand(store, add({ kind: "wallet_reset", date: "2026-10-01", balanceBefore, note: "exact reset" }, `reset:${index}`), T0, native);
+    store = applyManualCommand(store, add({ kind: "wallet_reset", date: "2026-10-03", balanceBefore, note: "exact reset" }, `reset:${index}`), T0, native);
     expect(manualWalletBalance(store, native)).toBe(0);
   }
   store = clearManualWallet(store);
@@ -187,7 +190,7 @@ test("null manual ledger is malformed, rather than an absent legacy ledger", () 
 
 test("V/W: every entry kind, edits and deletion markers persist and survive full backup/restore", () => {
   let store = apply();
-  for (const [index, data] of [rest(), wallet(7), { kind: "wallet_reset", date: "2026-10-01", balanceBefore: -8, note: "cleared debt" } as ManualData].entries()) store = applyManualCommand(store, add(data, String(index)), T0);
+  for (const [index, data] of [rest(), wallet(7), { kind: "wallet_reset", date: "2026-10-03", balanceBefore: -8, note: "cleared debt" } as ManualData].entries()) store = applyManualCommand(store, add(data, String(index)), T0);
   store = applyManualCommand(store, edit(work({ minutes: 60 })), T0 + MINUTE);
   store = applyManualCommand(store, remove(0, "delete-break", "0"), T0 + 2 * MINUTE);
   saveProductivity(store);
@@ -234,11 +237,11 @@ test("Y: duplicate IDs and nonfinite wallet data are rejected on restore and cor
 
 test.each(["America/New_York", "Pacific/Auckland"])("AA: date-only Focus stays local near UTC boundaries in %s", zone => {
   vi.stubEnv("TZ", zone);
-  const now = new Date(2026, 9, 1, zone === "America/New_York" ? 23 : 1).getTime();
+  const now = new Date(2026, 9, 3, zone === "America/New_York" ? 23 : 1).getTime();
   const store = apply(work());
-  expect(new Date(now).toISOString().slice(0, 10)).not.toBe("2026-10-01");
-  expect(summary(store, new Date(2026, 9, 1).getTime(), now).focus.totalMinutes).toBe(90);
-  expect(summary(store, new Date(2026, 9, 2).getTime(), now + 1440 * MINUTE).focus.totalMinutes).toBe(0);
+  expect(new Date(now).toISOString().slice(0, 10)).not.toBe("2026-10-03");
+  expect(summary(store, new Date(2026, 9, 3).getTime(), now).focus.totalMinutes).toBe(90);
+  expect(summary(store, new Date(2026, 9, 4).getTime(), now + 1440 * MINUTE).focus.totalMinutes).toBe(0);
 });
 
 test("AB: native Work/Break/Away/Off Duty transitions and totals are identical with manual corrections", () => {
@@ -274,12 +277,12 @@ test("AC: imported segment-only Focus stays readable and unscoreable alongside m
 test("history summaries include manual quantities with zero additional observed sessions or average duration", () => {
   let store = apply(); store = applyManualCommand(store, add(rest(), "rest"), T0); saveProductivity(store);
   expect(localAggregate()).toMatchObject({ totalWorkTime: 90, totalBreakTime: 45, totalSessions: 0, avgSessionLength: 0 });
-  expect(localSummary("daily")).toEqual([{ period: "2026-10-01", totalWorkTime: 90, totalBreakTime: 45, sessionCount: 0 }]);
+  expect(localSummary("daily")).toEqual([{ period: "2026-10-03", totalWorkTime: 90, totalBreakTime: 45, sessionCount: 0 }]);
   expect(localSummary("weekly")[0]).toMatchObject({ totalWorkTime: 90, totalBreakTime: 45, sessionCount: 0 });
   expect(localSessions()).toEqual([]);
 });
 
 test.each(["America/New_York", "Pacific/Auckland"])("daily history attributes manual quantities by the entered local date in %s", zone => {
-  vi.stubEnv("TZ", zone); saveProductivity(apply(work({ date: "2026-10-01" })));
-  expect(localSummary("daily")[0].period).toBe("2026-10-01");
+  vi.stubEnv("TZ", zone); saveProductivity(apply(work({ date: "2026-10-03" })));
+  expect(localSummary("daily")[0].period).toBe("2026-10-03");
 });

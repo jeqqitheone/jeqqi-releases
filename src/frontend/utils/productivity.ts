@@ -1,12 +1,16 @@
-﻿import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskPriority, TaskRecord, TimerState } from "../../shared/types.ts";
+import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskRecord, TimerState } from "../../shared/types.ts";
 
 import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEvent } from "./local-records.ts";
 import type { BehaviorDay, SessionRecord } from "../../shared/types.ts";
 
 import { manualWork, validateManualStore, type ManualEntry, type ManualWalletClear } from "./manual-accounting.ts";
+import { migrateTaskEffort, validateEffort } from "./task-effort.ts";
+import { recoverAccounting } from "./accounting-persistence.ts";
+import { validateCorrections, correctedSegments, correctionCuts, type SessionCorrection } from "./session-corrections.ts";
 import { validateSchoolTask } from "./school-youtube.ts";
 
 export interface ProductivityStore {
+  sessionCorrections?: SessionCorrection[];
   manualEntries?: ManualEntry[];
   manualWalletCleared?: ManualWalletClear;
   tasks: TaskRecord[];
@@ -38,7 +42,6 @@ const DEFAULT_STORE: ProductivityStore = {
 };
 
 export const TASK_CATEGORIES: TaskCategory[] = ["School", "Work", "Personal"];
-export const TASK_PRIORITIES: TaskPriority[] = ["Low", "Medium", "High"];
 
 export interface DurationParseResult {
   minutes: number | null;
@@ -99,7 +102,6 @@ function loadLegacyProductivity(): ProductivityStore {
         dueDate: task.dueDate ?? null,
         dueTime: task.dueTime ?? null,
         completedAt: task.completedAt ?? null,
-        priority: TASK_PRIORITIES.includes(task.priority as TaskPriority) ? task.priority as TaskPriority : "Medium",
         subtasks: Array.isArray(task.subtasks) ? task.subtasks : [],
       };
     });
@@ -135,18 +137,21 @@ function loadLegacyProductivity(): ProductivityStore {
 }
 
 export function loadProductivity(): ProductivityStore {
-  const store = loadLegacyProductivity();
+  recoverAccounting();
+  const store = migrateTaskEffort(loadLegacyProductivity());
   validateManualStore(store);
+  validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
   return store;
 }
 
 export function saveProductivity(store: ProductivityStore): void {
   validateManualStore(store);
+  validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
   const persisted = readProductivityData();
   const records = mergeLocalRecords(store as unknown as Record<string, unknown>, persisted);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...persisted, ...store, ...records }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort({ ...persisted, ...store, ...records })));
 }
 
 export function resetProductivity(keepAppearance = false): ProductivityStore {
@@ -169,7 +174,9 @@ export function resetProductivity(keepAppearance = false): ProductivityStore {
   return next;
 }
 
-export function createTask(title: string, category: TaskCategory, estimateMinutes: number | null, options: Partial<Pick<TaskRecord, "dueDate" | "dueTime" | "priority">> = {}): TaskRecord {
+export function createTask(title: string, category: TaskCategory, estimateMinutes: number | null, options: Partial<Pick<TaskRecord, "dueDate" | "dueTime" | "expectedEffort">> = {}): TaskRecord {
+  const expectedEffort = options.expectedEffort === undefined ? 5 : options.expectedEffort;
+  validateEffort(expectedEffort);
   const now = new Date().toISOString();
   return {
     id: crypto.randomUUID(),
@@ -182,7 +189,7 @@ export function createTask(title: string, category: TaskCategory, estimateMinute
     completedAt: null,
     dueDate: options.dueDate ?? null,
     dueTime: options.dueTime ?? null,
-    priority: options.priority ?? "Medium",
+    expectedEffort,
     subtasks: [],
   };
 }
@@ -264,7 +271,8 @@ export function switchTask(store: ProductivityStore, taskId: string | null, at: 
 }
 
 export function actualFocusMinutes(store: ProductivityStore, taskId: string, now = Date.now()): number {
-  const committed = (store.tasks.find((task) => task.id === taskId)?.actualFocusMinutes ?? 0) +
+  const removed = correctionCuts(store, "work").filter(slice => slice.taskId === taskId).reduce((sum, slice) => sum + (slice.end - slice.start) / 60000, 0);
+  const committed = -removed + (store.tasks.find((task) => task.id === taskId)?.actualFocusMinutes ?? 0) +
     manualWork(store).filter(entry => entry.taskId === taskId).reduce((sum, entry) => sum + entry.minutes, 0);
   if (store.activeTaskId !== taskId || store.openTaskStartedAt == null) return committed;
   return committed + Math.max(0, now - store.openTaskStartedAt) / 60000;
@@ -272,13 +280,13 @@ export function actualFocusMinutes(store: ProductivityStore, taskId: string, now
 
 export function focusSegmentsWithOpen(store: ProductivityStore, now = Date.now()): TaskFocusSegment[] {
   if (store.openTaskStartedAt == null || now <= store.openTaskStartedAt) {
-    return store.segments;
+    return correctedSegments(store, store.segments);
   }
-  return [...store.segments, {
+  return correctedSegments(store, [...store.segments, {
     taskId: store.activeTaskId,
     startedAt: new Date(store.openTaskStartedAt).toISOString(),
     endedAt: new Date(now).toISOString(),
-  }];
+  }]);
 }
 
 export function stopOpenFocus(store: ProductivityStore, state: TimerState, at = Date.now()): ProductivityStore {
@@ -291,3 +299,29 @@ export function taskById(store: ProductivityStore, taskId: string | null): TaskR
 
 export { DEFAULT_STORE, STORAGE_KEY };
 
+
+export function formatDuration(minutes: number): string {
+  const seconds = Math.round(Math.abs(minutes) * 60);
+  const hours = Math.floor(seconds / 3600);
+  const mins = Math.floor(seconds % 3600 / 60);
+  const secs = seconds % 60;
+  const parts = [[hours, "h"], [mins, "min"], [secs, "sec"]] as const;
+  return `${minutes < 0 ? "-" : ""}${parts.filter(([amount]) => amount > 0).map(([amount, unit]) => `${amount} ${unit}`).join(" ") || "0 min"}`;
+}
+export function completionFeedback(store: ProductivityStore, task: TaskRecord, now: number): string | null {
+  if (task.estimateMinutes === null) return null;
+  const delta = Math.round((actualFocusMinutes(store, task.id, now) - task.estimateMinutes) * 60) / 60;
+  return delta === 0 ? "Finished exactly on estimate" : `Finished ${formatDuration(delta)} ${delta < 0 ? "under" : "over"} estimate`.replace("Finished -", "Finished ");
+}
+export function actionableTasks(store: ProductivityStore, now: number): TaskRecord[] {
+  const date = new Date(now);
+  const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return store.tasks.filter(task => task.status === "open" && (task.dueDate === null || task.dueDate <= today));
+}
+
+export function focusSegmentsInRange(store: ProductivityStore, start: number | null, end: number): TaskFocusSegment[] {
+  return focusSegmentsWithOpen(store, end).map(segment => ({ ...segment,
+    startedAt: new Date(Math.max(Date.parse(segment.startedAt), start ?? -Infinity)).toISOString(),
+    endedAt: new Date(Math.min(Date.parse(segment.endedAt), end)).toISOString(),
+  })).filter(segment => segment.endedAt > segment.startedAt);
+}

@@ -1,3 +1,5 @@
+import { correctedEvents } from "./session-corrections.ts";
+import { breakMinutesAt } from "./timer-policy.ts";
 import type { SessionRecord, SessionStats, TimerState } from "../../shared/types.ts";
 import { assertLocal } from "./local-records.ts";
 import { behaviorDate } from "./behavior-days.ts";
@@ -13,7 +15,7 @@ export function timerStats(state: TimerState, now: number): SessionStats {
   const workTime = state.totalWorkTime + (state.mode === "working" && state.workStartTime
     ? (now - state.workStartTime) / 1000 / 60 : 0);
   const breakTime = state.totalBreakTime + (state.mode === "breaking" && state.breakStartTime
-    ? (now - state.breakStartTime) / 1000 / 60 : 0);
+    ? breakMinutesAt(state, now) : 0);
   return totals(workTime, breakTime);
 }
 
@@ -24,9 +26,10 @@ export function headlineStats(state: TimerState, store: ProductivityStore, histo
   const { workTime, breakTime } = session;
   // localSessions includes unarchived native segments. The timer already counts the current session.
   const past = history.filter(row => state.sessionStartedAt === null || Date.parse(row.endedAt) <= state.sessionStartedAt);
-  const events = [...new Map([...(store.sessionHistory ?? []).flatMap(row => row.events ?? []), ...store.timelineEvents].map(event => [event.id, event])).values()]
+  const rawEvents = [...new Map([...(store.sessionHistory ?? []).flatMap(row => row.events ?? []), ...store.timelineEvents].map(event => [event.id, event])).values()]
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const starts = events.filter(event => event.type === "focus_started").map(event => Date.parse(event.timestamp));
+  const events = correctedEvents(store, rawEvents, now);
+  const starts = rawEvents.filter(event => event.type === "focus_started").map(event => Date.parse(event.timestamp));
   const archives = history.filter(row => !String(row.id).startsWith("focus:"));
   const baseline = Math.min(...starts, ...archives.filter(row => row.workTime > 0).map(row => Date.parse(row.startedAt)),
     state.sessionStartedAt !== null && (workTime > 0 || state.mode === "working") ? state.sessionStartedAt : Infinity);

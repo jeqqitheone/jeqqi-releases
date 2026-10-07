@@ -11,6 +11,10 @@ export interface TimerState {
   trackingPausedAt?: number | null;
   sessionEndedAt?: number | null;
   sessionId?: string;
+  breakLimitAt?: number | null;
+  runStartedAt?: number | null;
+  breakBudgetMinutes?: number | null;
+  breakEndBalance?: number | null;
 }
 
 export interface SessionStats { 
@@ -31,7 +35,7 @@ export interface TaskRecord {
   completedAt: string | null;
   dueDate: string | null;
   dueTime: string | null;
-  priority: TaskPriority;
+  expectedEffort: ExpectedEffort;
   subtasks: SubtaskRecord[];
   requiresYoutube?: boolean;
   youtubeRequestedAt?: number | null;
@@ -39,7 +43,7 @@ export interface TaskRecord {
 }
 
 export type TaskCategory = "School" | "Work" | "Personal";
-export type TaskPriority = "Low" | "Medium" | "High";
+export type ExpectedEffort = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export interface SubtaskRecord {
   id: string;
@@ -80,6 +84,8 @@ export type ProductivityEventType =
   | "tracking_paused"
   | "tracking_resumed"
   | "session_started"
+  | "session_time_corrected"
+  | "wallet_empty"
   | "session_ended";
 
 export interface ProductivityEvent {

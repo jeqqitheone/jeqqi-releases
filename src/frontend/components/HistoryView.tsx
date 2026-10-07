@@ -65,7 +65,7 @@ export function HistoryView({ refreshKey = 0 }: { refreshKey?: number }) {
         activeTab={tab}
         onTabChange={(id) => setTab(id as Tab)}
         variant="pill"
-        className="mb-4"
+        className="workspace-tabs mb-4"
       />
       {loading ? (
         <p className="text-sm text-gray-400 text-center py-4">Loading...</p>
@@ -81,15 +81,15 @@ export function HistoryView({ refreshKey = 0 }: { refreshKey?: number }) {
 function AggregateHeader({ aggregate }: { aggregate: GlobalAggregate }) {
   return (
     <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 text-center">
-      <div className="bg-gray-50 rounded-lg p-2">
+      <div className="metric history-summary-stat">
         <div className="text-lg font-semibold text-gray-800">{formatMinutes(aggregate.totalWorkTime)}</div>
         <div className="text-xs text-gray-500">Total Work</div>
       </div>
-      <div className="bg-gray-50 rounded-lg p-2">
+      <div className="metric history-summary-stat">
         <div className="text-lg font-semibold text-gray-800">{aggregate.totalSessions}</div>
         <div className="text-xs text-gray-500">Sessions</div>
       </div>
-      <div className="bg-gray-50 rounded-lg p-2">
+      <div className="metric history-summary-stat">
         <div className="text-lg font-semibold text-gray-800">{formatMinutes(aggregate.avgSessionLength)}</div>
         <div className="text-xs text-gray-500">Avg Session</div>
       </div>

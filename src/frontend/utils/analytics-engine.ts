@@ -1,5 +1,6 @@
-﻿import type { ProductivityEvent, ProductivityEventType, TaskCategory } from "../../shared/types.ts";
-import { actualFocusMinutes, focusSegmentsWithOpen, type ProductivityStore } from "./productivity.ts";
+﻿import { correctedEvents } from "./session-corrections.ts";
+import type { ProductivityEvent, ProductivityEventType, TaskCategory } from "../../shared/types.ts";
+import { actualFocusMinutes, focusSegmentsInRange, type ProductivityStore } from "./productivity.ts";
 
 import { manualTotals, manualWork } from "./manual-accounting.ts";
 import { behaviorDate } from "./behavior-days.ts";
@@ -117,9 +118,8 @@ function buildStateIntervals(events: ProductivityEvent[], starts: ProductivityEv
 }
 
 export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: number | null, rangeEnd = Date.now(), debt = summarizeBreakHistory(prepareBreakHistory(store), rangeStart, rangeEnd)): AnalyticsSummary {
-  const allSegments = focusSegmentsWithOpen(store, rangeEnd);
-  const segments = allSegments.filter((segment) => inRange(Date.parse(segment.startedAt), rangeStart, rangeEnd));
-  const events = store.timelineEvents.filter((event) => eventTime(event) <= rangeEnd);
+  const segments = focusSegmentsInRange(store, rangeStart, rangeEnd);
+  const events = correctedEvents(store, store.timelineEvents.filter((event) => eventTime(event) <= rangeEnd), rangeEnd);
   const focusDurations = segments.map(segmentMinutes);
   const nativeFocus = focusDurations.reduce((sum, value) => sum + value, 0);
   const from = rangeStart === null ? null : behaviorDate(rangeStart);
@@ -173,7 +173,7 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
   const completedUnderEstimate = completed.filter((task) => actualFocusMinutes(store, task.id, rangeEnd) < (task.estimateMinutes ?? 0)).length;
   const comparisonLength = rangeStart == null ? null : rangeEnd - rangeStart;
   const comparisonStart = comparisonLength == null ? null : rangeStart! - comparisonLength;
-  const comparisonSegments = comparisonStart == null ? [] : focusSegmentsWithOpen(store, comparisonStart).filter((segment) => inRange(Date.parse(segment.startedAt), comparisonStart, rangeStart!));
+  const comparisonSegments = comparisonStart == null ? [] : focusSegmentsInRange(store, comparisonStart, rangeStart!);
   const comparisonEvents = comparisonStart == null ? [] : buildRangeEvents(store, comparisonStart, rangeStart!);
   const comparisonNativeFocus = comparisonSegments.reduce((sum, segment) => sum + segmentMinutes(segment), 0);
   const comparisonFocus = comparisonNativeFocus + (comparisonStart === null ? 0 : manualTotals(store, behaviorDate(comparisonStart), behaviorDate(rangeStart! - 1)).focusMinutes);

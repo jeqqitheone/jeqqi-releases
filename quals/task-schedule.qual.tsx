@@ -34,7 +34,7 @@ function mount(deadline: number | null = T0 + 30 * MINUTE, active = true) {
   renderers.push(r);
   return { r, store: () => current };
 }
-const row = (r: ReactTestRenderer) => r.root.findAll(n => n.props.className?.split(" ").includes("task-row"))[0];
+const row = (r: ReactTestRenderer) => r.root.findAll(n => n.props.className?.split(" ").includes("task-row")).find(n => n.findAllByProps({ "aria-label": "Select Opus" }).length > 0)!;
 const badge = (n: ReactTestInstance) => n.findByProps({ className: "task-schedule-badge" });
 const bar = (n: ReactTestInstance) => n.findByProps({ className: "task-progress-fill" });
 const metadata = (n: ReactTestInstance) => n.findByProps({ className: "task-deadline-metadata" }).findAllByType("dd").map(d => d.children.join(""));
@@ -43,7 +43,8 @@ function consistent(r: ReactTestRenderer) {
   const task = row(r);
   expect(badge(active).children).toEqual(badge(task).children);
   expect(badge(active).props["data-status"]).toBe(badge(task).props["data-status"]);
-  expect(metadata(active)).toEqual(metadata(task));
+  expect(active.findByProps({ className: "task-deadline-metadata" }).findAllByType("dd")[0].props.title ?? "—").toBe(metadata(task)[0]);
+  expect(metadata(active).slice(1)).toEqual(metadata(task).slice(1));
   expect(bar(active).props).toEqual(bar(task).props);
   return active;
 }
@@ -88,7 +89,7 @@ test.each([true, false])("due time edits save and recalculate immediately (activ
   const nextTime = time(T0 + 300 * MINUTE);
   edit(app.r, "Due time", nextTime);
   expect(badge(row(app.r)).children).toEqual(["On track"]);
-  expect(metadata(row(app.r))[2]).toBe("+4h 20m");
+  expect(metadata(row(app.r))[2]).toBe("+4 h 20 min");
   expect(bar(row(app.r)).props.style).toMatchObject({ width: "50%", "--schedule-hue": 120 });
   const expected = { ...before, tasks: before.tasks.map(task => task.id === before.tasks[0].id ? { ...task, dueTime: nextTime } : task) };
   expect(app.store()).toEqual(expected);
@@ -97,13 +98,13 @@ test.each([true, false])("due time edits save and recalculate immediately (activ
 
 test("estimate edits immediately recalculate projection, margin, status and completion width", () => {
   const app = mount(T0 + 200 * MINUTE);
-  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick());
+  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   click("Edit estimate");
   act(() => app.r.root.findByProps({ placeholder: "e.g. 1h 30m" }).props.onChange("210"));
   click("Save estimate");
   const active = consistent(app.r);
   expect(badge(active).children).toEqual(["Projected late"]);
-  expect(metadata(active)[2]).toBe("-40m");
+  expect(metadata(active)[2]).toBe("-40 min");
   expect(bar(active).props.style).toMatchObject({ width: `${30 / 210 * 100}%`, "--schedule-hue": 0 });
   expect(app.store().tasks[0].estimateMinutes).toBe(210);
 });
@@ -120,7 +121,7 @@ test("the existing refresh crosses the actual deadline without edits or switchin
 
 test("completed tasks stay archived and never acquire a new live overdue status", () => {
   const app = mount(T0 + MINUTE);
-  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick());
+  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   click("Complete");
   const completed = structuredClone(app.store().tasks[0]);
   click("Task history");

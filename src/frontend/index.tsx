@@ -1,4 +1,4 @@
-﻿/** @jsxImportSource react */
+/** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
@@ -27,6 +27,11 @@ import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
+import { WalletResetHelp } from "./components/WalletResetHelp.tsx";
+import { correctSession, settleSession, reopenSession, runningMinutes, type CorrectionKind } from "./utils/session-corrections.ts";
+import { isBreakEmpty, breakEndAt, breakBudget } from "./utils/timer-policy.ts";
+import { persistAccounting } from "./utils/accounting-persistence.ts";
+import { playTimerCue } from "./utils/timer-sounds.ts";
 import { ManualAccounting } from "./components/ManualAccounting.tsx";
 import { applyManualCommand, clearManualWallet, manualWalletBalance, type ManualCommand } from "./utils/manual-accounting.ts";
 import { applyAppearance } from "./utils/appearance.ts";
@@ -82,7 +87,7 @@ function App() {
       persistSession({ workTime: nextState.totalWorkTime, breakTime: nextState.totalBreakTime, breakFraction: nextState.breakFraction,
         sessionStartedAt: nextState.sessionStartedAt, sessionId: nextState.sessionId, endedAt: cutoff, explicitSession: true });
       setProductivity(loadProductivity());
-      previousBalanceRef.current = nextState.savedBreakMinutes;
+      previousBalanceRef.current = manualWalletBalance(nextStore, nextState.savedBreakMinutes);
       setState(nextState);
       const result = await saveState(nextState);
       assertLocal(result.success);
@@ -221,7 +226,11 @@ function App() {
 
   const handleBreakFractionChange = (fraction: number) => {
       // Load current state, update break fraction, save back
-    setState(previous => ({ ...previous, breakFraction: fraction }));
+    const at = Date.now();
+    const settled = settleSession(productivity, state, at);
+    const changed = { ...settled.state, breakFraction: fraction };
+    const next = reopenSession(settled.store, changed, at);
+    persistAccounting(next, changed); setProductivity(next); setState(changed);
   };
 
   const archiveFrozenSession = useCallback(() => {
@@ -241,7 +250,11 @@ function App() {
     // Calculate final work/break including any in-progress segment
     const now = Date.now();
     const ended = TimerActions.startOffDuty(state, now).newState;
-    const completed = appendProductivityEvent(appendProductivityEvent(recordBehaviorBoundary(productivity, state, "stop", now, "off_duty"),
+    const stopped = recordBehaviorBoundary(productivity, state, "stop", now, "off_duty");
+    const restEnded = state.mode === "breaking" ? appendProductivityEvent(stopped, "break_ended", breakEndAt(state, now), { balanceAtEnd: ended.savedBreakMinutes }) : stopped;
+    const exhausted = isBreakEmpty(state, now) ? appendProductivityEvent(restEnded, "wallet_empty", breakEndAt(state, now), { breakStartedAt: state.breakStartTime }) : restEnded;
+    if (isBreakEmpty(state, now)) void playTimerCue("empty", `${state.sessionId}:${state.breakStartTime}:empty`);
+    const completed = appendProductivityEvent(appendProductivityEvent(exhausted,
       "off_duty_started", now, { balanceAtEnd: ended.savedBreakMinutes }), "session_ended", now);
     saveProductivity(updateBehaviorDays(completed, ended, now));
     persistSession({ workTime: ended.totalWorkTime, breakTime: ended.totalBreakTime, breakFraction: ended.breakFraction,
@@ -253,51 +266,94 @@ function App() {
 
   const clearWallet = useCallback(() => {
     const now = Date.now();
+    if (!TimerActions.canResetWallet(now)) return;
     const cleared = TimerActions.clearBreakWallet(state, now).newState;
     const endedFocus = state.mode === "working" ? recordBehaviorBoundary(productivity, state, "stop", now, "day_boundary") : productivity;
     const clearedFocus = state.mode === "working" ? recordBehaviorBoundary(endedFocus, cleared, "start", now) : endedFocus;
-    const endedBreak = state.mode === "breaking" ? appendProductivityEvent(clearedFocus, "break_ended", now, { balanceAtEnd: breakBalanceAt(state, now) }) : clearedFocus;
+    const endedBreak = state.mode === "breaking" ? appendProductivityEvent(clearedFocus, "break_ended", breakEndAt(state, now), { balanceAtEnd: breakBalanceAt(state, now) }) : clearedFocus;
     const restarted = state.mode === "breaking" ? appendProductivityEvent(endedBreak, "break_started", now, { balanceAtStart: 0, ratio: 1 / state.breakFraction }) : endedBreak;
     const next = clearManualWallet(restarted);
     logEvent("session_reset", { totalWorkTime: cleared.totalWorkTime, totalBreakTime: cleared.totalBreakTime, activeMode: state.mode, breakFraction: state.breakFraction });
     saveProductivity(next);
     setProductivity(loadProductivity());
     setState(cleared);
+    previousBalanceRef.current = 0;
     setConfirmWalletClear(false);
   }, [state, productivity]);
 
   const nativeBreakBalance = breakBalanceAt(state, clock);
   const walletBalance = useCallback((balance: number) => manualWalletBalance(productivity, balance), [productivity]);
   const currentBreakBalance = walletBalance(nativeBreakBalance);
+  const runMinutes = useCallback((at: number) => runningMinutes(productivity, state, at), [productivity, state]);
   const coldTurkey = useColdTurkey(() => ({ state, breakBalance: currentBreakBalance, loading: isLoading }));
   const schoolYoutube = useSchoolYoutube({ task: productivity.tasks.find(task => task.id === productivity.activeTaskId) ?? null,
     state, adapterUsable: false, pending: isLoading || revision.current !== renderedRevision },
     { runtimeId: coldTurkey.devControl.runtimeId, mock: coldTurkey.devControl.dev && !coldTurkey.devControl.realEnabled, generalName: coldTurkey.settings.blockName }, coldTurkey.observedAt);
-  const handleManualCommand = (command: ManualCommand) => setProductivity(previous => {
+  const handleManualCommand = (command: ManualCommand) => {
     const at = Date.now();
+    if (productivity.manualEntries?.some(entry => entry.operationIds.includes(command.id))) return;
+    if (command.action !== "delete" && command.data.kind === "wallet_reset" && !TimerActions.canResetWallet(at)) return;
+    const base = state.mode === "breaking" ? settleSession(productivity, state, at) : { store: productivity, state };
+    const native = breakBalanceAt(base.state, at);
     const corrected = command.action === "add" && command.data.kind === "wallet_reset"
-      ? { ...command, data: { ...command.data, balanceBefore: manualWalletBalance(previous, breakBalanceAt(state, at)) } } : command;
-    const next = applyManualCommand(previous, corrected, at, breakBalanceAt(state, at));
-    assertLocal(Number.isFinite(manualWalletBalance(next, breakBalanceAt(state, at))));
-    saveProductivity(next);
-    return next;
-  });
+      ? { ...command, data: { ...command.data, balanceBefore: manualWalletBalance(base.store, native) } } : command;
+    const next = applyManualCommand(base.store, corrected, at, native);
+    const balance = manualWalletBalance(next, native);
+    assertLocal(Number.isFinite(balance));
+    const nextState = state.mode === "breaking" ? { ...base.state, ...breakBudget(base.state.savedBreakMinutes, balance, manualWalletBalance(next, 0), at) } : state;
+    const reopened = state.mode === "breaking" ? reopenSession(next, nextState, at) : next;
+    previousBalanceRef.current = balance;
+    persistAccounting(reopened, nextState); setProductivity(reopened);
+    if (nextState !== state) { setState(nextState); void saveState(nextState).then(result => assertLocal(result.success)); }
+  };
+
+  const correctionRuntime = useRef({ state, store: productivity });
+  correctionRuntime.current = { state, store: productivity };
+  const handleCorrection = (kind: CorrectionKind, minutes: number, note?: string) => {
+    const at = Date.now();
+    const current = correctionRuntime.current;
+    const corrected = correctSession(current.store, current.state, kind, minutes, at, note);
+    const next = updateBehaviorDays(corrected.store, corrected.state, at, Math.min(...corrected.store.sessionCorrections!.at(-1)!.slices.map(slice => slice.start)));
+    previousBalanceRef.current = manualWalletBalance(next, corrected.state.savedBreakMinutes);
+    persistAccounting(next, corrected.state);
+    correctionRuntime.current = { state: corrected.state, store: next };
+    setProductivity(next); setState(corrected.state);
+  };
+  const emptyHandled = useRef<string | null>(null);
+  const restoredAt = useRef(Date.now());
+  useEffect(() => {
+    if (isLoading || state.mode !== "breaking" || state.breakStartTime === null) return;
+    const limit = state.breakLimitAt ?? state.breakStartTime + Math.max(0, walletBalance(state.savedBreakMinutes)) * 60000;
+    const result = TimerActions.expireBreak({ ...state, breakLimitAt: limit }, clock, walletBalance);
+    if (result === null) return;
+    const id = `${state.sessionId}:${state.breakStartTime}:empty`;
+    if (emptyHandled.current === id) return;
+    emptyHandled.current = id;
+    const at = result.currentTime!;
+    let next = appendProductivityEvent(productivity, "break_ended", at, { balanceAtEnd: result.newState.savedBreakMinutes });
+    next = appendProductivityEvent(next, "wallet_empty", at, { breakStartedAt: state.breakStartTime });
+    next = appendProductivityEvent(next, "tracking_paused", at, { balanceAtStart: result.newState.savedBreakMinutes });
+    next = updateBehaviorDays(next, result.newState, clock);
+    persistAccounting(next, result.newState);
+    setProductivity(next); setState(result.newState);
+    if (at > restoredAt.current) void playTimerCue("empty", id);
+  }, [state, productivity, clock, isLoading, walletBalance]);
 
   const previousBalanceRef = useRef<number | null>(null);
   useEffect(() => {
     const previous = previousBalanceRef.current;
-    if (previous != null && ((previous < 0 && nativeBreakBalance >= 0) || (previous >= 0 && nativeBreakBalance < 0))) {
-      const crossingFraction = Math.abs(previous) / Math.abs(nativeBreakBalance - previous);
+    if (previous != null && ((previous < 0 && currentBreakBalance >= 0) || (previous >= 0 && currentBreakBalance < 0))) {
+      const crossingFraction = Math.abs(previous) / Math.abs(currentBreakBalance - previous);
       const crossingTime = Date.now() - Math.min(1, Math.max(0, crossingFraction)) * 1000;
-      const type = nativeBreakBalance < 0 ? "debt_began" : "debt_repaid";
+      const type = currentBreakBalance < 0 ? "debt_began" : "debt_repaid";
       setProductivity((store) => {
         const next = appendProductivityEvent(store, type, crossingTime, { balanceMinutes: nativeBreakBalance, ratio: state.breakFraction ? 1 / state.breakFraction : null });
         saveProductivity(next);
         return next;
       });
     }
-    previousBalanceRef.current = isLoading ? null : nativeBreakBalance;
-  }, [nativeBreakBalance, isLoading]);
+    previousBalanceRef.current = isLoading ? null : currentBreakBalance;
+  }, [currentBreakBalance, isLoading]);
 
   if (isLoading) {
     return (
@@ -313,7 +369,7 @@ function App() {
   return (
     <Container size="lg" className="main-screen">
       {/* TODO: human review of the Latin diagnostic copy. */}
-      {behaviorError !== null && <p role="alert" className="text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
+      {behaviorError !== null && <p role="alert" className="main-error text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
       {focusMode.isVisible("header") && (
         <div className="main-header text-center">
           <div className="header-controls flex flex-wrap justify-end items-center gap-2"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a><AccountControl authUser={authUser} /></div>
@@ -335,7 +391,7 @@ function App() {
           onClose={() => setNotification(null)}
         />
       )}</NotificationLane>
-      <div className="flex justify-end mb-2">
+      <div className="main-focus-control flex justify-end mb-2">
         <button
           type="button"
           onClick={focusMode.toggle}
@@ -349,11 +405,12 @@ function App() {
           {focusMode.enabled ? "Focus ON" : "Focus"}
         </button>
       </div>
-      <div className="main-layout">
+      <div className="main-layout" data-focus-mode={focusMode.enabled} data-active-task={!focusMode.enabled && productivity.tasks.some(task => task.id === productivity.activeTaskId)}>
       <div className="working-column">
       <TimerContainer
         state={state}
         walletBalance={walletBalance}
+        runMinutes={runMinutes}
         setState={setState}
         showNotification={showNotification}
         onFocusBoundary={handleFocusBoundary}
@@ -368,17 +425,13 @@ function App() {
         onBeforeStartSession={archiveFrozenSession}
         onTaskChange={handleTaskChange}
         onboarding={onboarding}
-      />
-      {focusMode.isVisible("breakFraction") && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
-      {focusMode.isVisible("stats") && <HeadlineStats state={state} store={productivity} history={history} now={Date.now()} onboarding={onboarding} />}
-      <div className="rail-actions">
-      <ManualAccounting store={productivity} timerState={state} now={clock} onApply={handleManualCommand} />
-      <div className="reset-session-control text-center space-y-2">
+        walletControls={<div className="reset-session-control text-center space-y-2">
         {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (
           <>
-            <Button type="button" onClick={() => setConfirmWalletClear(true)} variant="danger" size="sm">
-              Clear Break Wallet
-            </Button>
+            <div className="wallet-reset-row"><button type="button" className="wallet-clear-button" aria-label="Clear Break Wallet" title="Clear Break Wallet" disabled={!TimerActions.canResetWallet(clock)} onClick={() => setConfirmWalletClear(true)}>
+              Clear
+            </button>
+            <WalletResetHelp /></div>
             {/* TODO: human review of the wallet clear confirmation. */}
             {confirmWalletClear && <div className="wallet-clear-confirmation"><Button type="button" onClick={clearWallet} variant="danger" size="sm">Confirm</Button><Button type="button" onClick={() => setConfirmWalletClear(false)} variant="secondary" size="sm">Cancel</Button></div>}
             {onboarding.isTipVisible("seen_reset_session") && (
@@ -390,8 +443,12 @@ function App() {
             )}
           </>
         )}
-      </div>
-      </div>
+      </div>}
+      />
+      {focusMode.isVisible("breakFraction") && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
+      {focusMode.isVisible("stats") && <HeadlineStats state={state} store={productivity} history={history} now={Date.now()} onboarding={onboarding}
+        sessionActions={<ManualAccounting store={productivity} timerState={state} now={clock} onApply={handleManualCommand} onCorrect={handleCorrection} />}
+      />}
       </div>
       <div className="context-column">
       {focusMode.enabled ? (
@@ -405,6 +462,7 @@ function App() {
           breakBalance={currentBreakBalance}
           historyVersion={historyVersion}
           schoolYoutube={schoolYoutube}
+          onAllTasksCompleted={message => showNotification(message, "success")}
         />
       )}
       </div>

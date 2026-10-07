@@ -1,8 +1,11 @@
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { applyManualCommand, clearManualWallet, manualTotals, manualWalletBalance, type ManualData } from "../src/frontend/utils/manual-accounting.ts";
 import { actualFocusMinutes, loadProductivity, saveProductivity, type ProductivityStore } from "../src/frontend/utils/productivity.ts";
 import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-backup.ts";
-import { T0, TASK_ID, productivity, timer } from "./fixtures.ts";
+import { T0 as WEEKDAY_T0, TASK_ID, productivity, timer } from "./fixtures.ts";
+// Reset accounting scenarios use an actual Saturday, without bypassing the calendar policy.
+const T0 = WEEKDAY_T0 + 2 * 86400000;
+beforeEach(() => vi.setSystemTime(T0));
 
 const work = (minutes = 90): ManualData => ({ kind: "work", minutes, ratio: 3, taskId: TASK_ID, taskTitle: "Opus", date: "2026-10-01", note: "original note" });
 const rest = (minutes = 45): ManualData => ({ kind: "break", minutes, date: "2026-10-01", note: "original break" });

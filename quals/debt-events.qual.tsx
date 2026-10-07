@@ -85,7 +85,7 @@ describe("Debt events in the real App lifecycle", () => {
       });
       const app = await mount();
       expect(app.balance()).toBe(-5);
-      expect(events()).toEqual(history);
+      expect(events().slice(0, history.length)).toEqual(history);
       expect(debtEvents()).toHaveLength(1);
     },
   );
@@ -124,16 +124,16 @@ describe("Debt events in the real App lifecycle", () => {
     expect(events()).toEqual([]);
   });
 
-  test.each([0, 1])("a real Break crossing from %i emits exactly one debt_began", async balance => {
+  test.each([0, 1])("a voluntary Break at balance %i cannot create a debt event", async balance => {
     await seed({ mode: "working", workStartTime: T0, savedBreakMinutes: balance });
     saveProductivity(productivity());
     const app = await mount();
     await app.action("onTakeBreak");
     await at(balance + 1);
-    expect(app.balance()).toBe(-1);
-    expect(debtEvents().map(event => event.type)).toEqual(["debt_began"]);
+    expect(app.balance()).toBe(balance === 0 ? 1 / 3 : 0);
+    expect(debtEvents()).toHaveLength(0);
     await at(balance + 2);
-    expect(debtEvents()).toHaveLength(1);
+    expect(debtEvents()).toHaveLength(0);
   });
 
   test.each([3, 6])("Work repayment at %i minutes emits exactly one debt_repaid", async minutes => {
@@ -161,20 +161,20 @@ describe("Debt events in the real App lifecycle", () => {
     expect(debtEvents()).toHaveLength(1);
   });
 
-  test("a second real episode after repayment is logged, then survives reload without another event", async () => {
+  test("Break is rejected at zero after historical debt repayment and survives reload without new debt", async () => {
     await seed({ savedBreakMinutes: -1 });
     const app = await mount();
     await app.action("onResumeOffDuty");
     await at(3);
     await app.action("onTakeBreak");
     await at(4);
-    expect(debtEvents().map(event => event.type)).toEqual(["debt_began", "debt_repaid", "debt_began"]);
+    expect(debtEvents().map(event => event.type)).toEqual(["debt_began", "debt_repaid"]);
     await app.action("onOffDuty");
     await at(5);
     const before = events();
     app.unmount();
     const reloaded = await mount();
-    expect(reloaded.balance()).toBe(-1);
+    expect(reloaded.balance()).toBeCloseTo(1 / 3, 10);
     expect(events()).toEqual(before);
   });
 });

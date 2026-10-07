@@ -1,3 +1,4 @@
+import { correctedEvents, correctedSegments } from "./session-corrections.ts";
 import type { GlobalAggregate, PeriodSummary, SessionPage, SessionRecord } from "../../shared/types.ts";
 import { loadProductivity, type ProductivityStore } from "./productivity.ts";
 import { assertLocal, readLocalRecords, writeLocalRecords } from "./local-records.ts";
@@ -16,7 +17,7 @@ function completedRest(store: ProductivityStore): RestInterval[] {
   const resets = readLocalRecords().timerEvents
     .filter(event => event.eventType === "session_reset" && event.metadata?.activeMode === undefined)
     .map(event => ({ type: event.eventType, timestamp: new Date(event.timestamp).toISOString() }));
-  const events = [...store.timelineEvents, ...resets].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  const events = [...correctedEvents(store, store.timelineEvents, Date.now()), ...resets].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
   const starts: Partial<Record<string, RestInterval["kind"]>> = { break_started: "break", pause_started: "away", away_started: "away", tracking_paused: "paused" };
   const ends = new Set(["break_ended", "resume_started", "off_duty_started", "session_reset", "tracking_paused", "tracking_resumed", "break_started", "away_started", "session_ended"]);
   return events.flatMap((event, index) => {
@@ -31,8 +32,8 @@ function withDetails(session: SessionRecord, store: ProductivityStore): SessionR
   const end = Date.parse(session.endedAt);
   return {
     ...session,
-    focusSegments: [...new Map([...(session.focusSegments ?? []), ...store.segments.filter(segment =>
-      Date.parse(segment.startedAt) >= start && Date.parse(segment.endedAt) <= end)]
+    focusSegments: [...new Map(correctedSegments(store, [...(session.focusSegments ?? []), ...store.segments.filter(segment =>
+      Date.parse(segment.startedAt) >= start && Date.parse(segment.endedAt) <= end)])
       .map(segment => [JSON.stringify(segment), segment])).values()],
     events: [...new Map([...(session.events ?? []), ...store.timelineEvents.filter(event =>
       Date.parse(event.timestamp) >= start && Date.parse(event.timestamp) <= end)]
@@ -43,7 +44,7 @@ function withDetails(session: SessionRecord, store: ProductivityStore): SessionR
 export function localSessions(): SessionRecord[] {
   const store = loadProductivity();
   const archives = readLocalRecords().sessionHistory.map(session => withDetails(session, store));
-  const focus = store.segments.map((segment, index): SessionRecord => ({
+  const focus = correctedSegments(store, store.segments).map((segment, index): SessionRecord => ({
     id: `focus:${segment.startedAt}:${segment.endedAt}:${segment.taskId}:${index}`,
     intent: null,
     startedAt: segment.startedAt,

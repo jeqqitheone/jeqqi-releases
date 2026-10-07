@@ -1,3 +1,4 @@
+import { canResetWallet } from "./timer-policy.ts";
 import type { ProductivityStore } from "./productivity.ts";
 import { assertLocal } from "./local-records.ts";
 import { behaviorDate } from "./behavior-days.ts";
@@ -153,6 +154,7 @@ export function applyManualCommand(store: ProductivityStore, command: ManualComm
   assertLocal(identity(command.id) && identity(command.entryId) && finite(at));
   validateManualStore(store);
   assertLocal(nativeBalance === undefined || finite(nativeBalance));
+  if (command.action !== "delete" && command.data.kind === "wallet_reset" && !canResetWallet(at)) return store;
   const existing = store.manualEntries?.find(entry => entry.id === command.entryId);
   if (existing?.operationIds.includes(command.id)) return store;
   if (command.action === "delete" && existing?.deleted) return store;

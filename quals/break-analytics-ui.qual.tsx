@@ -18,12 +18,12 @@ const fixture = () => productivity({ timelineEvents: [
 function mount(store = productivity()) {
   let app!: ReactTestRenderer;
   act(() => { app = create(<ProductivityHub store={store} setStore={vi.fn()} timerState={timer({ savedBreakMinutes: -99 })} breakBalance={-99} />); });
-  renderers.add(app); click(app, "Analytics"); return app;
+  renderers.add(app); click(app, "Dashboard"); click(app, "Analytics"); return app;
 }
 
 test("historical metrics occupy the existing Analytics workspace without showing the live wallet", () => {
   const app = mount(fixture());
-  expect(app.root.findAllByProps({ "data-workspace-view": "analytics" })).toHaveLength(1);
+  expect(app.root.findAllByProps({ "data-workspace-view": "dashboard" })).toHaveLength(1);
   for (const label of ["Break Overview", "Break earned", "Break taken", "Break utilization", "Break overrun", "Net Break balance change", "Debt",
     "Debt episodes", "Deepest debt", "Total time below zero", "Average debt depth", "Median episode depth", "Total debt repaid",
     "Average repayment duration", "Longest repayment duration", "Debt episodes fully repaid", "Unresolved episodes", "Patterns"])
@@ -34,7 +34,7 @@ test("historical metrics occupy the existing Analytics workspace without showing
 
 test("import-only Focus stays broad Focus and wallet analytics clearly report insufficient data", () => {
   const app = mount(productivity({ segments: [{ taskId: null, startedAt: new Date(T0 - 60 * MINUTE).toISOString(), endedAt: new Date(T0).toISOString() }] }));
-  expect(text(app)).toContain("1h"); expect(text(app)).toContain("Insufficient accounting data");
+  expect(text(app)).toContain("1 h"); expect(text(app)).toContain("Insufficient accounting data");
   expect(text(app)).toContain("Imported Focus does not create Break or debt history.");
 });
 

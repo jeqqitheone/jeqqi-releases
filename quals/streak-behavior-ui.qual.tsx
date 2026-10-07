@@ -101,7 +101,7 @@ describe("Manual check-in controls", () => {
     openView(renderer, "Dashboard");
     expect(content(renderer)).not.toContain("Goal streak");
     expect(content(renderer)).not.toContain("Longest goal streak");
-    expect(content(renderer)).toContain("Daily focus goal: 2h");
+    expect(content(renderer)).toContain("Daily focus goal: 2 h");
     expect(content(renderer)).not.toContain("Check-in streak:");
     expect(renderer.root.findAllByType(CheckInControl)).toHaveLength(0);
   });
@@ -132,6 +132,7 @@ describe("Behavior Score presentation", () => {
   test("the recent metric ignores the Analytics date filter and replaces Rated focus", () => {
     const store = productivity({ behaviorDays: [scored(15, 90)] });
     const renderer = mount(<ProductivityHub store={store} setStore={() => {}} timerState={timer()} breakBalance={0} />);
+    openView(renderer, "Dashboard");
     openView(renderer, "Analytics");
     expect(content(renderer)).toContain("Recent Behavior Score");
     expect(content(renderer)).toContain("90 / 100");
@@ -197,7 +198,7 @@ describe("Behavior Score presentation", () => {
     }
     const renderer = mount(<Harness />);
     vi.setSystemTime(T0 + 3 * MINUTE);
-    const finishFirst = () => renderer.root.findAllByType("button").filter(button => button.props.children === "Complete")[0].props.onClick();
+    const finishFirst = () => renderer.root.findAllByType("button").filter(button => button.props.children === "Complete")[0].props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() });
     act(() => { complete && finishFirst(); });
     vi.setSystemTime(T0 + 4 * MINUTE);
     act(() => { renderer.root.findByProps({ "aria-label": "Select Studium secundum" }).props.onClick(); });
@@ -228,7 +229,7 @@ describe("Behavior Score presentation", () => {
     }
     const renderer = mount(<Harness />);
     vi.setSystemTime(T0 + MINUTE);
-    act(() => { complete && renderer.root.findAllByType("button").filter(button => button.props.children === "Complete")[0].props.onClick(); });
+    act(() => { complete && renderer.root.findAllByType("button").filter(button => button.props.children === "Complete")[0].props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }); });
     const openBeforeAdd = current.openTaskStartedAt;
     const segmentsBeforeAdd = structuredClone(current.segments);
     vi.setSystemTime(T0 + 2 * MINUTE);

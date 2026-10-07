@@ -1,3 +1,4 @@
+import { breakNativeAt } from "./timer-policy.ts";
 import type { TimerState } from "../../shared/types.ts";
 import { appendProductivityEvent, beginFocus, commitFocus, type ProductivityStore } from "./productivity.ts";
 
@@ -5,7 +6,7 @@ export function breakBalanceAt(state: TimerState, at: number): number {
   return state.mode === "working" && state.workStartTime
     ? state.savedBreakMinutes + (at - state.workStartTime) / 60000 * state.breakFraction
     : state.mode === "breaking" && state.breakStartTime
-    ? state.savedBreakMinutes - (at - state.breakStartTime) / 60000
+    ? breakNativeAt(state, at)
     : state.savedBreakMinutes;
 }
 

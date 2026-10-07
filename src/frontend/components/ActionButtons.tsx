@@ -7,6 +7,7 @@ import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
 
 interface ActionButtonsProps {
   state: TimerState;
+  breakAvailable?: boolean;
   onStartWork: () => void;
   onTakeBreak: () => void;
   onResumeWork: () => void;
@@ -68,6 +69,7 @@ function ReasonPrompt({ title, options, onSelect }: { title: string; options: st
 
 export function ActionButtons({
   state,
+  breakAvailable = true,
   onStartWork,
   onTakeBreak,
   onResumeWork,
@@ -123,6 +125,7 @@ export function ActionButtons({
           <Button
             type="button"
             onClick={onTakeBreak}
+            disabled={!breakAvailable}
             className="w-full"
             variant="primary"
             size="lg"
@@ -171,7 +174,8 @@ export function ActionButtons({
       {/* TODO: human review of the exact session lifecycle labels from the specification. */}
       {state.mode === "tracking_paused" && <div className="paused-resume-controls">
         <Button type="button" onClick={onResumePausedWork} variant="primary" size="sm">Resume Work</Button>
-        <Button type="button" onClick={onTakeBreak} variant="secondary" size="sm">Take Break</Button>
+        <Button type="button" onClick={onTakeBreak}
+            disabled={!breakAvailable} variant="secondary" size="sm">Take Break</Button>
       </div>}
       {!["idle", "off_duty"].includes(state.mode) && <div className="session-controls">
         <Button type="button" onClick={onPause} disabled={state.mode === "paused"} variant="warning" size="sm" title="Away — your saved break balance is preserved">Away</Button>

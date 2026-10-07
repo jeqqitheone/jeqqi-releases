@@ -1,0 +1,29 @@
+import { migrateTaskEffort } from "./task-effort.ts";
+import type { TimerState } from "../../shared/types.ts";
+import type { ProductivityStore } from "./productivity.ts";
+import { assertLocal, mergeLocalRecords, readProductivityData, STORAGE_KEY } from "./local-records.ts";
+import { validateProductivity, validateTimer } from "./accounting-validation.ts";
+
+const JOURNAL = "jeqqi.accountingTransaction";
+function apply(productivity: unknown, state: unknown): void {
+  validateProductivity(productivity);
+  validateTimer(state);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort(productivity as unknown as ProductivityStore)));
+  localStorage.setItem("jeqqi.timerState", JSON.stringify(state));
+  localStorage.removeItem(JOURNAL);
+}
+export function recoverAccounting(): void {
+  const raw = localStorage.getItem(JOURNAL);
+  if (raw === null) return;
+  const entry = JSON.parse(raw);
+  assertLocal(entry !== null && typeof entry === "object" && entry.version === 1);
+  apply(entry.productivity, entry.state);
+}
+export function persistAccounting(store: ProductivityStore, state: TimerState): void {
+  const prior = readProductivityData();
+  const productivity = migrateTaskEffort({ ...prior, ...store, ...mergeLocalRecords(store as unknown as Record<string, unknown>, prior) });
+  validateProductivity(productivity);
+  validateTimer(state);
+  localStorage.setItem(JOURNAL, JSON.stringify({ version: 1, productivity, state }));
+  apply(productivity, state);
+}

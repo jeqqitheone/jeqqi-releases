@@ -1,3 +1,4 @@
+import { type SessionCorrection } from "./session-corrections.ts";
 import type { ProductivityEvent } from "../../shared/types.ts";
 import type { ProductivityStore } from "./productivity.ts";
 import { assertLocal, validateProductivityEvent } from "./local-records.ts";
@@ -20,7 +21,7 @@ export interface HistoricalDebtEpisode {
 }
 interface NegativeSlice { from: number; to: number; before: number; after: number; repaid: number; overrun: number; ratio: number | null; episode: HistoricalDebtEpisode | null }
 export interface BreakHistory {
-  trace: Trace[]; episodes: HistoricalDebtEpisode[]; negative: NegativeSlice[]; manual: ManualEntry[];
+  corrections?: SessionCorrection[]; trace: Trace[]; episodes: HistoricalDebtEpisode[]; negative: NegativeSlice[]; manual: ManualEntry[];
 }
 export interface BreakPattern {
   key: string; earnedMinutes: number; takenMinutes: number; episodeCount: number; deepestDebtMinutes: number;
@@ -148,7 +149,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
   }
   const last = previous ?? { at: postings[posting]?.at ?? 0, balance: null, ratio: null, reset: false, mode: "unknown" as const };
   interval(last, { ...last, at: Infinity, ratio: null, balance: last.mode === "hold" ? last.balance : null });
-  return { trace, manual, ...deriveEpisodes(trace) };
+  return { trace, manual, corrections: store.sessionCorrections ?? [], ...deriveEpisodes(trace) };
 }
 
 function deriveEpisodes(trace: Trace[]): Pick<BreakHistory, "episodes" | "negative"> {
@@ -238,6 +239,22 @@ export function summarizeBreakHistory(history: BreakHistory, start: number | nul
       day(slice.key).earnedMinutes += item.earnedWindow?.linear === false ? 0 : e * share; day(slice.key).takenMinutes += b * share;
     }
     if (item.earnedWindow?.linear === false) day(behaviorDate(item.earnedWindow.to)).earnedMinutes += e;
+  }
+  for (const entry of history.corrections ?? []) {
+    for (const slice of entry.slices) {
+      const from = Math.max(slice.start, start ?? slice.start); const to = Math.min(slice.end, end);
+      if (from >= to) continue;
+      const amount = (to - from) / MINUTE;
+      const e = entry.kind === "work" ? amount * slice.fraction : 0;
+      const b = entry.kind === "break" ? amount : 0;
+      earned -= e; taken -= b;
+      const key = entry.kind === "work" ? 1 / slice.fraction : null;
+      ratio(key).earnedMinutes -= e; ratio(key).takenMinutes -= b;
+      for (const part of calendarSlices(from, to)) {
+        const share = (part.to - part.from) / (to - from);
+        day(part.key).earnedMinutes -= e * share; day(part.key).takenMinutes -= b * share;
+      }
+    }
   }
   const manual = manualTotals({ manualEntries: history.manual }, start === null ? null : behaviorDate(start), behaviorDate(end));
   for (const entry of history.manual.filter(entry => !entry.deleted && (entry.kind === "work" || entry.kind === "break") &&

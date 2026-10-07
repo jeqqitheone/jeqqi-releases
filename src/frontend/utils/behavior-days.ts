@@ -1,3 +1,4 @@
+import { correctedEvents, correctionCuts } from "./session-corrections.ts";
 import type { BehaviorDay, ProductivityEvent, SessionRecord, TimerState } from "../../shared/types.ts";
 import type { ProductivityStore } from "./productivity.ts";
 import { breakBalanceAt } from "./behavior-session.ts";
@@ -39,10 +40,10 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
   assertLocal(Number.isFinite(at));
   const events = [...(store.sessionHistory ?? []).flatMap(session => session.events ?? []), ...store.timelineEvents];
   events.forEach(validateProductivityEvent);
-  const timeline = [...new Map(events
-    .map(item => [item.id, item])).values()].filter(item => time(item) <= at).sort((a, b) => time(a) - time(b));
+  const timeline = correctedEvents(store, [...new Map(events
+    .map(item => [item.id, item])).values()].filter(item => time(item) <= at).sort((a, b) => time(a) - time(b)), at);
   (store.behaviorDays ?? []).forEach(validateBehaviorDay);
-  if (!timeline.some(item => item.type === "focus_started" && item.metadata?.behaviorVersion === 1)) return store;
+  if (!events.some(item => time(item) <= at && item.type === "focus_started" && item.metadata?.behaviorVersion === 1)) return store;
   const lastBoundary = [...timeline].reverse().find(item => item.type === "focus_started" || item.type === "focus_stopped" || item.type === "off_duty_started" || item.type === "tracking_paused");
   const horizon = (state.mode === "idle" || state.mode === "off_duty" || state.mode === "tracking_paused") && lastBoundary ? time(lastBoundary) : at;
   const focus = timeline.filter(item => item.type === "focus_started" || item.type === "focus_stopped");
@@ -91,6 +92,10 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     dates.add(behaviorDate(time(interval.start)));
     for (let cursor = nextMidnight(time(interval.start)); cursor < time(interval.stop); cursor = nextMidnight(cursor)) dates.add(behaviorDate(cursor));
   }
+  for (const cut of correctionCuts(store, "work")) {
+    dates.add(behaviorDate(cut.start));
+    for (let cursor = nextMidnight(cut.start); cursor < cut.end; cursor = nextMidnight(cursor)) dates.add(behaviorDate(cursor));
+  }
   const previous = store.behaviorDays ?? [];
   const days = [...dates].sort().map(date => {
     const floor = new Date(`${date}T00:00:00`).getTime();
@@ -98,7 +103,7 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     const intervals = work.filter(interval => time(interval.start) < end && time(interval.stop) > floor ||
       time(interval.start) === end && behaviorDate(end) === date);
     const native = intervals.filter(interval => interval.start.metadata?.behaviorVersion === 1);
-    const begin = Math.max(floor, Math.min(...native.map(interval => time(interval.start))));
+    const begin = Math.max(floor, Math.min(end, ...native.map(interval => time(interval.start))));
     const final = date < behaviorDate(at);
     const saved = previous.find(day => day.date === date);
     if (saved?.final && (correctFrom === undefined || date < behaviorDate(correctFrom))) return saved;
