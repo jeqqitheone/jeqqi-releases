@@ -2,6 +2,10 @@
 
 Prepared on `master`, starting from clean HEAD `02406f6086e576301027ea6eeca88d0d3d6d74d5`. This document records the reviewed feature boundary; release versioning is a separate commit. At feature review, app version is 0.1.6; Node metadata remains 1.0.0. Cold Turkey and School YouTube policy, native commands, configuration, and permissions are unchanged. No production app/data was accessed, no real Cold Turkey command was dispatched, and no installer, signing, installation, or publication was performed.
 
+## Release preparation 0.1.7
+
+Feature commit: `5f0c0c6c95e876d540d199015a99b3b96ef1e78b`. App version sources are prepared as **0.1.7**, with exact expected tag **v0.1.7** and independent Node metadata **1.0.0**. The separate release/version commit does not change behavior. Installed/signed production remains 0.1.6. The signed 0.1.7 candidate awaits the owner-controlled password/build step; no installer, installation or publication is claimed. The validation below records the feature freeze at 0.1.6; After versioning, all 1,111 JS quals (49 files), 25 Rust quals, typecheck, Vite build, locked Cargo check, Windows release-profile Cargo check and isolated Dev compilation passed. Exact `v0.1.7` validation passed and `v0.1.6` was rejected. Dependency/audit results are unchanged. Cold Turkey anti-bypass qualification resumes only after the signed candidate is frozen.
+
 ## Intended behavior
 
 - Manual wallet resets are permitted only on Saturday/Sunday using the local calendar. Both action-level reset helpers and manual-ledger reset commands enforce the policy; a small hover/keyboard-focus information tooltip explains the restriction without a dashboard sentence.
