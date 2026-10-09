@@ -11,6 +11,7 @@ export const SCHOOL_END_REASONS: Record<SchoolEndReason, string> = {
   adapter_failure: "Cold Turkey error",
   daily_cap: "Daily limit reached",
   settings_stricter: "Stricter settings applied",
+  timing_interrupted: "Access interrupted after a timing gap",
 };
 
 const ERRORS: Record<string, string> = {

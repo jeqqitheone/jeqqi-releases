@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { hasCheckedInToday, logCheckIn, longestManualStreak, manualStreakLength, saveProductivity, type ProductivityStore } from "../utils/productivity.ts";
-import { Button } from "./Button.tsx";
+import { presentEvent } from "../utils/presentation-events.ts";
 
 interface CheckInControlProps {
   store: ProductivityStore;
@@ -13,11 +13,14 @@ interface CheckInControlProps {
 export function CheckInControl({ store, setStore, now = Date.now() }: CheckInControlProps) {
   const date = new Date(now);
   const checkedIn = hasCheckedInToday(store, date);
-  const logToday = () => setStore(previous => {
+  const logToday = () => {
+    setStore(previous => {
     const next = logCheckIn(previous, date);
     saveProductivity(next);
+    next.checkInDates.length > previous.checkInDates.length && void presentEvent("streakLogged", `check-in:${date.toDateString()}`);
     return next;
-  });
+    });
+  };
   // TODO: human review of the check-in copy supplied in the specification.
-  return <div className="flex flex-wrap justify-center items-center gap-2 text-sm" aria-live="polite"><span className="font-semibold">Check-in streak: {manualStreakLength(store, date)} days · longest {longestManualStreak(store)}</span><Button type="button" size="sm" onClick={logToday} disabled={checkedIn}>{checkedIn ? "Today Logged" : "Log Today"}</Button></div>;
+  return <div className={`check-in-control flex flex-wrap justify-center items-center gap-2 text-sm ${checkedIn ? "check-in-logged" : ""}`} aria-live="polite"><span className="font-semibold">Check-in streak: {manualStreakLength(store, date)} days · longest {longestManualStreak(store)}</span><button className="check-in-fire" type="button" onClick={logToday} disabled={checkedIn} aria-label={checkedIn ? "Today Logged" : "Log Today"} title={checkedIn ? "Today Logged" : "Log Today"}><span aria-hidden="true">🔥</span></button></div>;
 }

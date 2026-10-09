@@ -1,27 +1,29 @@
 import { assertLocal } from "./local-records.ts";
-import type { ColdTurkeyAdapter, ColdTurkeyCommand, ColdTurkeyResult } from "./cold-turkey-sync.ts";
+import { coldTurkeyFlag, type ColdTurkeyAdapter, type ColdTurkeyAction, type ColdTurkeyResult } from "./cold-turkey-sync.ts";
 import { loadSchoolStore, saveSchoolStore, schoolActive, schoolAdvance, schoolEnd, schoolGrant, schoolRecover,
-  schoolEligibility, schoolPassMinutes, SCHOOL_MINUTE, type SchoolInput, type SchoolStore } from "./school-youtube.ts";
+  schoolEligibility, schoolPassMinutes, schoolProtectionPending, schoolGrantExposure, SCHOOL_DELAY, SCHOOL_SLICE, SCHOOL_SLICE_GAP, SCHOOL_MINUTE,
+  type SchoolInput, type SchoolPass, type SchoolStore } from "./school-youtube.ts";
 
 export interface SchoolGate { runtimeId: string; mock: boolean; generalName: string }
-export interface SchoolRequest { blockName: string; action: ColdTurkeyCommand; mock: boolean; result: ColdTurkeyResult | null }
+export interface SchoolRequest {
+  blockName: string; action: ColdTurkeyAction; mock: boolean; result: ColdTurkeyResult | null;
+  passId?: string; slice?: number; attemptId?: string;
+}
 export interface SchoolStatus {
-  store: SchoolStore; busy: boolean; ready: boolean; lastCommand: ColdTurkeyCommand | null;
+  store: SchoolStore; busy: boolean; ready: boolean; lastCommand: ColdTurkeyAction | null;
   receipt: ColdTurkeyResult | null; failure: ColdTurkeyResult | null; request: SchoolRequest | null;
 }
-// The controller journals access intent before CLI dispatch and closes exposure only on a successful Start receipt.
 export class SchoolController {
   private tail: Promise<void> = Promise.resolve();
   private queued = 0;
-  private keys = new Map<string, string>();
   private gateKey = "";
-  private runtimeId = "";
   private latest: SchoolInput | null = null;
   private gate: SchoolGate | null = null;
   private disposed = false;
   private ready = false;
   private request: SchoolRequest | null = null;
   private failure: ColdTurkeyResult | null = null;
+  private recoveryKeys = new Set<string>();
   constructor(private adapter: ColdTurkeyAdapter, private clock: () => number = Date.now, private changed: (status: SchoolStatus) => void = () => {}) {}
   get status(): SchoolStatus { return { store: loadSchoolStore(), busy: this.queued > 0, ready: this.ready, lastCommand: this.request?.action ?? null,
     receipt: this.request?.result ?? null, failure: this.failure, request: this.request }; }
@@ -29,109 +31,148 @@ export class SchoolController {
   private save(store: SchoolStore) {
     if (JSON.stringify(store) !== JSON.stringify(loadSchoolStore())) saveSchoolStore(store);
   }
+  private update(id: string, change: (pass: SchoolPass) => SchoolPass) {
+    const store = loadSchoolStore();
+    this.save({ ...store, history: store.history.map(pass => pass.id === id ? change(pass) : pass) });
+  }
   eligibility(input: SchoolInput) {
     const store = loadSchoolStore();
-    const unsettled = store.history.some(pass => pass.id !== store.activeId && pass.intervals.some(interval => interval.endedAt === null));
+    const unsettled = store.history.some(pass => pass.id !== store.activeId && schoolProtectionPending(pass, this.clock()));
     return schoolEligibility(store, { ...input, adapterUsable: input.adapterUsable && this.failure === null,
       pending: input.pending || !this.ready || this.queued > 0 || unsettled }, this.clock());
   }
-  tick(input: SchoolInput, gate: SchoolGate, force = false): Promise<void> {
+  tick(input: SchoolInput, gate: SchoolGate): Promise<void> {
+    assertLocal(!this.disposed);
     assertLocal(typeof gate.runtimeId === "string" && gate.runtimeId.length > 0);
-    this.latest = input; this.gate = gate; this.runtimeId = gate.runtimeId;
+    this.latest = input; this.gate = gate;
     const original = loadSchoolStore();
     assertLocal(original.settings.blockName === "" || original.settings.blockName !== gate.generalName);
     assertLocal(original.pending?.patch.blockName === undefined || original.pending.patch.blockName !== gate.generalName);
+    assertLocal(original.history.filter(pass => schoolProtectionPending(pass, this.clock())).every(pass => pass.blockName !== gate.generalName));
     const gateKey = JSON.stringify([gate.runtimeId, gate.mock]);
     const permissionChanged = this.gateKey !== "" && this.gateKey !== gateKey;
     const recovered = schoolRecover(original, gate.runtimeId, this.clock());
-    const safe = permissionChanged ? schoolEnd(recovered, "adapter_failure", this.clock()) : recovered;
-    const decision = schoolAdvance(safe, { ...input, adapterUsable: input.adapterUsable && this.failure === null }, this.clock());
-    this.save(decision.store);
-    const initialize = this.gateKey !== gateKey; this.gateKey = gateKey;
-    const names = [...new Set(decision.store.history.filter(pass => pass.intervals.some(interval => interval.endedAt === null)).map(pass => pass.blockName))];
-    assertLocal(names.every(name => name !== gate.generalName));
-    const name = decision.store.settings.blockName;
-    if (name === "" && names.length === 0) { this.publish(); return this.tail; }
-    if (initialize) { this.ready = false; this.enqueue(name, "start", true); }
-    names.filter(previous => previous !== name).forEach(previous => { this.enqueue(previous, "start", force); });
-    this.enqueue(name, decision.desired, force && !initialize);
-    this.publish(); return this.tail;
-  }
-  private enqueue(name: string, action: ColdTurkeyCommand, force = false) {
-    if (name === "") return;
-    const key = JSON.stringify([name, action, this.gateKey]);
-    if (!force && key === this.keys.get(name)) return;
-    this.keys.set(name, key); this.queued++;
+    const abandoned = this.gateKey === "" && ["prepared", "granting"].includes(schoolActive(recovered)?.native?.phase ?? "");
+    const safe = permissionChanged || abandoned ? schoolEnd(recovered, "adapter_failure", this.clock()) : recovered;
+    this.save(schoolAdvance(safe, input, this.clock()).store);
+    this.gateKey = gateKey; this.ready = true;
+    this.queued++;
     this.tail = this.tail.then(async () => {
-      try { await this.execute(name, action); }
+      try { await this.reconcile(); }
       finally { this.queued--; this.publish(); }
     });
+    this.publish(); return this.tail;
   }
-  private async execute(name: string, action: ColdTurkeyCommand): Promise<void> {
-    if (this.disposed || loadSchoolStore().runtimeId !== this.runtimeId) return;
-    assertLocal(name !== this.gate!.generalName);
-    let store = loadSchoolStore();
-    if (action === "stop") {
-      const decision = schoolAdvance(store, this.latest!, this.clock()); this.save(decision.store); store = decision.store;
-      if (decision.desired !== "stop" || this.latest!.pending || !this.ready || this.failure !== null || store.settings.blockName !== name) { this.keys.delete(name); return; }
-      const active = schoolActive(store)!;
-      assertLocal(!active.intervals.some(interval => interval.endedAt === null));
-      this.save({ ...store, history: store.history.map(pass => pass.id === active.id ? { ...pass, intervals: [...pass.intervals, { startedAt: this.clock(), endedAt: null, reason: null, mock: this.gate!.mock }] } : pass) });
-    }
-    this.request = { blockName: name, action, mock: this.gate!.mock, result: null }; this.publish();
+  private live() { return !this.disposed && loadSchoolStore().runtimeId === this.gate!.runtimeId; }
+  private async dispatch(request: SchoolRequest): Promise<ColdTurkeyResult> {
+    assertLocal(request.blockName !== this.gate!.generalName);
+    this.request = request; this.publish();
     let result: ColdTurkeyResult;
     try {
-      result = await this.adapter(name, action);
-      assertLocal(result.dispatch?.blockName === name && result.dispatch.action === action);
-      assertLocal(result.dispatch.args === null || JSON.stringify(result.dispatch.args) === JSON.stringify([`-${action}`, name]));
+      result = await this.adapter(request.blockName, request.action);
+      assertLocal(result.dispatch?.blockName === request.blockName && result.dispatch.action === request.action);
+      assertLocal(result.dispatch.args === null || JSON.stringify(result.dispatch.args) === JSON.stringify([coldTurkeyFlag(request.action), request.blockName]));
       assertLocal(!result.mock || result.dispatch.args === null);
       assertLocal(!result.success || result.mock || result.exitCode === 0 && result.dispatch.args !== null);
     }
-    catch (error) { result = { success: false, mock: this.gate!.mock, exitCode: null, error: error instanceof Error ? error.message : String(error) }; }
-    if (this.disposed || loadSchoolStore().runtimeId !== this.runtimeId) return;
-    this.request = { ...this.request!, result };
-    if (action === "stop") {
-      store = loadSchoolStore();
-      this.save({ ...store, history: store.history.map(pass => pass.blockName === name
-        ? { ...pass, intervals: pass.intervals.map(interval => interval.endedAt === null ? { ...interval, mock: result.mock } : interval) } : pass) });
+    catch (error) { result = { success: false, mock: false, exitCode: null, error: error instanceof Error ? error.message : String(error) }; }
+    this.request = { ...request, result };
+    if (!result.success) this.failure = result;
+    return result;
+  }
+  private async reconcile() {
+    if (!this.live()) return;
+    this.save(schoolAdvance(loadSchoolStore(), this.latest!, this.clock()).store);
+    const store = loadSchoolStore();
+    for (const pass of store.history.filter(p => p.id !== store.activeId && schoolProtectionPending(p, this.clock()))) {
+      const key = JSON.stringify([pass.id, this.gateKey]);
+      const prior = pass.native?.revoke;
+      if (this.recoveryKeys.has(key) || prior?.runtimeId === this.gateKey && prior.receipt !== null) continue;
+      this.recoveryKeys.add(key);
+      await this.revoke(pass);
     }
-    if (!result.success) {
-      this.failure = result; this.ready = false;
-      this.save(schoolEnd(loadSchoolStore(), "adapter_failure", this.clock()));
-      if (action === "stop") {
-        this.keys.set(name, JSON.stringify([name, "start", this.gateKey]));
-        await this.execute(name, "start");
-      }
-      return;
-    }
-    if (action === "start") {
-      const now = this.clock(); store = loadSchoolStore();
-      const canClose = (interval: import("./school-youtube.ts").SchoolInterval) => interval.endedAt === null && (!result.mock || interval.mock === true);
-      const closed = store.history.some(pass => pass.blockName === name && pass.endedAt !== null && pass.intervals.some(canClose));
-      const history = store.history.map(pass => {
-        const intervals = pass.blockName === name ? pass.intervals.map(interval => canClose(interval)
-          ? { ...interval, endedAt: now, reason: pass.endReason ?? "left_work" as const } : interval) : pass.intervals;
-        return { ...pass, intervals, actualMinutes: schoolPassMinutes({ ...pass, intervals }, now) };
-      });
-      this.save({ ...store, history, cooldownUntil: closed ? Math.max(store.cooldownUntil, now + store.settings.cooldown * SCHOOL_MINUTE) : store.cooldownUntil });
-      this.ready = name === store.settings.blockName && !history.some(pass => pass.intervals.some(interval => interval.endedAt === null));
+    if (!this.live() || this.failure !== null) return;
+    const active = schoolActive(loadSchoolStore());
+    if (!active?.native || this.latest!.pending || !this.latest!.adapterUsable) return;
+    const n = active.native;
+    const boundary = n.slices.at(-1)?.accessEndsAt ?? -Infinity;
+    if ((n.phase === "prepared" || n.phase === "between") && n.slice < n.totalSlices && this.clock() >= boundary + SCHOOL_SLICE_GAP) await this.grantSlice(active);
+  }
+  private async grantSlice(pass: SchoolPass) {
+    const now = this.clock(), n = pass.native!;
+    const attemptId = crypto.randomUUID(), index = n.slice + 1;
+    const slice = { attemptId, passId: pass.id, index, dispatchedAt: now, accessStartsAt: now + SCHOOL_DELAY,
+      accessEndsAt: now + SCHOOL_DELAY + SCHOOL_SLICE, outcome: "pending" as const, mock: this.gate!.mock, receipt: null };
+    this.update(pass.id, p => ({ ...p, native: { ...n, phase: "granting", slice: index, plannedSeconds: n.plannedSeconds + 900, slices: [...n.slices, slice] },
+      intervals: [...p.intervals, { startedAt: slice.accessStartsAt, endedAt: slice.accessEndsAt, reason: "expired", mock: slice.mock, uncertain: true }] }));
+    const runtimeId = this.gate!.runtimeId;
+    const result = await this.dispatch({ blockName: pass.blockName, action: "grant_delay_break", mock: this.gate!.mock, result: null, passId: pass.id, slice: index, attemptId });
+    if (!this.live() || loadSchoolStore().runtimeId !== runtimeId) return;
+    // Receipt completion supplies a conservative upper bound before a subsequent non-idempotent grant.
+    const completedAt = this.clock();
+    const anchor = Math.max(completedAt, now, loadSchoolStore().history.find(p => p.id === pass.id)!.native!.observedAt);
+    const accessStartsAt = anchor + SCHOOL_DELAY, accessEndsAt = accessStartsAt + SCHOOL_SLICE;
+    this.save(schoolAdvance(loadSchoolStore(), this.latest!, completedAt).store);
+    this.update(pass.id, p => {
+      const dispatched = schoolGrantExposure(result);
+      const intervals = p.intervals.map((interval, i) => i === index - 1 ? { ...interval, startedAt: accessStartsAt, endedAt: dispatched ? accessEndsAt : accessStartsAt,
+        uncertain: dispatched && (!result.success || p.endReason === "timing_interrupted"), mock: result.mock } : interval);
+      const slices = p.native!.slices.map(s => s.attemptId === attemptId ? { ...s, accessStartsAt, accessEndsAt,
+        outcome: result.success ? "completed" as const : dispatched ? "uncertain" as const : "not_dispatched" as const, receipt: result, mock: result.mock } : s);
+      return { ...p, intervals, native: { ...p.native!, observedAt: completedAt,
+        plannedSeconds: slices.filter(s => s.outcome !== "not_dispatched").length * 900,
+        consumedSeconds: Math.min(p.native!.requestedSeconds, schoolPassMinutes({ ...p, intervals }, completedAt) * 60),
+        phase: p.endedAt === null && result.success ? "countdown" : p.native!.phase,
+        slices } };
+    });
+    if (!result.success) this.save(schoolEnd(loadSchoolStore(), "adapter_failure", completedAt));
+    const ended = loadSchoolStore().history.find(p => p.id === pass.id)!;
+    if (ended.endedAt !== null && schoolProtectionPending(ended, completedAt)) {
+      this.recoveryKeys.add(JSON.stringify([pass.id, this.gateKey]));
+      await this.revoke(ended);
     }
   }
+  private async revoke(pass: SchoolPass) {
+    const attemptId = crypto.randomUUID(), runtimeId = this.gateKey;
+    const controllerRuntime = this.gate!.runtimeId;
+    if (pass.native) this.update(pass.id, p => ({ ...p, native: { ...p.native!, phase: "revoking", revoke: { attemptId, runtimeId, at: this.clock(), receipt: null } } }));
+    const action = pass.native ? "revoke_delay_break" : "start";
+    const result = await this.dispatch({ blockName: pass.blockName, action, mock: this.gate!.mock, result: null, passId: pass.id, slice: pass.native?.slice, attemptId });
+    if (!this.live() || loadSchoolStore().runtimeId !== controllerRuntime) return;
+    const now = this.clock();
+    const closedLegacy = pass.native === undefined && result.success && pass.intervals.some(interval => interval.endedAt === null && (!result.mock || interval.mock === true));
+// The controller journals access intent before CLI dispatch and closes exposure only on a successful Start receipt.
+    // That rule remains solely for legacy STOP-style passes; native recovery uses a finite-break revoke.
+    this.update(pass.id, p => {
+      const intervals = p.intervals.map(interval => result.success && (!result.mock || interval.mock === true) && !interval.uncertain
+        ? { ...interval, endedAt: Math.max(interval.startedAt, Math.min(interval.endedAt ?? now, now)), reason: p.endReason! } : interval);
+      return { ...p, intervals, actualMinutes: schoolPassMinutes({ ...p, intervals }, now),
+        ...(p.native && { native: { ...p.native, consumedSeconds: Math.min(p.native.requestedSeconds, schoolPassMinutes({ ...p, intervals }, now) * 60),
+          phase: result.success && p.endReason !== "adapter_failure" ? p.endReason === "expired" ? "completed" : "interrupted" : "failed", revoke: { attemptId, runtimeId, at: now, receipt: result } } }) };
+    });
+    const recovered = loadSchoolStore();
+    this.save({ ...recovered, cooldownUntil: closedLegacy ? Math.max(recovered.cooldownUntil, now + recovered.settings.cooldown * SCHOOL_MINUTE) : recovered.cooldownUntil });
+  }
   grant(minutes: number, purpose: string, input: SchoolInput, gate: SchoolGate): Promise<void> {
+    assertLocal(!this.disposed && this.gateKey === JSON.stringify([gate.runtimeId, gate.mock]));
     assertLocal(this.eligibility(input).reason === null);
     this.save(schoolGrant(loadSchoolStore(), input, minutes, purpose, this.clock(), crypto.randomUUID()));
     return this.tick(input, gate);
   }
   end(input: SchoolInput, gate: SchoolGate): Promise<void> {
+    assertLocal(!this.disposed);
     this.save(schoolEnd(loadSchoolStore(), "ended_manually", this.clock()));
     return this.tick(input, gate);
   }
   retry(input: SchoolInput, gate: SchoolGate): Promise<void> {
-    this.failure = null; return this.tick(input, gate, true);
-  }
-  testStart(input: SchoolInput, gate: SchoolGate): Promise<void> {
+    assertLocal(!this.disposed);
+    // Recovery retry never dispatches a grant, including an unfinished active pass.
     this.save(schoolEnd(loadSchoolStore(), "ended_manually", this.clock()));
-    return this.retry(input, gate);
+    this.failure = null; this.recoveryKeys.clear();
+    const store = loadSchoolStore();
+    this.save({ ...store, history: store.history.map(p => p.native && schoolProtectionPending(p, this.clock())
+      ? { ...p, native: { ...p.native, revoke: null } } : p) });
+    return this.tick(input, gate);
   }
   dispose() { this.disposed = true; }
 }

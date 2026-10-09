@@ -1,9 +1,11 @@
 import type { ColdTurkeySettings, ColdTurkeyPolicy, ColdTurkeyReason, ColdTurkeyDecision } from "./cold-turkey-policy.ts";
 
 export type ColdTurkeyCommand = "start" | "stop";
-export interface ColdTurkeyDispatch { blockName: string; action: ColdTurkeyCommand; args: [string, string] | null }
+export type ColdTurkeyAction = ColdTurkeyCommand | "grant_delay_break" | "revoke_delay_break";
+export const coldTurkeyFlag = (action: ColdTurkeyAction) => ({ start: "-start", stop: "-stop", grant_delay_break: "-start-delay-break", revoke_delay_break: "-stop-delay-break" })[action];
+export interface ColdTurkeyDispatch { blockName: string; action: ColdTurkeyAction; args: [string, string] | null }
 export interface ColdTurkeyResult { success: boolean; exitCode: number | null; error: string | null; mock: boolean; dispatch?: ColdTurkeyDispatch }
-export type ColdTurkeyAdapter = (blockName: string, command: ColdTurkeyCommand) => Promise<ColdTurkeyResult>;
+export type ColdTurkeyAdapter = (blockName: string, command: ColdTurkeyAction) => Promise<ColdTurkeyResult>;
 export interface ColdTurkeyStatus {
   desired: ColdTurkeyPolicy; reason: ColdTurkeyReason; blockName: string | null; lastCommand: ColdTurkeyCommand | null;
   result: ColdTurkeyResult | null; syncedAt: number | null; busy: boolean;

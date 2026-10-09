@@ -5,6 +5,7 @@ import { validateBehaviorDay } from "./behavior-days.ts";
 import { validateManualStore } from "./manual-accounting.ts";
 import { readEffort } from "./task-effort.ts";
 import { validateSchoolTask } from "./school-youtube.ts";
+import { validateEconomy } from "./rewards.ts";
 
 type Data = Record<string, unknown>;
 const object = (value: unknown): value is Data => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -24,6 +25,9 @@ export function validateTimer(value: unknown): asserts value is Data {
   assertLocal([value.workStartTime, value.breakStartTime, value.sessionStartedAt].every(item => nullable(item, timestamp)));
   assertLocal(finite(value.savedBreakMinutes) && finite(value.breakFraction) && value.breakFraction > 0);
   assertLocal(optional(value.breakLimitAt, item => nullable(item, timestamp)));
+  assertLocal(optional(value.breakGraceEndsAt, item => nullable(item, timestamp)));
+  assertLocal(optional(value.breakGraceUsed, item => typeof item === "boolean"));
+  assertLocal(optional(value.breakDebtGraceSeconds, item => nonnegative(item) && Number.isSafeInteger(item)));
   assertLocal(optional(value.runStartedAt, item => nullable(item, timestamp)));
   assertLocal(optional(value.breakBudgetMinutes, item => nullable(item, nonnegative)));
   assertLocal(optional(value.breakEndBalance, item => nullable(item, finite)));
@@ -45,6 +49,7 @@ function validateTask(value: unknown): void {
   assertLocal(optional(value.dueDate, item => nullable(item, date)));
   assertLocal(optional(value.dueTime, item => nullable(item, part => text(part) && /^([01]\d|2[0-3]):[0-5]\d$/.test(part))));
   readEffort(value);
+  assertLocal(optional(value.originalExpectedEffort, item => item === null || finite(item) && Number.isInteger(item) && item >= 1 && item <= 10));
   assertLocal(optional(value.subtasks, Array.isArray));
   (value.subtasks as unknown[] | undefined)?.forEach(item => {
     assertLocal(object(item) && text(item.id) && text(item.title) && typeof item.completed === "boolean" && finite(item.order));
@@ -62,6 +67,7 @@ export function validateProductivity(value: unknown): asserts value is Data {
   assertLocal(object(value) && Array.isArray(value.tasks) && Array.isArray(value.segments) && nonnegative(value.dailyGoalMinutes));
   validateManualStore(value as unknown as import("./productivity.ts").ProductivityStore);
   validateCorrections(value as unknown as import("./productivity.ts").ProductivityStore);
+  validateEconomy(value as unknown as import("./productivity.ts").ProductivityStore);
   value.tasks.forEach(validateTask);
   value.segments.forEach(validateSegment);
   assertLocal(new Set(value.tasks.map(task => task.id)).size === value.tasks.length);

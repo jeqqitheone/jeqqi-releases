@@ -1,0 +1,249 @@
+import React, { type ComponentProps } from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { TimerDisplay } from "../src/frontend/components/TimerDisplay.tsx";
+import { TaskBrowserControls } from "../src/frontend/components/TaskBrowserControls.tsx";
+import { ManualAccounting } from "../src/frontend/components/ManualAccounting.tsx";
+import { BreakGraceSettings } from "../src/frontend/components/BreakGraceSettings.tsx";
+import { BreakAnalyticsPanel } from "../src/frontend/components/BreakAnalyticsPanel.tsx";
+import { BehaviorScorePanel } from "../src/frontend/components/BehaviorScorePanel.tsx";
+import { TaskCelebration } from "../src/frontend/components/TaskCelebration.tsx";
+import { SchoolYoutubeAccess } from "../src/frontend/components/SchoolYoutubeAccess.tsx";
+import { SchoolYoutubeSettings } from "../src/frontend/components/SchoolYoutubeSettings.tsx";
+import { coldTurkeyFlag, type ColdTurkeyAction } from "../src/frontend/utils/cold-turkey-sync.ts";
+import { loadProductivity, saveProductivity } from "../src/frontend/utils/productivity.ts";
+import { getPreferences } from "../src/frontend/utils/settings-api.ts";
+import { loadState, saveState } from "../src/frontend/utils/state-persistence.ts";
+import { loadSchoolStore, newSchoolStore, saveSchoolStore, schoolTaskPatch, SCHOOL_MINUTE } from "../src/frontend/utils/school-youtube.ts";
+import { activateRewards, rewardBalance, rewardBasis, dailySpecialUsage } from "../src/frontend/utils/rewards.ts";
+import { beginFocus, commitFocus } from "../src/frontend/utils/productivity.ts";
+import { breakBudget } from "../src/frontend/utils/timer-policy.ts";
+import { behaviorDate } from "../src/frontend/utils/behavior-days.ts";
+import { productivity, timer, T0 } from "./fixtures.ts";
+
+const bridge = vi.hoisted(() => ({ element: null as unknown, clips: [] as string[], calls: [] as Array<{ command: string; args?: Record<string, unknown> }> }));
+vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { bridge.element = element; } }) }));
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(async (command: string, args?: Record<string, unknown>) => {
+  bridge.calls.push({ command, args });
+  if (command === "cold_turkey_request") return { success: true, mock: false, exitCode: 0, error: null,
+    dispatch: { blockName: args!.blockName, action: args!.action, args: [coldTurkeyFlag(args!.action as ColdTurkeyAction), args!.blockName] } };
+  const replies: Record<string, unknown> = {
+    cold_turkey_dev_control: { dev: false, canEnableReal: false, realEnabled: false, runtimeId: "production-qual" },
+    cold_turkey_info: { dev: false, executable: "C:/Qual/Cold Turkey Blocker.exe", uiRunning: false, error: null },
+    system_idle: { observedAt: Date.now(), lastInputAt: Date.now(), idleMillis: 0 },
+    updater_info: { version: "0.1.7", availability: "ready" },
+  };
+  expect(command in replies).toBe(true);
+  return replies[command];
+}) }));
+const entries = new Map<string, React.ReactElement>();
+let r: ReactTestRenderer | undefined;
+beforeEach(async () => {
+  bridge.calls.length = 0;
+  bridge.clips.length = 0;
+  vi.stubGlobal("__JEQQI_DEV_WALLET__", false);
+  vi.stubGlobal("window", { setTimeout, location: { search: "", href: "http://qual.invalid/", assign: vi.fn() } });
+  vi.stubGlobal("document", { getElementById: () => ({}), documentElement: { classList: { toggle: vi.fn() } } });
+  vi.stubGlobal("addEventListener", vi.fn()); vi.stubGlobal("removeEventListener", vi.fn());
+  vi.stubGlobal("Notification", Object.assign(vi.fn(), { permission: "default" }));
+  vi.stubGlobal("Audio", class extends EventTarget {
+    volume = 1; duration = 8; loop = false;
+    constructor(src: string) { super(); bridge.clips.push(src); }
+    async play() { this.dispatchEvent(new Event("playing")); }
+    pause() {} removeAttribute() {} load() {}
+  });
+  const p = productivity();
+  p.tasks[0] = { ...p.tasks[0], dueDate: "2026-10-01", dueTime: "23:59", expectedEffort: 10 };
+  saveProductivity(p);
+  await saveState(timer({ mode: "idle", savedBreakMinutes: 30 }));
+});
+afterEach(() => { act(() => r?.unmount()); r = undefined; });
+async function mount(page: "main" | "settings" = "main") {
+  if (!entries.has(page)) {
+    await (page === "main" ? import("../src/frontend/index.tsx") : import("../src/frontend/settings.tsx"));
+    entries.set(page, bridge.element as React.ReactElement);
+  }
+  await act(async () => { r = create(entries.get(page)!); });
+}
+const text = () => JSON.stringify(r!.toJSON());
+const button = (label: string) => r!.root.findAllByType("button").find(node => [node.props.children].flat().join("") === label || node.props["aria-label"] === label)!;
+async function click(label: string) { await act(async () => button(label).props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() })); }
+async function tick(ms = 1000) { await act(async () => vi.advanceTimersByTimeAsync(ms)); }
+const display = () => r!.root.findByType(TimerDisplay).props as ComponentProps<typeof TimerDisplay>;
+
+test("actual timer task selection uses the updated earning ratio while Work remains active", async () => {
+  const store = productivity();
+  store.tasks[0] = { ...store.tasks[0], actualFocusMinutes: 0 };
+  store.tasks.push({ ...store.tasks[0], id: "second", title: "Second" });
+  saveProductivity(activateRewards(store, T0)); await saveState(timer());
+  await mount(); await click("Start Session");
+  vi.setSystemTime(T0 + 5 * 60000);
+  await click("1/4");
+  expect(display().state.mode).toBe("working");
+  await act(async () => display().onTaskChange("second"));
+  expect(loadProductivity().economy!.open!.fraction).toBe(1 / 4);
+  vi.setSystemTime(T0 + 15 * 60000);
+  await act(async () => display().onTakeBreak());
+  expect(rewardBasis(loadProductivity(), "second")).toEqual({ work: 10, credit: 2.5 });
+  expect(rewardBasis(loadProductivity(), store.tasks[0].id).credit).toBeCloseTo(5 / 3, 10);
+});
+
+test("actual App startup, filters hiding every task, ticks and rerenders do not trigger Goku", async () => {
+  await mount();
+  const controls = r!.root.findByType(TaskBrowserControls);
+  await act(async () => controls.props.onChange({ ...controls.props.preferences,
+    filters: { ...controls.props.preferences.filters, categories: ["School"] } }));
+  expect(r!.root.findAllByProps({ className: "task-row-heading" })).toHaveLength(0);
+  await tick();
+  act(() => r!.update(entries.get("main")!));
+  expect(r!.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(bridge.clips.filter(src => src.includes("goku-good-job"))).toHaveLength(0);
+  expect(loadProductivity().tasks[0].status).toBe("open");
+});
+
+test("actual Main entry reaches current task rows, effort, Active Task, wallet policy and unified Adjust Time", async () => {
+  await mount();
+  expect(text()).toContain("11:59 PM");
+  expect(text()).toContain("October 1, 2026");
+  expect(text()).toContain("Maximum effort");
+  expect(r!.root.findByProps({ className: "active-task-panel" })).toBeDefined();
+  expect(r!.root.findByType(TaskBrowserControls)).toBeDefined();
+  expect(button("Clear Break Wallet").props.disabled).toBe(true);
+  const summary = r!.root.findByProps({ className: "task-row-heading" });
+  expect(summary.findByProps({ className: "task-complete" }).props.disabled).toBe(false);
+  expect(text()).not.toContain("Dev Break Wallet Test State");
+  await click("Adjust Time");
+  const adjust = r!.root.findByType(ManualAccounting);
+  expect(adjust.props.onApply).toBeTypeOf("function");
+  expect(adjust.props.onCorrect).toBeTypeOf("function");
+  for (const label of ["Add Work", "Add Break", "Adjust Break Wallet", "Subtract Work", "Subtract Break"]) expect(button(label)).toBeDefined();
+  const before = display().savedBreakMinutes;
+  await click("Subtract Break");
+  expect(r!.root.findByProps({ "aria-label": "Adjust Time entry" })).toBeDefined();
+  expect(display().savedBreakMinutes).toBe(before);
+});
+
+test("actual workspace navigation reaches Dashboard, Analytics/Break Debt, data analysis, History, Task history and Timeline", async () => {
+  await mount();
+  await click("Dashboard");
+  expect(r!.root.findByProps({ "aria-label": "Dashboard overview" })).toBeDefined();
+  await click("Analytics");
+  expect(r!.root.findByType(BreakAnalyticsPanel)).toBeDefined();
+  expect(r!.root.findByType(BehaviorScorePanel)).toBeDefined();
+  for (const label of ["Focus by task", "Focus by category", "Time of day", "Analyze My Data"]) expect(text()).toContain(label);
+  await click("Analyze My Data");
+  expect(r!.root.findByProps({ className: "analysis-box mt-3" })).toBeDefined();
+  await click("History"); expect(text()).toContain("Adjustment history");
+  await click("Task history"); expect(r!.root.findByProps({ className: "completed-task-archive" })).toBeDefined();
+  await click("Timeline"); expect(r!.root.findByProps({ "data-workspace-view": "timeline" })).toBeDefined();
+  await click("Tasks"); expect(r!.root.findByType(TaskBrowserControls)).toBeDefined();
+  expect(r!.root.findByType(SchoolYoutubeAccess)).toBeDefined();
+  expect(bridge.calls.some(call => call.command === "cold_turkey_request")).toBe(false);
+});
+
+test("actual Settings entry saves grace under Timer & Session and Main loads that same preference", async () => {
+  await mount("settings");
+  const section = r!.root.findByProps({ className: "settings-timer bg-white" });
+  expect(section.findAllByType("h2").map(node => node.children.join(""))).toContain("Timer & Session");
+  expect(section.findByType(BreakGraceSettings)).toBeDefined();
+  const input = section.findByProps({ "aria-label": "Break Debt Grace Period" });
+  expect(input.props.value).toBe(60);
+  expect(input.props.disabled).toBe(false);
+  await act(async () => input.props.onChange({ target: { value: "120" } }));
+  expect((await getPreferences()).break_debt_grace_seconds).toBe("120");
+  expect(r!.root.findByType(SchoolYoutubeSettings)).toBeDefined();
+  expect(text()).not.toContain("Allow real Cold Turkey control for this Dev session");
+  act(() => r!.unmount());
+  await mount();
+  expect(display().state.breakDebtGraceSeconds).toBe(120);
+  expect((await loadState())!.breakDebtGraceSeconds).toBe(120);
+});
+
+test("actual Main School buttons reach native grant/revoke bridge names, literal target and unverified receipt", async () => {
+  const name = "Literal Case  School";
+  const p = loadProductivity();
+  p.tasks[0] = schoolTaskPatch({ ...p.tasks[0], category: "School" }, { requiresYoutube: true }, 10, T0 - 10 * SCHOOL_MINUTE);
+  saveProductivity(p);
+  saveSchoolStore({ ...newSchoolStore(), settings: { ...newSchoolStore().settings, enabled: true, blockName: name } });
+  await saveState(timer({ mode: "working", workStartTime: T0, sessionStartedAt: T0, sessionId: "native-main" }));
+  await mount(); await tick();
+  await act(async () => r!.root.findByProps({ "aria-label": "Why do you need YouTube for this task?" }).props.onChange({ target: { value: "Course tutorial" } }));
+  expect(button("15 min").props.disabled).toBe(false);
+  await click("15 min");
+  const nativeCalls = () => bridge.calls.filter(call => call.command === "cold_turkey_request");
+  expect(nativeCalls()).toEqual([{ command: "cold_turkey_request", args: { blockName: name, action: "grant_delay_break" } }]);
+  expect(loadSchoolStore().history[0].native?.totalSlices).toBe(1);
+  expect(text()).toContain("Grant process exited 0");
+  expect(text()).toContain("External block state: Unverified");
+  expect(text()).not.toContain("School YouTube Dev diagnostics");
+  await tick(6000); await click("End access now");
+  expect(nativeCalls().at(-1)!.args).toEqual({ blockName: name, action: "revoke_delay_break" });
+  expect(nativeCalls()).toHaveLength(2);
+  expect(loadSchoolStore().activeId).toBeNull();
+  expect(text()).toContain("Revoke process exited 0");
+});
+
+
+test("actual one-task completion grants once, preserves Goku once, and reload never replays", async () => {
+  const store=productivity();store.tasks[0]={...store.tasks[0],actualFocusMinutes:0,estimateMinutes:10};
+  saveProductivity(activateRewards(store,T0));await saveState(timer());
+  await mount();await click("Start Session");
+  vi.setSystemTime(T0+10*60000);await tick();
+  const before=display().savedBreakMinutes;const complete=button("Complete");
+  await act(async()=>{const event={preventDefault:vi.fn(),stopPropagation:vi.fn()};complete.props.onClick(event);complete.props.onClick(event);});
+  const saved=loadProductivity();const grant=saved.economy!.grants[0];
+  expect(grant.work).toBeCloseTo(10+1/60,9);expect(grant.accuracy).toBe(true);expect(grant.continuity).toBe(true);
+  expect(rewardBalance(saved)).toBeCloseTo(grant.credit*.4,10);
+  expect(display().savedBreakMinutes-before).toBeCloseTo(grant.granted,10);
+  expect(saved.economy!.grants).toHaveLength(1);expect(saved.timelineEvents.filter(event=>event.type==="task_completed")).toHaveLength(1);
+  expect(r!.root.findAllByType(TaskCelebration)).toHaveLength(1);
+  expect(bridge.clips.filter(src=>src.includes("goku-good-job"))).toHaveLength(1);
+  expect(dailySpecialUsage(saved,behaviorDate(T0))).toBeCloseTo(grant.granted,10);
+  act(()=>r!.unmount());await mount();
+  expect(r!.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(bridge.clips.filter(src=>src.includes("goku-good-job"))).toHaveLength(1);
+  expect(rewardBalance(loadProductivity())).toBeCloseTo(grant.granted,10);
+});
+
+test("actual completion during Break rebudgets the same episode and spends new credit normally", async()=>{
+  const workState=timer({mode:"working",workStartTime:T0,sessionStartedAt:T0,sessionId:"break-reward"});
+  const raw=productivity();raw.tasks[0]={...raw.tasks[0],actualFocusMinutes:0,estimateMinutes:60};
+  const store=commitFocus(beginFocus(activateRewards(raw,T0),T0,workState),T0+60*60000);
+  vi.setSystemTime(T0+61*60000);saveProductivity(store);
+  await saveState(timer({mode:"breaking",breakStartTime:T0+60*60000,sessionStartedAt:T0,sessionId:"break-reward",savedBreakMinutes:20,totalWorkTime:60,...breakBudget(20,20,0,T0+60*60000,60)}));
+  await mount();const before=display().savedBreakMinutes;await click("Complete");
+  expect(rewardBalance(loadProductivity())).toBe(8);
+  expect(display().savedBreakMinutes-before).toBeCloseTo(8,10);
+  expect(display().state.mode).toBe("breaking");
+  expect(display().state.breakLimitAt).toBe(T0+88*60000);
+  vi.setSystemTime(T0+66*60000);await tick();
+  expect(display().savedBreakMinutes).toBeCloseTo(22-1/60,8);
+});
+
+test("actual Off Duty activates before an unfiltered due-task advisory and grants no reward", async()=>{
+  const store=productivity();store.tasks=Array.from({length:8},(_,i)=>({...store.tasks[0],id:"due-"+i,title:"Due "+i,dueDate:behaviorDate(T0)}));store.activeTaskId=store.tasks[0].id;saveProductivity(store);
+  await mount();await click("Start Session");await click("End Session");
+  expect(display().state.mode).toBe("off_duty");expect(text()).toContain("Work still due");
+  expect(r!.root.findByProps({className:"off-duty-advisory notification"}).findAllByType("li")).toHaveLength(5);
+  expect(rewardBalance(loadProductivity())).toBe(0);
+});
+
+test("actual completion uses creation effort despite an edit, credits the shared wallet once, and preserves provenance on reload",async()=>{
+  const {createTask}=await import("../src/frontend/utils/productivity.ts");
+  const task=createTask("Effort qualification","Work",60,{expectedEffort:8});
+  task.expectedEffort=2;
+  saveProductivity(activateRewards(productivity({tasks:[task],activeTaskId:task.id}),T0));
+  await saveState(timer());await mount();await click("Start Session");
+  vi.setSystemTime(T0+60*60000);
+  const before=display().savedBreakMinutes;await click("Complete");
+  const store=loadProductivity(),grant=store.economy!.grants[0];
+  expect(grant).toMatchObject({originalExpectedEffort:8,effortRate:.075,credit:20,effortBonus:1.5});
+  expect(store.tasks[0]).toMatchObject({expectedEffort:2,originalExpectedEffort:8,status:"completed"});
+  expect(display().savedBreakMinutes-before).toBeCloseTo(grant.granted,9);
+  expect(grant.granted).toBeCloseTo(9.5,9);
+  expect(r!.root.findAllByType(TaskCelebration)).toHaveLength(1);
+  act(()=>r!.unmount());await mount();expect(loadProductivity().economy!.grants).toHaveLength(1);
+  expect(loadProductivity().tasks[0].originalExpectedEffort).toBe(8);
+  expect(r!.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(text()).not.toContain("Dev Feature Tests");
+});

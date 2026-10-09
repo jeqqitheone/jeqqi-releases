@@ -56,6 +56,19 @@ test("browser adapter cannot invoke real Cold Turkey, even when permission is re
   expect(await coldTurkeyAdapter()("Qual Block", "start")).toMatchObject({ success: true, mock: true, exitCode: null });
   expect(invoke).not.toHaveBeenCalled();
 });
+test("compact Dev permission row keeps its notice, explicit opt-in and School controls below", async () => {
+  vi.mocked(isTauri).mockReturnValue(true); nativeMock();
+  await mount();
+  const panel = r.root.findByProps({ className: "cold-turkey-dev" });
+  expect(panel.props["data-real"]).toBe(false);
+  expect(panel.findAllByType("p")).toHaveLength(1);
+  const gate = panel.findByProps({ "aria-label": "Allow real Cold Turkey control for this Dev session" });
+  expect(gate.props.checked).toBe(false);
+  expect(panel.findByType("label").findByType("span").props.children).toBe(gate.props["aria-label"]);
+  const section = r.root.findByProps({ id: "cold-turkey" });
+  expect(section.findAllByProps({ className: "school-youtube-settings" })).toHaveLength(1);
+  expect(commandCalls()).toHaveLength(0);
+});
 test("desktop forwards only narrow arguments and defaults Dev opt-in to false", async () => {
   vi.mocked(isTauri).mockReturnValue(true); vi.mocked(invoke).mockResolvedValue({ success: true, mock: true });
   await coldTurkeyAdapter()("Qual & calc.exe", "stop");
@@ -212,6 +225,8 @@ test("production UI exposes neither a Dev permission checkbox nor a Dev banner",
   nativeMock(undefined, { executable: "C:/Program Files/Cold Turkey/Cold Turkey Blocker.exe", uiRunning: false, dev: false, error: null });
   await mount(); await click("Set Up Cold Turkey");
   expect(rendered()).not.toContain("Dev mode:"); expect(rendered()).not.toContain("Allow real Cold Turkey control for this Dev session");
+  expect(r.root.findAllByProps({ className: "cold-turkey-dev" })).toHaveLength(0);
+  expect(vi.mocked(invoke).mock.calls.filter(([command, args]) => command === "cold_turkey_dev_control" && args?.enabled === true)).toHaveLength(0);
 });
 
 test("a delayed permission read cannot overwrite a subsequent explicit opt-in", async () => {

@@ -6,7 +6,10 @@ import { newSchoolStore, schoolEligibility, schoolSettingsChange, schoolTaskPatc
 const task = () => schoolTaskPatch({ ...productivity().tasks[0], category: "School" }, { requiresYoutube: true }, 10, T0 - 10 * MINUTE);
 const input = (patch: Partial<SchoolInput> = {}): SchoolInput => ({ task: task(), state: timer({ mode: "working" }), adapterUsable: true, pending: false, ...patch });
 const configured = () => ({ ...newSchoolStore(), settings: { ...newSchoolStore().settings, enabled: true, blockName: "Qual YouTube" }, runtimeId: "qual-runtime" });
-const grant = (minutes = 15, now = T0) => schoolGrant(configured(), input(), minutes, "Professor tutorial", now, "qual-pass");
+const grant = (minutes = 15, now = T0) => {
+  const store = schoolGrant(configured(), input(), minutes, "Professor tutorial", now, "qual-pass");
+  delete store.history[0].native; return store;
+};
 
 test("defaults are disabled, strict, 60 daily, 15 cooldown, 10 eligibility and fixed 15/30/45 durations", () => {
   expect(newSchoolStore().settings).toEqual({ enabled: false, blockName: "", strict: true, dailyCap: 60, cooldown: 15, eligibilityDelay: 10, durations: [15, 30, 45] });
@@ -55,7 +58,7 @@ test("manual end begins cooldown; a second request during cooldown is rejected",
   expect(schoolEligibility(s, input(), T0 + 10 * MINUTE).reason).toBe("cooldown");
   expect(() => schoolGrant(s, input(), 15, "Tutorial", T0 + 10 * MINUTE, "second")).toThrow();
 });
-test.each(["breaking", "paused", "tracking_paused", "off_duty"] as const)("%s re-blocks without stretching the original deadline", mode => {
+test.each(["breaking", "paused", "tracking_paused", "off_duty"] as const)("legacy %s re-blocks without stretching the original deadline", mode => {
   const s = schoolAdvance(grant(), input({ state: timer({ mode }) }), T0 + 5 * MINUTE);
   expect(s.desired).toBe("start"); expect(s.store.activeId).toBe("qual-pass");
   expect(s.store.history[0].expiresAt).toBe(T0 + 15 * MINUTE);
@@ -143,7 +146,7 @@ test("increasing cooldown immediately extends a cooldown already in progress", (
   expect(changed.cooldownUntil).toBe(T0 + 35 * MINUTE);
 });
 
-test("pending task/timer source keeps an existing pass blocked until authoritative input settles", () => {
+test("legacy pending task/timer source keeps an existing pass blocked until authoritative input settles", () => {
   const blocked = schoolAdvance(grant(), input({ pending: true }), T0 + MINUTE);
   expect(blocked.desired).toBe("start"); expect(blocked.store.activeId).toBe("qual-pass");
   expect(schoolAdvance(blocked.store, input(), T0 + 2 * MINUTE).desired).toBe("stop");

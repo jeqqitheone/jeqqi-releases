@@ -63,7 +63,6 @@ export function takeBreak(currentState: TimerState, walletBalance = (balance: nu
   const workDuration = (now - currentState.workStartTime) / 1000 / 60; // minutes
   const earnedBreakTime = workDuration * currentState.breakFraction;
   const totalAvailableBreak = currentState.savedBreakMinutes + earnedBreakTime;
-  if (walletBalance(totalAvailableBreak) <= 0) return { newState: currentState };
 
   return {
     newState: {
@@ -73,7 +72,7 @@ export function takeBreak(currentState: TimerState, walletBalance = (balance: nu
       breakStartTime: now,
       workStartTime: null,
       savedBreakMinutes: totalAvailableBreak,
-      ...breakBudget(totalAvailableBreak, walletBalance(totalAvailableBreak), walletBalance(0), now),
+      ...breakBudget(totalAvailableBreak, walletBalance(totalAvailableBreak), walletBalance(0), now, currentState.breakDebtGraceSeconds),
       totalWorkTime: currentState.totalWorkTime + workDuration,
     },
     notification: {
@@ -302,10 +301,9 @@ export function transitionTracking(currentState: TimerState, mode: "working" | "
   if (mode === currentState.mode) return { newState: currentState };
   const settled = startOffDuty(currentState, now).newState;
   const available = walletBalance(settled.savedBreakMinutes);
-  if (mode === "breaking" && available <= 0) return { newState: currentState };
   return { newState: { ...settled, mode,
     runStartedAt: ["working", "breaking"].includes(mode) ? now : null,
-    ...(mode === "breaking" ? breakBudget(settled.savedBreakMinutes, available, walletBalance(0), now) : inactiveBreak),
+    ...(mode === "breaking" ? breakBudget(settled.savedBreakMinutes, available, walletBalance(0), now, currentState.breakDebtGraceSeconds) : inactiveBreak),
     sessionEndedAt: null,
     workStartTime: mode === "working" ? now : null,
     breakStartTime: mode === "breaking" ? now : null,
@@ -326,14 +324,6 @@ export function clearBreakWallet(currentState: TimerState, now = Date.now()): Ti
     workStartTime: currentState.mode === "working" ? now : null,
     breakStartTime: currentState.mode === "breaking" ? now : null,
     savedBreakMinutes: 0,
-    ...(currentState.mode === "breaking" ? breakBudget(0, 0, 0, now) : inactiveBreak),
+    ...(currentState.mode === "breaking" ? breakBudget(0, 0, 0, now, currentState.breakDebtGraceSeconds, currentState) : inactiveBreak),
   }, currentTime: now };
-}
-
-export function expireBreak(state: TimerState, now = Date.now(), walletBalance = (balance: number) => balance): TimerActionResult | null {
-  if (state.mode !== "breaking" || state.breakLimitAt == null || now < state.breakLimitAt) return null;
-  const at = state.breakLimitAt;
-  const settled = startOffDuty(state, at).newState;
-  return { newState: { ...settled, savedBreakMinutes: walletBalance(state.savedBreakMinutes) <= 0 ? state.savedBreakMinutes : 0 - walletBalance(0), mode: "tracking_paused", sessionEndedAt: null, trackingPausedAt: at,
-    breakLimitAt: null }, currentTime: at };
 }

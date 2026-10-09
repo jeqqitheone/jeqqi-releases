@@ -4,6 +4,7 @@ import { defineConfig } from "vite";
 const frontend = fileURLToPath(new URL("./src/frontend/", import.meta.url));
 
 export default defineConfig({
+  define: { __JEQQI_DEV_WALLET__: process.env.JEQQI_DEV_WALLET === "1" ? "true" : "false" },
   root: frontend,
   base: "./",
   clearScreen: false,

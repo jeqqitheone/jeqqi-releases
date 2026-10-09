@@ -1,5 +1,6 @@
 ﻿/** @jsxImportSource react */
 
+import "./components/interactive-theme.css";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { Container, Input, Label } from "./components/ui/index.ts";
@@ -19,13 +20,15 @@ import { loadLocalTimerState } from "./utils/local-startup.ts";
 import { saveState } from "./utils/state-persistence.ts";
 import { assertLocal } from "./utils/local-records.ts";
 import { SystemIdleSettings } from "./components/SystemIdleSettings.tsx";
-import { AppearanceSettings, TimerFocusSettings } from "./components/ProductivitySettings.tsx";
+import { TimerFocusSettings } from "./components/ProductivitySettings.tsx";
 import { Notification, NotificationLane } from "./components/Notification.tsx";
 import { exportFocusCsv } from "./utils/focus-csv.ts";
 import { UpdatesSection } from "./components/UpdatesSection.tsx";
 import { persistSession } from "./utils/local-history.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
+import { PersonalizationSettings } from "./components/PersonalizationSettings.tsx";
+import { BreakGraceSettings } from "./components/BreakGraceSettings.tsx";
 import { ColdTurkeySection } from "./components/ColdTurkeySection.tsx";
 import { endSchoolAccessBeforeDataChange } from "./utils/school-youtube-runtime.ts";
 
@@ -401,14 +404,15 @@ function SettingsPage() {
           {/* TODO: human review of the specification-provided Timer & Session heading. */}
           <section className="settings-timer bg-white"><h2 className="text-lg font-semibold mb-3">Timer &amp; Session</h2>
             <SystemIdleSettings />
+            <BreakGraceSettings />
             <TimerFocusSettings />
           </section>
           <NotificationSection />
-          <AppearanceSettings />
+          <PersonalizationSettings />
           <UpdatesSection />
+          <div className="settings-right-column">
           <DataManagementSection />
           <LocalProfileSection onSaved={() => setNotification(value => value + 1)} />
-          <ColdTurkeySection />
           {/* TODO: human review of the specification-provided Advanced heading. */}
           <details className="settings-advanced bg-white"><summary>Advanced</summary>
             <div className="settings-advanced-content">
@@ -416,6 +420,8 @@ function SettingsPage() {
               <FocusModeSection />
             </div>
           </details>
+          </div>
+          <ColdTurkeySection />
       </div>
     </Container>
   );

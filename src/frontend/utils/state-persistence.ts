@@ -1,4 +1,5 @@
 ﻿import type { TimerState, VersionedTimerState } from "../../shared/types.ts";
+import { accountingStorage } from "./accounting-storage.ts";
 
 export interface SaveResult {
   success: boolean;
@@ -19,7 +20,7 @@ export async function loadState(): Promise<
   VersionedTimerState | TimerState | null
 > {
   try {
-    const stored = localStorage.getItem(STATE_KEY);
+    const stored = accountingStorage().getItem(STATE_KEY);
 
     if (!stored) {
       return null;
@@ -45,17 +46,17 @@ export async function saveState(
 ): Promise<SaveResult> {
   try {
     const currentVersion = Number(
-      localStorage.getItem(VERSION_KEY) ?? "0",
+      accountingStorage().getItem(VERSION_KEY) ?? "0",
     );
 
     const nextVersion = currentVersion + 1;
 
-    localStorage.setItem(
+    accountingStorage().setItem(
       STATE_KEY,
       JSON.stringify(state),
     );
 
-    localStorage.setItem(
+    accountingStorage().setItem(
       VERSION_KEY,
       String(nextVersion),
     );

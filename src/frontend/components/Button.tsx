@@ -49,6 +49,7 @@ export function Button({
 
   return (
     <button
+      data-tone={({ primary: "success", secondary: "neutral", info: "accent", warning: "warning", purple: "accent", danger: "danger", neutral: "neutral" } as const)[variant]}
       type={type}
       onClick={onClick}
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}

@@ -1,29 +1,22 @@
 ﻿/** @jsxImportSource react */
 
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { SpotlightTutorial } from "./SpotlightTutorial.tsx";
+import { saveTutorialPreference, TUTORIAL_STEPS, type TutorialRequest } from "../utils/tutorial.ts";
 
-const ListItem = ({ children }: { children: React.ReactNode }) => (
-  <li className="pl-1">{children}</li>
-);
-
-export const HelpText = React.memo(function HelpText() {
+export const HelpText = React.memo(function HelpText({ onActiveChange, request }: { onActiveChange?: (active: boolean) => void; request?: TutorialRequest | null }) {
+  const [index, setIndex] = useState<number | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<string | undefined>();
+  useEffect(() => {
+    if (request == null) return;
+    setPreviewTarget(request.target); setIndex(request.index); onActiveChange?.(true);
+  }, [request, onActiveChange]);
+  const close = useCallback((status: "completed" | "skipped") => { saveTutorialPreference(status); setIndex(null); onActiveChange?.(false); }, [onActiveChange]);
+  const exit = useCallback(() => close("skipped"), [close]);
+  const next = () => index === TUTORIAL_STEPS.length - 1 ? close("completed") : setIndex((index ?? 0) + 1);
   // TODO: human review of the English help copy.
-  return (
-    <details className="getting-started">
-      <summary>Getting Started</summary>
-          <ul className="mt-3 space-y-1 text-sm list(disc inside) sm:text-base">
-            <ListItem>Work for any duration you choose</ListItem>
-            <ListItem>Earn break time equal to work time × break fraction</ListItem>
-            <ListItem>Unused break time is saved for later</ListItem>
-            <ListItem>Use "Away" for necessary interruptions; it preserves saved break time</ListItem>
-            <ListItem>Use "Take Break" for discretionary rest; it consumes saved time</ListItem>
-            <ListItem>Start Session enters Work with fresh Session Stats. End Session enters Off Duty and freezes Session Stats; the Break Wallet, including debt, is preserved.</ListItem>
-            <ListItem>The Break Wallet is saved break time. A negative balance is debt; Work earns time toward repaying it.</ListItem>
-            <ListItem>The Work:Break ratio sets the break fraction: 3:1 earns one minute of Break for every three minutes of Work.</ListItem>
-            <ListItem>Pause Tracking holds the session without Work, Break, Away, or wallet movement. Clear Break Wallet clears the wallet after confirmation and preserves Session Stats.</ListItem>
-          </ul>
-    </details>
-  );
+  return <div className="getting-started">
+    <button type="button" className="header-action tutorial-launch" onClick={() => { onActiveChange?.(true); setPreviewTarget(undefined); setIndex(0); }}>Getting Started</button>
+    {index !== null && <SpotlightTutorial targetOverride={index === 5 ? previewTarget : undefined} index={index} onBack={() => setIndex(Math.max(0, index - 1))} onNext={next} onExit={exit} />}
+  </div>;
 });
-
-

@@ -124,16 +124,16 @@ describe("Debt events in the real App lifecycle", () => {
     expect(events()).toEqual([]);
   });
 
-  test.each([0, 1])("a voluntary Break at balance %i cannot create a debt event", async balance => {
+  test.each([0, 1])("a voluntary Break at balance %i delays debt until grace expires", async balance => {
     await seed({ mode: "working", workStartTime: T0, savedBreakMinutes: balance });
     saveProductivity(productivity());
     const app = await mount();
     await app.action("onTakeBreak");
     await at(balance + 1);
-    expect(app.balance()).toBe(balance === 0 ? 1 / 3 : 0);
+    expect(app.balance()).toBe(0);
     expect(debtEvents()).toHaveLength(0);
     await at(balance + 2);
-    expect(debtEvents()).toHaveLength(0);
+    expect(debtEvents().map(event => event.type)).toEqual(["debt_began"]);
   });
 
   test.each([3, 6])("Work repayment at %i minutes emits exactly one debt_repaid", async minutes => {
@@ -161,7 +161,7 @@ describe("Debt events in the real App lifecycle", () => {
     expect(debtEvents()).toHaveLength(1);
   });
 
-  test("Break is rejected at zero after historical debt repayment and survives reload without new debt", async () => {
+  test("Break starts at zero after historical debt repayment and grace survives reload", async () => {
     await seed({ savedBreakMinutes: -1 });
     const app = await mount();
     await app.action("onResumeOffDuty");
@@ -174,7 +174,7 @@ describe("Debt events in the real App lifecycle", () => {
     const before = events();
     app.unmount();
     const reloaded = await mount();
-    expect(reloaded.balance()).toBeCloseTo(1 / 3, 10);
+    expect(reloaded.balance()).toBe(0);
     expect(events()).toEqual(before);
   });
 });

@@ -88,7 +88,8 @@ describe("TimerContainer balance and task focus", () => {
     expect(app.state().totalWorkTime).toBe(minutes);
     expect(app.store().tasks[0].actualFocusMinutes).toBe(7 + minutes);
     expect(app.store().openTaskStartedAt).toBeNull();
-    expect(app.boundary.mock.calls).toEqual([["start", T0], ["stop", T0 + minutes * MINUTE]]);
+    expect(app.boundary.mock.calls.map(call => call.slice(0, 2))).toEqual([["start", T0], ["stop", T0 + minutes * MINUTE]]);
+    expect(app.boundary.mock.calls[0][3]).toMatchObject({ mode: "working", breakFraction: 1 / 3, sessionStartedAt: T0 });
   });
 
   test("Break consumes through zero without advancing task focus", () => {
@@ -97,14 +98,14 @@ describe("TimerContainer balance and task focus", () => {
     at(9);
     app.action("onTakeBreak");
     at(14);
-    expect(app.balance()).toBe(0);
+    expect(app.balance()).toBe(-1);
     expect(app.focus()).toBe(16);
-    expect(app.elapsed()).toBe(3 * 60);
+    expect(app.elapsed()).toBe(5 * 60);
     app.action("onResumeWork");
-    expect(app.state()).toMatchObject({ savedBreakMinutes: 0, totalBreakTime: 3, totalWorkTime: 9 });
+    expect(app.state()).toMatchObject({ savedBreakMinutes: -1, totalBreakTime: 5, totalWorkTime: 9 });
     expect(app.store().openTaskStartedAt).toBe(T0 + 14 * MINUTE);
     at(20);
-    expect(app.balance()).toBe(2);
+    expect(app.balance()).toBe(1);
     expect(app.focus()).toBe(22);
   });
 
@@ -156,13 +157,13 @@ describe("TimerContainer balance and task focus", () => {
     app.action("onTakeBreak");
     at(14);
     const balanceBefore = app.balance();
-    expect(balanceBefore).toBe(0);
+    expect(balanceBefore).toBe(-1);
     expect(app.focus()).toBe(16);
     app.action("onOffDuty");
     expect(app.store().openTaskStartedAt).toBeNull();
     expect(app.focus()).toBe(16);
     expect(app.state()).toMatchObject({
-      mode: "off_duty", breakStartTime: null, savedBreakMinutes: balanceBefore, totalBreakTime: 3,
+      mode: "off_duty", breakStartTime: null, savedBreakMinutes: balanceBefore, totalBreakTime: 5,
     });
   });
 });
@@ -211,14 +212,14 @@ describe("Timestamp-based local reconstruction", () => {
     const restored = await reconstruct(original);
     at(14.5);
     expect(restored.state().breakStartTime).toBe(T0 + 9 * MINUTE);
-    expect(restored.balance()).toBe(0);
-    expect(restored.elapsed()).toBe(3 * 60);
+    expect(restored.balance()).toBe(-1.5);
+    expect(restored.elapsed()).toBe(5.5 * 60);
     expect(restored.focus()).toBe(16);
     restored.action("onResumeWork");
-    expect(restored.state()).toMatchObject({ savedBreakMinutes: 0, totalBreakTime: 3, totalWorkTime: 9 });
+    expect(restored.state()).toMatchObject({ savedBreakMinutes: -1.5, totalBreakTime: 5.5, totalWorkTime: 9 });
     at(17.5);
     restored.action("onTakeBreak");
-    expect(restored.state()).toMatchObject({ savedBreakMinutes: 1, totalBreakTime: 3, totalWorkTime: 12 });
+    expect(restored.state()).toMatchObject({ savedBreakMinutes: -0.5, totalBreakTime: 5.5, totalWorkTime: 12 });
     expect(restored.focus()).toBe(19);
   });
 

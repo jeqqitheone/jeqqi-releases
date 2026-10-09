@@ -22,6 +22,8 @@ export function effortLabel(value: ExpectedEffort): string {
 export function migrateTaskEffort<T extends { tasks: object[] }>(store: T): T {
   return { ...store, tasks: store.tasks.map(task => {
     const { priority, ...rest } = task as { priority?: unknown; expectedEffort?: unknown };
-    return { ...rest, expectedEffort: readEffort(task) };
+    const original = (rest as { originalExpectedEffort?: unknown }).originalExpectedEffort ?? null;
+    original !== null && validateEffort(original);
+    return { ...rest, expectedEffort: readEffort(task), originalExpectedEffort: original };
   }) };
 }

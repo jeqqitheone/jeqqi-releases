@@ -1,3 +1,4 @@
+import { accountingStorage } from "./accounting-storage.ts";
 import type { ProductivityEvent, SessionRecord, TimerEvent } from "../../shared/types.ts";
 
 export const STORAGE_KEY = "thirdtimer_productivity_v1";
@@ -27,8 +28,9 @@ export function validateProductivityEvent(value: unknown): asserts value is Prod
     typeof event.metadata === "object" && !Array.isArray(event.metadata));
   const metadata = event.metadata ?? {};
   const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
-  assertLocal(["balanceMinutes", "balanceAtStart", "balanceAtEnd"].every(key =>
+  assertLocal(["balanceMinutes", "balanceAtStart", "balanceAtEnd", "breakZeroAt", "breakGraceEndsAt"].every(key =>
     metadata[key] === undefined || finite(metadata[key])));
+  assertLocal((metadata.breakZeroAt === undefined) === (metadata.breakGraceEndsAt === undefined));
   assertLocal(metadata.ratio === undefined || metadata.ratio === null || finite(metadata.ratio) && (metadata.ratio as number) > 0);
   assertLocal(metadata.breakFraction === undefined || finite(metadata.breakFraction) && (metadata.breakFraction as number) > 0);
   assertLocal(metadata.behaviorVersion !== 1 || !["focus_started", "focus_stopped"].includes(event.type) ||
@@ -36,7 +38,7 @@ export function validateProductivityEvent(value: unknown): asserts value is Prod
 }
 
 export function readProductivityData(): Record<string, unknown> {
-  const data: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+  const data: unknown = JSON.parse(accountingStorage().getItem(STORAGE_KEY) ?? "{}");
   assertLocal(data && typeof data === "object" && !Array.isArray(data));
   return data as Record<string, unknown>;
 }
@@ -57,7 +59,7 @@ export function writeLocalRecords(records: LocalRecords): void {
   const data = readProductivityData();
   readLocalRecords(data);
   readLocalRecords(records as unknown as Record<string, unknown>);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, ...records }));
+  accountingStorage().setItem(STORAGE_KEY, JSON.stringify({ ...data, ...records }));
 }
 
 export function mergeLocalRecords(incoming: Record<string, unknown>, persisted: Record<string, unknown>): Partial<LocalRecords> {

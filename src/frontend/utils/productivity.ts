@@ -1,3 +1,4 @@
+import { accountingStorage } from "./accounting-storage.ts";
 import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskRecord, TimerState } from "../../shared/types.ts";
 
 import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEvent } from "./local-records.ts";
@@ -8,8 +9,11 @@ import { migrateTaskEffort, validateEffort } from "./task-effort.ts";
 import { recoverAccounting } from "./accounting-persistence.ts";
 import { validateCorrections, correctedSegments, correctionCuts, type SessionCorrection } from "./session-corrections.ts";
 import { validateSchoolTask } from "./school-youtube.ts";
+import { activateRewards, beginRewardWork, forfeitContinuity, validateEconomy } from "./rewards.ts";
+import { walletSandboxActive } from "./accounting-storage.ts";
 
 export interface ProductivityStore {
+  economy?: import("./rewards.ts").Economy;
   sessionCorrections?: SessionCorrection[];
   manualEntries?: ManualEntry[];
   manualWalletCleared?: ManualWalletClear;
@@ -87,7 +91,7 @@ function isSegment(value: unknown): value is TaskFocusSegment {
 
 function loadLegacyProductivity(): ProductivityStore {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = accountingStorage().getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_STORE, tasks: [], segments: [] };
     const parsed = JSON.parse(raw) as Partial<ProductivityStore>;
     const rawTasks = Array.isArray(parsed.tasks) ? parsed.tasks.filter(isTask) : [];
@@ -138,10 +142,11 @@ function loadLegacyProductivity(): ProductivityStore {
 
 export function loadProductivity(): ProductivityStore {
   recoverAccounting();
-  const store = migrateTaskEffort(loadLegacyProductivity());
+  const store = activateRewards(migrateTaskEffort(loadLegacyProductivity()), Date.now());
   validateManualStore(store);
   validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
+  validateEconomy(store);
   return store;
 }
 
@@ -149,9 +154,10 @@ export function saveProductivity(store: ProductivityStore): void {
   validateManualStore(store);
   validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
+  validateEconomy(store);
   const persisted = readProductivityData();
   const records = mergeLocalRecords(store as unknown as Record<string, unknown>, persisted);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort({ ...persisted, ...store, ...records })));
+  accountingStorage().setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort({ ...persisted, ...store, ...records })));
 }
 
 export function resetProductivity(keepAppearance = false): ProductivityStore {
@@ -190,6 +196,7 @@ export function createTask(title: string, category: TaskCategory, estimateMinute
     dueDate: options.dueDate ?? null,
     dueTime: options.dueTime ?? null,
     expectedEffort,
+    originalExpectedEffort: expectedEffort,
     subtasks: [],
   };
 }
@@ -202,8 +209,8 @@ export function logCheckIn(store: ProductivityStore, date = new Date()): Product
   };
 }
 
-export function appendProductivityEvent(store: ProductivityStore, type: ProductivityEventType, timestamp = Date.now(), metadata?: ProductivityEvent["metadata"]): ProductivityStore {
-  const event: ProductivityEvent = { id: crypto.randomUUID(), type, timestamp: new Date(timestamp).toISOString(), metadata };
+export function appendProductivityEvent(store: ProductivityStore, type: ProductivityEventType, timestamp = Date.now(), metadata?: ProductivityEvent["metadata"], id: string = crypto.randomUUID()): ProductivityStore {
+  const event: ProductivityEvent = { id, type, timestamp: new Date(timestamp).toISOString(), metadata };
   return { ...store, timelineEvents: [...store.timelineEvents, event] };
 }
 
@@ -243,6 +250,7 @@ export function commitFocus(store: ProductivityStore, endedAt: number): Producti
   }
   const segment: TaskFocusSegment = {
     taskId: store.activeTaskId,
+    ...(store.economy?.open && !walletSandboxActive() ? { earning: store.economy.open } : {}),
     startedAt: new Date(store.openTaskStartedAt).toISOString(),
     endedAt: new Date(endedAt).toISOString(),
   };
@@ -254,20 +262,21 @@ export function commitFocus(store: ProductivityStore, endedAt: number): Producti
       ? { ...task, actualFocusMinutes: task.actualFocusMinutes + minutes }
       : task),
     openTaskStartedAt: null,
+    ...(store.economy ? { economy: { ...store.economy, open: null } } : {}),
   };
 }
 
-export function beginFocus(store: ProductivityStore, startedAt: number): ProductivityStore {
-  return { ...store, openTaskStartedAt: startedAt };
+export function beginFocus(store: ProductivityStore, startedAt: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction">): ProductivityStore {
+  const continued = store.openTaskStartedAt === startedAt && store.economy?.open?.taskId === store.activeTaskId;
+  return { ...(continued ? store : beginRewardWork(store, startedAt, state)), openTaskStartedAt: startedAt };
 }
 
-export function switchTask(store: ProductivityStore, taskId: string | null, at: number, isWorking: boolean): ProductivityStore {
-  const committed = isWorking ? commitFocus(store, at) : store;
-  return appendProductivityEvent({
-    ...committed,
-    activeTaskId: taskId,
-    openTaskStartedAt: isWorking ? at : null,
-  }, "task_changed", at, { oldTaskId: store.activeTaskId, newTaskId: taskId });
+export function switchTask(store: ProductivityStore, taskId: string | null, at: number, isWorking: boolean, state?: TimerState): ProductivityStore {
+  const earning = store.economy?.open;
+  const committed = forfeitContinuity(isWorking ? commitFocus(store, at) : store, taskId, at);
+  const assigned = { ...committed, activeTaskId: taskId, openTaskStartedAt: null };
+  const resumed = isWorking ? beginFocus(assigned, at, state ?? (earning ? { mode: "working", sessionId: earning.sessionId, sessionStartedAt: at, breakFraction: earning.fraction } : undefined)) : assigned;
+  return appendProductivityEvent(resumed, "task_changed", at, { oldTaskId: store.activeTaskId, newTaskId: taskId });
 }
 
 export function actualFocusMinutes(store: ProductivityStore, taskId: string, now = Date.now()): number {

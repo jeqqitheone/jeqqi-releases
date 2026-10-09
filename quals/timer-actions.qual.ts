@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import * as actions from "../src/frontend/utils/timer-actions.ts";
 import { MINUTE, T0, timer } from "./fixtures.ts";
-const inactiveBudget = { runStartedAt: null, breakLimitAt: null, breakBudgetMinutes: null, breakEndBalance: null };
+const inactiveBudget = { runStartedAt: null, breakLimitAt: null, breakBudgetMinutes: null, breakEndBalance: null, breakGraceEndsAt: null, breakGraceUsed: false };
 
 describe("Work", () => {
   test.each([2, 3, 4, 5, 6])("earns break at the selected 1/%i ratio", (ratio) => {
@@ -19,6 +19,7 @@ describe("Work", () => {
       savedBreakMinutes: 2 + 30 / ratio,
       breakBudgetMinutes: 2 + 30 / ratio,
       breakEndBalance: 0,
+      breakGraceEndsAt: T0 + (33 + 30 / ratio) * MINUTE,
       totalWorkTime: 30,
       breakLimitAt: T0 + (32 + 30 / ratio) * MINUTE,
     });
@@ -42,7 +43,7 @@ describe("Break", () => {
   test.each([
     { balance: 10, minutes: 4, remaining: 6 },
     { balance: 10, minutes: 10, remaining: 0 },
-    { balance: 10, minutes: 13, remaining: -3 },
+    { balance: 10, minutes: 13, remaining: -2 },
     { balance: -3, minutes: 4, remaining: -7 },
   ])("consumes $minutes minutes from $balance, leaving $remaining", ({ balance, minutes, remaining }) => {
     const initial = Object.freeze(timer({
@@ -97,7 +98,7 @@ describe("Off Duty", () => {
 
   test.each([
     { balance: 10, minutes: 4, remaining: 6 },
-    { balance: 10, minutes: 13, remaining: -3 },
+    { balance: 10, minutes: 13, remaining: -2 },
     { balance: -3, minutes: 4, remaining: -7 },
   ])("Break -> Off Duty commits $minutes minutes from balance $balance", ({ balance, minutes, remaining }) => {
     const breaking = Object.freeze(timer({

@@ -19,6 +19,7 @@ function seed() {
   let store = schoolGrant({ ...newSchoolStore(), runtimeId: "qual-runtime", settings: { ...newSchoolStore().settings, enabled: true, blockName: "Qual YouTube" } },
     { task, state, adapterUsable: true, pending: false }, 15, "Professor tutorial", T0, "pass-backup");
   store = schoolSettingsChange(store, { ...store.settings, dailyCap: 90 }, "General Block", T0);
+  delete store.history[0].native;
   store.history[0].intervals = [{ startedAt: T0, endedAt: null, reason: null, mock: true }];
   saveSchoolStore(store); vi.setSystemTime(T0 + 3 * M);
   native.control.mockResolvedValue({ dev: true, realEnabled: false, runtimeId: "qual-runtime" });
@@ -85,4 +86,42 @@ test.each(["external_contents", "bad_task", "same_name"])("malformed School back
   mutations[kind](); backup.localStorage[SCHOOL_KEY] = JSON.stringify(school);
   localStorage.clear(); const before = snapshot();
   expect(() => restoreFullBackup(JSON.stringify(backup))).toThrow(); expect(snapshot()).toEqual(before);
+});
+
+test("native backup ends the snapshot without replaying a grant and restore requires a revoke preflight", async () => {
+  const { task } = seed();
+  const clean = newSchoolStore(); saveSchoolStore({ ...clean, settings: { ...clean.settings, enabled: true, blockName: "Qual YouTube" } });
+  const { SchoolController } = await import("../src/frontend/utils/school-youtube-controller.ts");
+  const controller = new SchoolController(native.command);
+  const input = { task, state: timer({ mode: "working" }), adapterUsable: true, pending: false };
+  const gate = { runtimeId: "qual-runtime", mock: true, generalName: "General" };
+  await controller.tick(input, gate); await controller.grant(30, "Tutorial", input, gate);
+  const original = localStorage.getItem(SCHOOL_KEY), backup = createFullBackup();
+  const exported = JSON.parse(backup.localStorage[SCHOOL_KEY]!);
+  expect(exported).toMatchObject({ activeId: null, runtimeId: null });
+  expect(exported.history[0].native).toMatchObject({ phase: "interrupted", slice: 1, totalSlices: 2 });
+  expect(localStorage.getItem(SCHOOL_KEY)).toBe(original);
+  expect(() => restoreFullBackup(JSON.stringify(backup))).toThrow();
+  await endSchoolAccessBeforeDataChange();
+  expect(native.command.mock.calls).toEqual([["Qual YouTube", "grant_delay_break"], ["Qual YouTube", "revoke_delay_break"]]);
+  restoreFullBackup(JSON.stringify(backup));
+  expect(loadSchoolStore().activeId).toBe(null);
+  expect(loadSchoolStore().history[0].native!.slices).toHaveLength(1);
+  controller.dispose();
+});
+
+test("failed native revoke prevents profile replacement without dropping the finite exposure record", async () => {
+  const { task } = seed(); const clean = newSchoolStore();
+  saveSchoolStore({ ...clean, settings: { ...clean.settings, enabled: true, blockName: "Qual YouTube" } });
+  const { SchoolController } = await import("../src/frontend/utils/school-youtube-controller.ts");
+  const controller = new SchoolController(native.command);
+  const input = { task, state: timer({ mode: "working" }), adapterUsable: true, pending: false };
+  await controller.tick(input, { runtimeId: "qual-runtime", mock: true, generalName: "General" });
+  await controller.grant(15, "Tutorial", input, { runtimeId: "qual-runtime", mock: true, generalName: "General" });
+  const content = JSON.stringify(createFullBackup());
+  native.command.mockImplementation(async (blockName, action) => ({ success: false, mock: true, exitCode: null, error: "tray_running", dispatch: { blockName, action, args: null } }));
+  await expect(endSchoolAccessBeforeDataChange()).rejects.toThrow();
+  expect(loadSchoolStore().history[0].native!.slices).toHaveLength(1);
+  const before = snapshot(); expect(() => restoreFullBackup(content)).toThrow(); expect(snapshot()).toEqual(before);
+  controller.dispose();
 });

@@ -6,9 +6,10 @@ import { correctSession } from "../src/frontend/utils/session-corrections.ts";
 import { applyManualCommand } from "../src/frontend/utils/manual-accounting.ts";
 import { recordBehaviorBoundary } from "../src/frontend/utils/behavior-session.ts";
 import { Notification, NotificationLane } from "../src/frontend/components/Notification.tsx";
+import { TaskCelebration } from "../src/frontend/components/TaskCelebration.tsx";
 import { TimerDisplay } from "../src/frontend/components/TimerDisplay.tsx";
 import { ProductivityHub } from "../src/frontend/components/ProductivityHub.tsx";
-import { loadProductivity, saveProductivity, actualFocusMinutes } from "../src/frontend/utils/productivity.ts";
+import { loadProductivity, saveProductivity, actualFocusMinutes, actionableTasks } from "../src/frontend/utils/productivity.ts";
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { buildAnalyticsSummary } from "../src/frontend/utils/analytics-engine.ts";
 import { MINUTE, T0, productivity, timer, TASK_ID } from "./fixtures.ts";
@@ -18,15 +19,22 @@ vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unkn
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: vi.fn() }));
 const renderers: ReactTestRenderer[] = [];
 const played: Array<{ src: string; volume: number }> = [];
+const clips: EventTarget[] = [];
 beforeEach(() => {
   played.length = 0;
+  clips.length = 0;
   vi.stubGlobal("window", { setTimeout, location: { search: "", href: "http://qual.invalid/" } });
   vi.stubGlobal("document", { getElementById: () => ({}), documentElement: { classList: { toggle: vi.fn() } } });
   vi.stubGlobal("addEventListener", vi.fn()); vi.stubGlobal("removeEventListener", vi.fn());
-  vi.stubGlobal("Audio", class {
+  vi.stubGlobal("Audio", class extends EventTarget {
     volume = 1;
-    constructor(readonly src: string) {}
-    async play() { played.push({ src: this.src, volume: this.volume }); }
+    duration = 8;
+    loop = false;
+    pause = vi.fn();
+    removeAttribute = vi.fn();
+    load = vi.fn();
+    constructor(readonly src: string) { super(); clips.push(this); }
+    async play() { played.push({ src: this.src, volume: this.volume }); this.dispatchEvent(new Event("playing")); }
   });
 });
 afterEach(() => act(() => renderers.splice(0).forEach(r => r.unmount())));
@@ -63,19 +71,20 @@ test("intentional Start and Resume Work sound once, never on ticks or restored W
   expect(cues("work-start")).toHaveLength(2);
   expect(played.every(item => item.volume === 0.25)).toBe(true);
 });
-test("wallet-empty cue accompanies exact automatic Pause and does not replay", async () => {
+test("wallet-empty cue accompanies debt grace without automatic Pause and does not replay", async () => {
   await saveState(timer({ savedBreakMinutes: 1 }));
   const r = await mount(); await action(r, "onStartWork"); await action(r, "onTakeBreak"); await advance(1.1);
-  expect(display(r).state).toMatchObject({ mode: "tracking_paused", savedBreakMinutes: 0, totalBreakTime: 1 });
+  expect(display(r).state).toMatchObject({ mode: "breaking", savedBreakMinutes: 1, totalBreakTime: 0 });
   expect(cues("wallet-empty")).toHaveLength(1);
   expect(loadProductivity().timelineEvents.filter(event => event.type === "wallet_empty")).toHaveLength(1);
   await advance(1); act(() => r.unmount()); await mount();
   expect(cues("wallet-empty")).toHaveLength(1);
 });
-test("restoring an already exhausted Break settles it without replaying an alarm", async () => {
+test("restoring an already exhausted Break preserves signed debt without replaying an alarm", async () => {
   await saveState(timer({ mode: "breaking", breakStartTime: T0 - 2 * MINUTE, breakLimitAt: T0 - MINUTE, sessionStartedAt: T0 - 3 * MINUTE, savedBreakMinutes: 1 }));
   const r = await mount();
-  expect(display(r).state).toMatchObject({ mode: "tracking_paused", savedBreakMinutes: 0, totalBreakTime: 1 });
+  expect(display(r).state.mode).toBe("breaking");
+  expect(display(r).savedBreakMinutes).toBe(0);
   expect(played).toHaveLength(0);
 });
 test("current-session correction updates task focus, wallet and analytics without a transition cue", async () => {
@@ -131,7 +140,7 @@ test("Active Task exposes progress, deadlines and estimate actions without discl
   expect(words(panel)).toContain("Opus");
   expect(words(panel)).toContain("Focused: 7 min / 1 h estimated");
   expect(words(panel)).toContain("Expected Effort: 5/10");
-  expect(panel.findAllByType("dt").map(node => words(node))).toEqual(["Due", "Projected", "Margin"]);
+  expect(panel.findAllByType("dt").map(node => node.children[0])).toEqual(["Due", "Projected", "Margin"]);
   expect(panel.findAllByType("button").map(node => node.props.children)).toContain("Edit estimate");
   expect(panel.findByProps({ className: "task-schedule-badge" })).toBeTruthy();
 });
@@ -146,7 +155,7 @@ test("Active Task groups title/status, focused progress/actions and aligned dead
   expect(words(work.findByProps({ className: "active-task-progress" }))).toContain("Focused: 2 h 41 min / 1 h estimated (268%)");
   expect(words(work)).toContain("1 h 41 min over estimate");
   expect(work.findByProps({ className: "active-task-actions" }).findAllByType("button")).toHaveLength(5);
-  expect(panel.findByProps({ className: "task-deadline-metadata" }).findAllByType("dt").map(words)).toEqual(["Due", "Projected", "Margin"]);
+  expect(panel.findByProps({ className: "task-deadline-metadata" }).findAllByType("dt").map(n => n.children[0])).toEqual(["Due", "Projected", "Margin"]);
   const css = readFileSync("src/frontend/style.css", "utf8");
   expect(css).toContain('grid-template-areas: "identity" "progress" "metrics" "actions"');
   expect(css).toContain(".active-task-title-row");
@@ -246,7 +255,8 @@ test("batch-owned UI/diagnostics reject all resolved Latin strings and translati
   for (const latin of ["Crumena diebus Saturni et Solis tantum restitui potest.", "Corrige tempus sessionis", "Tempus recentissimum huius sessionis tantum subtrahetur. Ratio originalis servatur.", "Tempus corrigendum", "Duratio correctionis", "Subtrahe", "Elige durationem positivam quae tempus corrigibile non excedit.", "Correctio temporis sessionis", "crumena", "Omnia opera agenda perfecta sunt.", "Omnis labor", "Sonus temporis non praesto est."]) expect(code).not.toContain(latin);
   expect(code).not.toMatch(/TODO: human review of new Latin|TODO: human review of the Latin effort-filter/);
   expect(code).toContain("Manual Break Wallet reset is available on Saturday and Sunday.");
-  expect(code).toContain("All actionable tasks completed.");
+  expect(code).not.toContain("All actionable tasks completed.");
+  expect(code).not.toContain("Tasks completed:");
   expect(code).toContain("Trivial — almost no effort");
 });
 test("25 compact tasks use one accessible expansion while preserving selection", async () => {
@@ -311,18 +321,18 @@ test("Break correction through the app restores consumption and preserves the re
   expect(display(r).savedBreakMinutes).toBe(8);
   expect(buildAnalyticsSummary(loadProductivity(), null).tracked.breakMinutes).toBe(2);
   await advance(8);
-  expect(display(r).state).toMatchObject({ mode: "tracking_paused", totalBreakTime: 10, savedBreakMinutes: 0 });
+  expect(display(r).state).toMatchObject({ mode: "breaking", totalBreakTime: 2, savedBreakMinutes: 8 });
   expect(buildAnalyticsSummary(loadProductivity(), null).tracked.breakMinutes).toBe(10);
   expect(cues("wallet-empty")).toHaveLength(1);
 });
 
-test("late Resume caps recorded Break history before a delayed expiry effect", async () => {
+test("late Resume commits all elapsed Break without retroactive grace debt", async () => {
   await saveState(timer({ savedBreakMinutes: 1 })); const r = await mount();
   await action(r, "onStartWork"); await action(r, "onTakeBreak");
   vi.setSystemTime(T0 + 3 * MINUTE); await action(r, "onResumeWork");
-  expect(display(r).state.totalBreakTime).toBe(1);
-  expect(display(r).savedBreakMinutes).toBe(0);
-  expect(buildAnalyticsSummary(loadProductivity(), null).tracked.breakMinutes).toBe(1);
+  expect(display(r).state.totalBreakTime).toBe(3);
+  expect(display(r).savedBreakMinutes).toBe(-1);
+  expect(buildAnalyticsSummary(loadProductivity(), null).tracked.breakMinutes).toBe(3);
   expect(cues("wallet-empty")).toHaveLength(1);
   expect(loadProductivity().timelineEvents.filter(event => event.type === "wallet_empty")).toHaveLength(1);
 });
@@ -344,7 +354,7 @@ test("fractional effective wallet exhaustion cannot emit a floating-point debt e
   const store = applyManualCommand(productivity(), { action: "add", id: "fraction", entryId: "fraction", data: { kind: "work", date: "2026-10-01", minutes: 0.6, ratio: 3, taskId: null, taskTitle: null, note: "" } }, T0, 0.1);
   saveProductivity(store); await saveState(timer({ savedBreakMinutes: 0.1 }));
   const r = await mount(); await action(r, "onStartWork"); await action(r, "onTakeBreak"); await advance(0.4);
-  expect(display(r).state.mode).toBe("tracking_paused");
+  expect(display(r).state.mode).toBe("breaking");
   expect(display(r).savedBreakMinutes).toBe(0);
   expect(loadProductivity().timelineEvents.filter(event => event.type === "debt_began")).toHaveLength(0);
   expect(cues("wallet-empty")).toHaveLength(1);
@@ -369,7 +379,7 @@ test("wallet restriction uses described hover/focus tooltip without a dashboard 
   const help = r.root.findByProps({ "aria-label": "About manual Break Wallet reset" });
   const wallet = r.root.find(node => node.type === "div" && node.props.className?.split(" ").includes("break-wallet"));
   expect(wallet.findByProps({ "aria-label": "About manual Break Wallet reset" })).toBe(help);
-  const tooltip = r.root.findByProps({ role: "tooltip" });
+  const tooltip = r.root.findByProps({ id: help.props["aria-describedby"] });
   expect(help.props["aria-describedby"]).toBe(tooltip.props.id);
   expect(words(tooltip)).toBe("Manual Break Wallet reset is available on Saturday and Sunday.");
   expect(text(r)).not.toContain("Break Wallet can only be cleared");
@@ -457,33 +467,157 @@ test("idle dashboard spans the freed Active Task row with a flexible timer and c
   expect(rules(".main-layout")).toContain('grid-template-areas: "active browser" "working browser"');
 });
 
-test("last actionable completion uses the top toast once, preserves statistics, expires and never replays", async () => {
+test("one created actionable task completes 1 -> 0, celebrates once without reward and never replays on reload", async () => {
+  saveProductivity(productivity({ tasks: [], activeTaskId: null }));
+  const r = await mount();
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  await act(async () => r.root.findByProps({ className: "task-create" }).props.onToggle({ currentTarget: { open: true } }));
+  await act(async () => r.root.findByProps({ placeholder: "Task title" }).props.onChange({ target: { value: "Only actionable task" } }));
+  await click(r, "Add task");
+  expect(loadProductivity().tasks).toHaveLength(1);
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(1);
+  expect(cues("goku-good-job")).toHaveLength(0);
+  const wallet = display(r).savedBreakMinutes;
+  const complete = rows(r)[0].findByProps({ className: "task-complete" });
+  const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+  await act(async () => { complete.props.onClick(event); complete.props.onClick(event); });
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  expect(loadProductivity().tasks[0].status).toBe("completed");
+  expect(loadProductivity().timelineEvents.filter(event => event.type === "task_completed")).toHaveLength(1);
+  expect(r.root.findAllByType(TaskCelebration)).toHaveLength(1);
+  expect(cues("goku-good-job")).toHaveLength(1);
+  expect(display(r).savedBreakMinutes).toBe(wallet);
+  expect(r.root.findByType(TaskCelebration).props.summary).toBe("1 task · 0m focused");
+  await act(async () => vi.advanceTimersByTimeAsync(1000));
+  expect(cues("goku-good-job")).toHaveLength(1);
+  act(() => clips.at(-1)!.dispatchEvent(new Event("ended")));
+  expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  act(() => r.unmount());
+  const reload = await mount();
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  expect(reload.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(cues("goku-good-job")).toHaveLength(1);
+  expect(display(reload).savedBreakMinutes).toBe(wallet);
+});
+
+test("completing a future-dated task is 0 -> 0, and deleting the sole actionable task never celebrates", async () => {
+  const p = productivity();
+  p.tasks[0] = { ...p.tasks[0], dueDate: "2026-11-11", dueTime: "23:11" };
+  saveProductivity(p);
+  const r = await mount();
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  await act(async () => rows(r)[0].findByProps({ className: "task-complete" }).props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  expect(loadProductivity().tasks[0].status).toBe("completed");
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(cues("goku-good-job")).toHaveLength(0);
+  act(() => r.unmount());
+  saveProductivity(productivity());
+  const fresh = await mount();
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(1);
+  await act(async () => rows(fresh)[0].findByType("summary").props.onClick({ preventDefault: vi.fn() }));
+  await click(fresh, "Delete");
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  expect(fresh.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(cues("goku-good-job")).toHaveLength(0);
+});
+
+test("actual task creation/edit/reload persist saved due time and compact date/time lines", async () => {
+  saveProductivity(productivity({ tasks: [], activeTaskId: null }));
+  const r = await mount();
+  const createTask = async (title: string, time: string) => {
+    await act(async () => r.root.findByProps({ className: "task-create" }).props.onToggle({ currentTarget: { open: true } }));
+    const panel = () => r.root.findByProps({ className: "task-create-form" });
+    await act(async () => panel().findByProps({ placeholder: "Task title" }).props.onChange({ target: { value: title } }));
+    await act(async () => panel().findByProps({ type: "date" }).props.onChange({ target: { value: "2026-11-11" } }));
+    await act(async () => panel().findByProps({ type: "time" }).props.onChange({ target: { value: time } }));
+    await click(r, "Add task");
+  };
+  const row = (app: ReactTestRenderer, title: string) => rows(app).find(node => node.findByProps({ className: "task-title" }).children.join("") === title)!;
+  const lines = (app: ReactTestRenderer, title: string) => row(app, title).findByType("summary").findByProps({ className: "task-due-summary" }).children.map(node => typeof node === "string" ? node : node.children.join(""));
+  await createTask("Saved date and time", "23:11");
+  await createTask("Initially date only", "");
+  expect(lines(r, "Saved date and time")).toEqual(["11:11 PM", "November 11, 2026"]);
+  expect(lines(r, "Initially date only")).toEqual(["November 11, 2026"]);
+  expect(loadProductivity().tasks.map(task => task.dueTime)).toEqual(["23:11", null]);
+  await act(async () => row(r, "Initially date only").findByType("summary").props.onClick({ preventDefault: vi.fn() }));
+  await act(async () => row(r, "Initially date only").findByProps({ "aria-label": "Due time" }).props.onChange({ target: { value: "23:59" } }));
+  expect(lines(r, "Initially date only")).toEqual(["11:59 PM", "November 11, 2026"]);
+  expect(loadProductivity().tasks[1].dueTime).toBe("23:59");
+  await act(async () => row(r, "Initially date only").findByType("summary").props.onClick({ preventDefault: vi.fn() }));
+  expect(row(r, "Initially date only").findByType("details").props.open).toBe(false);
+  expect(lines(r, "Initially date only")).toEqual(["11:59 PM", "November 11, 2026"]);
+  act(() => r.unmount());
+  const reload = await mount();
+  expect(lines(reload, "Saved date and time")).toEqual(["11:11 PM", "November 11, 2026"]);
+  expect(lines(reload, "Initially date only")).toEqual(["11:59 PM", "November 11, 2026"]);
+  expect(loadProductivity().tasks.map(task => task.dueTime)).toEqual(["23:11", "23:59"]);
+});
+
+test.each([
+  [1, 4, "1 task · 4s focused"],
+  [2, 18 * 60, "2 tasks · 18m focused"],
+  [2, 18 * 60 + 4, "2 tasks · 18m 4s focused"],
+  [18, 75 * 60 + 50, "18 tasks · 1h 15m 50s focused"],
+] as const)("Goku compact copy uses actual count %s and focus seconds %s", async (count, seconds, expected) => {
+  const p = productivity();
+  p.tasks.push(...Array.from({ length: count - 1 }, (_, i) => ({ ...p.tasks[0], id: `done-${i}`, title: `Done ${i}`,
+    status: "completed" as const, completedAt: new Date(T0).toISOString() })));
+  p.segments = [{ taskId: TASK_ID, startedAt: new Date(T0 - seconds * 1000).toISOString(), endedAt: new Date(T0).toISOString() }];
+  saveProductivity(p);
+  const r = await mount();
+  const before = loadProductivity();
+  const wallet = display(r).savedBreakMinutes;
+  await act(async () => rows(r)[0].findByProps({ className: "task-complete" }).props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  const toast = r.root.findByType(TaskCelebration);
+  expect(toast.props.summary).toBe(expected);
+  const summary = toast.findByProps({ className: "task-celebration-summary" });
+  expect(summary.children).toEqual([expected]);
+  expect(toast.findByType("strong").children).toEqual(["All tasks complete"]);
+  expect(toast.findAllByType("p")[0].children).toEqual(["You\u2019re incredible. You did really well, all on your own."]);
+  for (const redundant of ["All actionable tasks completed.", "Tasks completed:", "focused Work"]) expect(words(toast)).not.toContain(redundant);
+  expect(cues("goku-good-job")).toHaveLength(1);
+  expect(display(r).savedBreakMinutes).toBe(wallet);
+  expect(loadProductivity().segments).toEqual(before.segments);
+});
+
+test("last actionable completion reaches the Goku top toast once, preserves statistics, ends with audio and never replays", async () => {
   const store = productivity();
   store.tasks.push({ ...store.tasks[0], id: "second", title: "Second" });
   saveProductivity(store);
   const r = await mount();
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(2);
   await action(r, "onStartWork"); await advance(2);
   const finish = async (title: string) => act(async () => rows(r).find(row => words(row).includes(title))!.findAllByType("button").find(b => b.props.children === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   await finish("Second");
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(1);
+  expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
+  expect(cues("goku-good-job")).toHaveLength(0);
   expect(text(r)).not.toContain("All actionable tasks completed.");
   const balance = display(r).savedBreakMinutes;
   await finish("Opus");
-  const toast = r.root.findByType(Notification);
-  expect(toast.props.type).toBe("success");
-  expect(toast.props.message).toContain("Tasks completed: 2");
-  expect(toast.props.message).toContain("2 min focused Work");
-  expect(r.root.findByProps({ className: "notification-lane" }).findByType(Notification)).toBe(toast);
+  expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(0);
+  const toast = r.root.findByType(TaskCelebration);
+  expect(toast.props.summary).toBe("2 tasks · 2m focused");
+  expect(text(r)).toContain("You\u2019re incredible. You did really well, all on your own.");
+  expect(cues("goku-good-job")).toHaveLength(1);
+  expect(r.root.findByProps({ className: "notification-lane" }).findByType(TaskCelebration)).toBe(toast);
+  expect(r.root.findAllByType(Notification)).toHaveLength(0);
   expect(r.root.findByProps({ className: "task-browser" }).findAllByType(Notification)).toHaveLength(0);
   expect(r.root.findAllByProps({ className: "all-tasks-finished" })).toHaveLength(0);
   expect(display(r).savedBreakMinutes).toBe(balance);
   expect(loadProductivity().tasks.every(task => task.status === "completed")).toBe(true);
   expect(loadProductivity().timelineEvents.filter(event => event.type === "task_completed")).toHaveLength(2);
-  await advance(0.01); expect(r.root.findByType(Notification).props.message).toBe(toast.props.message);
-  await act(async () => vi.advanceTimersByTimeAsync(3400)); expect(r.root.findAllByType(Notification)).toHaveLength(0);
+  await advance(0.01); expect(r.root.findByType(TaskCelebration).props.summary).toBe(toast.props.summary);
+  await act(async () => vi.advanceTimersByTimeAsync(3400)); expect(r.root.findAllByType(TaskCelebration)).toHaveLength(1);
+  act(() => clips.at(-1)!.dispatchEvent(new Event("ended")));
+  expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
   await advance(0.1); expect(text(r)).not.toContain("All actionable tasks completed.");
   act(() => r.unmount()); const restored = await mount();
   expect(text(restored)).not.toContain("All actionable tasks completed.");
   expect(rows(restored)).toHaveLength(0);
+  expect(cues("goku-good-job")).toHaveLength(1);
 });
 
 test("filters and restored completed states cannot announce actionable completion", async () => {
@@ -507,7 +641,7 @@ test("completion toast supports existing manual dismissal and future-only comple
   const app = hub(store);
   await act(async () => rows(app.r).find(row => words(row).includes("Opus"))!.findAllByType("button").find(b => b.props.children === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   expect(app.messages).toHaveLength(1);
-  expect(app.messages[0]).toContain("Tasks completed: 1");
+  expect(app.messages[0]).toBe("1 task · 0m focused");
   await act(async () => app.r.root.findByProps({ role: "alert" }).props.onKeyDown({ key: "Enter", preventDefault: vi.fn() }));
   await act(async () => vi.advanceTimersByTimeAsync(301));
   expect(app.r.root.findAllByType(Notification)).toHaveLength(0);

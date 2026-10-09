@@ -1,3 +1,4 @@
+import { accountingStorage } from "./accounting-storage.ts";
 import { migrateTaskEffort } from "./task-effort.ts";
 import type { TimerState } from "../../shared/types.ts";
 import type { ProductivityStore } from "./productivity.ts";
@@ -8,12 +9,12 @@ const JOURNAL = "jeqqi.accountingTransaction";
 function apply(productivity: unknown, state: unknown): void {
   validateProductivity(productivity);
   validateTimer(state);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort(productivity as unknown as ProductivityStore)));
-  localStorage.setItem("jeqqi.timerState", JSON.stringify(state));
-  localStorage.removeItem(JOURNAL);
+  accountingStorage().setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort(productivity as unknown as ProductivityStore)));
+  accountingStorage().setItem("jeqqi.timerState", JSON.stringify(state));
+  accountingStorage().removeItem(JOURNAL);
 }
 export function recoverAccounting(): void {
-  const raw = localStorage.getItem(JOURNAL);
+  const raw = accountingStorage().getItem(JOURNAL);
   if (raw === null) return;
   const entry = JSON.parse(raw);
   assertLocal(entry !== null && typeof entry === "object" && entry.version === 1);
@@ -24,6 +25,6 @@ export function persistAccounting(store: ProductivityStore, state: TimerState): 
   const productivity = migrateTaskEffort({ ...prior, ...store, ...mergeLocalRecords(store as unknown as Record<string, unknown>, prior) });
   validateProductivity(productivity);
   validateTimer(state);
-  localStorage.setItem(JOURNAL, JSON.stringify({ version: 1, productivity, state }));
+  accountingStorage().setItem(JOURNAL, JSON.stringify({ version: 1, productivity, state }));
   apply(productivity, state);
 }

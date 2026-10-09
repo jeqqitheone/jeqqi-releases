@@ -13,7 +13,7 @@ const totals = (workTime: number, breakTime: number): SessionStats => ({
 
 export function timerStats(state: TimerState, now: number): SessionStats {
   const workTime = state.totalWorkTime + (state.mode === "working" && state.workStartTime
-    ? (now - state.workStartTime) / 1000 / 60 : 0);
+    ? Math.max(0, now - state.workStartTime) / 1000 / 60 : 0);
   const breakTime = state.totalBreakTime + (state.mode === "breaking" && state.breakStartTime
     ? breakMinutesAt(state, now) : 0);
   return totals(workTime, breakTime);

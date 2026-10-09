@@ -12,6 +12,10 @@ export interface TimerState {
   sessionEndedAt?: number | null;
   sessionId?: string;
   breakLimitAt?: number | null;
+  // The absolute grace deadline belongs to one continuous Break, not to its accounting slices.
+  breakGraceEndsAt?: number | null;
+  breakGraceUsed?: boolean;
+  breakDebtGraceSeconds?: number;
   runStartedAt?: number | null;
   breakBudgetMinutes?: number | null;
   breakEndBalance?: number | null;
@@ -36,6 +40,7 @@ export interface TaskRecord {
   dueDate: string | null;
   dueTime: string | null;
   expectedEffort: ExpectedEffort;
+  readonly originalExpectedEffort?: ExpectedEffort | null;
   subtasks: SubtaskRecord[];
   requiresYoutube?: boolean;
   youtubeRequestedAt?: number | null;
@@ -53,6 +58,7 @@ export interface SubtaskRecord {
 }
 
 export interface TaskFocusSegment {
+  earning?: import("../frontend/utils/rewards.ts").Earning;
   taskId: string | null;
   startedAt: string;
   endedAt: string;

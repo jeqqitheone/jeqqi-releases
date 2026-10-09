@@ -1,3 +1,4 @@
+import { activateRewards } from "../src/frontend/utils/rewards.ts";
 import { describe, expect, test, vi } from "vitest";
 import type { ProductivityEvent } from "../src/shared/types.ts";
 import { recentBehaviorDays, updateBehaviorDays } from "../src/frontend/utils/behavior-days.ts";
@@ -12,7 +13,7 @@ describe("Legacy history at the first daily Behavior boundary", () => {
   test("old Focus boundaries and optional transition metadata survive backup loading", () => {
     const { store, state } = legacyHistory();
     restoreFullBackup(JSON.stringify({ version: 1, productivity: store, timerState: state, localStorage: {} }));
-    expect(loadProductivity()).toEqual(store);
+    expect(loadProductivity()).toEqual(activateRewards(store, Date.now()));
     expect(createFullBackup().productivity).toEqual(store);
     expect(updateBehaviorDays(store, state, T0)).toBe(store);
   });

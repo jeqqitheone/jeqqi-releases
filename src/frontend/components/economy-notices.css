@@ -1,0 +1,11 @@
+.debt-forecast { margin: .2rem 0 0; font-size: .73rem; color: var(--jeqqi-panel-text); line-height: 1.3; }
+.debt-forecast small { display: block; font-size: .68rem; }
+.off-duty-advisory { position: relative; max-width: min(23rem, calc(100vw - 2rem)); padding: .6rem 2rem .6rem .8rem; border: 1px solid var(--jeqqi-danger); background: var(--jeqqi-panel); color: var(--jeqqi-danger); font-size: .76rem; overflow: visible; }
+.off-duty-advisory ul { margin: .25rem 0; padding-left: 1rem; }
+.off-duty-advisory li { overflow-wrap: anywhere; }
+.off-duty-advisory span, .off-duty-advisory small { display: block; }
+.off-duty-advisory button { position: absolute; top: .3rem; right: .4rem; background: transparent; color: inherit; border: 0; }
+.off-duty-advisory button:focus-visible { outline: 2px solid var(--jeqqi-accent); outline-offset: 2px; }
+
+html[data-jeqqi-theme="true"] .notification.off-duty-advisory { background: var(--jeqqi-danger) !important; color: var(--jeqqi-danger-text) !important; border-color: var(--jeqqi-danger) !important; }
+html[data-jeqqi-theme="true"] .off-duty-advisory button { background: transparent !important; color: inherit !important; border: 0 !important; }

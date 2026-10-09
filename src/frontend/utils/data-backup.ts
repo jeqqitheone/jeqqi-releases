@@ -4,11 +4,18 @@ import { recoverAccounting } from "./accounting-persistence.ts";
 import { migrateTaskEffort } from "./task-effort.ts";
 import { DEFAULT_STORE, type ProductivityStore } from "./productivity.ts";
 import { assertLocal, STORAGE_KEY } from "./local-records.ts";
+import { graceSeconds } from "./break-grace.ts";
 import { idleSettings } from "./system-idle.ts";
 import { coldTurkeySettings } from "./cold-turkey-policy.ts";
-import { SCHOOL_KEY, validateSchoolStore, schoolBackup, loadSchoolStore } from "./school-youtube.ts";
+import { SCHOOL_KEY, validateSchoolStore, schoolBackup, loadSchoolStore, schoolProtectionPending } from "./school-youtube.ts";
+
+import { assertRewardRestore } from "./rewards.ts";
+import { TUTORIAL_PREFERENCE } from "./tutorial.ts";
+import { PERSONALIZATION_KEY, validatePersonalization } from "./personalization.ts";
 
 export const BACKUP_KEYS = [
+  TUTORIAL_PREFERENCE,
+  PERSONALIZATION_KEY,
   SCHOOL_KEY,
   "jeqqi.timerStateVersion", "jeqqi.preferences", "jeqqi.onboarding",
   "thirdtimer_local_profile_v1", "thirdtimer_notification_preferences_v1", "thirdtimer_help_seen",
@@ -40,11 +47,14 @@ function validateSetting(key: string, value: string | null): void {
   assertLocal(value === null || text(value));
   if (value === null) return;
   const validators: Record<string, (raw: string) => void> = {
+    [TUTORIAL_PREFERENCE]: raw => { const preference = JSON.parse(raw); assertLocal(object(preference) && preference.version === 1 && ["completed", "skipped"].includes(preference.status as string) && date(preference.recordedAt)); },
+    [PERSONALIZATION_KEY]: raw => validatePersonalization(JSON.parse(raw)),
     [SCHOOL_KEY]: raw => validateSchoolStore(JSON.parse(raw)),
     "jeqqi.preferences": raw => {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);
       assertLocal(Object.entries(parsed).every(([name, item]) => !obsoletePreference(name) && text(item)));
       idleSettings(parsed as Record<string, string>);
+      graceSeconds(parsed as Record<string, string>);
       coldTurkeySettings(parsed as Record<string, string>);
     },
     "jeqqi.onboarding": raw => {
@@ -100,10 +110,12 @@ export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
 export function restoreFullBackup(content: string): void {
   const backup: unknown = JSON.parse(content);
   validateBackup(backup);
+  assertRewardRestore(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(DEFAULT_STORE)) as ProductivityStore, (backup.productivity ?? backup) as unknown as ProductivityStore);
   const currentSchool = loadSchoolStore();
-  assertLocal(currentSchool.activeId === null && !currentSchool.history.some(pass => pass.intervals.some(interval => interval.endedAt === null)));
+  assertLocal(currentSchool.activeId === null && !currentSchool.history.some(pass => schoolProtectionPending(pass, Date.now())));
   const writes: Record<string, string | null> = {
     "jeqqi.accountingTransaction": null,
+    [PERSONALIZATION_KEY]: null,
     [SCHOOL_KEY]: null,
     ...(backup.localStorage as Record<string, string | null> | undefined),
     [STORAGE_KEY]: JSON.stringify(migrateTaskEffort((backup.productivity ?? backup) as unknown as ProductivityStore)),

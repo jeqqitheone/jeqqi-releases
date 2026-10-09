@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { ActionButtons } from "./ActionButtons.tsx";
+import { InfoHelp } from "./WalletResetHelp.tsx";
 import { Card } from "./Card.tsx";
 import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
 
@@ -86,7 +87,7 @@ export function TimerDisplay({
 
         <div className="break-wallet p-3 mb-4 bg-blue-50 rounded-lg" data-state={walletState}>
           {/* TODO: human review of the English Break Wallet label. */}
-          <h2 className="wallet-heading">Break Wallet</h2>
+          <h2 className="wallet-heading">Break Wallet <InfoHelp label="Break Debt" text="You used more break time than you had earned. Work pays this back before adding spendable break." /></h2>
           <div className="wallet-value">{formatMinutes(savedBreakMinutes)}</div>
           {/* TODO: human review of the English available/debt status labels. */}
           <div className="wallet-state">{walletState}</div>
@@ -96,7 +97,6 @@ export function TimerDisplay({
       <div className="timer-actions">
       <ActionButtons
         state={state}
-        breakAvailable={savedBreakMinutes > 0}
         onStartWork={onStartWork}
         onTakeBreak={onTakeBreak}
         onResumeWork={onResumeWork}

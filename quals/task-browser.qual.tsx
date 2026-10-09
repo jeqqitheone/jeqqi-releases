@@ -87,6 +87,41 @@ test("preferences persist separately, leave task content unchanged and recover u
 const renderers: ReactTestRenderer[] = [];
 afterEach(() => act(() => renderers.splice(0).forEach(r => r.unmount())));
 function mount(store = seed(), state = timer()) { let r!: ReactTestRenderer; act(() => { r = create(<ProductivityHub store={store} setStore={vi.fn()} timerState={state} breakBalance={0} />); }); renderers.push(r); return r; }
+
+test.each([
+  ["2026-10-11", "23:59", ["11:59 PM", "October 11, 2026"], "on-track"],
+  ["2026-10-11", "00:05", ["12:05 AM", "October 11, 2026"], "on-track"],
+  ["2026-10-11", null, ["October 11, 2026"], "on-track"],
+  [null, null, ["No due date"], "neutral"],
+  [null, "23:59", ["No due date"], "neutral"],
+  ["2026-09-30", "08:15", ["8:15 AM", "September 30, 2026"], "past-due"],
+  ["2026-10-01", "23:59", ["11:59 PM", "October 1, 2026"], "on-track"],
+] as const)("compact saved deadline %s at %s preserves date/time lines and due status", (dueDate, dueTime, lines, status) => {
+  const store = productivity(); store.tasks[0] = { ...store.tasks[0], dueDate, dueTime };
+  const before = structuredClone(store); const r = mount(store);
+  const row = r.root.findAll(node => node.props.className?.split(" ").includes("task-row"))[0];
+  const summary = row.findByType("summary");
+  const due = summary.findByProps({ className: "task-due-summary" });
+  expect(due.children.map(child => typeof child === "string" ? child : child.children.join(""))).toEqual(lines);
+  expect(summary.findByProps({ className: "task-schedule-badge" }).props["data-status"]).toBe(status);
+  expect(summary.findAllByType("button").some(button => button.props.children === "Complete")).toBe(true);
+  expect(summary.findByProps({ className: "task-row-heading" }).findAllByType("span").at(-1)!.children).toEqual(["Edit"]);
+  expect(row.findByType("details").props.open).toBe(false);
+  expect(store).toEqual(before);
+});
+
+test("due time and date share the existing two metadata lines without increasing row padding", () => {
+  const css = readFileSync("src/frontend/style.css", "utf8");
+  const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
+  expect(rules(".task-edit > summary")).toContain("grid-template-columns: minmax(0, 1fr) max-content");
+  expect(rules(".task-row-heading")).toContain("grid-column: 1 / -1");
+  expect(rules(".task-compact-metrics")).toContain("display: contents");
+  expect(rules(".task-focus-summary")).toContain("grid-row: 3");
+  expect(rules(".task-due-summary")).toContain("grid-row: 2 / span 2");
+  expect(rules(".task-due-summary")).toContain("text-align: right");
+  expect(rules(".task-due-summary")).toContain("flex-direction: column");
+  expect(rules(".task-list-window .task-row")).toContain("padding: 0.25rem 0.4rem");
+});
 const button = (r: ReactTestRenderer, label: string) => r.root.findAllByType("button").find(n => n.props.children === label)!;
 const click = async (r: ReactTestRenderer, label: string) => act(async () => button(r, label).props.onClick());
 test("compact controls add/reorder/reverse/remove rules and reset without duplicate dimensions", async () => {

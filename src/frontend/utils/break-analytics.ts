@@ -1,3 +1,4 @@
+import { graceMillis } from "./timer-policy.ts";
 import { type SessionCorrection } from "./session-corrections.ts";
 import type { ProductivityEvent } from "../../shared/types.ts";
 import type { ProductivityStore } from "./productivity.ts";
@@ -9,7 +10,7 @@ const MINUTE = 60000;
 type Mode = "work" | "break" | "hold" | "unknown";
 type Kind = Mode | "manual_work" | "manual_break" | "adjustment" | "reset" | "anchor";
 type Resolution = "work" | "adjustment" | "mixed" | "reset" | "unknown" | "open";
-interface Point { at: number; balance: number | null; mode: Mode; ratio: number | null; reset: boolean; correction?: boolean }
+interface Point { at: number; balance: number | null; mode: Mode; ratio: number | null; reset: boolean; correction?: boolean; graceStart?: number; graceEnd?: number }
 // A trace is a recorded wallet interval or a posted ledger movement, never a live wallet projection.
 interface Trace {
   from: number; to: number; before: number | null; after: number | null; kind: Kind; ratio: number | null;
@@ -55,6 +56,7 @@ function nativePoints(store: ProductivityStore): Point[] {
   const ordered = [...events.map(event => ({ at: time(event), event })), ...[...resets].map(at => ({ at, event: null }))]
     .sort((a, b) => a.at - b.at || Number(a.event === null) - Number(b.event === null));
   let mode: Mode = "unknown"; let ratio: number | null = null;
+  let grace: Pick<Point, "graceStart" | "graceEnd"> = {};
   return ordered.flatMap(({ at, event }): Point[] => {
     assertLocal(finite(at));
     if (event === null) {
@@ -64,6 +66,7 @@ function nativePoints(store: ProductivityStore): Point[] {
       return [{ at, balance: 0, mode, ratio, reset: true }];
     }
     if (!pointTypes.has(event.type)) return [];
+    grace = event.type === "break_started" ? { graceStart: event.metadata?.breakZeroAt as number | undefined, graceEnd: event.metadata?.breakGraceEndsAt as number | undefined } : grace;
     const value = event.metadata?.balanceMinutes ?? event.metadata?.balanceAtStart ?? event.metadata?.balanceAtEnd;
     const recordedRatio = ratioOf(event);
     assertLocal(recordedRatio === null || finite(recordedRatio));
@@ -76,7 +79,7 @@ function nativePoints(store: ProductivityStore): Point[] {
     ratio = recordedRatio ?? (event.type === "focus_started" || event.type === "break_started" ? null : ratio);
     const correction = event.type === "break_balance_changed";
     mode = correction && mode !== "hold" ? "unknown" : mode;
-    return [{ at, balance: finite(value) ? value : null, mode, ratio, reset: false, correction }];
+    return [{ at, balance: finite(value) ? value : null, mode, ratio, reset: false, correction, ...grace }];
   });
 }
 
@@ -106,7 +109,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
       taken: known && entry.kind === "break" ? entry.minutes : 0,
       correction: known && entry.kind === "wallet_adjustment" ? entry.delta : 0 });
   };
-  const interval = (left: Point, right: Point) => {
+  const linearInterval = (left: Point, right: Point) => {
     right = (right.reset || right.correction) && left.mode === "hold" ? { ...right, balance: left.balance, ratio: left.ratio }
       : right.correction ? { ...right, balance: null } : right;
     const elapsed = (right.at - left.at) / MINUTE;
@@ -116,7 +119,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
     const taken = left.mode === "break" ? Number.isFinite(elapsed) ? elapsed : null : 0;
     const ratio = left.ratio === right.ratio ? left.ratio : null;
     // Native crossing timestamps come from a one-second poll; its balance snapshot can differ by one poll.
-    const linear = delta !== null && (left.mode === "hold" && delta === 0 || left.mode === "break" && Math.abs(delta + elapsed) <= 1 / 60 + 1e-6 ||
+    const linear = delta !== null && (left.mode === "hold" && delta === 0 || left.mode === "break" && (Math.abs(delta + elapsed) <= 1 / 60 + 1e-6 || left.graceStart !== undefined && left.graceEnd !== undefined && left.at >= left.graceStart && right.at <= left.graceEnd && delta === 0) ||
       left.mode === "work" && ratio !== null && Math.abs(delta - elapsed / ratio) <= 1 / 60 / ratio + 1e-6);
     const nativeAt = (at: number): number | null => linear ? left.mode === "hold" ? left.balance
       : left.balance! + delta! * (at - left.at) / (right.at - left.at) : null;
@@ -134,6 +137,14 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
       const item = postings[posting++]; span(item.at); post(item.entry, item.at, nativeAt(item.at));
     }
     span(right.at);
+  };
+  // Grace is a flat wallet interval inside normal elapsed Break, not a linear debt ramp.
+  const interval = (left: Point, right: Point) => {
+    const boundaries = left.mode === "break" && left.balance !== null && Number.isFinite(right.at)
+      ? [left.graceStart, left.graceEnd].filter((at): at is number => at !== undefined && at > left.at && at < right.at).sort((a, b) => a - b) : [];
+    const points = [left, ...boundaries.map(at => ({ ...left, at, balance: left.balance! - (at - left.at -
+      graceMillis(left.at, at, left.graceStart!, left.graceEnd!)) / MINUTE })), right];
+    points.slice(1).forEach((point, index) => linearInterval(points[index], point));
   };
   let previous: Point | null = null;
   for (const point of points) {

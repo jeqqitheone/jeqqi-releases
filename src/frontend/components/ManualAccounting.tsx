@@ -73,7 +73,7 @@ export function ManualHistory({ store, children }: { store: ProductivityStore; c
     <div className="text-xs text-gray-500">Entered: {new Date(entry.createdAt).toLocaleString()} · Updated: {new Date(entry.updatedAt).toLocaleString()}</div>
     {entry.note && <p className="whitespace-pre-wrap">{entry.note}</p>}{children?.(entry)}
   </div> }));
-  const corrections = (store.sessionCorrections ?? []).map(entry => {
+  const corrections = (store.sessionCorrections ?? []).filter(entry => entry.scope !== "historical").map(entry => {
     const amount = entry.slices.reduce((sum, slice) => sum + (slice.end - slice.start) / 60000, 0);
     const delta = entry.slices.reduce((sum, slice) => sum + (slice.end - slice.start) / 60000 * (entry.kind === "work" ? -slice.fraction : 1), 0);
     const tasks = [...new Set(entry.slices.map(slice => slice.taskId))].map(id => store.tasks.find(task => task.id === id)?.title ?? "No task");

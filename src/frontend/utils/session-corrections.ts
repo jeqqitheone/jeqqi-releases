@@ -4,12 +4,13 @@ import { appendProductivityEvent } from "./productivity.ts";
 import { recordBehaviorBoundary } from "./behavior-session.ts";
 import { startOffDuty } from "./timer-actions.ts";
 import { manualWalletBalance } from "./manual-accounting.ts";
-import { breakEndAt, breakBudget, runStartAt } from "./timer-policy.ts";
+import { breakEndAt, breakBudget, runStartAt, breakMetadata, graceMillis } from "./timer-policy.ts";
 import { assertLocal } from "./local-records.ts";
+import { reconcileRewards } from "./rewards.ts";
 
 export type CorrectionKind = "work" | "break";
-export interface CorrectionSlice { start: number; end: number; taskId: string | null; fraction: number }
-export interface SessionCorrection { id: string; sessionId: string; sessionStartedAt: number; at: number; kind: CorrectionKind; slices: CorrectionSlice[]; note?: string }
+export interface CorrectionSlice { start: number; end: number; taskId: string | null; fraction: number; graceStart?: number; graceEnd?: number }
+export interface SessionCorrection { id: string; sessionId: string; sessionStartedAt: number; at: number; kind: CorrectionKind; slices: CorrectionSlice[]; note?: string; scope?: "historical"; correctionId?: string; historicalDate?: string; requestedMinutes?: number; normalCreditReversed?: number; rewardAdjustment?: number; walletBefore?: number; walletAfter?: number }
 type Correctable = Pick<ProductivityStore, "sessionCorrections">;
 const stamp = (at: number) => new Date(at).toISOString();
 const time = (event: ProductivityEvent) => Date.parse(event.timestamp);
@@ -21,13 +22,18 @@ export function validateCorrections(store: Correctable): void {
   for (const entry of entries) {
     assertLocal(entry && typeof entry.id === "string" && typeof entry.sessionId === "string" && ["work", "break"].includes(entry.kind));
     assertLocal(entry.note === undefined || typeof entry.note === "string");
+    assertLocal(entry.scope === undefined || entry.scope === "historical");
+    assertLocal(entry.scope !== "historical" || entry.kind === "work" && typeof entry.correctionId === "string" && entry.correctionId.length > 0 && typeof entry.historicalDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.historicalDate) && typeof entry.requestedMinutes === "number" && Number.isFinite(entry.requestedMinutes) && entry.requestedMinutes > 0 && [entry.normalCreditReversed, entry.rewardAdjustment, entry.walletBefore, entry.walletAfter].every(value => typeof value === "number" && Number.isFinite(value)) && entry.normalCreditReversed! > 0 && entry.rewardAdjustment! <= 0);
     assertLocal(Number.isFinite(entry.sessionStartedAt) && Number.isFinite(entry.at) && entry.at >= entry.sessionStartedAt);
     assertLocal(Array.isArray(entry.slices) && entry.slices.length > 0);
     for (const slice of entry.slices) {
       assertLocal(Number.isFinite(slice.start) && Number.isFinite(slice.end) && slice.end > slice.start && slice.start >= entry.sessionStartedAt && slice.end <= entry.at);
+      assertLocal([slice.graceStart, slice.graceEnd].every(value => value === undefined || Number.isFinite(value)));
+      assertLocal((slice.graceStart === undefined) === (slice.graceEnd === undefined));
       assertLocal(slice.taskId === null || typeof slice.taskId === "string");
       assertLocal(Number.isFinite(slice.fraction) && (entry.kind === "work" ? slice.fraction > 0 : slice.fraction === 0));
     }
+    assertLocal(entry.scope !== "historical" || Math.abs(entry.normalCreditReversed! - entry.slices.reduce((sum, slice) => sum + (slice.end - slice.start) / 60000 * slice.fraction, 0)) < 1e-8 && entry.requestedMinutes! + 1e-8 >= entry.slices.reduce((sum, slice) => sum + (slice.end - slice.start) / 60000, 0) && entry.walletAfter! <= entry.walletBefore! + 1e-8);
   }
   assertLocal(new Set(entries.map(entry => entry.id)).size === entries.length);
   for (const kind of ["work", "break"] as const) {
@@ -87,7 +93,8 @@ function candidates(store: ProductivityStore, state: TimerState, kind: Correctio
       return typeof fraction === "number" && fraction > 0 && fraction === settledFraction ? [{ start, end: Math.min(at, Date.parse(segment.endedAt)), taskId: segment.taskId, fraction }] : [];
     }) : events.filter(event => event.type === "break_started").map(event => {
       const end = events.slice(events.indexOf(event) + 1).find(item => ["break_ended", "tracking_paused", "off_duty_started", "session_ended"].includes(item.type));
-      return { start: Math.max(state.sessionStartedAt!, time(event)), end: Math.min(at, end ? time(end) : state.breakLimitAt ?? at), taskId: null, fraction: 0 };
+      return { start: Math.max(state.sessionStartedAt!, time(event)), end: Math.min(at, end ? time(end) : at), taskId: null, fraction: 0, ...(typeof event.metadata?.breakZeroAt === "number" && typeof event.metadata?.breakGraceEndsAt === "number" ?
+        { graceStart: event.metadata.breakZeroAt, graceEnd: event.metadata.breakGraceEndsAt } : {}) };
     });
   return raw.flatMap(slice => remainingWindows(slice.start, slice.end, correctionCuts(store, kind)).filter(window => window.end > window.start).map(window => ({ ...slice, ...window })))
     .sort((a, b) => b.end - a.end);
@@ -104,12 +111,12 @@ export function settleSession(store: ProductivityStore, state: TimerState, at: n
     ? appendProductivityEvent(store, "break_ended", breakEndAt(state, at), { balanceAtEnd: settled.savedBreakMinutes, terminal: "day_boundary" }) : store;
   return { store: closed, state: { ...settled, mode: state.mode, sessionEndedAt: state.sessionEndedAt, runStartedAt: runStartAt(state),
     workStartTime: state.mode === "working" ? at : null, breakStartTime: state.mode === "breaking" ? at : null,
-    ...(state.mode === "breaking" ? breakBudget(settled.savedBreakMinutes, manualWalletBalance(closed, settled.savedBreakMinutes), manualWalletBalance(closed, 0), at) : {}) } };
+    ...(state.mode === "breaking" ? breakBudget(settled.savedBreakMinutes, manualWalletBalance(closed, settled.savedBreakMinutes), manualWalletBalance(closed, 0), at, state.breakDebtGraceSeconds, state) : {}) } };
 }
 
 export function reopenSession(store: ProductivityStore, state: TimerState, at: number): ProductivityStore {
   return state.mode === "working" ? recordBehaviorBoundary(store, state, "start", at) : state.mode === "breaking"
-    ? appendProductivityEvent(store, "break_started", at, { balanceAtStart: state.savedBreakMinutes, ratio: 1 / state.breakFraction }) : store;
+    ? appendProductivityEvent(store, "break_started", at, { balanceAtStart: state.savedBreakMinutes, ratio: 1 / state.breakFraction, ...breakMetadata(state) }) : store;
 }
 
 export function correctSession(store: ProductivityStore, state: TimerState, kind: CorrectionKind, amount: number, at: number, note?: string): { store: ProductivityStore; state: TimerState } {
@@ -124,14 +131,14 @@ export function correctSession(store: ProductivityStore, state: TimerState, kind
   }
   assertLocal(Math.abs(left) < 1e-8);
   const settled = settleSession(store, state, at);
-  const walletDelta = slices.reduce((sum, slice) => sum + minutes(slice) * (kind === "work" ? -slice.fraction : 1), 0);
+  const walletDelta = slices.reduce((sum, slice) => sum + (kind === "work" ? -minutes(slice) * slice.fraction : minutes(slice) - graceMillis(slice.start, slice.end, slice.graceStart ?? slice.end, slice.graceEnd ?? slice.start) / 60000), 0);
   const entry: SessionCorrection = { id: crypto.randomUUID(), sessionId: state.sessionId ?? `session:${state.sessionStartedAt}`, sessionStartedAt: state.sessionStartedAt!, at, kind, slices, ...(note === undefined ? {} : { note }) };
   const total = kind === "work" ? "totalWorkTime" : "totalBreakTime";
   const nextState = { ...settled.state, [total]: Math.max(0, settled.state[total] - amount), savedBreakMinutes: settled.state.savedBreakMinutes + walletDelta };
   const nextStore = { ...settled.store, sessionCorrections: [...(store.sessionCorrections ?? []), entry] };
-  const recorded = appendProductivityEvent(nextStore, "session_time_corrected", at, { correctionId: entry.id, kind, minutes: amount, walletDelta, sessionId: entry.sessionId });
+  const recorded = appendProductivityEvent(reconcileRewards(nextStore, at), "session_time_corrected", at, { correctionId: entry.id, kind, minutes: amount, walletDelta, sessionId: entry.sessionId });
   const changed = appendProductivityEvent(recorded, "break_balance_changed", at, { balanceMinutes: nextState.savedBreakMinutes, correctionId: entry.id });
-  Object.assign(nextState, nextState.mode === "breaking" ? breakBudget(nextState.savedBreakMinutes, manualWalletBalance(changed, nextState.savedBreakMinutes), manualWalletBalance(changed, 0), at) : { breakLimitAt: null });
+  Object.assign(nextState, nextState.mode === "breaking" ? breakBudget(nextState.savedBreakMinutes, manualWalletBalance(changed, nextState.savedBreakMinutes), manualWalletBalance(changed, 0), at, state.breakDebtGraceSeconds, nextState) : { breakLimitAt: null });
   validateCorrections(changed);
   return { state: nextState, store: reopenSession(changed, nextState, at) };
 }

@@ -9,9 +9,10 @@ import { SessionStatsDisplay } from "./SessionStats.tsx";
 import { OnboardingTip } from "./OnboardingTip.tsx";
 
 // TODO: human review of the English headline labels and session explanation.
-export function HeadlineStats({ state, store, history, now, onboarding, sessionActions }: {
+export function HeadlineStats({ state, store, history, now, onboarding, sessionActions, lifetimeActions }: {
   state: TimerState; store: ProductivityStore; history: SessionRecord[]; now: number; onboarding: UseOnboardingReturn;
   sessionActions?: ReactNode;
+  lifetimeActions?: ReactNode;
 }) {
   const stats = headlineStats(state, store, history, now);
   return <div className="stats-pair">
@@ -33,6 +34,6 @@ export function HeadlineStats({ state, store, history, now, onboarding, sessionA
         <p><strong>Efficiency</strong> shows the percentage of Work + Break spent working.</p>
       </OnboardingTip>}
     </SessionStatsDisplay>
-    <SessionStatsDisplay help="Since you started using J.E.Q.Q.I.; imported Focus history is excluded." title="Lifetime Stats" stats={stats.lifetime} formatMinutes={formatMinutes} />
+    <SessionStatsDisplay help="Since you started using J.E.Q.Q.I.; imported Focus history is excluded." title="Lifetime Stats" stats={stats.lifetime} formatMinutes={formatMinutes}>{lifetimeActions}</SessionStatsDisplay>
   </div>;
 }

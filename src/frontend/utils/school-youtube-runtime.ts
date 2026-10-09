@@ -1,5 +1,5 @@
 import { assertLocal } from "./local-records.ts";
-import { loadSchoolStore } from "./school-youtube.ts";
+import { loadSchoolStore, schoolProtectionPending } from "./school-youtube.ts";
 import { SchoolController } from "./school-youtube-controller.ts";
 import { coldTurkeyAdapter, coldTurkeyDevControl, coldTurkeyInfo } from "./cold-turkey-adapter.ts";
 import { loadColdTurkeySettings } from "./cold-turkey-policy.ts";
@@ -8,7 +8,7 @@ import { loadProductivity } from "./productivity.ts";
 
 export async function endSchoolAccessBeforeDataChange(): Promise<void> {
   const store = loadSchoolStore();
-  if (store.activeId === null && !store.history.some(pass => pass.intervals.some(interval => interval.endedAt === null))) return;
+  if (store.activeId === null && !store.history.some(pass => schoolProtectionPending(pass, Date.now()))) return;
   const control = await coldTurkeyDevControl();
   const info = await coldTurkeyInfo();
   const general = await loadColdTurkeySettings();
@@ -17,6 +17,6 @@ export async function endSchoolAccessBeforeDataChange(): Promise<void> {
   await controller.end({ state: await loadLocalTimerState(), task: productivity.tasks.find(task => task.id === productivity.activeTaskId) ?? null,
     adapterUsable: control.dev && !control.realEnabled || info.executable !== null && !info.uiRunning && info.error === null, pending: false },
     { runtimeId: control.runtimeId, mock: control.dev && !control.realEnabled, generalName: general.blockName });
-  assertLocal(controller.status.receipt?.success && !loadSchoolStore().history.some(pass => pass.intervals.some(interval => interval.endedAt === null)));
+  assertLocal(loadSchoolStore().activeId === null && !loadSchoolStore().history.some(pass => schoolProtectionPending(pass, Date.now())));
   controller.dispose();
 }

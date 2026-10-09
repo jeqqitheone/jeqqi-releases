@@ -3,6 +3,7 @@
 import React from "react";
 import type { BreakFraction } from "../../shared/types.ts";
 import { Card, CardHeader } from "./Card.tsx";
+import { InfoHelp } from "./WalletResetHelp.tsx";
 import { Button } from "./Button.tsx";
 
 const BREAK_FRACTIONS: BreakFraction[] = [
@@ -25,7 +26,7 @@ export const BreakFractionSettings = React.memo(function BreakFractionSettings({
   return (
     <Card className="ratio-card">
       {/* TODO: human review of the English Work:Break ratio copy. */}
-      <CardHeader>Work:Break ratio</CardHeader>
+      <CardHeader>Work:Break ratio <InfoHelp label="About Work:Break ratio" text={`Earn 1 minute of break for every ${1 / currentBreakFraction} minutes of focused work.`} /></CardHeader>
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {BREAK_FRACTIONS.map((fraction) => (
           <Button
@@ -46,10 +47,7 @@ export const BreakFractionSettings = React.memo(function BreakFractionSettings({
           </Button>
         ))}
       </div>
-      <p className="text(sm gray-600) mt-2">
-        Break Fraction · {1 / currentBreakFraction}:1 · Current:{" "}
-        {BREAK_FRACTIONS.find((f) => f.value === currentBreakFraction)?.description}
-      </p>
+
     </Card>
   );
 });

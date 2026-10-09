@@ -44,7 +44,8 @@ test("legacy Work without ratio or balance metadata does not display invented ze
     { id: "old-stop", type: "focus_stopped", timestamp: new Date(T0 - 30 * MINUTE).toISOString() },
   ] }));
   const metric = app.root.findAll(node => node.props["data-metric"] === "Break earned")[0];
-  expect(metric.findByType("strong").children).toEqual(["Unavailable"]);
+  expect(metric.findByType("strong").children[0]).toBe("Unavailable");
+  expect(metric.findByType("strong").findByProps({ role: "tooltip" }).children.join("")).toBe("Some older records don't contain enough detail to calculate this accurately.");
   expect(text(app)).toContain("Activity totals are incomplete; utilization is unavailable.");
 });
 
@@ -52,8 +53,8 @@ test("existing period buttons filter historical activity", () => {
   const old = fixture(); old.timelineEvents = old.timelineEvents.map(event => ({ ...event, timestamp: new Date(Date.parse(event.timestamp) - 10 * 1440 * MINUTE).toISOString() }));
   const app = mount(old);
   expect(text(app)).toContain("No accounting activity in this period");
-  click(app, "all"); expect(text(app)).toContain("10m");
-  click(app, "today"); expect(text(app)).toContain("No accounting activity in this period");
+  click(app, "All"); expect(text(app)).toContain("10m");
+  click(app, "Today"); expect(text(app)).toContain("No accounting activity in this period");
 });
 
 test("corrections are labelled separately and never called Work repayment", () => {

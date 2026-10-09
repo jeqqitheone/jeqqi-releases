@@ -66,8 +66,7 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
       taskId: store.activeTaskId, terminal: "day_boundary" }), valid, open: true });
   }
   const samples = timeline.flatMap(item => {
-    const balance = item.type === "focus_started" || item.type === "focus_stopped" || item.type === "behavior_sample"
-      ? item.metadata?.balanceMinutes : item.metadata?.balanceAtStart ?? item.metadata?.balanceAtEnd;
+    const balance = item.metadata?.balanceMinutes ?? item.metadata?.balanceAtStart ?? item.metadata?.balanceAtEnd;
     return typeof balance === "number" ? [{ at: time(item), balance }] : [];
   });
   const observedBalance = (state.mode === "idle" || state.mode === "off_duty" || state.mode === "tracking_paused") && lastBoundary

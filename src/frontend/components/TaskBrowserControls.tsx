@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { InfoHelp } from "./WalletResetHelp.tsx";
 import { TASK_CATEGORIES } from "../utils/productivity.ts";
 import { EFFORT_VALUES } from "../utils/task-effort.ts";
 import { browserDefaults, DUE_STATES, DUE_LABELS, ESTIMATE_BANDS, SORT_OPTIONS, sortOption, type BrowserPreferences, type SortId } from "../utils/task-browser.ts";
@@ -14,7 +15,6 @@ const SORT_SHORT: Record<SortId, string> = {
 const toggle = <T,>(values: T[], item: T): T[] => values.includes(item) ? values.filter(value => value !== item) : [...values, item];
 export function TaskBrowserControls({ preferences, warning, onChange }: { preferences: BrowserPreferences; warning: string | null; onChange: (preferences: BrowserPreferences) => void }) {
   const [open, setOpen] = useState<"filter" | "sort" | null>(null);
-  const helpId = useId();
   const popup = useRef<HTMLDivElement>(null);
   const filterButton = useRef<HTMLButtonElement>(null);
   const sortButton = useRef<HTMLButtonElement>(null);
@@ -51,7 +51,7 @@ export function TaskBrowserControls({ preferences, warning, onChange }: { prefer
     </div>
     {warning && <p role="status">{warning}</p>}
     {open !== null && <div ref={popup} className="task-browser-popover" role="dialog" tabIndex={-1} aria-label={open === "filter" ? "Task filters" : "Task sorting"} onKeyDown={event => event.key === "Escape" && close()}>
-      <div className="task-browser-popup-heading"><span className="task-browser-popup-title"><strong>{open === "filter" ? "Filter tasks" : "Sort tasks"}</strong>{open === "sort" && <span className="task-sort-help"><button type="button" aria-label="About task sorting" aria-describedby={helpId}>ⓘ</button><span role="tooltip" id={helpId}>Rules apply from 1 to 3. Missing values sort last.</span></span>}</span><button type="button" className="quick-adjust" onClick={close}>Close</button></div>
+      <div className="task-browser-popup-heading"><span className="task-browser-popup-title"><strong>{open === "filter" ? "Filter tasks" : "Sort tasks"}</strong>{open === "sort" && <InfoHelp className="task-sort-help" label="About task sorting" text="Rules apply from 1 to 3. Missing values sort last." />}</span><button type="button" className="quick-adjust" onClick={close}>Close</button></div>
       {open === "filter" ? <>
         <p>OR within each group; AND between groups. No category or due selections means all.</p>
         <fieldset><legend>Category</legend>{TASK_CATEGORIES.map(category => <label key={category}><input type="checkbox" aria-label={`Category ${category}`} checked={f.categories.includes(category)} onChange={() => filters({ categories: toggle(f.categories, category) })} />{category}</label>)}</fieldset>

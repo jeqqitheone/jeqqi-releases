@@ -86,7 +86,7 @@ export const AccountControl = function AccountControl({ authUser }: AccountContr
         <button
           type="button"
           onClick={() => setShowLogin(true)}
-          className="text-gray-400 hover:text-gray-600 underline"
+          className="header-action text-gray-400"
         >
           Log in
         </button>

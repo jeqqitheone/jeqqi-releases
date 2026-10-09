@@ -26,6 +26,7 @@ export function Tabs({
         {tabs.map((t) => (
           <button
             key={t.id}
+            aria-pressed={activeTab === t.id}
             type="button"
             onClick={() => onTabChange(t.id)}
             className={`px-3 py-1 text-sm rounded ${
@@ -46,6 +47,7 @@ export function Tabs({
       {tabs.map((t) => (
         <button
           key={t.id}
+            aria-pressed={activeTab === t.id}
           type="button"
           onClick={() => onTabChange(t.id)}
           className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${

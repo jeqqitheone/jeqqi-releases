@@ -19,8 +19,9 @@ import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
 // Timer action utilities
 import * as TimerActions from "../utils/timer-actions.ts";
 import { notificationService } from "../utils/notification-service.ts";
+import { presentEvent } from "../utils/presentation-events.ts";
 import { playTimerCue } from "../utils/timer-sounds.ts";
-import { isBreakEmpty, breakEndAt, breakMinutesAt, breakNativeAt } from "../utils/timer-policy.ts";
+import { isBreakEmpty, breakEndAt, breakMinutesAt, breakNativeAt, breakMetadata } from "../utils/timer-policy.ts";
 import { timerStats } from "../utils/headline-stats.ts";
 
 interface TimerContainerProps {
@@ -29,7 +30,7 @@ interface TimerContainerProps {
   runMinutes?: (at: number) => number;
   setState: React.Dispatch<React.SetStateAction<TimerState>>;
   showNotification: (message: string, type?: "success" | "info" | "warning") => void;
-  onFocusBoundary?: (kind: "start" | "stop", timestamp: number, terminal?: string) => void;
+  onFocusBoundary?: (kind: "start" | "stop", timestamp: number, terminal?: string, sourceState?: TimerState) => void;
   onProductivityEvent?: (type: ProductivityEventType, timestamp: number, metadata?: Record<string, string | number | null>) => void;
   onEndSession?: () => void;
   onBeforeStartSession?: () => void;
@@ -84,19 +85,19 @@ export const TimerContainer = React.memo(function TimerContainer({
     logEvent("work_started");
     const result = TimerActions.startWork(state);
     setState(result.newState);
-    void playTimerCue("work", `${result.newState.sessionId}:${result.currentTime}:work`);
+    void playTimerCue("work", `${result.newState.sessionId}:${result.currentTime}:work`, "sessionStarted", result.notification!.message);
     setCurrentTime(result.currentTime!);
-    onFocusBoundary?.("start", result.currentTime!);
+    onFocusBoundary?.("start", result.currentTime!, undefined, result.newState);
     onProductivityEvent?.("session_started", result.currentTime!, { balanceAtStart: result.newState.savedBreakMinutes, sessionId: result.newState.sessionId! });
-    showNotification(result.notification!.message, result.notification!.type);
+
   }, [state, setState, showNotification, onboarding, onFocusBoundary, onProductivityEvent, onBeforeStartSession]);
 
   const transition = useCallback((mode: "working" | "breaking" | "paused" | "tracking_paused") => {
     const result = TimerActions.transitionTracking(state, mode, Date.now(), walletBalance);
     if (result.newState === state) return;
     const at = result.currentTime!;
-    if (mode === "breaking") { incrementBreaksSinceIntent(); logEvent("break_started"); }
-    if (mode === "working" && state.mode !== "working") void playTimerCue("work", `${state.sessionId}:${at}:work`);
+    if (mode === "breaking") { incrementBreaksSinceIntent(); logEvent("break_started"); void presentEvent("startBreak", `${state.sessionId}:${at}:break`); }
+    if (mode === "working" && state.mode !== "working") void playTimerCue("work", `${state.sessionId}:${at}:work`, "resumeWork");
     setState(result.newState);
     setCurrentTime(at);
     if (state.mode === "working") onFocusBoundary?.("stop", at, ...(mode === "tracking_paused" ? ["tracking_paused"] : []));
@@ -104,13 +105,13 @@ export const TimerContainer = React.memo(function TimerContainer({
     const end = closing[state.mode as keyof typeof closing];
     if (end) onProductivityEvent?.(end, state.mode === "breaking" ? breakEndAt(state, at) : at, { balanceAtEnd: result.newState.savedBreakMinutes });
     if (isBreakEmpty(state, at)) {
-      onProductivityEvent?.("wallet_empty", breakEndAt(state, at), { breakStartedAt: state.breakStartTime });
-      void playTimerCue("empty", `${state.sessionId}:${state.breakStartTime}:empty`);
+      onProductivityEvent?.("wallet_empty", state.breakLimitAt!, { breakStartedAt: state.breakStartTime });
+      void playTimerCue("empty", `${state.sessionId}:${state.runStartedAt ?? state.breakStartTime}:empty`);
     }
-    if (mode === "working") onFocusBoundary?.("start", at);
+    if (mode === "working") onFocusBoundary?.("start", at, undefined, result.newState);
     const starting = { breaking: "break_started", paused: "away_started", tracking_paused: "tracking_paused" } as const;
     const start = starting[mode as keyof typeof starting];
-    if (start) onProductivityEvent?.(start, at, { balanceAtStart: result.newState.savedBreakMinutes, ratio: 1 / state.breakFraction });
+    if (start) onProductivityEvent?.(start, at, { balanceAtStart: result.newState.savedBreakMinutes, ratio: 1 / state.breakFraction, ...(mode === "breaking" ? breakMetadata(result.newState) : {}) });
     const notifications = {
       "working:breaking": () => TimerActions.takeBreak(state, walletBalance).notification!,
       "breaking:working": () => TimerActions.resumeWork(state, walletBalance).notification!,
@@ -141,7 +142,7 @@ export const TimerContainer = React.memo(function TimerContainer({
 
   const effectiveSavedBreakMinutes = useMemo(() => {
     if (state.mode === "working" && state.workStartTime) {
-      const workMinutes = (currentTime - state.workStartTime) / 1000 / 60;
+      const workMinutes = Math.max(0, currentTime - state.workStartTime) / 1000 / 60;
       return state.savedBreakMinutes + workMinutes * state.breakFraction;
     }
     if (state.mode === "breaking" && state.breakStartTime) {

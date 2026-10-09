@@ -82,17 +82,24 @@ describe("Manual check-in controls", () => {
       return <><CheckInControl store={store} setStore={setStore} now={T0} /><CheckInControl store={store} setStore={setStore} now={T0} /></>;
     }
     const renderer = mount(<Harness />);
-    expect(renderer.root.findAllByType("button").map(button => button.props.children)).toEqual(["Log Today", "Log Today"]);
+    expect(renderer.root.findAllByType("button").map(button => button.props["aria-label"])).toEqual(["Log Today", "Log Today"]);
+    renderer.root.findAllByType("button").forEach(button => {
+      expect(button.props.type).toBe("button");
+      expect(button.props.title).toBe("Log Today");
+      expect(button.findByType("span").props["aria-hidden"]).toBe("true");
+      expect(button.findByType("span").children).toEqual(["🔥"]);
+    });
     act(() => { renderer.root.findAllByType("button")[0].props.onClick(); });
-    expect(renderer.root.findAllByType("button").map(button => button.props.children)).toEqual(["Today Logged", "Today Logged"]);
+    expect(renderer.root.findAllByType("button").map(button => button.props["aria-label"])).toEqual(["Today Logged", "Today Logged"]);
     expect(renderer.root.findAllByType("button").every(button => button.props.disabled)).toBe(true);
+    act(() => { renderer.root.findAllByType("button")[0].props.onClick(); });
     expect(loadProductivity().timelineEvents.filter(event => event.type === "check_in_logged")).toHaveLength(1);
     expect(hasCheckedInToday(loadProductivity(), new Date(T0))).toBe(true);
     act(() => { renderer.unmount(); });
     renderers.delete(renderer);
     const reloaded = mount(<Harness />);
     expect(content(reloaded)).toContain("Check-in streak: 2 days · longest 2");
-    expect(reloaded.root.findAllByType("button").map(button => button.props.children)).toEqual(["Today Logged", "Today Logged"]);
+    expect(reloaded.root.findAllByType("button").map(button => button.props["aria-label"])).toEqual(["Today Logged", "Today Logged"]);
   });
 
   test("Today keeps the daily goal without duplicating the header check-in", () => {
@@ -137,7 +144,7 @@ describe("Behavior Score presentation", () => {
     expect(content(renderer)).toContain("Recent Behavior Score");
     expect(content(renderer)).toContain("90 / 100");
     expect(content(renderer)).not.toContain("Rated focus");
-    openView(renderer, "today");
+    openView(renderer, "Today");
     expect(content(renderer)).toContain("90 / 100");
     expect(content(renderer)).toContain("1 days analyzed");
   });
@@ -167,7 +174,7 @@ describe("Behavior Score presentation", () => {
   ])("displayed $total score remains on the $label side of its label threshold", ({ total, display, label }) => {
     const session = scored(0, total);
     const renderer = mount(<BehaviorScorePanel days={[session]} />);
-    expect(content(renderer)).toContain(`Recent Behavior: ${display} / 100 — ${label}`);
+    expect(content(renderer)).toContain(`Recent Behavior${display} / 100${label}`);
     expect(content(renderer)).toContain(`Behavior Score: ${display} / 100 — ${label}`);
   });
 
@@ -236,8 +243,9 @@ describe("Behavior Score presentation", () => {
     act(() => { renderer.root.findByProps({ placeholder: "Task title" }).props.onChange({ target: { value: "Studium novum" } }); });
     openView(renderer, "Add task");
     expect(current.tasks.find(task => task.id === current.activeTaskId)?.title).toBe("Studium novum");
-    expect(current.openTaskStartedAt).toBe(openBeforeAdd);
-    expect(current.segments).toEqual(segmentsBeforeAdd);
+    expect(current.openTaskStartedAt).toBe(T0 + 2 * MINUTE);
+    expect(current.segments.slice(0, segmentsBeforeAdd.length)).toEqual(segmentsBeforeAdd);
+    expect(current.segments.at(-1)).toMatchObject({ taskId: null, startedAt: new Date(openBeforeAdd!).toISOString(), endedAt: new Date(T0 + 2 * MINUTE).toISOString() });
     expect(current.timelineEvents.some(event => event.type === "task_changed" && event.metadata?.newTaskId === current.activeTaskId)).toBe(true);
     vi.setSystemTime(T0 + 3 * MINUTE);
     act(() => { renderer.root.findByProps({ "aria-label": "Select Studium sequens" }).props.onClick(); });

@@ -1,0 +1,35 @@
+html[data-jeqqi-theme="true"] body :is(button, input, select, textarea, summary, [role="button"]) { accent-color: var(--jeqqi-accent); }
+html[data-jeqqi-theme="true"] body :is(button, summary, [role="button"]) { --control-tone: var(--jeqqi-panel); --control-text: var(--jeqqi-panel-text); }
+html[data-jeqqi-theme="true"] body :is([data-tone="accent"], .task-create > summary, .task-edit, .task-select, button[class*="bg-blue"], button[class*="bg-purple"]) { --control-tone: var(--jeqqi-accent); --control-text: var(--jeqqi-accent-text); }
+html[data-jeqqi-theme="true"] body :is([data-tone="success"], .task-complete, .check-in-fire, button[class*="bg-green"]) { --control-tone: var(--jeqqi-success); --control-text: var(--jeqqi-success-text); }
+html[data-jeqqi-theme="true"] body :is([data-tone="warning"], button[class*="bg-yellow"], button[class*="bg-amber"]) { --control-tone: var(--jeqqi-warning); --control-text: var(--jeqqi-warning-text); }
+html[data-jeqqi-theme="true"] body :is([data-tone="danger"], .wallet-clear-button, button[class*="bg-red"], button[class*="text-red"]) { --control-tone: var(--jeqqi-danger); --control-text: var(--jeqqi-danger-text); }
+html[data-jeqqi-theme="true"] body :is(button[data-tone], .task-complete, .task-edit, .task-select, .check-in-fire, .wallet-clear-button, .task-create > summary, button[class*="bg-"], button[class*="text-red"]) {
+  background: var(--control-tone) !important;
+  color: var(--control-text) !important;
+  border-color: color-mix(in srgb, var(--control-tone) 55%, var(--control-text)) !important;
+}
+html[data-jeqqi-theme="true"] body :is(button, summary, [role="button"]):hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
+html[data-jeqqi-theme="true"] body :is(button, summary, [role="button"]):active:not(:disabled) { filter: brightness(.94); }
+html[data-jeqqi-theme="true"] body :is(button[aria-pressed="true"], [data-selected="true"]) { background: var(--jeqqi-accent) !important; color: var(--jeqqi-accent-text) !important; }
+html[data-jeqqi-theme="true"] body :is(button, summary, [role="button"], a, input, select, textarea):focus-visible { outline: 2px solid currentColor !important; outline-offset: 3px; }
+html[data-jeqqi-theme="true"] body :is(button, input, select, textarea):disabled { border-style: dashed !important; cursor: not-allowed; box-shadow: none; }
+html[data-jeqqi-theme="true"] body :is(.productivity-nav, .workspace-tabs, .task-browser-controls, .task-create-panel, .focus-mode-status, .school-youtube-access, .dev-feature-tests) { background: var(--jeqqi-panel) !important; color: var(--jeqqi-panel-text) !important; border-color: var(--jeqqi-panel-text) !important; }
+html[data-jeqqi-theme="true"] body :is(.main-header, .main-focus-control, .settings-header, .main-screen, .context-column, .timer-column) { background: var(--jeqqi-background) !important; }
+.task-create > summary { list-style: none; }
+.task-create > summary::-webkit-details-marker { display: none; }
+.task-create > summary::marker { content: ""; }
+.school-panel-visibility { display: flex; align-items: flex-start; gap: .4rem; margin-block: .5rem; font-size: .8rem; }
+.school-panel-visibility input { flex: none; margin-top: .2rem; }
+
+.dev-feature-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0; }
+.dev-feature-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .4rem; }
+.dev-feature-fields label { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; }
+.dev-feature-fields input[type="number"] { width: 5rem; }
+.dev-feature-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .25rem; }
+.dev-feature-breakdown dd { margin: 0; }
+.dev-feature-tests { grid-column: 1 / -1; min-width: 0; }
+.dev-tutorial-task:not([hidden]) { position: fixed; top: 100px; left: 24px; width: 240px; padding: 1rem; background: var(--jeqqi-panel, #1f2937); color: var(--jeqqi-panel-text, #fff); border: 1px solid var(--jeqqi-border, #6b7280); }
+.dev-tutorial-task span { display: block; }
+
+html[data-jeqqi-theme="true"] body :is(.workspace-overlay, [role="dialog"][class*="inset-0"]) { background: color-mix(in srgb, var(--jeqqi-background) 65%, transparent) !important; }

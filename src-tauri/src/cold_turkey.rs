@@ -8,9 +8,15 @@ static COMMAND_LOCK: Mutex<()> = Mutex::new(());
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Action { Start, Stop }
+pub enum Action {
+    Start, Stop,
+    #[serde(rename = "grant_delay_break")]
+    GrantDelayBreak,
+    #[serde(rename = "revoke_delay_break")]
+    RevokeDelayBreak,
+}
 impl Action {
-    fn flag(self) -> &'static str { match self { Self::Start => "-start", Self::Stop => "-stop" } }
+    fn flag(self) -> &'static str { match self { Self::Start => "-start", Self::Stop => "-stop", Self::GrantDelayBreak => "-start-delay-break", Self::RevokeDelayBreak => "-stop-delay-break" } }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -219,6 +225,36 @@ mod quals {
         Installation { executable: std::path::PathBuf::from(r"C:\Program Files\Cold Turkey\Cold Turkey Blocker.exe"), ui_running: false }
     }
     #[test]
+    fn native_delay_break_actions_use_only_their_exact_flag_and_literal_name() {
+        for (action, json, flag) in [(Action::GrantDelayBreak, "grant_delay_break", "-start-delay-break"), (Action::RevokeDelayBreak, "revoke_delay_break", "-stop-delay-break")] {
+            assert_eq!(serde_json::from_value::<Action>(serde_json::json!(json)).unwrap(), action);
+            for name in ["School YouTube", "School Youtube", "School  Videos"] {
+                let receipt = perform(name, action, false, false, || Ok(installed()), |path, args| {
+                    assert_eq!(path, installed().executable); assert_eq!(args, [flag, name]); Ok(0)
+                });
+                assert!(receipt.success && !receipt.mock);
+                assert_eq!(receipt.dispatch.args, Some([flag.to_owned(), name.to_owned()]));
+            }
+        }
+    }
+    #[test]
+    fn both_native_break_actions_remain_mock_without_dev_session_permission() {
+        for action in [Action::GrantDelayBreak, Action::RevokeDelayBreak] {
+            let receipt = perform("School Videos", action, true, false, || panic!("Discovery forbidden"), |_, _| panic!("Process forbidden"));
+            assert!(receipt.success && receipt.mock); assert_eq!(receipt.dispatch.args, None);
+        }
+    }
+    #[test]
+    fn native_break_actions_preserve_tray_prerequisite_and_timeout_provenance() {
+        for action in [Action::GrantDelayBreak, Action::RevokeDelayBreak] {
+            let tray = perform("School Videos", action, false, false, || Ok(Installation { ui_running: true, ..installed() }), |_, _| panic!("Process forbidden"));
+            assert_eq!(tray.error, Some(Failure::TrayRunning)); assert_eq!(tray.dispatch.args, None);
+            let timeout = perform("School Videos", action, true, true, || Ok(installed()), |_, _| Err(Failure::Timeout));
+            assert_eq!(timeout.error, Some(Failure::Timeout)); assert!(!timeout.success);
+            assert_eq!(timeout.dispatch.args, Some([action.flag().to_owned(), "School Videos".to_owned()]));
+        }
+    }
+    #[test]
     fn school_receipts_bind_exact_user_name_and_action_to_two_runner_arguments() {
         for name in ["Alpha", "My School Video Block", "YouTube", "J.E.Q.Q.I. Test", "J.E.Q.Q.I. YouTube"] {
             for action in [Action::Start, Action::Stop] {
@@ -231,7 +267,7 @@ mod quals {
                 assert!(receipt.success && !receipt.mock);
                 let json = serde_json::to_value(&receipt).unwrap();
                 assert_eq!(json["dispatch"]["blockName"], name);
-                assert_eq!(json["dispatch"]["action"], match action { Action::Start => "start", Action::Stop => "stop" });
+                assert_eq!(json["dispatch"]["action"], serde_json::to_value(action).unwrap());
                 assert_eq!(json["dispatch"]["args"][1], name);
             }
         }

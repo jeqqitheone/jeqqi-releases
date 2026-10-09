@@ -1,0 +1,81 @@
+import type { ReactNode } from "react";
+import type { ProductivityStore } from "../utils/productivity.ts";
+import { formatDuration } from "../utils/productivity.ts";
+import { MIN_REWARD_WORK, rewardBasis, rewardEntitlement, type RewardGrant } from "../utils/rewards.ts";
+import { InfoHelp } from "./WalletResetHelp.tsx";
+import "../economy.css";
+
+// TODO: human review of specification-provided reward labels and descriptions.
+const descriptions: Record<string, string> = {
+  "Expected Effort Bonus": "More demanding tasks can earn a small additional completion bonus. JEQQI uses the effort rating saved when the task was first created, so changing it later does not increase the reward.",
+  "Completion Dividend": "Extra break credit earned when you finish an eligible task.",
+  "Estimate Accuracy Bonus": "Extra break credit for finishing close to the estimate you committed to when work began.",
+  "Task Continuity Bonus": "Rewards finishing a task without switching your active task to something else first. Breaks and pauses do not reset it.",
+  "Streak amplification earned": "Your streak increases task-performance bonuses. It does not multiply normal Work credit.",
+  "Special rewards lost to daily cap": "Special task bonuses are limited to 30 minutes per day. Normal Work credit is not capped.",
+};
+descriptions["Expected Effort Bonus earned"] = descriptions["Expected Effort Bonus"];
+const continuityLabels = { eligible: "Continuity", unavailable: "Unavailable", forfeited: "Continuity Bonus = 0" };
+export const compactRewardDuration = (minutes: number) => minutes === 0 ? "0s" : formatDuration(minutes).replace(/ min\b/g, "m").replace(/ sec\b/g, "s").replace(/ h\b/g, "h");
+const percentage = (success: number, total: number) => total === 0 ? "—" : Math.round(success / total * 100) + "%";
+
+export function rewardToastSummary(grant: RewardGrant): string {
+  const labels = [[grant.completion, "Completion"], [grant.accuracyBonus, "Accuracy"], [grant.continuityBonus, "Continuity"], [grant.effortBonus ?? 0, "Expected Effort"], [grant.streakRate, grant.streak + "-day streak"]] as const;
+  return grant.granted > 0 ? "+" + compactRewardDuration(grant.granted) + " bonus\n" + labels.filter(([amount]) => amount > 0).map(([, label]) => label).join(" · ") : "";
+}
+
+function RewardMetric({ label, value, note }: { label: string; value: string; note?: ReactNode }) {
+  return <div className="metric reward-metric" data-reward-metric={label}><div className="reward-metric-value">{value}</div><div className="reward-metric-label">{label}{descriptions[label] && <InfoHelp label={label} text={descriptions[label]} />}</div>{note && <small>{note}</small>}</div>;
+}
+
+export function RewardAnalytics({ store, from, to }: { store: ProductivityStore; from: number | null; to: number }) {
+  const grants = (store.economy?.grants ?? []).filter(grant => grant.at >= (from ?? -Infinity) && grant.at <= to);
+  const rows = grants.map(grant => {
+    const entitlement = rewardEntitlement(store, grant);
+    const share = entitlement.calculated > 0 ? entitlement.netGranted / entitlement.calculated : 0;
+    return { grant, entitlement, share };
+  });
+  const earned = (component: "completion" | "accuracyBonus" | "continuityBonus" | "effortBonus" | "amplification") => rows.reduce((sum, row) => sum + row.entitlement[component] * row.share, 0);
+  const eligible = rows.filter(row => row.entitlement.work >= MIN_REWARD_WORK);
+  const continuity = eligible.filter(row => row.grant.continuityReason !== "unavailable");
+  const normal = rewardBasis(store, null, to).credit - rewardBasis(store, null, from ?? -Infinity).credit;
+  const debtRepaid = rows.reduce((sum, row) => sum + row.grant.debtRepaid * (row.grant.granted > 0 ? row.entitlement.netGranted / row.grant.granted : 0), 0);
+  return <section className="analytics-section reward-analytics" aria-label="Special rewards"><h3>Special rewards</h3><div className="analytics-metrics">
+    <RewardMetric label="Normal Break credit earned" value={compactRewardDuration(normal)} note="post-feature eligible reward basis" />
+    <RewardMetric label="Completion Dividend" value={compactRewardDuration(earned("completion"))} />
+    <RewardMetric label="Estimate Accuracy Bonus" value={compactRewardDuration(earned("accuracyBonus"))} />
+    <RewardMetric label="Task Continuity Bonus" value={compactRewardDuration(earned("continuityBonus"))} />
+    <RewardMetric label="Expected Effort Bonus earned" value={compactRewardDuration(earned("effortBonus"))} />
+    <RewardMetric label="Streak amplification earned" value={compactRewardDuration(earned("amplification"))} />
+    <RewardMetric label="Special rewards lost to daily cap" value={compactRewardDuration(grants.reduce((sum, grant) => sum + grant.capReduction, 0))} />
+    <RewardMetric label="Debt repaid" value={compactRewardDuration(debtRepaid)} />
+    <RewardMetric label="Estimate-accuracy rate" value={percentage(eligible.filter(row => row.entitlement.accuracy).length, eligible.length)} />
+    <RewardMetric label="Continuity success rate" value={percentage(continuity.filter(row => row.grant.continuity).length, continuity.length)} />
+    <RewardMetric label="Eligible tasks completed without switching" value={String(eligible.filter(row => row.grant.continuity).length)} />
+    <RewardMetric label="Tasks that forfeited Continuity Bonus" value={String(eligible.filter(row => row.grant.continuityReason === "forfeited").length)} />
+  </div></section>;
+}
+
+export function RewardHistory({ store }: { store: ProductivityStore }) {
+  const grants = [...(store.economy?.grants ?? [])].reverse();
+  return <section className="reward-history" aria-label="Reward history"><h3>Reward history</h3>{grants.length === 0 && <p>Not enough history yet</p>}{grants.map(grant => {
+    const entitlement = rewardEntitlement(store, grant);
+    const fields: Array<[string, ReactNode]> = [
+      ["Original Expected Effort", grant.originalExpectedEffort ?? "Unavailable"], ["Expected Effort Bonus", compactRewardDuration(grant.effortBonus ?? 0)], ["Expected Effort Bonus percentage", Math.round((grant.effortRate ?? 0) * 1000) / 10 + "%"],
+      ["Task ID", grant.taskId], ["Reward generation/completion ID", grant.id],
+      ["Eligible Work basis", compactRewardDuration(grant.work)], ["Historical normal Break credit basis", compactRewardDuration(grant.credit)],
+      ["Completion Dividend", compactRewardDuration(grant.completion)], ["Committed Estimate", grant.estimateMinutes === null ? "—" : compactRewardDuration(grant.estimateMinutes)],
+      ["Actual eligible focused Work", compactRewardDuration(grant.work)], ["Accuracy eligibility", grant.accuracy ? "Accuracy" : "—"],
+      ["Estimate Accuracy Bonus", compactRewardDuration(grant.accuracyBonus)], ["Continuity eligibility/forfeit", continuityLabels[grant.continuityReason]],
+      ["Task Continuity Bonus", compactRewardDuration(grant.continuityBonus)], ["Streak length/tier", grant.streak + " days · +" + Math.round(grant.streakRate * 100) + "%"],
+      ["Streak multiplier", (1 + grant.streakRate) + "×"], ["Streak amplification earned", compactRewardDuration(grant.amplification)],
+      ["Uncapped special reward", compactRewardDuration(grant.calculated)], ["Daily-cap reduction", compactRewardDuration(grant.capReduction)],
+      ["Actual granted reward", compactRewardDuration(grant.granted)], ["Debt repaid", compactRewardDuration(grant.debtRepaid)],
+      ["Positive wallet added", compactRewardDuration(grant.positiveAdded)], ["Wallet", compactRewardDuration(grant.walletBefore) + " → " + compactRewardDuration(grant.walletAfter)],
+    ];
+    return <details className="reward-audit" key={grant.id}><summary><span>{grant.title}</span><span>+{compactRewardDuration(entitlement.netGranted)} bonus</span><time dateTime={new Date(grant.at).toISOString()}>{new Date(grant.at).toLocaleString("en-US", { hour12: true })}</time></summary>
+      <dl className="reward-audit-fields">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {(store.economy?.reversals ?? []).filter(reversal => reversal.grantId === grant.id).map(reversal => <div className="reward-reversal" key={reversal.id}><strong>Later correction/reversal</strong><time dateTime={new Date(reversal.at).toISOString()}>{new Date(reversal.at).toLocaleString("en-US", { hour12: true })}</time><span>{compactRewardDuration(reversal.delta)} bonus</span><dl className="reward-audit-fields"><div><dt>Eligible Work basis</dt><dd>{compactRewardDuration(reversal.work)}</dd></div><div><dt>Historical normal Break credit basis</dt><dd>{compactRewardDuration(reversal.credit)}</dd></div><div><dt>Actual granted reward</dt><dd>{compactRewardDuration(reversal.entitlement)}</dd></div></dl></div>)}
+    </details>;
+  })}</section>;
+}

@@ -7,6 +7,8 @@ import { coldTurkeyInfo, type ColdTurkeyInfo, type ColdTurkeyDevControl } from "
 import { DEFAULT_COLD_TURKEY, saveColdTurkeySettings, validBlockName, type ColdTurkeySettings } from "../utils/cold-turkey-policy.ts";
 import type { ColdTurkeyCommand, ColdTurkeyStatus } from "../utils/cold-turkey-sync.ts";
 import { useSchoolYoutube } from "../hooks/useSchoolYoutube.ts";
+import { usePersonalization } from "../hooks/usePersonalization.ts";
+import { savePersonalization } from "../utils/personalization.ts";
 import { SchoolYoutubeSettings } from "./SchoolYoutubeSettings.tsx";
 import { loadProductivity } from "../utils/productivity.ts";
 import { initialTimerState } from "../utils/local-startup.ts";
@@ -48,11 +50,12 @@ function DevMode({ control, disabled, onChange }: {
   return control.dev && <div className="cold-turkey-dev" data-real={control.realEnabled}>
     <p>{control.realEnabled ? "Dev mode: REAL Cold Turkey control is enabled for this session." : "Dev mode: Cold Turkey commands are simulated."}</p>
     {control.canEnableReal && <label><input type="checkbox" aria-label="Allow real Cold Turkey control for this Dev session" checked={control.realEnabled} disabled={disabled}
-      onChange={event => { void onChange(event.target.checked); }} />Allow real Cold Turkey control for this Dev session</label>}
+      onChange={event => { void onChange(event.target.checked); }} /><span>Allow real Cold Turkey control for this Dev session</span></label>}
   </div>;
 }
 
 export function ColdTurkeySection() {
+  const personalization = usePersonalization();
   const runtime = useColdTurkey(readColdTurkeyRuntime);
   const [schoolInput, setSchoolInput] = useState<{ input: SchoolInput; observedAt: number | null }>({ input: { state: initialTimerState(), task: null, adapterUsable: false, pending: true }, observedAt: null });
   const school = useSchoolYoutube(schoolInput.input, { runtimeId: runtime.devControl.runtimeId,
@@ -153,6 +156,8 @@ export function ColdTurkeySection() {
           <button type="button" disabled={busy} onClick={() => { void disconnect(); }}>Disconnect</button>
         </>}
       </div>
+      {/* TODO: owner-provided School panel visibility wording. */}
+      <label className="school-panel-visibility"><input type="checkbox" checked={personalization.schoolPanelVisible !== false} onChange={event => savePersonalization({ ...personalization, schoolPanelVisible: event.target.checked })} />Show School YouTube panel on main screen</label>
       <SchoolYoutubeSettings runtime={school} generalName={runtime.settings.blockName} now={runtime.observedAt ?? Date.now()} />
     </section>
     {open && <WorkspaceOverlay title="Cold Turkey Integration" onClose={close} closeDisabled={busy || testStarted}>

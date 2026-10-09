@@ -6,6 +6,8 @@
 
 import type { TimerState } from "../../shared/types.ts";
 import { BACKUP_KEYS, createFullBackup } from "./data-backup.ts";
+import { assetReferences, defaults, loadPersonalization, savePersonalization } from "./personalization.ts";
+import { pruneAssets } from "./personalization-assets.ts";
 export { createFullBackup, restoreFullBackup } from "./data-backup.ts";
 
 const USER_DATA_KEYS = [
@@ -95,7 +97,10 @@ function removeClientData(keepAppearance: boolean): void {
 export async function wipeAllData(
   options: { keepAppearance: boolean },
 ): Promise<void> {
+  const personalization = loadPersonalization();
+  if (assetReferences(personalization).length > 0) await pruneAssets([]);
   removeClientData(options.keepAppearance);
+  options.keepAppearance && savePersonalization({ ...defaults(), theme: personalization.theme, panelStyle: personalization.panelStyle, timerSize: personalization.timerSize, motion: personalization.motion });
 }
 
 /**

@@ -2,8 +2,8 @@
 import { useState } from "react";
 import type { TaskRecord } from "../../shared/types.ts";
 import type { SchoolYoutubeRuntime } from "../hooks/useSchoolYoutube.ts";
-import { schoolActive, schoolUsage, schoolEligibleAt, SCHOOL_MINUTE, type SchoolUnavailable } from "../utils/school-youtube.ts";
-import { schoolDiagnostic } from "../utils/school-youtube-copy.ts";
+import { schoolActive, schoolUsage, schoolEligibleAt, schoolRemainingSeconds, SCHOOL_DURATIONS, SCHOOL_MINUTE, type SchoolUnavailable } from "../utils/school-youtube.ts";
+import { SCHOOL_END_REASONS, schoolDiagnostic } from "../utils/school-youtube-copy.ts";
 import { SchoolYoutubeReceipt } from "./SchoolYoutubeReceipt.tsx";
 
 const REASONS: Record<SchoolUnavailable, string> = {
@@ -28,22 +28,29 @@ export function SchoolYoutubeAccess({ runtime, now, working }: { runtime: School
   const used = schoolUsage(store, now), remaining = Math.max(0, store.settings.dailyCap - used);
   const purposeValid = purpose.trim().length > 0 && purpose.length <= 500;
   const reason = eligibility.reason === null ? null : REASONS[eligibility.reason];
-  return <details className="school-youtube-access"><summary>School YouTube Access · {pass && working ? "YouTube access active" : "Desired: Blocked"}</summary>
+  const phase = pass?.native?.phase ?? "interrupted";
+  const previous = store.history.at(-1);
+  const phases = { prepared: "Preparing native break", granting: "Requesting native break", countdown: "Waiting for native countdown",
+    active: "Native access expected", between: "Between protected periods", revoking: "Revoking native break", completed: "Completed", failed: "Could not continue access", interrupted: "Interrupted" };
+  return <details className="school-youtube-access"><summary>School YouTube Access · {pass && working ? phases[phase] : "Desired: Blocked"}</summary>
     <div className="school-youtube-content">
-      <div>Today: {used.toFixed(2)} / {store.settings.dailyCap} min used</div>
+      <div>Today: {used.toFixed(2)} / {store.settings.dailyCap} min used/reserved</div>
       <div>Daily cap remaining: {remaining.toFixed(2)} minutes</div>
       {pass && <><div>Task: {pass.taskTitle}</div><div>Purpose: {pass.purpose}</div>
-        <div>{schoolCountdown(pass.expiresAt - now)} remaining</div>
-        <button type="button" onClick={() => { void runtime.end(); }} disabled={runtime.status.busy}>End access now</button></>}
+        <div>{phase === "granting" ? "Pending" : schoolCountdown(schoolRemainingSeconds(pass, now) * 1000)} expected usable access remaining</div>
+        <div>{phases[phase]} · Period {pass.native?.slice ?? 0} / {pass.native?.totalSlices ?? 0}</div>
+        <small>Each protected period includes a 5-second wait, then 15 minutes of expected access.</small>
+        <button type="button" onClick={() => { void runtime.end(); }}>End access now</button></>}
       {!pass && <>{runtime.task && <div>Task: {runtime.task.title}</div>}<div>Reason: {reason ?? "School Access Pass"} {eligibility.until !== null && schoolCountdown(eligibility.until - now)}</div>
         <label>Why do you need YouTube for this task?<textarea aria-label="Why do you need YouTube for this task?" value={purpose} maxLength={500} rows={2}
           disabled={runtime.status.busy} onChange={event => setPurpose(event.target.value)} /></label>
         <div className="school-youtube-actions">{store.settings.durations.map(minutes => <button key={minutes} type="button"
-          disabled={eligibility.reason !== null || !purposeValid || minutes > remaining}
+          disabled={!SCHOOL_DURATIONS.includes(minutes) || eligibility.reason !== null || !purposeValid || minutes > remaining}
           onClick={() => { void runtime.grant(minutes, purpose); }}>{minutes} min</button>)}</div></>}
       <SchoolYoutubeReceipt status={runtime.status} dev={runtime.dev} />
+      {!pass && previous?.endReason && <small>{SCHOOL_END_REASONS[previous.endReason]}</small>}
       {(runtime.error || failure) && <p role="alert">Cold Turkey setup needs attention: {schoolDiagnostic(runtime.error ?? failure?.error)}</p>}
-      <button type="button" disabled={runtime.status.busy} onClick={() => { void runtime.retry(); }}>Retry</button>
+      <button type="button" disabled={runtime.status.busy || pass !== null} onClick={() => { void runtime.retry(); }}>Retry revoke</button>
     </div>
   </details>;
 }

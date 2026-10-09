@@ -1,17 +1,14 @@
-import workCue from "../sounds/work-start.wav?url";
-import emptyCue from "../sounds/wallet-empty.wav?url";
 import { getNotificationPreferences } from "./notification-service.ts";
+import { presentEvent } from "./presentation-events.ts";
+import type { SoundEvent } from "./personalization.ts";
 
 export type TimerCue = "work" | "empty";
-const cues: Record<TimerCue, string> = { work: workCue, empty: emptyCue };
 const played = new Set<string>();
-export async function playTimerCue(cue: TimerCue, eventId: string): Promise<void> {
+export async function playTimerCue(cue: TimerCue, eventId: string, kind: SoundEvent = cue === "work" ? "sessionStarted" : "walletEmpty", summary = ""): Promise<void> {
   if (played.has(eventId) || typeof Audio === "undefined") return;
   played.add(eventId);
   if (cue === "empty" && !getNotificationPreferences().breakThreshold) return;
-  const audio = new Audio(cues[cue]);
-  audio.volume = 0.25;
   // Autoplay denial has a local resolution: timer accounting continues and the visual state remains authoritative.
-  try { await audio.play(); }
+  try { await presentEvent(kind, eventId, summary); }
   catch (error) { console.warn("Timer sound could not be played.", error); }
 }

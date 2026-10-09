@@ -117,7 +117,7 @@ describe("Local calendar Behavior Days", () => {
   test("Work, Break, Away and debt recovery aggregate into one day", () => {
     let run = start();
     vi.setSystemTime(T0 + 60 * MINUTE);
-    let state = { ...TimerActions.takeBreak(run.state).newState, breakLimitAt: null, breakBudgetMinutes: null, breakEndBalance: null };
+    let state = { ...TimerActions.takeBreak({ ...run.state, breakDebtGraceSeconds: 0 }).newState, breakLimitAt: null, breakBudgetMinutes: null, breakEndBalance: null };
     let store = appendProductivityEvent(recordBehaviorBoundary(run.store, run.state, "stop", Date.now()), "break_started", Date.now(), { balanceAtStart: state.savedBreakMinutes });
     run = { state, store };
     vi.setSystemTime(T0 + 95 * MINUTE);

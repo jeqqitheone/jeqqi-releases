@@ -23,7 +23,7 @@ function runtime(reason: SchoolUnavailable | null = null): SchoolYoutubeRuntime 
     task: schoolTaskPatch({ ...productivity().tasks[0], category: "School" }, { requiresYoutube: true }, 10, T0 - 10 * MINUTE),
     error: null, info: null, usable: true, dev: true, eligibility: () => ({ reason, until: null }),
     reconcile: vi.fn(async () => {}), retry: vi.fn(async () => {}), grant: vi.fn(async () => {}), end: vi.fn(async () => {}),
-    testStart: vi.fn(async () => {}), testStop: vi.fn(async () => null), canDisableReal: vi.fn(async () => true),
+    canDisableReal: vi.fn(async () => true),
   };
 }
 function render(element: React.ReactElement): string {
@@ -64,11 +64,11 @@ test.each([
   expect(text).toContain(english); for (const latin of LATIN) expect(text).not.toContain(latin);
 });
 
-test("Settings help is English and preserves its guarded Test Stop explanation", () => {
+test("Settings help is English and describes native breaks and accepted manual bypass", () => {
   const text = render(<SchoolYoutubeSettings runtime={runtime()} generalName="Qual General" now={T0} />);
   for (const english of [
-    "Create a separate, unlocked block with a unique name. School access is for studying, not Break time.",
-    "Test Stop uses an eligible pass, then immediately ends access and re-blocks YouTube. Usage and cooldown still apply.",
+    "Keep this Cold Turkey block ON and locked. Set its break type to Delay, with a 5-second wait and 15-minute break.",
+    "Cold Turkey can still provide its own manual break controls. JEQQI cannot prevent a deliberate manual break request.",
     "This helps prevent impulsive access; it cannot prevent deliberate changes. Exit Cold Turkey before real commands. J.E.Q.Q.I. leaves other blocks unchanged.",
   ]) expect(text).toContain(english);
   for (const latin of LATIN) expect(text).not.toContain(latin);
@@ -104,4 +104,21 @@ test("user-authored Latin titles and purposes remain verbatim", () => {
   value.status.store = schoolGrant(value.status.store, { task, state: timer({ mode: "working" }), adapterUsable: true, pending: false }, 15, LATIN[1], T0, "qual-user-copy");
   const text = render(<SchoolYoutubeAccess runtime={value} now={T0} working={true} />);
   expect(text).toContain(LATIN[0]); expect(text).toContain(LATIN[1]);
+});
+
+test("native setup help has an accessible focus/hover tooltip and preserves disabled legacy choices", () => {
+  const value = runtime(); value.status.store.settings.durations = [15, 30, 45, 60, 90]; value.dev = false;
+  let renderer!: ReactTestRenderer;
+  act(() => { renderer = create(<SchoolYoutubeSettings runtime={value} generalName="Qual General" now={T0} />); });
+  const info = renderer.root.findByProps({ "aria-label": "About native School YouTube breaks" });
+  const tooltip = renderer.root.findByProps({ id: info.props["aria-describedby"] });
+  expect(tooltip.props.role).toBe("tooltip");
+  expect(tooltip.props.children).toContain("JEQQI temporarily requests Cold Turkey breaks instead of turning this block off.");
+  for (const minutes of [60, 90]) expect(renderer.root.findByProps({ "aria-label": `Allow ${minutes} min School YouTube pass` }).props.disabled).toBe(true);
+  expect(JSON.stringify(renderer.toJSON())).not.toContain("School YouTube Dev diagnostics");
+  expect(value.status.store.settings.durations).toEqual([15, 30, 45, 60, 90]);
+  const css = readFileSync(new URL("../src/frontend/style.css", import.meta.url), "utf8");
+  expect(css).toContain('.wallet-reset-help:hover > [role="tooltip"]');
+  expect(css).toContain('.wallet-reset-help:focus-within > [role="tooltip"]');
+  act(() => renderer.unmount());
 });

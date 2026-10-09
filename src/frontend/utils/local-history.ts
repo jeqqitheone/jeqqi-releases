@@ -30,11 +30,16 @@ function completedRest(store: ProductivityStore): RestInterval[] {
 function withDetails(session: SessionRecord, store: ProductivityStore): SessionRecord {
   const start = Date.parse(session.startedAt);
   const end = Date.parse(session.endedAt);
+  const removed = (store.sessionCorrections ?? []).filter(entry => entry.scope === "historical").flatMap(entry => entry.slices)
+    .reduce((sum, slice) => sum + Math.max(0, Math.min(end, slice.end) - Math.max(start, slice.start)) / 60000, 0);
+  assertLocal(removed <= session.workTime + 1e-8);
   return {
     ...session,
+    workTime: Math.max(0, session.workTime - removed),
+    ...(removed > 0 ? { behaviorScore: undefined } : {}),
     focusSegments: [...new Map(correctedSegments(store, [...(session.focusSegments ?? []), ...store.segments.filter(segment =>
       Date.parse(segment.startedAt) >= start && Date.parse(segment.endedAt) <= end)])
-      .map(segment => [JSON.stringify(segment), segment])).values()],
+      .map(segment => [[segment.startedAt, segment.endedAt].join("|"), segment])).values()],
     events: [...new Map([...(session.events ?? []), ...store.timelineEvents.filter(event =>
       Date.parse(event.timestamp) >= start && Date.parse(event.timestamp) <= end)]
       .map(event => [event.id, event])).values()],

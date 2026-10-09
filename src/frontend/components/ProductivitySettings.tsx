@@ -5,6 +5,7 @@ import { loadProductivity, saveProductivity, type ProductivityStore } from "../u
 import { Card, CardHeader } from "./Card.tsx";
 import { Button } from "./Button.tsx";
 import { Input } from "./ui/index.ts";
+import { defaults, loadPersonalization, savePersonalization } from "../utils/personalization.ts";
 import { applyAppearance } from "../utils/appearance.ts";
 
 function useProductivitySettings() {
@@ -20,7 +21,10 @@ function useProductivitySettings() {
 
 export function AppearanceSettings() {
   const { store, updateStore } = useProductivitySettings();
-  const setAppearance = (appearance: AppearanceMode) => updateStore((previous) => ({ ...previous, appearance }));
+  const setAppearance = (appearance: AppearanceMode) => {
+    const personal = loadPersonalization(); savePersonalization({ ...personal, theme: defaults().theme });
+    updateStore((previous) => ({ ...previous, appearance }));
+  };
   return <Card className="settings-appearance"><CardHeader>Appearance</CardHeader><div className="flex flex-wrap gap-2">{(["light", "dark", "system"] as AppearanceMode[]).map((mode) => <button type="button" key={mode} onClick={() => setAppearance(mode)} className={`quick-adjust ${store.appearance === mode ? "quick-adjust-selected" : ""}`}>{mode[0].toUpperCase() + mode.slice(1)}</button>)}</div></Card>;
 }
 

@@ -1,18 +1,16 @@
 /** @jsxImportSource react */
 import { useState } from "react";
+import { InfoHelp } from "./WalletResetHelp.tsx";
 import type { SchoolYoutubeRuntime } from "../hooks/useSchoolYoutube.ts";
-import type { ColdTurkeyResult } from "../utils/cold-turkey-sync.ts";
-import { loadSchoolStore, saveSchoolStore, schoolSettingsChange, schoolUsage, schoolPassMinutes, type SchoolSettings } from "../utils/school-youtube.ts";
+import { loadSchoolStore, saveSchoolStore, schoolSettingsChange, schoolUsage, schoolPassMinutes, SCHOOL_DURATIONS, type SchoolSettings } from "../utils/school-youtube.ts";
 import { SCHOOL_END_REASONS, schoolDiagnostic } from "../utils/school-youtube-copy.ts";
 import { SchoolYoutubeReceipt } from "./SchoolYoutubeReceipt.tsx";
 
 export function SchoolYoutubeSettings({ runtime, generalName, now }: { runtime: SchoolYoutubeRuntime; generalName: string; now: number }) {
   const { store } = runtime.status;
   const [draft, setDraft] = useState<SchoolSettings>({ ...store.settings, ...store.pending?.patch });
-  const [purpose, setPurpose] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [testReceipt, setTestReceipt] = useState<ColdTurkeyResult | null>(null);
   const perform = async (action: () => Promise<void>) => {
     setBusy(true); setError(null);
     try { await action(); }
@@ -24,14 +22,13 @@ export function SchoolYoutubeSettings({ runtime, generalName, now }: { runtime: 
     saveSchoolStore(next); setDraft({ ...next.settings, ...next.pending?.patch }); await runtime.reconcile();
   });
   const locked = busy || runtime.status.busy;
-  const duration = Math.min(...store.settings.durations);
-  const canTestStop = runtime.eligibility().reason === null && duration <= store.settings.dailyCap - schoolUsage(store, now) && purpose.trim().length > 0 && purpose.length <= 500;
   return <details className="school-youtube-settings"><summary>School YouTube Access</summary>
     <div className="school-youtube-content">
       <p>For temporary school access to work, YouTube must not also be blocked by another active Cold Turkey block. Put YouTube in this dedicated block if you want J.E.Q.Q.I. to control its temporary availability.</p>
-      <p>Create a separate, unlocked block with a unique name. School access is for studying, not Break time.</p>
+      <p>Keep this Cold Turkey block ON and locked. Set its break type to Delay, with a 5-second wait and 15-minute break. <InfoHelp label="About native School YouTube breaks" text="JEQQI temporarily requests Cold Turkey breaks instead of turning this block off. Longer passes use sequential protected 15-minute periods with a short re-block/countdown gap. Ending access revokes the current break. If JEQQI closes, the current native period expires by itself." /></p>
+      <small>Cold Turkey can still provide its own manual break controls. JEQQI cannot prevent a deliberate manual break request.</small>
       <div>Strict School YouTube Access: {store.settings.strict ? "ON" : "OFF"}</div>
-      <div>Today: {schoolUsage(store, now).toFixed(2)} / {store.settings.dailyCap} min used</div>
+      <div>Today: {schoolUsage(store, now).toFixed(2)} / {store.settings.dailyCap} min used/reserved</div>
       <label><input type="checkbox" aria-label="School YouTube enabled" checked={draft.enabled} disabled={locked}
         onChange={event => setDraft(previous => ({ ...previous, enabled: event.target.checked }))} />enabled</label>
       <label>dedicated block name<input aria-label="School YouTube block name" value={draft.blockName} maxLength={120} disabled={locked}
@@ -49,15 +46,12 @@ export function SchoolYoutubeSettings({ runtime, generalName, now }: { runtime: 
       {([["dailyCap", "daily cap", 1], ["cooldown", "cooldown", 0], ["eligibilityDelay", "eligibility delay", 0]] as const).map(([key, label, min]) =>
         <label key={key}>{label} (min)<input aria-label={`School YouTube ${label}`} type="number" min={min} max={1440} value={draft[key]} disabled={locked}
           onChange={event => setDraft(previous => ({ ...previous, [key]: event.target.value === "" ? NaN : Number(event.target.value) }))} /></label>)}
-      <fieldset disabled={locked}><legend>allowed durations</legend>{[...new Set([15, 30, 45, 60, 90, ...draft.durations])].sort((a, b) => a - b).map(minutes =>
-        <label key={minutes}><input type="checkbox" aria-label={`Allow ${minutes} min School YouTube pass`} checked={draft.durations.includes(minutes)}
+      <fieldset disabled={locked}><legend>allowed durations</legend>{[...new Set([...SCHOOL_DURATIONS, ...draft.durations])].sort((a, b) => a - b).map(minutes =>
+        <label key={minutes}><input type="checkbox" aria-label={`Allow ${minutes} min School YouTube pass`} checked={draft.durations.includes(minutes)} disabled={!SCHOOL_DURATIONS.includes(minutes)}
           onChange={event => setDraft(previous => ({ ...previous, durations: event.target.checked ? [...previous.durations, minutes].sort((a, b) => a - b) : previous.durations.filter(n => n !== minutes) }))} />{minutes} min</label>)}</fieldset>
       <button type="button" disabled={locked} onClick={() => { void save(); }}>Save</button>
-      <label>Why do you need YouTube for this task?<textarea aria-label="School YouTube test purpose" value={purpose} maxLength={500} disabled={locked} onChange={event => setPurpose(event.target.value)} /></label>
-      <p>Test Stop uses an eligible pass, then immediately ends access and re-blocks YouTube. Usage and cooldown still apply.</p>
-      <div className="school-youtube-actions"><button type="button" disabled={locked || store.settings.blockName === ""} onClick={() => { void runtime.testStart(); }}>Test Start</button>
-        <button type="button" disabled={locked || !canTestStop} onClick={() => { void perform(async () => { setTestReceipt(await runtime.testStop(duration, purpose)); }); }}>Test Stop</button></div>
-      {testReceipt && <div>Test Stop receipt: {!testReceipt.success ? "Could not stop block" : testReceipt.mock ? "Stop simulated" : "Stop process exited 0"} · {JSON.stringify(testReceipt.dispatch?.blockName)}{testReceipt.mock && " · Simulated"}</div>}
+      <div className="school-youtube-actions"><button type="button" disabled={store.activeId === null} onClick={() => { void runtime.end(); }}>End access now</button>
+        <button type="button" disabled={locked || store.activeId !== null} onClick={() => { void runtime.retry(); }}>Retry revoke</button></div>
       <SchoolYoutubeReceipt status={runtime.status} dev={runtime.dev} />
       {(error || runtime.error || runtime.status.failure) && <p role="alert">Cold Turkey setup needs attention: {schoolDiagnostic(error ?? runtime.error ?? runtime.status.failure?.error)}</p>}
       <details><summary>History</summary>{[...store.history].reverse().map(pass => <div key={pass.id} className="school-youtube-history"><strong>{pass.taskTitle}</strong>

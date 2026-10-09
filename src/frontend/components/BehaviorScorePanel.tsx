@@ -4,6 +4,8 @@ import type { BehaviorComponents, BehaviorDay } from "../../shared/types.ts";
 import { formatMinutes } from "../../shared/utils.ts";
 import { behaviorLabel } from "../utils/behavior-score.ts";
 import { recentBehaviorDays } from "../utils/behavior-days.ts";
+import { InfoHelp } from "./WalletResetHelp.tsx";
+import { AnalyticsDetails } from "./AnalyticsDetails.tsx";
 import { assertLocal } from "../utils/local-records.ts";
 
 const components: Array<{ key: keyof BehaviorComponents; label: string; max: number }> = [
@@ -19,7 +21,7 @@ function points(value: number): string {
 }
 
 function ComponentBreakdown({ values }: { values: BehaviorComponents }) {
-  return <dl className="space-y-1 text-sm">{components.map(({ key, label, max }) => <div className="flex justify-between gap-3" key={key}><dt>{label}</dt><dd>{points(values[key])} / {max}</dd></div>)}</dl>;
+  return <dl className="space-y-1 text-sm">{components.map(({ key, label, max }) => <div className="flex justify-between gap-3" key={key}><dt>{label}{key === "focusContinuity" && <InfoHelp label={label} text="How consistently you stayed in focused Work without unnecessary interruptions." />}{key === "taskStability" && <InfoHelp label={label} text="How consistently your Work stayed attached to intended tasks." />}</dt><dd>{points(values[key])} / {max}<progress max={max} value={values[key]} aria-label={label} /></dd></div>)}</dl>;
 }
 
 export function BehaviorScorePanel({ days }: { days: BehaviorDay[] }) {
@@ -28,13 +30,13 @@ export function BehaviorScorePanel({ days }: { days: BehaviorDay[] }) {
     .sort((left, right) => right.date.localeCompare(left.date));
   // TODO: human review of specification-provided score copy and Latin explanatory copy.
   return <section className="mt-5 space-y-3" aria-label="Recent Behavior Score">
-    <h4 className="text-base font-semibold">Recent Behavior Score</h4>
+    <h4 className="text-base font-semibold">Recent Behavior Score <InfoHelp label="Recent Behavior Score" text="A personal JEQQI summary based on your recent work and rest patterns. It is not a scientific measure of productivity." /></h4>
     {recent.total == null ? <p className="text-sm text-gray-500">Behavior Score will appear after your first Work period in the desktop app.</p> : <>
-      <div><strong className="text-lg">Recent Behavior: {points(recent.total)} / 100 — {behaviorLabel(recent.total)}</strong><div className="text-sm text-gray-500">{recent.count} days analyzed</div></div>
+      <div className="behavior-score-overview"><strong className="text-lg"><span>Recent Behavior</span><span>{points(recent.total)} / 100</span><span>{behaviorLabel(recent.total)}</span></strong><div className="text-sm text-gray-500">{recent.count} days analyzed</div></div>
       {recent.components && <ComponentBreakdown values={recent.components} />}
       {recent.trend != null && <div className="text-sm text-gray-600">{recent.trend > 0 ? "↑" : recent.trend < 0 ? "↓" : "↔"} {points(Math.abs(recent.trend))} points vs. the previous 10 days</div>}
-      <p className="text-xs text-gray-500">J.E.Q.Q.I. uses a personal heuristic, not a scientific measure of productivity. The most recent 10 scoreable days have equal weight.</p>
-      <details className="text-sm"><summary className="cursor-pointer font-semibold">Scored days</summary><div className="mt-2 space-y-3">{completed.map(session => {
+
+      <AnalyticsDetails id="behavior-days" label="Scored days"><div className="mt-2 space-y-3">{completed.map(session => {
         assertLocal(session.behaviorScore);
         const score = session.behaviorScore;
         const metrics = score.metrics;
@@ -43,7 +45,7 @@ export function BehaviorScorePanel({ days }: { days: BehaviorDay[] }) {
           <div className="mt-2"><ComponentBreakdown values={score} /></div>
           <div className="mt-2 text-xs text-gray-600">{formatMinutes(metrics.focusMinutes)} Focus · {formatMinutes(metrics.breakMinutes)} Break · {metrics.awayCount} Away periods<br />{formatMinutes(metrics.maxDebtMinutes)} deepest Break debt · {metrics.endDebtMinutes === 0 ? metrics.maxDebtMinutes > 0 ? "Debt repaid" : "No debt" : `${formatMinutes(metrics.endDebtMinutes)} debt remaining`} · {metrics.taskSwitches} task switches<br />{metrics.microFocusSegments} Focus segments under 5m · {formatMinutes(metrics.longestWorkMinutes)} longest continuous Work</div>
         </details>;
-      })}</div></details>
+      })}</div></AnalyticsDetails>
     </>}
   </section>;
 }

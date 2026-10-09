@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { coldTurkeyAdapter, coldTurkeyInfo, type ColdTurkeyInfo } from "../utils/cold-turkey-adapter.ts";
 import { SchoolController, type SchoolGate, type SchoolStatus } from "../utils/school-youtube-controller.ts";
-import { loadSchoolStore, newSchoolStore, type SchoolInput } from "../utils/school-youtube.ts";
+import { loadSchoolStore, newSchoolStore, schoolProtectionPending, type SchoolInput } from "../utils/school-youtube.ts";
 
 export function useSchoolYoutube(input: SchoolInput, gate: SchoolGate, observedAt: number | null) {
   const current = useRef({ input, gate }); current.current = { input, gate };
@@ -29,7 +29,7 @@ export function useSchoolYoutube(input: SchoolInput, gate: SchoolGate, observedA
     return () => { mounted.current = false; controller.current!.dispose(); };
   }, []);
   const stored = loadSchoolStore();
-  const configured = stored.settings.blockName !== "" || stored.history.some(pass => pass.intervals.some(interval => interval.endedAt === null));
+  const configured = stored.settings.blockName !== "" || stored.history.some(pass => schoolProtectionPending(pass, Date.now()));
   const identity = JSON.stringify([gate, stored.settings.enabled, stored.settings.blockName]);
   useEffect(() => {
     if (observedAt === null || !configured) return;
@@ -48,28 +48,16 @@ export function useSchoolYoutube(input: SchoolInput, gate: SchoolGate, observedA
       const adapterUsable = await detect();
       await controller.current!.retry({ ...current.current.input, adapterUsable }, current.current.gate);
     }),
-    testStart: () => perform(async () => {
-      const adapterUsable = await detect();
-      await controller.current!.testStart({ ...current.current.input, adapterUsable }, current.current.gate);
-    }),
     grant: (minutes: number, purpose: string) => perform(async () => {
       const adapterUsable = await detect();
       await controller.current!.grant(minutes, purpose, { ...current.current.input, adapterUsable }, current.current.gate);
     }),
-    testStop: async (minutes: number, purpose: string) => {
-      const adapterUsable = await detect();
-      try {
-        await controller.current!.grant(minutes, purpose, { ...current.current.input, adapterUsable }, current.current.gate);
-        const receipt = controller.current!.status.receipt;
-        return controller.current!.status.failure ?? (receipt?.dispatch?.action === "stop" ? receipt : null);
-      } finally { await controller.current!.end(current.current.input, current.current.gate); }
-    },
     end: () => perform(() => controller.current!.end(current.current.input, current.current.gate)),
     canDisableReal: async () => {
       if (!configured) return true;
       await controller.current!.end(current.current.input, current.current.gate);
       const store = loadSchoolStore();
-      return !store.settings.enabled && store.settings.blockName === "" || controller.current!.status.receipt?.success === true && !store.history.some(pass => pass.intervals.some(interval => interval.endedAt === null));
+      return store.activeId === null && !store.history.some(pass => schoolProtectionPending(pass, Date.now()));
     },
   };
 }

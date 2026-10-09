@@ -1,3 +1,4 @@
+import { activateRewards } from "../src/frontend/utils/rewards.ts";
 import React from "react";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, expect, test, vi } from "vitest";
@@ -79,7 +80,7 @@ test.each([true, false])("due date edits save and recalculate immediately (activ
   expect(bar(row(app.r)).props.style).toMatchObject({ width: "50%", "--schedule-hue": 120 });
   const expected: ProductivityStore = { ...before, tasks: before.tasks.map(task => task.id === before.tasks[0].id ? { ...task, dueDate: nextDate } : task) };
   expect(app.store()).toEqual(expected);
-  expect(loadProductivity()).toEqual(expected);
+  expect(loadProductivity()).toEqual(activateRewards(expected, Date.now()));
   active && consistent(app.r);
   expect(metadata(row(app.r))[1]).toBe(new Date(T0 + 40 * MINUTE).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }));
 });
@@ -93,7 +94,7 @@ test.each([true, false])("due time edits save and recalculate immediately (activ
   expect(bar(row(app.r)).props.style).toMatchObject({ width: "50%", "--schedule-hue": 120 });
   const expected = { ...before, tasks: before.tasks.map(task => task.id === before.tasks[0].id ? { ...task, dueTime: nextTime } : task) };
   expect(app.store()).toEqual(expected);
-  expect(loadProductivity()).toEqual(expected);
+  expect(loadProductivity()).toEqual(activateRewards(expected, Date.now()));
 });
 
 test("estimate edits immediately recalculate projection, margin, status and completion width", () => {

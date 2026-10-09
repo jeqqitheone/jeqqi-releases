@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { MINUTE, T0, productivity, timer, TASK_ID } from "./fixtures.ts";
-import { canResetWallet, expireBreak, transitionTracking, resetSession, clearBreakWallet, startOffDuty } from "../src/frontend/utils/timer-actions.ts";
+import { canResetWallet, transitionTracking, resetSession, clearBreakWallet, startOffDuty } from "../src/frontend/utils/timer-actions.ts";
 import { correctSession, correctionAvailable, runningMinutes } from "../src/frontend/utils/session-corrections.ts";
 import { actualFocusMinutes, formatDuration, completionFeedback, actionableTasks } from "../src/frontend/utils/productivity.ts";
 import { recordBehaviorBoundary } from "../src/frontend/utils/behavior-session.ts";
@@ -10,6 +10,7 @@ import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-
 import { loadProductivity, saveProductivity, switchTask } from "../src/frontend/utils/productivity.ts";
 import { settleSession, reopenSession } from "../src/frontend/utils/session-corrections.ts";
 import { updateBehaviorDays } from "../src/frontend/utils/behavior-days.ts";
+import { breakNativeAt, breakMinutesAt } from "../src/frontend/utils/timer-policy.ts";
 import { vi } from "vitest";
 import { headlineStats } from "../src/frontend/utils/headline-stats.ts";
 import { applyManualCommand } from "../src/frontend/utils/manual-accounting.ts";
@@ -17,19 +18,17 @@ import { applyManualCommand } from "../src/frontend/utils/manual-accounting.ts";
 test.each([0, 1, 2, 3, 4, 5, 6])("wallet reset follows local day %s", day => {
   expect(canResetWallet(new Date(2026, 9, 4 + day).getTime())).toBe(day === 0 || day === 6);
 });
-test("Break rejects zero and old debt at the policy boundary", () => {
+test("Break accepts zero and existing debt at the policy boundary", () => {
   for (const balance of [0, -10]) {
     const state = timer({ mode: "tracking_paused", sessionStartedAt: T0, savedBreakMinutes: balance });
-    expect(transitionTracking(state, "breaking", T0).newState).toBe(state);
+    expect(transitionTracking(state, "breaking", T0).newState.mode).toBe("breaking");
   }
 });
-test("late Break tick stops at the exact cutoff without new debt", () => {
+test("late Break tick includes elapsed grace and spends after its exact deadline", () => {
   const state = timer({ mode: "tracking_paused", sessionStartedAt: T0, savedBreakMinutes: 2 });
   const breaking = transitionTracking(state, "breaking", T0).newState;
-  const result = expireBreak(breaking, T0 + 10 * MINUTE);
-  expect(result!.newState).toMatchObject({ mode: "tracking_paused", savedBreakMinutes: 0, totalBreakTime: 2 });
-  expect(result!.currentTime).toBe(T0 + 2 * MINUTE);
-  expect(expireBreak(result!.newState, T0 + 11 * MINUTE)).toBeNull();
+  expect(breakNativeAt(breaking, T0 + 10 * MINUTE)).toBe(-7);
+  expect(breakMinutesAt(breaking, T0 + 10 * MINUTE)).toBe(10);
 });
 test.each([[360, "6 h"], [390, "6 h 30 min"], [90, "1 h 30 min"], [45, "45 min"], [0.7, "42 sec"]])("duration %s is %s", (minutes, display) => expect(formatDuration(minutes as number)).toBe(display));
 test("completion comparison uses revised estimate and actual focused Work", () => {
@@ -162,7 +161,7 @@ test("both wallet-reset actions refuse weekday clears and permit weekends", () =
   }
 });
 
-test("reversing mistakenly earned Work credit exposes spent-credit debt without adding voluntary Break debt", () => {
+test("reversing mistakenly earned Work credit exposes spent-credit debt while continuing normal voluntary Break debt", () => {
   let state = timer({ mode: "working", workStartTime: T0, sessionStartedAt: T0, sessionId: "spent" });
   let store = recordBehaviorBoundary(productivity(), state, "start", T0);
   const settled = settleSession(store, state, T0 + 15 * MINUTE);
@@ -171,9 +170,8 @@ test("reversing mistakenly earned Work credit exposes spent-credit debt without 
   const result = correctSession(store, state, "work", 15, T0 + 19 * MINUTE);
   expect(result.state.savedBreakMinutes).toBe(-4);
   expect(result.state.totalWorkTime).toBe(0);
-  const expired = expireBreak(result.state, T0 + 20 * MINUTE)!;
-  expect(expired.newState).toMatchObject({ mode: "tracking_paused", totalBreakTime: 4, savedBreakMinutes: -4 });
-  expect(transitionTracking(expired.newState, "breaking", T0 + 20 * MINUTE).newState).toBe(expired.newState);
+  expect(breakNativeAt(result.state, T0 + 20 * MINUTE)).toBe(-5);
+  expect(result.state.mode).toBe("breaking");
 });
 
 
@@ -229,7 +227,7 @@ test("fractional Break budgets with manual credit finish at exact zero on late e
   const breaking = transitionTracking(state, "breaking", T0, wallet).newState;
   const ended = startOffDuty(breaking, T0 + MINUTE).newState;
   expect(wallet(ended.savedBreakMinutes)).toBe(0);
-  expect(ended.totalBreakTime).toBe(wallet(state.savedBreakMinutes));
+  expect(ended.totalBreakTime).toBe(1);
 });
 
 

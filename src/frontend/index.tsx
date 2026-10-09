@@ -1,12 +1,15 @@
 /** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
-import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import type { ProductivityEventType, TimerState } from "../shared/types.ts";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
 import { Button } from "./components/Button.tsx";
 import { AccountControl } from "./components/AccountControl.tsx";
 import { Notification, NotificationLane } from "./components/Notification.tsx";
+import { usePersonalizationAppearance } from "./hooks/usePersonalization.ts";
+import { presentEvent } from "./utils/presentation-events.ts";
+import { PresentationToast, TaskCelebration, useTaskCelebration } from "./components/TaskCelebration.tsx";
 import { TimerContainer } from "./components/TimerContainer.tsx";
 import { Container } from "./components/ui/index.ts";
 import * as TimerActions from "./utils/timer-actions.ts";
@@ -21,7 +24,7 @@ import { setBeeminderToken, setBeeminderIntentGoals, setBeeminderMinutesPerUnit,
 import { ProductivityHub } from "./components/ProductivityHub.tsx";
 import { CheckInControl } from "./components/CheckInControl.tsx";
 import { appendProductivityEvent, beginFocus, loadProductivity, saveProductivity, switchTask, type ProductivityStore } from "./utils/productivity.ts";
-import { breakBalanceAt, recordBehaviorBoundary } from "./utils/behavior-session.ts";
+import { breakBalanceAt, recordBehaviorBoundary, recordWalletEmpty } from "./utils/behavior-session.ts";
 import { updateBehaviorDays } from "./utils/behavior-days.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { saveState } from "./utils/state-persistence.ts";
@@ -29,19 +32,35 @@ import { assertLocal } from "./utils/local-records.ts";
 import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
 import { WalletResetHelp } from "./components/WalletResetHelp.tsx";
 import { correctSession, settleSession, reopenSession, runningMinutes, type CorrectionKind } from "./utils/session-corrections.ts";
-import { isBreakEmpty, breakEndAt, breakBudget } from "./utils/timer-policy.ts";
+import { isBreakEmpty, breakEndAt, breakBudget, breakGraceEndAt, breakZeroAt, breakMetadata } from "./utils/timer-policy.ts";
 import { persistAccounting } from "./utils/accounting-persistence.ts";
 import { playTimerCue } from "./utils/timer-sounds.ts";
 import { ManualAccounting } from "./components/ManualAccounting.tsx";
 import { applyManualCommand, clearManualWallet, manualWalletBalance, type ManualCommand } from "./utils/manual-accounting.ts";
 import { applyAppearance } from "./utils/appearance.ts";
 import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
+import "./components/interactive-theme.css";
+import type { TutorialRequest } from "./utils/tutorial.ts";
 import { HelpText } from "./components/HelpText.tsx";
+import { BrandLogo } from "./components/BrandLogo.tsx";
+import { SettingsLink } from "./components/SettingsLink.tsx";
+import { DebtForecast, OffDutyAdvisory, dueAdvisory } from "./components/EconomyNotices.tsx";
+import { LifetimeWorkCorrection } from "./components/LifetimeWorkCorrection.tsx";
+import { correctLifetimeWork, type LifetimeCorrectionCommand } from "./utils/lifetime-corrections.ts";
 import { HeadlineStats } from "./components/HeadlineStats.tsx";
 import { localSessions, persistSession } from "./utils/local-history.ts";
 import { useColdTurkey } from "./hooks/useColdTurkey.ts";
 import { useSchoolYoutube } from "./hooks/useSchoolYoutube.ts";
 import { SchoolYoutubeAccess } from "./components/SchoolYoutubeAccess.tsx";
+import { walletSandboxActive, devWalletBuild } from "./utils/accounting-storage.ts";
+import type { DevWalletChange } from "./utils/dev-wallet.ts";
+
+declare const __JEQQI_DEV_WALLET__: boolean;
+const DevWalletTest = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__
+  ? lazy(() => import("./components/DevWalletTest.tsx").then(module => ({ default: module.DevWalletTest }))) : () => null;
+
+const DevFeatureTests = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__
+  ? lazy(() => import("./components/DevFeatureTests.tsx").then(module => ({ default: module.DevFeatureTests }))) : () => null;
 
 function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
   const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
@@ -69,6 +88,10 @@ function App() {
   const [authUser] = useState(() => getAuthUser());
   const onboarding = useOnboarding();
   const focusMode = useFocusMode();
+  const [tutorialActive, setTutorialActive] = useState(false);
+  const [tutorialRequest, setTutorialRequest] = useState<TutorialRequest | null>(null);
+  const [dueWarning, setDueWarning] = useState<ProductivityStore["tasks"]>([]);
+  const closeDueWarning = useCallback(() => setDueWarning([]), []);
 
   const [isLoading, setIsLoading] = useState(true);
   const [productivity, dispatchProductivity] = useState<ProductivityStore>(() => loadProductivity());
@@ -104,9 +127,9 @@ function App() {
     saveProductivity(productivity);
   }, [productivity]);
 
-  const handleFocusBoundary = useCallback((kind: "start" | "stop", timestamp: number, terminal?: string) => {
+  const handleFocusBoundary = useCallback((kind: "start" | "stop", timestamp: number, terminal?: string, sourceState = state) => {
     setProductivity((previous) => {
-      const next = updateBehaviorDays(recordBehaviorBoundary(previous, state, kind, timestamp, terminal), state, timestamp);
+      const next = updateBehaviorDays(recordBehaviorBoundary(previous, sourceState, kind, timestamp, terminal), state, timestamp);
       saveProductivity(next);
       return next;
     });
@@ -114,15 +137,15 @@ function App() {
 
   const handleTaskChange = useCallback((taskId: string | null) => {
     setProductivity((previous) => {
-      const next = switchTask(previous, taskId, Date.now(), state.mode === "working");
+      const next = switchTask(previous, taskId, Date.now(), state.mode === "working", state);
       saveProductivity(next);
       return next;
     });
-  }, [state.mode]);
+  }, [state]);
 
   const handleProductivityEvent = useCallback((type: ProductivityEventType, timestamp: number, metadata?: Record<string, string | number | null>) => {
     setProductivity((previous) => {
-      const next = updateBehaviorDays(appendProductivityEvent(previous, type, timestamp, metadata), state, timestamp);
+      const next = updateBehaviorDays(type === "wallet_empty" ? recordWalletEmpty(previous, state, timestamp) : appendProductivityEvent(previous, type, timestamp, metadata), state, timestamp);
       saveProductivity(next);
       return next;
     });
@@ -164,9 +187,9 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!isLoading && state.mode === "working" && productivity.openTaskStartedAt == null && state.workStartTime) {
+    if (!isLoading && state.mode === "working" && (productivity.openTaskStartedAt == null || productivity.economy?.open === null && !walletSandboxActive()) && state.workStartTime) {
       setProductivity((previous) => {
-        const next = beginFocus(previous, state.workStartTime!);
+        const next = beginFocus(previous, state.workStartTime!, state);
         saveProductivity(next);
         return next;
       });
@@ -202,10 +225,13 @@ function App() {
     message: string;
     type: "success" | "info" | "warning";
   } | null>(null);
+  const celebration = useTaskCelebration();
+  const personalization = usePersonalizationAppearance();
 
   const showNotification = useCallback(
     (message: string, type: "success" | "info" | "warning" = "info") => {
       setNotification({ message, type });
+      type === "warning" && void presentEvent("warning", `warning:${Date.now()}:${message}`);
     },
     [],
   );
@@ -252,8 +278,8 @@ function App() {
     const ended = TimerActions.startOffDuty(state, now).newState;
     const stopped = recordBehaviorBoundary(productivity, state, "stop", now, "off_duty");
     const restEnded = state.mode === "breaking" ? appendProductivityEvent(stopped, "break_ended", breakEndAt(state, now), { balanceAtEnd: ended.savedBreakMinutes }) : stopped;
-    const exhausted = isBreakEmpty(state, now) ? appendProductivityEvent(restEnded, "wallet_empty", breakEndAt(state, now), { breakStartedAt: state.breakStartTime }) : restEnded;
-    if (isBreakEmpty(state, now)) void playTimerCue("empty", `${state.sessionId}:${state.breakStartTime}:empty`);
+    const exhausted = recordWalletEmpty(restEnded, state, now);
+    if (isBreakEmpty(state, now)) void playTimerCue("empty", `${state.sessionId}:${state.runStartedAt ?? state.breakStartTime}:empty`);
     const completed = appendProductivityEvent(appendProductivityEvent(exhausted,
       "off_duty_started", now, { balanceAtEnd: ended.savedBreakMinutes }), "session_ended", now);
     saveProductivity(updateBehaviorDays(completed, ended, now));
@@ -261,6 +287,7 @@ function App() {
       sessionStartedAt: ended.sessionStartedAt, sessionId: ended.sessionId, endedAt: now, explicitSession: true, intent });
     setProductivity(loadProductivity());
     setState(ended);
+    setDueWarning(dueAdvisory(completed, now));
     setHistoryVersion(value => value + 1);
   }, [state, productivity]);
 
@@ -271,7 +298,7 @@ function App() {
     const endedFocus = state.mode === "working" ? recordBehaviorBoundary(productivity, state, "stop", now, "day_boundary") : productivity;
     const clearedFocus = state.mode === "working" ? recordBehaviorBoundary(endedFocus, cleared, "start", now) : endedFocus;
     const endedBreak = state.mode === "breaking" ? appendProductivityEvent(clearedFocus, "break_ended", breakEndAt(state, now), { balanceAtEnd: breakBalanceAt(state, now) }) : clearedFocus;
-    const restarted = state.mode === "breaking" ? appendProductivityEvent(endedBreak, "break_started", now, { balanceAtStart: 0, ratio: 1 / state.breakFraction }) : endedBreak;
+    const restarted = state.mode === "breaking" ? appendProductivityEvent(endedBreak, "break_started", now, { balanceAtStart: 0, ratio: 1 / state.breakFraction, ...breakMetadata(cleared) }) : endedBreak;
     const next = clearManualWallet(restarted);
     logEvent("session_reset", { totalWorkTime: cleared.totalWorkTime, totalBreakTime: cleared.totalBreakTime, activeMode: state.mode, breakFraction: state.breakFraction });
     saveProductivity(next);
@@ -300,7 +327,7 @@ function App() {
     const next = applyManualCommand(base.store, corrected, at, native);
     const balance = manualWalletBalance(next, native);
     assertLocal(Number.isFinite(balance));
-    const nextState = state.mode === "breaking" ? { ...base.state, ...breakBudget(base.state.savedBreakMinutes, balance, manualWalletBalance(next, 0), at) } : state;
+    const nextState = state.mode === "breaking" ? { ...base.state, ...breakBudget(base.state.savedBreakMinutes, balance, manualWalletBalance(next, 0), at, state.breakDebtGraceSeconds, base.state) } : state;
     const reopened = state.mode === "breaking" ? reopenSession(next, nextState, at) : next;
     previousBalanceRef.current = balance;
     persistAccounting(reopened, nextState); setProductivity(reopened);
@@ -319,41 +346,67 @@ function App() {
     correctionRuntime.current = { state: corrected.state, store: next };
     setProductivity(next); setState(corrected.state);
   };
+  const handleCompletionAccounting = (next: ProductivityStore, at: number) => {
+    const base = state.mode === "breaking" ? settleSession(next, state, at) : { store: next, state };
+    const reopened = state.mode === "breaking" ? reopenSession(base.store, base.state, at) : base.store;
+    const before = manualWalletBalance(productivity, breakBalanceAt(state, at));
+    const after = manualWalletBalance(reopened, breakBalanceAt(base.state, at));
+    const recorded = before < 0 && after >= 0 ? appendProductivityEvent(reopened, "debt_repaid", at, { balanceMinutes: after, source: "performance_reward" }) : reopened;
+    previousBalanceRef.current = after;
+    persistAccounting(recorded, base.state); setProductivity(recorded); setState(base.state);
+  };
+  const handleLifetimeCorrection = (command: LifetimeCorrectionCommand) => {
+    const at = Date.now();
+    const current = correctionRuntime.current;
+    const corrected = correctLifetimeWork(current.store, current.state, command, at);
+    const first = Math.min(...(corrected.store.sessionCorrections ?? []).filter(entry => entry.correctionId === command.id).flatMap(entry => entry.slices.map(slice => slice.start)));
+    const next = updateBehaviorDays(corrected.store, corrected.state, at, first);
+    previousBalanceRef.current = manualWalletBalance(next, breakBalanceAt(corrected.state, at));
+    persistAccounting(next, corrected.state);
+    correctionRuntime.current = { state: corrected.state, store: next };
+    setProductivity(next); setState(corrected.state); setHistoryVersion(value => value + 1);
+  };
   const emptyHandled = useRef<string | null>(null);
   const restoredAt = useRef(Date.now());
   useEffect(() => {
     if (isLoading || state.mode !== "breaking" || state.breakStartTime === null) return;
     const limit = state.breakLimitAt ?? state.breakStartTime + Math.max(0, walletBalance(state.savedBreakMinutes)) * 60000;
-    const result = TimerActions.expireBreak({ ...state, breakLimitAt: limit }, clock, walletBalance);
-    if (result === null) return;
-    const id = `${state.sessionId}:${state.breakStartTime}:empty`;
+    if (clock < limit) return;
+    const id = `${state.sessionId}:${state.runStartedAt ?? state.breakStartTime}:empty`;
     if (emptyHandled.current === id) return;
     emptyHandled.current = id;
-    const at = result.currentTime!;
-    let next = appendProductivityEvent(productivity, "break_ended", at, { balanceAtEnd: result.newState.savedBreakMinutes });
-    next = appendProductivityEvent(next, "wallet_empty", at, { breakStartedAt: state.breakStartTime });
-    next = appendProductivityEvent(next, "tracking_paused", at, { balanceAtStart: result.newState.savedBreakMinutes });
-    next = updateBehaviorDays(next, result.newState, clock);
-    persistAccounting(next, result.newState);
-    setProductivity(next); setState(result.newState);
+    const at = limit;
+    const next = recordWalletEmpty(productivity, state, at);
+    saveProductivity(next); setProductivity(next);
     if (at > restoredAt.current) void playTimerCue("empty", id);
   }, [state, productivity, clock, isLoading, walletBalance]);
 
   const previousBalanceRef = useRef<number | null>(null);
+  const previousProjectionRef = useRef({ state, at: clock });
+  const handleDevWalletChange = ({ state: nextState, store }: DevWalletChange) => {
+    assertLocal(devWalletBuild() && coldTurkey.devControl.canEnableReal && !coldTurkey.devControl.realEnabled && ["idle", "off_duty"].includes(state.mode));
+    previousBalanceRef.current = manualWalletBalance(store, nextState.savedBreakMinutes);
+    previousProjectionRef.current = { state: nextState, at: Date.now() };
+    emptyHandled.current = null;
+    setProductivity(store); setState(nextState); setClock(Date.now());
+    setHistoryVersion(value => value + 1);
+  };
   useEffect(() => {
     const previous = previousBalanceRef.current;
     if (previous != null && ((previous < 0 && currentBreakBalance >= 0) || (previous >= 0 && currentBreakBalance < 0))) {
-      const crossingFraction = Math.abs(previous) / Math.abs(currentBreakBalance - previous);
-      const crossingTime = Date.now() - Math.min(1, Math.max(0, crossingFraction)) * 1000;
+      const projection = previousProjectionRef.current;
+      const crossingTime = currentBreakBalance < 0 && projection.state.mode === "breaking" ? Math.max(breakZeroAt(projection.state), breakGraceEndAt(projection.state)) :
+        projection.at + Math.abs(previous) / projection.state.breakFraction * 60000;
       const type = currentBreakBalance < 0 ? "debt_began" : "debt_repaid";
       setProductivity((store) => {
-        const next = appendProductivityEvent(store, type, crossingTime, { balanceMinutes: nativeBreakBalance, ratio: state.breakFraction ? 1 / state.breakFraction : null });
+        const next = appendProductivityEvent(store, type, crossingTime, { balanceMinutes: 0 - walletBalance(0), ratio: state.breakFraction ? 1 / state.breakFraction : null });
         saveProductivity(next);
         return next;
       });
     }
     previousBalanceRef.current = isLoading ? null : currentBreakBalance;
-  }, [currentBreakBalance, isLoading]);
+    previousProjectionRef.current = { state, at: Math.max(clock, state.workStartTime ?? state.breakStartTime ?? clock) };
+  }, [currentBreakBalance, isLoading, state, clock]);
 
   if (isLoading) {
     return (
@@ -370,20 +423,20 @@ function App() {
     <Container size="lg" className="main-screen">
       {/* TODO: human review of the Latin diagnostic copy. */}
       {behaviorError !== null && <p role="alert" className="main-error text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
-      {focusMode.isVisible("header") && (
+      {(tutorialActive || focusMode.isVisible("header")) && (
         <div className="main-header text-center">
-          <div className="header-controls flex flex-wrap justify-end items-center gap-2"><a href="/settings.html" className="text-sm text-gray-500 underline">Settings</a><AccountControl authUser={authUser} /></div>
-          <div className="header-brand">
+          <div className="header-controls flex flex-wrap justify-end items-center gap-2"><AccountControl authUser={authUser} /><SettingsLink /></div>
+          <div className="header-brand"><BrandLogo /><div className="brand-wordmark">
           <h1 className="mb-0 text-4xl font-bold text-gray-800">J.E.Q.Q.I.</h1>
           <p className="text-[0.6rem] text-gray-500">Jeqqi's Efficient Quiet Quality Intervals</p>
-          </div>
+          </div></div>
           <div className="header-extras">
           <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
-          <HelpText />
+          <HelpText onActiveChange={setTutorialActive} request={tutorialRequest} />
           </div>
         </div>
       )}
-      <NotificationLane>{notification && (
+      <NotificationLane>{dueWarning.length > 0 && <OffDutyAdvisory tasks={dueWarning} onClose={closeDueWarning} />}{celebration.event && (celebration.event.kind === "allTasksComplete" ? <TaskCelebration summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} /> : <PresentationToast summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} />)}{notification && (
         <Notification
           key={`${notification.type}:${notification.message}`}
           message={notification.message}
@@ -395,17 +448,14 @@ function App() {
         <button
           type="button"
           onClick={focusMode.toggle}
-          className={`text-xs px-2 py-1 rounded border transition-colors ${
-            focusMode.enabled
-              ? "bg-blue-100 border-blue-300 text-blue-700"
-              : "bg-gray-100 border-gray-300 text-gray-500"
-          }`}
+          aria-pressed={focusMode.enabled}
+          className="header-action text-xs text-gray-500"
           title={focusMode.enabled ? "Focus mode ON — click to show all sections" : "Focus mode OFF — click to hide sections"}
         >
           {focusMode.enabled ? "Focus ON" : "Focus"}
         </button>
       </div>
-      <div className="main-layout" data-focus-mode={focusMode.enabled} data-active-task={!focusMode.enabled && productivity.tasks.some(task => task.id === productivity.activeTaskId)}>
+      <div className="main-layout" data-focus-mode={focusMode.enabled && !tutorialActive} data-active-task={(!focusMode.enabled || tutorialActive) && productivity.tasks.some(task => task.id === productivity.activeTaskId)}>
       <div className="working-column">
       <TimerContainer
         state={state}
@@ -425,7 +475,7 @@ function App() {
         onBeforeStartSession={archiveFrozenSession}
         onTaskChange={handleTaskChange}
         onboarding={onboarding}
-        walletControls={<div className="reset-session-control text-center space-y-2">
+        walletControls={<div className="reset-session-control text-center space-y-2"><DebtForecast balance={currentBreakBalance} fraction={state.breakFraction} />
         {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (
           <>
             <div className="wallet-reset-row"><button type="button" className="wallet-clear-button" aria-label="Clear Break Wallet" title="Clear Break Wallet" disabled={!TimerActions.canResetWallet(clock)} onClick={() => setConfirmWalletClear(true)}>
@@ -445,15 +495,17 @@ function App() {
         )}
       </div>}
       />
-      {focusMode.isVisible("breakFraction") && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
-      {focusMode.isVisible("stats") && <HeadlineStats state={state} store={productivity} history={history} now={Date.now()} onboarding={onboarding}
+      {devWalletBuild() && <Suspense fallback={null}><DevWalletTest features={<Suspense fallback={null}><DevFeatureTests onTutorial={setTutorialRequest} /></Suspense>} state={state} store={productivity} mock={coldTurkey.devControl.canEnableReal && !coldTurkey.devControl.realEnabled} onChange={handleDevWalletChange} /></Suspense>}
+      {(tutorialActive || focusMode.isVisible("breakFraction")) && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
+      {(tutorialActive || focusMode.isVisible("stats")) && <HeadlineStats state={state} store={productivity} history={history} now={Date.now()} onboarding={onboarding}
+        lifetimeActions={<LifetimeWorkCorrection store={productivity} timerState={state} now={clock} onApply={handleLifetimeCorrection} />}
         sessionActions={<ManualAccounting store={productivity} timerState={state} now={clock} onApply={handleManualCommand} onCorrect={handleCorrection} />}
       />}
       </div>
       <div className="context-column">
-      {focusMode.enabled ? (
+      {focusMode.enabled && !tutorialActive ? (
         <><FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
-          <SchoolYoutubeAccess runtime={schoolYoutube} now={clock} working={state.mode === "working"} /></>
+          {personalization.schoolPanelVisible !== false && <SchoolYoutubeAccess runtime={schoolYoutube} now={clock} working={state.mode === "working"} />}</>
       ) : (
         <ProductivityHub
           store={productivity}
@@ -462,7 +514,9 @@ function App() {
           breakBalance={currentBreakBalance}
           historyVersion={historyVersion}
           schoolYoutube={schoolYoutube}
-          onAllTasksCompleted={message => showNotification(message, "success")}
+          showSchoolPanel={personalization.schoolPanelVisible !== false}
+          onCompletionAccounting={handleCompletionAccounting}
+          onAllTasksCompleted={(message, eventId) => { setNotification(null); celebration.show(message, eventId); }}
         />
       )}
       </div>

@@ -1,3 +1,4 @@
+import { activateRewards } from "../src/frontend/utils/rewards.ts";
 ﻿import { describe, expect, test, vi } from "vitest";
 import { createFullBackup, exportFullBackup, restoreFullBackup, wipeAllData } from "../src/frontend/utils/data-management.ts";
 import { loadLocalTimerState } from "../src/frontend/utils/local-startup.ts";
@@ -51,7 +52,7 @@ describe("Full local backup and restore", () => {
   test("wipe can preserve only appearance", async () => { seed(); await wipeAllData({ keepAppearance: true });expect(loadProductivity().appearance).toBe("dark");expect(loadProductivity().tasks).toEqual([]); });
   test("full export restores onto a clean local profile with original debt and all records", async () => {
     seed(); const backup = JSON.stringify(createFullBackup());await wipeAllData({ keepAppearance: false });restoreFullBackup(backup);
-    expect(await loadLocalTimerState()).toEqual(state);expect(loadProductivity()).toEqual(store);
+    expect(await loadLocalTimerState()).toEqual(state);expect(loadProductivity()).toEqual(activateRewards(store, Date.now()));
     for (const [key, value] of Object.entries(records).filter(([key]) => key !== "jeqqi.preferences")) expect(localStorage.getItem(key)).toEqual(value);
     expect(JSON.parse(localStorage.getItem("jeqqi.preferences")!)).toEqual({ focus_mode_config: "sections:\n  stats: true\n", futurePreference: "kept" });
   });
