@@ -1,6 +1,6 @@
 # Built-in updater
 
-The owner reports published/installed production baseline **0.1.8**. Source is prepared as **0.1.9**, expected tag **v0.1.9**. The asset-only host is **jeqqitheone/jeqqi-releases**. Production identity, public key and endpoint remain unchanged. The owner-local signed candidate build is prepared separately; the agent does not execute it. Installation, tagging, pushing and publication are not authorized by this preparation step.
+The installed local production candidate is **0.1.9**. Source is prepared as **0.1.10**, expected tag **v0.1.10**. The asset-only host is **jeqqitheone/jeqqi-releases**. Production identity, public key and endpoint remain unchanged. The owner-local signed candidate build is prepared separately; the agent does not execute it. Installation, tagging, pushing and publication are not authorized by this preparation step.
 
 ## Architecture and Settings
 
@@ -65,16 +65,20 @@ The installed CLI's `src/bundle.rs` and `src/signer/generate.rs` confirm these b
 
 ## Application version rules
 
-Tauri's application version is authoritative: source is prepared as **0.1.9**, while the owner-reported installed/published baseline is **0.1.8**. The post-v0.1.8 feature batch is committed locally and has not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
+Tauri's application version is authoritative: source is prepared as **0.1.10**, while the installed local production candidate is **0.1.9**. The automatic check-in/calendar-week batch is committed locally and has not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
 
 `scripts/release-version.mts` rejects missing, duplicate, unsupported, malformed, or mismatched explicit application-version declarations. It ignores dependency versions and npm's independent version. It prints only the validated application version. Its optional argument must be exactly `v<application-version>`:
 
 ```powershell
 npm.cmd run release:validate
-npm.cmd run release:validate -- v0.1.9
+npm.cmd run release:validate -- v0.1.10
 ```
 
 Tauri's `beforeBuildCommand` is now `npm.cmd run release:prepare`, which validates before invoking the unchanged Vite build. This hook also applies to direct `cargo tauri build` and isolated Dev builds. The manifest CLI calls the same validator. The prepared workflow validates its requested release tag before building. Do not bypass the hook or override release configuration with `--config`, `TAURI_CONFIG`, `--no-sign`, a different target, or a different output directory in the production procedure below.
+
+The 0.1.10 version preparation changes the three application-version sources: the top-level version in `src-tauri/tauri.conf.json`, `[package].version` in `src-tauri/Cargo.toml`, and only the `app` package version in `src-tauri/Cargo.lock`. Current-release quals and the manifest CLI fixture follow 0.1.10; the exact tag is **v0.1.10**. Node metadata remains **1.0.0** and dependency versions are unchanged. Feature commit `387721bd472b92bf0a81cdb7810f30747d4540e6` freezes the approved 25-file automatic check-in/calendar-week batch, preserving earlier v0.1.9 functionality. Version preparation is a separate local commit. The ignored owner helper is `src-tauri/target/build-v0.1.10-owner.ps1`; it requires the exact clean preparation commit, rejects stale candidate outputs, prompts privately, clears signing variables in finally, and performs the locked production build. The agent does not run the helper. Artifact verification must precede manifest generation, installation or publication; those later steps are not authorized. Frozen v0.1.9 artifacts and the separate owner-local streak-repair helper remain untouched.
+
+### Historical v0.1.9 preparation record
 
 The 0.1.9 version preparation changes the three application-version sources: the top-level version in `src-tauri/tauri.conf.json`, `[package].version` in `src-tauri/Cargo.toml`, and only the `app` package version in `src-tauri/Cargo.lock`. Current-release quals and the manifest CLI fixture follow 0.1.9; the exact tag is **v0.1.9**. Node metadata remains **1.0.0** and dependency versions are unchanged. Feature commit `6b8df8106b029295c98708013f1fcc01c7ea34f2` freezes the approved 126-file post-v0.1.8 batch, including the accepted transparent logo. Version preparation is a separate local commit. The ignored owner helper is `src-tauri/target/build-v0.1.9-owner.ps1`; it requires the exact clean preparation commit, rejects stale candidate outputs, prompts privately, clears signing variables in finally, and performs the locked production build. The agent does not run the helper. Artifact verification must precede manifest generation, installation or publication; those later steps are not authorized. Frozen v0.1.8 artifacts remain untouched.
 
@@ -103,7 +107,7 @@ Format and trusted-comment checks are not cryptographic proof. Fixture quals use
 
 ## Historical 0.1.5 local signed build - owner-controlled
 
-The 0.1.5 commands below are historical release-procedure reference; that release was published and installed by the owner. They are not the current 0.1.9 candidate commands. The current candidate requires the exact clean reviewed 0.1.9 preparation commit, exact-tag validation, owner-shell password entry, fresh artifacts/signature and cryptographic verification before it can be declared ready. The agent is not authorized to execute a signed build, installation or remote action for this candidate.
+The 0.1.5 commands below are historical release-procedure reference; that release was published and installed by the owner. They are not the current 0.1.10 candidate commands. The current candidate requires the exact clean reviewed 0.1.10 preparation commit, exact-tag validation, owner-shell password entry, fresh artifacts/signature and cryptographic verification before it can be declared ready. The agent is not authorized to execute a signed build, installation or remote action for this candidate.
 
 1. Securely back up the existing external key and password. Its public contents are already configured. Vet/translate the existing Latin updater copy before shipping it.
 2. The source is already prepared as 0.1.5; the 0.1.4 bootstrap is installed. Keep production name, identifier, and storage defaults unchanged. Do not manually install the 0.1.5 installer: it is reserved for the built-in updater qualification.
