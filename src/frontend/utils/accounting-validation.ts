@@ -1,3 +1,5 @@
+import { validateCheckInRepair } from "./check-in-repair.ts";
+import { weekStartsOn } from "./calendar.ts";
 import { validateTaskClocks } from "./task-elapsed.ts";
 import { validateWalletReset } from "./wallet-reset.ts";
 import { assertLocal, readLocalRecords, validateProductivityEvent } from "./local-records.ts";
@@ -67,6 +69,8 @@ function validateSegment(value: unknown): void {
 
 export function validateProductivity(value: unknown): asserts value is Data {
   assertLocal(object(value) && Array.isArray(value.tasks) && Array.isArray(value.segments) && nonnegative(value.dailyGoalMinutes));
+  weekStartsOn(value as unknown as import("./productivity.ts").ProductivityStore);
+  validateCheckInRepair(value as unknown as import("./productivity.ts").ProductivityStore);
   validateWalletReset(value as unknown as import("./productivity.ts").ProductivityStore);
   validateTaskClocks(value as unknown as import("./productivity.ts").ProductivityStore);
   validateManualStore(value as unknown as import("./productivity.ts").ProductivityStore);

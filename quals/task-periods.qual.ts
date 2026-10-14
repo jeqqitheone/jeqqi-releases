@@ -4,12 +4,12 @@ import { browserDefaults, queryTasks } from "../src/frontend/utils/task-browser.
 import { productivity } from "./fixtures.ts";
 const now = +new Date(2026,9,14,12);
 const task = (dueDate:string|null) => ({...productivity().tasks[0],dueDate});
-test.each([["2026-10-14","Today"],["2026-10-17","This Week"],["2026-10-18","Next Week"],["2026-10-25","This Month"],["2026-11-01","Next Month"],["2026-12-01","This Year"],["2027-01-01","Later"],[null,"No Due Date"],["2026-10-13","Past due"]] as const)("%s belongs only to %s",(date,period)=>expect(taskPeriod(task(date),now)).toBe(period));
-test("calendar midnight and Sunday advance date and week membership",()=>{
+test.each([["2026-10-14","Today"],["2026-10-17","This Week"],["2026-10-18","This Week"],["2026-10-25","Next Week"],["2026-11-01","Next Month"],["2026-12-01","This Year"],["2027-01-01","Later"],[null,"No Due Date"],["2026-10-13","Past due"]] as const)("%s belongs only to %s",(date,period)=>expect(taskPeriod(task(date),now)).toBe(period));
+test("calendar midnight and Monday advance date and week membership",()=>{
  expect(taskPeriod(task("2026-10-14"),+new Date(2026,9,14,23,59))).toBe("Today");
  expect(taskPeriod(task("2026-10-14"),+new Date(2026,9,15))).toBe("Past due");
- expect(taskPeriod(task("2026-10-18"),+new Date(2026,9,17))).toBe("Next Week");
- expect(taskPeriod(task("2026-10-19"),+new Date(2026,9,18))).toBe("This Week");
+ expect(taskPeriod(task("2026-10-18"),+new Date(2026,9,17))).toBe("This Week");
+ expect(taskPeriod(task("2026-10-19"),+new Date(2026,9,18))).toBe("Next Week");
 });
 test("week/month/year overlaps use first matching period without duplicates",()=>{
  for(const date of [new Date(2026,9,31),new Date(2026,11,31),new Date(2027,0,1)]){

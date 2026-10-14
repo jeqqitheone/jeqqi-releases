@@ -19,6 +19,7 @@ import { activateRewards, rewardBalance, rewardBasis, dailySpecialUsage } from "
 import { beginFocus, commitFocus } from "../src/frontend/utils/productivity.ts";
 import { breakBudget } from "../src/frontend/utils/timer-policy.ts";
 import { behaviorDate } from "../src/frontend/utils/behavior-days.ts";
+import * as TimerActions from "../src/frontend/utils/timer-actions.ts";
 import { productivity, timer, T0 } from "./fixtures.ts";
 
 const bridge = vi.hoisted(() => ({ element: null as unknown, clips: [] as string[], calls: [] as Array<{ command: string; args?: Record<string, unknown> }> }));
@@ -247,4 +248,62 @@ test("actual completion uses creation effort despite an edit, credits the shared
   expect(loadProductivity().tasks[0].originalExpectedEffort).toBe(8);
   expect(r!.root.findAllByType(TaskCelebration)).toHaveLength(0);
   expect(text()).not.toContain("Dev Feature Tests");
+});
+
+
+test("actual successful Start Session checks in once and immediately disables the shared fire button", async () => {
+  vi.setSystemTime(new Date(2026,9,14,12));
+  const dates=Array.from({length:14},(_,i)=>{const d=new Date(2026,8,30+i);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;});
+  saveProductivity(productivity({checkInDates:dates}));
+  await mount();expect(button("Log Today").props.disabled).toBe(false);
+  await click("Start Session");expect(display().state.mode).toBe("working");
+  expect(button("Today Logged").props.disabled).toBe(true);
+  expect(text()).toContain("15");
+  expect(loadProductivity().checkInDates).toHaveLength(15);
+  expect(loadProductivity().timelineEvents.filter(e=>e.type==="check_in_logged")).toMatchObject([{metadata:{date:"2026-10-14",source:"session-start"}}]);
+  await act(async()=>display().onTakeBreak());await act(async()=>display().onResumeWork());
+  await click("End Session");await click("Start Session");
+  expect(loadProductivity().checkInDates).toHaveLength(15);
+  expect(loadProductivity().timelineEvents.filter(e=>e.type==="check_in_logged")).toHaveLength(1);
+  await act(async()=>r!.unmount());await mount();expect(button("Today Logged").props.disabled).toBe(true);
+  expect(loadProductivity().timelineEvents.filter(e=>e.type==="check_in_logged")).toHaveLength(1);
+});
+
+test("actual Settings entry persists week preference and Main immediately uses it after navigation",async()=>{
+  const store=loadProductivity();store.tasks[0].dueDate="2026-10-19";saveProductivity(store);
+  vi.setSystemTime(new Date(2026,9,18,12));
+  await mount("settings");const select=r!.root.findByProps({"aria-label":"Week starts on"});
+  expect(select.props.value).toBe(1);
+  expect(r!.root.findAllByProps({"aria-label":"Allow real Cold Turkey control for this Dev session"})).toHaveLength(0);
+  expect(text()).not.toContain("ONE-TIME REPAIR");
+  await act(async()=>r!.root.findAllByType("select").find(n=>n.props["aria-label"]==="Break Wallet Auto-Reset")!.props.onChange({target:{value:"weekly"}}));
+  expect(r!.root.findByProps({"aria-label":"Reset day"}).props.value).toBe(1);
+  await act(async()=>select.props.onChange({target:{value:"0"}}));
+  expect(r!.root.findByProps({"aria-label":"Reset day"}).props.value).toBe(0);
+  expect(loadProductivity().weekStartsOn).toBe(0);
+  await act(async()=>r!.unmount());await mount();
+  await click("This Week");
+  expect(text()).toContain("Opus");
+});
+
+
+test("failed Start Session does not check in or enable a new streak",async()=>{
+  await mount();const before=loadProductivity().checkInDates;
+  const start=vi.spyOn(TimerActions,"startWork").mockImplementation(()=>{throw new Error("qualification start failure");});
+  try {expect(()=>act(()=>display().onStartWork())).toThrow("qualification start failure");}
+  finally {start.mockRestore();}
+  expect(loadProductivity().checkInDates).toEqual(before);
+  expect(loadProductivity().timelineEvents.filter(e=>e.type==="check_in_logged")).toHaveLength(0);
+});
+
+test("fire-first then Start Session records only manual provenance; resumed modes and passive midnight do not check in",async()=>{
+  vi.setSystemTime(new Date(2026,9,14,23,59,30));await mount();await click("Log Today");await click("Start Session");
+  expect(loadProductivity().timelineEvents.filter(e=>e.type==="check_in_logged")).toMatchObject([{metadata:{date:"2026-10-14",source:"manual-checkin"}}]);
+  await tick(60000);expect(loadProductivity().checkInDates).not.toContain("2026-10-15");
+  await act(async()=>display().onPause());await act(async()=>display().onResumePausedWork());
+  await act(async()=>display().onPauseTracking!());await act(async()=>display().onResumePausedWork());
+  expect(loadProductivity().checkInDates).not.toContain("2026-10-15");
+  await click("End Session");await click("Start Session");
+  expect(loadProductivity().checkInDates).toContain("2026-10-15");
+  expect(loadProductivity().timelineEvents.filter(e=>e.type==="check_in_logged")).toHaveLength(2);
 });

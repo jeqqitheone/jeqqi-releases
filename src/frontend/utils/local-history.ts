@@ -1,3 +1,4 @@
+import { calendarWeeks, localDateKey, weekStartsOn, type WeekStart } from "./calendar.ts";
 import { correctedEvents, correctedSegments } from "./session-corrections.ts";
 import type { GlobalAggregate, PeriodSummary, SessionPage, SessionRecord } from "../../shared/types.ts";
 import { loadProductivity, type ProductivityStore } from "./productivity.ts";
@@ -145,26 +146,22 @@ export function localAggregate(): GlobalAggregate {
   };
 }
 
-function summaryPeriod(date: string, period: "daily" | "weekly"): string {
-  const calendar = new Date(`${date}T00:00:00Z`);
-  const yearStart = new Date(Date.UTC(calendar.getUTCFullYear(), 0, 1));
-  const days = (calendar.getTime() - yearStart.getTime()) / 86400000;
-  const firstMonday = (8 - yearStart.getUTCDay()) % 7;
-  const week = Math.floor((days - firstMonday) / 7) + 1;
-  return period === "daily" ? date : `${calendar.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+function summaryPeriod(date: string, period: "daily" | "weekly", start: WeekStart): string {
+  return period === "daily" ? date : localDateKey(calendarWeeks(+new Date(`${date}T12:00:00`),start).current.start);
 }
 
 export function localSummary(period: "daily" | "weekly"): PeriodSummary[] {
+  const store = loadProductivity();
+  const start = weekStartsOn(store);
   const groups = new Map<string, PeriodSummary>();
   for (const session of localSessions()) {
-    const key = summaryPeriod(new Date(session.endedAt).toISOString().slice(0, 10), period);
+    const key = summaryPeriod(period === "daily" ? new Date(session.endedAt).toISOString().slice(0,10) : localDateKey(new Date(session.endedAt)), period, start);
     const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
     groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime, totalBreakTime: group.totalBreakTime + session.breakTime, sessionCount: group.sessionCount + Number(!String(session.id).startsWith("focus:")) });
   }
-  const store = loadProductivity();
   const manualDates = [...new Set((store.manualEntries ?? []).filter(entry => !entry.deleted && (entry.kind === "work" || entry.kind === "break")).map(entry => entry.date))];
   for (const date of manualDates) {
-    const key = summaryPeriod(date, period);
+    const key = summaryPeriod(date, period, start);
     const manual = manualTotals(store, date, date);
     const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
     groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + manual.focusMinutes, totalBreakTime: group.totalBreakTime + manual.breakMinutes });

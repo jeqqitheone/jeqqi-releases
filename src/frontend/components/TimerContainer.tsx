@@ -34,6 +34,7 @@ interface TimerContainerProps {
   onProductivityEvent?: (type: ProductivityEventType, timestamp: number, metadata?: Record<string, string | number | null>) => void;
   onEndSession?: () => void;
   onBeforeStartSession?: () => void;
+  onSessionStarted?: (started: TimerState, timestamp: number) => void;
   onAwayReasonSelect?: (reason: string, reasonDetail?: string) => void;
   onBreakActivitySelect?: (activity: string, labelDetail?: string) => void;
   awayReasonOpen?: boolean;
@@ -54,6 +55,7 @@ export const TimerContainer = React.memo(function TimerContainer({
   onFocusBoundary,
   onEndSession,
   onBeforeStartSession,
+  onSessionStarted,
   onProductivityEvent,
   onAwayReasonSelect,
   onBreakActivitySelect,
@@ -90,8 +92,9 @@ export const TimerContainer = React.memo(function TimerContainer({
     setCurrentTime(result.currentTime!);
     onFocusBoundary?.("start", result.currentTime!, undefined, result.newState);
     onProductivityEvent?.("session_started", result.currentTime!, { balanceAtStart: result.newState.savedBreakMinutes, sessionId: result.newState.sessionId! });
+    onSessionStarted?.(result.newState, result.currentTime!);
 
-  }, [state, setState, showNotification, onboarding, onFocusBoundary, onProductivityEvent, onBeforeStartSession]);
+  }, [state, setState, showNotification, onboarding, onFocusBoundary, onProductivityEvent, onBeforeStartSession, onSessionStarted]);
 
   const transition = useCallback((mode: "working" | "breaking" | "paused" | "tracking_paused") => {
     const result = TimerActions.transitionTracking(state, mode, Date.now(), walletBalance);

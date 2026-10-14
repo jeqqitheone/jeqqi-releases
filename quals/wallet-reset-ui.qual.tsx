@@ -17,7 +17,7 @@ test("settings default to Never, preserve the wallet and save a future custom sc
   const policy=loadProductivity().walletReset!;expect(policy.schedule).toMatchObject({type:"custom",amount:3,unit:"days"});
   expect(+new Date(policy.nextReset!)).toBeGreaterThan(Date.now());expect(policy.events).toEqual([]);
   expect(JSON.stringify(app.toJSON())).toContain("Next reset");expect(JSON.stringify(app.toJSON())).toContain("Break Debt is not cleared.");
-  act(()=>select().props.onChange({target:{value:"weekly"}}));expect(app.root.findByProps({"aria-label":"Reset day"}).props.value).toBe(0);
+  act(()=>select().props.onChange({target:{value:"weekly"}}));expect(app.root.findByProps({"aria-label":"Reset day"}).props.value).toBe(1);
  } finally {act(()=>app.unmount());}
 });
 test.each(["daily","weekly","biweekly","monthly","custom"] as const)("synthetic %s reset changes only preview data",preset=>{

@@ -14,7 +14,7 @@ import { persistAccounting } from "../src/frontend/utils/accounting-persistence.
 import { buildAnalyticsSummary } from "../src/frontend/utils/analytics-engine.ts";
 const at=+new Date(2026,9,11,12),stamp=(year:number,month:number,day:number,hour=0,minute=0)=>+new Date(year,month-1,day,hour,minute);
 const configured=(type="daily",balance=30)=>({store:configureWalletReset(productivity(),makeResetSchedule(type as "daily",at),at,carryoverPolicy("off")),state:timer({mode:"off_duty",savedBreakMinutes:balance})});
-test.each([["never",null],["daily",stamp(2026,10,12)],["weekly",stamp(2026,10,18)],["biweekly",stamp(2026,10,25)],["monthly",stamp(2026,11,1)]])("%s chooses a future local boundary",(type,expected)=>{
+test.each([["never",null],["daily",stamp(2026,10,12)],["weekly",stamp(2026,10,12)],["biweekly",stamp(2026,10,19)],["monthly",stamp(2026,11,1)]])("%s chooses a future local boundary",(type,expected)=>{
  const s=makeResetSchedule(type as "daily",at);expect(resetBoundary(s,at)).toBe(expected);
 });
 test("custom uses a persistent civil anchor and schedule changes never expire immediately",()=>{

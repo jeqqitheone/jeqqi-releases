@@ -1,3 +1,4 @@
+import { weekStartsOn } from "../utils/calendar.ts";
 import {SubtaskRow} from "./SubtaskRow.tsx";
 import {renameSubtask} from "../utils/subtasks.ts";
 import { TaskElapsed } from "./TaskElapsed.tsx";
@@ -186,7 +187,7 @@ function LocalTimelineView({ store }: { store: ProductivityStore }) {
     task_reopened: "Reopened task",
     estimate_changed: "Changed estimate",
     goal_reached: "Reached daily focus goal",
-    check_in_logged: "Logged manual check-in",
+    check_in_logged: "Log Today",
     break_balance_changed: "Break balance changed",
     debt_began: "Debt began",
     debt_repaid: "Debt repaid",
@@ -303,7 +304,8 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
   const calendarDay = dayKey(now);
   const visibleTasks = useMemo(() => queryTasks(store, browser.preferences, now), [store, browser.preferences, calendarDay]);
 
-  const groups = useMemo(()=>periodGroups(visibleTasks,period,now),[visibleTasks,period,calendarDay]);
+  const weekStart = weekStartsOn(store);
+  const groups = useMemo(()=>periodGroups(visibleTasks,period,now,weekStart),[visibleTasks,period,calendarDay,weekStart]);
   const displayedCount = groups.reduce((n,group)=>n+group.tasks.length,0);
 
   return (

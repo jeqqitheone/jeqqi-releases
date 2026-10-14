@@ -1,3 +1,4 @@
+import { DevCheckInTests } from "./DevCheckInTests.tsx";
 import {DevDailyPaletteTest} from "./DevDailyPaletteTest.tsx";
 import { taskElapsedScenario, ELAPSED_SCENARIOS } from "../utils/dev-task-elapsed.ts";
 import { DevWalletResetTest } from "./DevWalletResetTest.tsx";
@@ -47,6 +48,7 @@ export function DevFeatureTests({ onTutorial }: { onTutorial: (request: Tutorial
     <button type="button" className="quick-adjust" onClick={() => { requireAccess(); setOpen(true); }}>Dev Feature Tests</button>
     {createPortal(<div className="dev-tutorial-task" hidden><strong>Current Display Effort = 2</strong><span>Reward Effort = 8</span></div>, document.body)}
     {open && createPortal(<WorkspaceOverlay title="Dev Feature Tests" onClose={() => setOpen(false)}>
+      <DevCheckInTests requireAccess={requireAccess}/>
       <DevWalletResetTest requireAccess={requireAccess}/>
       <DevDailyPaletteTest requireAccess={requireAccess}/>
       <section><h3>Getting Started</h3><div className="dev-feature-actions">

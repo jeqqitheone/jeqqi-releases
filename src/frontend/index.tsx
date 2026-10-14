@@ -27,7 +27,7 @@ import { getPreferences } from "./utils/settings-api.ts";
 import { setBeeminderToken, setBeeminderIntentGoals, setBeeminderMinutesPerUnit, setTogglApiToken, setTogglWorkspaceId } from "./utils/passphrase.ts";
 import { ProductivityHub } from "./components/ProductivityHub.tsx";
 import { CheckInControl } from "./components/CheckInControl.tsx";
-import { appendProductivityEvent, beginFocus, loadProductivity, saveProductivity, switchTask, type ProductivityStore } from "./utils/productivity.ts";
+import { checkInForSession, appendProductivityEvent, beginFocus, loadProductivity, saveProductivity, switchTask, type ProductivityStore } from "./utils/productivity.ts";
 import { breakBalanceAt, recordBehaviorBoundary, recordWalletEmpty } from "./utils/behavior-session.ts";
 import { updateBehaviorDays } from "./utils/behavior-days.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
@@ -144,6 +144,14 @@ function App() {
       return next;
     });
   }, [state]);
+
+  const handleSessionStarted = useCallback((started: TimerState, at: number) => {
+    setProductivity(previous => {
+      const next = checkInForSession(previous, started, at);
+      persistAccounting(next, started);
+      return next;
+    });
+  }, []);
 
   const handleTaskChange = useCallback((taskId: string | null) => {
     setProductivity((previous) => {
@@ -483,6 +491,7 @@ function App() {
         showNotification={showNotification}
         onFocusBoundary={handleFocusBoundary}
         onProductivityEvent={handleProductivityEvent}
+        onSessionStarted={handleSessionStarted}
         onAwayReasonSelect={handlePauseReason}
         onBreakActivitySelect={handleBreakActivity}
         awayReasonOpen={pauseReasonOpen}

@@ -1,3 +1,6 @@
+import { validateCheckInRepair, type CheckInRepair } from "./check-in-repair.ts";
+import { localDateKey, type WeekStart, weekStartsOn } from "./calendar.ts";
+import { assertLocal } from "./local-records.ts";
 import { accountingStorage } from "./accounting-storage.ts";
 import { validateWalletReset } from "./wallet-reset.ts";
 import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskRecord, TimerState } from "../../shared/types.ts";
@@ -15,6 +18,8 @@ import { walletSandboxActive } from "./accounting-storage.ts";
 import { startTaskClock, sampleTaskDuty, migrateTaskClocks, validateTaskClocks, type TaskDuty } from "./task-elapsed.ts";
 
 export interface ProductivityStore {
+  weekStartsOn?: WeekStart;
+  checkInRepair?: CheckInRepair;
   walletReset?: import("./wallet-reset.ts").WalletReset;
   taskDuty?: TaskDuty;
   economy?: import("./rewards.ts").Economy;
@@ -147,6 +152,8 @@ function loadLegacyProductivity(): ProductivityStore {
 export function loadProductivity(): ProductivityStore {
   recoverAccounting();
   const store = activateRewards(migrateTaskEffort(loadLegacyProductivity()), Date.now());
+  weekStartsOn(store);
+  validateCheckInRepair(store);
   validateWalletReset(store);
   validateTaskClocks(store);
   validateManualStore(store);
@@ -157,6 +164,8 @@ export function loadProductivity(): ProductivityStore {
 }
 
 export function saveProductivity(store: ProductivityStore): void {
+  weekStartsOn(store);
+  validateCheckInRepair(store);
   validateWalletReset(store);
   validateTaskClocks(store);
   validateManualStore(store);
@@ -209,12 +218,26 @@ export function createTask(title: string, category: TaskCategory, estimateMinute
   };
 }
 
-export function logCheckIn(store: ProductivityStore, date = new Date()): ProductivityStore {
-  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+export type CheckInSource = "manual-checkin" | "session-start" | "migration-repair";
+
+export function logCheckIn(store: ProductivityStore, date = new Date(), source: CheckInSource = "manual-checkin", recordedAt = date.getTime()): ProductivityStore {
+  assertLocal(Number.isFinite(date.getTime()) && Number.isFinite(recordedAt) && ["manual-checkin", "session-start", "migration-repair"].includes(source));
+  const key = localDateKey(date);
   return store.checkInDates.includes(key) ? store : {
-    ...appendProductivityEvent(store, "check_in_logged", date.getTime(), { date: key }),
+    ...appendProductivityEvent(store, "check_in_logged", recordedAt, { date: key, source }),
     checkInDates: [...store.checkInDates, key].sort(),
   };
+}
+
+export function checkInForSession(store: ProductivityStore, started: TimerState, at: number): ProductivityStore {
+  assertLocal(started.mode === "working" && typeof started.sessionId === "string" && started.sessionId.length > 0 && started.sessionStartedAt === at && started.workStartTime === at);
+  return logCheckIn(store, new Date(at), "session-start");
+}
+
+export function currentCheckInStreak(store: ProductivityStore, date = new Date()): number {
+  const cursor = new Date(date);
+  cursor.setDate(cursor.getDate() - Number(!hasCheckedInToday(store, cursor)));
+  return manualStreakLength(store, cursor);
 }
 
 export function appendProductivityEvent(store: ProductivityStore, type: ProductivityEventType, timestamp = Date.now(), metadata?: ProductivityEvent["metadata"], id: string = crypto.randomUUID()): ProductivityStore {
@@ -223,7 +246,7 @@ export function appendProductivityEvent(store: ProductivityStore, type: Producti
 }
 
 export function hasCheckedInToday(store: ProductivityStore, date = new Date()): boolean {
-  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const key = localDateKey(date);
   return store.checkInDates.includes(key);
 }
 
@@ -232,7 +255,7 @@ export function manualStreakLength(store: ProductivityStore, date = new Date()):
   const cursor = new Date(date);
   cursor.setHours(0, 0, 0, 0);
   let result = 0;
-  while (dates.has(`${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`)) {
+  while (dates.has(localDateKey(cursor))) {
     result++;
     cursor.setDate(cursor.getDate() - 1);
   }
@@ -245,7 +268,8 @@ export function longestManualStreak(store: ProductivityStore): number {
   let previous: number | null = null;
   for (const value of [...store.checkInDates].sort()) {
     const day = Date.parse(`${value}T00:00:00`);
-    current = previous != null && day - previous === 86400000 ? current + 1 : 1;
+    const preceding = new Date(day); preceding.setDate(preceding.getDate() - 1);
+    current = previous === preceding.getTime() ? current + 1 : 1;
     longest = Math.max(longest, current);
     previous = day;
   }

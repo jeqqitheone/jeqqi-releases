@@ -149,12 +149,12 @@ describe("Local history", () => {
     expect((await fetchSessionTimeline()).sessions[0]).toMatchObject({ workTime: 20, breakTime: 10, startedAt: new Date(T0).toISOString() });
   });
 
-  test("Summary retains UTC completion dates and Monday-based week labels", async () => {
+  test("Summary preserves daily completion dates and uses local Monday calendar-week boundaries", async () => {
     const startedAt = Date.parse("2027-01-01T23:59:00Z");
     vi.setSystemTime(startedAt + 2 * MINUTE);
     await archiveSession({ intent: null, workTime: 2, breakTime: 0, breakFraction: 1 / 3, sessionStartedAt: startedAt });
     expect((await fetchHistorySummary("daily"))[0].period).toBe("2027-01-02");
-    expect((await fetchHistorySummary("weekly"))[0].period).toBe("2027-W00");
+    expect((await fetchHistorySummary("weekly"))[0].period).toBe("2026-12-28");
   });
 
   test("archive snapshots retain completed rest events and focus segments", async () => {

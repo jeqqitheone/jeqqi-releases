@@ -1,3 +1,4 @@
+import { DEFAULT_WEEK_START } from "./calendar.ts";
 import type { TimerState } from "../../shared/types.ts";
 import { assertLocal } from "./local-records.ts";
 import { appendProductivityEvent, type ProductivityStore } from "./productivity.ts";
@@ -45,7 +46,7 @@ function validateSchedule(s:ResetSchedule):void {
 export function makeResetSchedule(type:ResetPreset,at:number,options:Partial<Pick<ResetSchedule,"amount"|"unit"|"time"|"weekday">>={}):ResetSchedule {
   assertLocal(Object.hasOwn(RESET_PRESETS,type)&&finite(at));
   const [amount,unit]=type==="custom"?[options.amount??1,options.unit??"days"]:definitions[type];
-  const d=new Date(at),weekday=options.weekday??0;
+  const d=new Date(at),weekday=options.weekday??DEFAULT_WEEK_START;
   d.setDate(type==="monthly"?1:["weekly","biweekly"].includes(type)?d.getDate()-(d.getDay()-weekday+7)%7:d.getDate());
   const s={type,amount,unit,time:options.time??"00:00",weekday,anchor:localDate(d)};
   validateSchedule(s);return s;

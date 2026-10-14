@@ -1,3 +1,4 @@
+import { weekStartsOn, type WeekStart } from "../utils/calendar.ts";
 import {loadState} from "../utils/state-persistence.ts";
 import {manualWalletBalance} from "../utils/manual-accounting.ts";
 import {breakBalanceAt} from "../utils/behavior-session.ts";
@@ -10,9 +11,11 @@ import { configureWalletReset, makeResetSchedule, RESET_PRESETS, CARRYOVER_PRESE
 import { InfoHelp } from "./WalletResetHelp.tsx";
 import "./wallet-reset.css";
 const display=(value:number|string|null|undefined)=>value==null?"\u2014":new Date(value).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true});
-export function WalletResetSettings() {
+export function WalletResetSettings({weekStart=weekStartsOn(loadProductivity())}:{weekStart?:WeekStart}) {
   const [saved,setSaved]=useState(()=>loadProductivity().walletReset);
-  const [draft,setDraft]=useState(()=>saved?.schedule??makeResetSchedule("never",Date.now()));
+  const [draft,setDraft]=useState(()=>saved?.schedule??makeResetSchedule("never",Date.now(),{weekday:weekStartsOn(loadProductivity())}));
+  const [weekdayExplicit,setWeekdayExplicit]=useState(saved!==undefined&&["weekly","biweekly"].includes(saved.schedule.type));
+  useEffect(()=>setDraft(current=>weekdayExplicit?current:{...current,weekday:weekStart}),[weekStart,weekdayExplicit]);
   const initial=saved?.carryover??carryoverPolicy("balanced");
   const [preset,setPreset]=useState<CarryoverPreset>(initial.preset),[percent,setPercent]=useState(String(initial.percent)),[maximum,setMaximum]=useState(String(initial.maximum));
   const [timer,setTimer]=useState<TimerState|null>(null),[now,setNow]=useState(Date.now());
@@ -28,13 +31,13 @@ export function WalletResetSettings() {
     const store=loadProductivity();
     const sameSchedule=saved!==undefined&&JSON.stringify(draft)===JSON.stringify(saved.schedule);
     const next=sameSchedule&&store.walletReset?{...store,walletReset:{...store.walletReset,carryover:policy}}:configureWalletReset(store,makeResetSchedule(draft.type,Date.now(),draft),Date.now(),policy);
-    saveProductivity(next);setSaved(next.walletReset);setDraft(next.walletReset!.schedule);
+    saveProductivity(next);setSaved(next.walletReset);setDraft(next.walletReset!.schedule);setWeekdayExplicit(["weekly","biweekly"].includes(next.walletReset!.schedule.type));
   }}>
     <div className="wallet-reset-title"><strong>Break Wallet Auto-Reset</strong><InfoHelp label="Break Wallet Auto-Reset" text="Automatically expires unused positive Break Wallet credit on the schedule you choose. Break Debt is not cleared."/></div>
-    <select aria-label="Break Wallet Auto-Reset" value={draft.type} onChange={event=>setDraft({...draft,type:event.target.value as ResetPreset})}>{Object.entries(RESET_PRESETS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
+    <select aria-label="Break Wallet Auto-Reset" value={draft.type} onChange={event=>setDraft({...draft,type:event.target.value as ResetPreset,weekday:weekdayExplicit?draft.weekday:weekStartsOn(loadProductivity())})}>{Object.entries(RESET_PRESETS).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select>
     <div className="wallet-reset-fields">
       {custom&&<><label>Every<input type="number" aria-label="Every" min="1" max="365" step="1" required value={draft.amount} onChange={event=>setDraft({...draft,amount:Number(event.target.value)})}/></label><label>Unit<select aria-label="Unit" value={draft.unit} onChange={event=>setDraft({...draft,unit:event.target.value as ResetUnit})}>{(["days","weeks","months"] as const).map(unit=><option value={unit} key={unit}>{unit[0].toUpperCase()+unit.slice(1)}</option>)}</select></label></>}
-      {weekly&&<label>Reset day<select aria-label="Reset day" value={draft.weekday} onChange={event=>setDraft({...draft,weekday:Number(event.target.value)})}>{Array.from({length:7},(_,day)=><option value={day} key={day}>{new Date(2026,9,11+day).toLocaleDateString("en-US",{weekday:"long"})}</option>)}</select></label>}
+      {weekly&&<label>Reset day<select aria-label="Reset day" value={draft.weekday} onChange={event=>{setWeekdayExplicit(true);setDraft({...draft,weekday:Number(event.target.value)});}}>{Array.from({length:7},(_,day)=><option value={day} key={day}>{new Date(2026,9,11+day).toLocaleDateString("en-US",{weekday:"long"})}</option>)}</select></label>}
       {enabled&&<label>Reset time<input type="time" aria-label="Reset time" required value={draft.time} onChange={event=>setDraft({...draft,time:event.target.value})}/></label>}
     </div>
     {/* TODO: human review of specification-provided carryover labels and help. */}

@@ -3,6 +3,8 @@
 import "./components/interactive-theme.css";
 import "./components/dialog-theme.css";
 import "./components/settings-layout.css";
+import { weekStartsOn } from "./utils/calendar.ts";
+import { CalendarSettings } from "./components/CalendarSettings.tsx";
 import { WalletResetSettings } from "./components/WalletResetSettings.tsx";
 import "./components/task-surfaces.css";
 import "./components/ui-refinements.css";
@@ -387,6 +389,7 @@ function FocusModeSection() {
 
 function SettingsPage() {
   useSettingsTaskDuty();
+  const [calendarWeekStart,setCalendarWeekStart]=useState(()=>weekStartsOn(loadProductivity()));
   const [notification, setNotification] = useState(0);
   const behaviorError = useBehaviorDay(async () => ({ state: await loadLocalTimerState(), store: loadProductivity(), loading: false }),
     async (state, store, cutoff) => {
@@ -417,7 +420,8 @@ function SettingsPage() {
           <section className="settings-timer bg-white"><h2 className="text-lg font-semibold mb-3">Timer &amp; Session</h2>
             <SystemIdleSettings />
             <BreakGraceSettings />
-            <WalletResetSettings />
+            <CalendarSettings onChange={setCalendarWeekStart} />
+            <WalletResetSettings weekStart={calendarWeekStart} />
             <TimerFocusSettings />
           </section>
           <NotificationSection />
