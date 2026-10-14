@@ -1,0 +1,15 @@
+html:has(.settings-screen), body:has(.settings-screen), #root:has(.settings-screen) { height: auto; min-height: 100dvh; overflow: visible; }
+.settings-screen.settings-screen { height: auto; min-height: 100dvh; display: block; padding: .75rem; }
+.settings-header { position: sticky; top: 0; z-index: 35; margin-bottom: .75rem; padding-block: .35rem; background: var(--dialog-page); }
+.settings-workspace { display: block; column-count: 1; column-gap: .75rem; overflow: visible; }
+.settings-screen .settings-workspace > * { display: inline-block; vertical-align: top; width: 100%; height: auto; min-height: 0; max-height: none; margin: 0 0 .75rem; padding: .85rem; box-sizing: border-box; break-inside: avoid; overflow: visible; background: var(--dialog-panel); color: var(--dialog-text); border: 1px solid var(--dialog-border); border-radius: .65rem; }
+.settings-integrations > #cold-turkey { margin: .5rem 0 0; padding: 0; border: 0; }
+.settings-screen :is(.settings-advanced-content, .settings-personalization, .school-youtube-access[open] .school-youtube-content) { height: auto; max-height: none; overflow: visible; }
+.settings-form-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem .75rem; }
+.settings-field { display: inline-flex; align-items: center; gap: .4rem; }
+.settings-field input[type="number"] { width: 5.5rem; }
+.settings-timer section > label:has(select), .timer-focus-settings label { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .75rem; }
+.settings-workspace :is(input, select, textarea) { border: 1px solid var(--dialog-border); background: var(--dialog-input); color: var(--dialog-text); border-radius: .3rem; padding: .3rem .4rem; }
+.settings-workspace :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--jeqqi-header-panel-ring, var(--dialog-accent)); outline-offset: 2px; }
+@media (min-width: 800px) { .settings-workspace { column-count: 2; } }
+@media (min-width: 1100px) { .settings-workspace { column-count: 3; } }

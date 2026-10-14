@@ -1,6 +1,10 @@
+import { useTaskDuty } from "./hooks/useTaskDuty.ts";
+import { applyWalletReset } from "./utils/wallet-reset.ts";
 /** @jsxImportSource react */
 
 import { createRoot } from "react-dom/client";
+import "./components/task-surfaces.css";
+import "./components/ui-refinements.css";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import type { ProductivityEventType, TimerState } from "../shared/types.ts";
 import { OnboardingTip } from "./components/OnboardingTip.tsx";
@@ -40,11 +44,12 @@ import { applyManualCommand, clearManualWallet, manualWalletBalance, type Manual
 import { applyAppearance } from "./utils/appearance.ts";
 import { BreakFractionSettings } from "./components/BreakFractionSettings.tsx";
 import "./components/interactive-theme.css";
+import "./components/dialog-theme.css";
 import type { TutorialRequest } from "./utils/tutorial.ts";
 import { HelpText } from "./components/HelpText.tsx";
 import { BrandLogo } from "./components/BrandLogo.tsx";
 import { SettingsLink } from "./components/SettingsLink.tsx";
-import { DebtForecast, OffDutyAdvisory, dueAdvisory } from "./components/EconomyNotices.tsx";
+import { DebtEntryNotice, DebtForecast, OffDutyAdvisory, dueAdvisory } from "./components/EconomyNotices.tsx";
 import { LifetimeWorkCorrection } from "./components/LifetimeWorkCorrection.tsx";
 import { correctLifetimeWork, type LifetimeCorrectionCommand } from "./utils/lifetime-corrections.ts";
 import { HeadlineStats } from "./components/HeadlineStats.tsx";
@@ -56,6 +61,9 @@ import { walletSandboxActive, devWalletBuild } from "./utils/accounting-storage.
 import type { DevWalletChange } from "./utils/dev-wallet.ts";
 
 declare const __JEQQI_DEV_WALLET__: boolean;
+const DevLayout = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__
+  ? lazy(() => import("./components/DevLayout.tsx").then(module => ({ default: module.DevLayout }))) : () => null;
+
 const DevWalletTest = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__
   ? lazy(() => import("./components/DevWalletTest.tsx").then(module => ({ default: module.DevWalletTest }))) : () => null;
 
@@ -99,13 +107,15 @@ function App() {
     revision.current++;
     dispatchProductivity(update);
   }, []);
+  useTaskDuty(state.mode,isLoading,setProductivity);
   const [clock, setClock] = useState(Date.now());
   const [pauseReasonOpen, setPauseReasonOpen] = useState(false);
   const [breakActivityOpen, setBreakActivityOpen] = useState(false);
   const renderedRevision = revision.current;
   const behaviorError = useBehaviorDay(() => ({ state, store: productivity, loading: isLoading || revision.current !== renderedRevision }), async (nextState, nextStore, cutoff) => {
-    saveProductivity(nextStore);
+    persistAccounting(nextStore, nextState);
     setProductivity(nextStore);
+    setState(nextState);
     if (cutoff !== undefined) {
       persistSession({ workTime: nextState.totalWorkTime, breakTime: nextState.totalBreakTime, breakFraction: nextState.breakFraction,
         sessionStartedAt: nextState.sessionStartedAt, sessionId: nextState.sessionId, endedAt: cutoff, explicitSession: true });
@@ -210,7 +220,10 @@ function App() {
 
   useEffect(() => {
     loadLocalTimerState().then((savedState) => {
-      setState(savedState);
+      const reset = applyWalletReset(loadProductivity(), savedState, Date.now());
+      persistAccounting(reset.store, reset.state);
+      setProductivity(reset.store);
+      setState(reset.state);
       setIsLoading(false);
     });
   }, []);
@@ -381,6 +394,9 @@ function App() {
     if (at > restoredAt.current) void playTimerCue("empty", id);
   }, [state, productivity, clock, isLoading, walletBalance]);
 
+  const [debtNotice, setDebtNotice] = useState<number | null>(null);
+  const closeDebtNotice = useCallback(() => setDebtNotice(null), []);
+  const showHeader = tutorialActive || focusMode.isVisible("header");
   const previousBalanceRef = useRef<number | null>(null);
   const previousProjectionRef = useRef({ state, at: clock });
   const handleDevWalletChange = ({ state: nextState, store }: DevWalletChange) => {
@@ -397,6 +413,7 @@ function App() {
       const projection = previousProjectionRef.current;
       const crossingTime = currentBreakBalance < 0 && projection.state.mode === "breaking" ? Math.max(breakZeroAt(projection.state), breakGraceEndAt(projection.state)) :
         projection.at + Math.abs(previous) / projection.state.breakFraction * 60000;
+      previous >= 0 && currentBreakBalance < 0 && state.mode === "breaking" && setDebtNotice(clock);
       const type = currentBreakBalance < 0 ? "debt_began" : "debt_repaid";
       setProductivity((store) => {
         const next = appendProductivityEvent(store, type, crossingTime, { balanceMinutes: 0 - walletBalance(0), ratio: state.breakFraction ? 1 / state.breakFraction : null });
@@ -404,6 +421,7 @@ function App() {
         return next;
       });
     }
+    currentBreakBalance >= 0 && setDebtNotice(null);
     previousBalanceRef.current = isLoading ? null : currentBreakBalance;
     previousProjectionRef.current = { state, at: Math.max(clock, state.workStartTime ?? state.breakStartTime ?? clock) };
   }, [currentBreakBalance, isLoading, state, clock]);
@@ -421,30 +439,12 @@ function App() {
 
   return (
     <Container size="lg" className="main-screen">
+      <Suspense fallback={null}><DevLayout /></Suspense>
       {/* TODO: human review of the Latin diagnostic copy. */}
       {behaviorError !== null && <p role="alert" className="main-error text-sm text-red-600">Behavior Day or system idle update failed: {behaviorError}</p>}
-      {(tutorialActive || focusMode.isVisible("header")) && (
-        <div className="main-header text-center">
-          <div className="header-controls flex flex-wrap justify-end items-center gap-2"><AccountControl authUser={authUser} /><SettingsLink /></div>
-          <div className="header-brand"><BrandLogo /><div className="brand-wordmark">
-          <h1 className="mb-0 text-4xl font-bold text-gray-800">J.E.Q.Q.I.</h1>
-          <p className="text-[0.6rem] text-gray-500">Jeqqi's Efficient Quiet Quality Intervals</p>
-          </div></div>
-          <div className="header-extras">
-          <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
-          <HelpText onActiveChange={setTutorialActive} request={tutorialRequest} />
-          </div>
-        </div>
-      )}
-      <NotificationLane>{dueWarning.length > 0 && <OffDutyAdvisory tasks={dueWarning} onClose={closeDueWarning} />}{celebration.event && (celebration.event.kind === "allTasksComplete" ? <TaskCelebration summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} /> : <PresentationToast summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} />)}{notification && (
-        <Notification
-          key={`${notification.type}:${notification.message}`}
-          message={notification.message}
-          type={notification.type}
-          onClose={() => setNotification(null)}
-        />
-      )}</NotificationLane>
-      <div className="main-focus-control flex justify-end mb-2">
+      <div className="main-header text-center">
+          <div className="header-controls flex flex-wrap justify-end items-center gap-2">{showHeader && <><HelpText onActiveChange={setTutorialActive} request={tutorialRequest} /><AccountControl authUser={authUser} /><SettingsLink /></>}
+      <div className="main-focus-control">
         <button
           type="button"
           onClick={focusMode.toggle}
@@ -455,7 +455,25 @@ function App() {
           {focusMode.enabled ? "Focus ON" : "Focus"}
         </button>
       </div>
+          </div>
+          {showHeader && <div className="header-brand"><BrandLogo /><div className="brand-wordmark">
+          <h1 className="mb-0 text-4xl font-bold text-gray-800">J.E.Q.Q.I.</h1>
+          <p className="text-[0.6rem] text-gray-500">Just Efficient Quiet Quality Intervals</p>
+          </div></div>}
+          {showHeader && <div className="header-extras">
+          <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
+          </div>}
+        </div>
+      <NotificationLane>{dueWarning.length > 0 && <OffDutyAdvisory tasks={dueWarning} onClose={closeDueWarning} />}{celebration.event && (celebration.event.kind === "allTasksComplete" ? <TaskCelebration summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} /> : <PresentationToast summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} />)}{notification && (
+        <Notification
+          key={`${notification.type}:${notification.message}`}
+          message={notification.message}
+          type={notification.type}
+          onClose={() => setNotification(null)}
+        />
+      )}</NotificationLane>
       <div className="main-layout" data-focus-mode={focusMode.enabled && !tutorialActive} data-active-task={(!focusMode.enabled || tutorialActive) && productivity.tasks.some(task => task.id === productivity.activeTaskId)}>
+      <NotificationLane className="debt-notification-lane">{debtNotice !== null && currentBreakBalance < 0 && <DebtEntryNotice key={debtNotice} onClose={closeDebtNotice} />}</NotificationLane>
       <div className="working-column">
       <TimerContainer
         state={state}

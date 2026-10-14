@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { applyWalletReset } from "../utils/wallet-reset.ts";
 import type { TimerState } from "../../shared/types.ts";
 import { updateBehaviorDays } from "../utils/behavior-days.ts";
 import type { ProductivityStore } from "../utils/productivity.ts";
@@ -15,6 +16,7 @@ export function useBehaviorDay(read: () => Runtime | Promise<Runtime>,
   useEffect(() => {
     let cancelled = false;
     let busy = false;
+    let observedSince: number | undefined;
     const poll = async () => {
       if (busy || cancelled) return;
       busy = true;
@@ -30,8 +32,10 @@ export function useBehaviorDay(read: () => Runtime | Promise<Runtime>,
           JSON.stringify(latestSettings) !== JSON.stringify(settings) || idle !== null &&
           (idle.observedAt < requestedAt || idle.observedAt > Date.now() || Date.now() - idle.observedAt > POLL_MILLIS)) return;
         const result = idle ? applySystemIdle(latest.store, captured.state, idle, settings) : { state: captured.state, store: latest.store, cutoff: undefined };
-        const updated = updateBehaviorDays(result.store, result.state, Date.now());
-        if (result.state !== captured.state || updated !== latest.store) await current.current.commit(result.state, updated, result.cutoff);
+        const reset = applyWalletReset(result.store, result.state, Date.now(), observedSince);
+        const updated = updateBehaviorDays(reset.store, reset.state, Date.now());
+        if (reset.state !== captured.state || updated !== latest.store) await current.current.commit(reset.state, updated, result.cutoff);
+        observedSince = Date.now();
         setError(null);
       } catch (failure) {
         setError(failure instanceof Error ? failure.message : String(failure));

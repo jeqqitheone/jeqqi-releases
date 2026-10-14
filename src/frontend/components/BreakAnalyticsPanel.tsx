@@ -8,12 +8,22 @@ const quantity = (value: number | null) => value === null ? "Unavailable" : `${M
 const elapsed = (value: number | null) => value === null ? "Unavailable" : formatMinutes(value);
 const percent = (value: number | null) => value === null ? "Unavailable" : `${Math.round(value * 100)}%`;
 function HistoricalMetric({ label, value, help = "" }: { label: string; value: string; help?: string }) {
-  return <div className="metric" data-metric={label} title={help} tabIndex={0} aria-label={`${label}: ${value}${help ? `. ${help}` : ""}`}>
-    <strong>{value}{value === "Unavailable" && <InfoHelp label="Unavailable" text="Some older records don't contain enough detail to calculate this accurately." />}</strong><span>{label}{help && <InfoHelp label={label} text={help} />}</span>
+  return <div className="metric" data-metric={label} tabIndex={0} aria-label={`${label}: ${value}${help ? `. ${help}` : ""}`}>
+    <strong>{value}{value === "Unavailable" && <InfoHelp label="Unavailable" text="Some older records don't contain enough detail to calculate this accurately." />}</strong><span className="metric-label"><span>{label}</span>{help && <InfoHelp label={label} text={help} />}</span>
   </div>;
 }
 
 export function BreakAnalyticsPanel({ data }: { data: BreakAnalytics }) {
+  const details = [
+    ["Resolved by adjustment", data.adjustedEpisodeCount],
+    ["Resolved by reset", data.resetEpisodeCount],
+    ["Correction-origin episodes", data.correctionEpisodeCount],
+    ["Incomplete episodes", data.incompleteEpisodeCount],
+    ["Started before this period", data.carriedEpisodeCount],
+    ["Resolved with correction and Work", data.mixedEpisodeCount],
+    ["Debt affected by a correction", data.correctionAffectedEpisodeCount],
+  ] as const;
+  const detailRows = (rows: typeof details[number][]) => rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>);
   const accounting = (value: number, complete = true) => data.hasActivityData && complete ? quantity(value)
     : data.hasActivityData && value !== 0 ? `${quantity(value)} recorded` : "Unavailable";
   const debt = (value: number, duration = false) => data.debtCoverage === "none" ? "Unavailable" : duration ? elapsed(value) : quantity(value);
@@ -27,6 +37,8 @@ export function BreakAnalyticsPanel({ data }: { data: BreakAnalytics }) {
         <h4>Break Overview</h4>
         <div className="analytics-metrics">
           <HistoricalMetric label="Break earned" value={accounting(data.breakEarnedMinutes, data.earnedComplete)} help="Recorded native Work earnings plus manual Work at its recorded ratio. Imported Focus is excluded." />
+          <HistoricalMetric label="Carryover retained" value={quantity(data.carriedCreditMinutes)} />
+          <HistoricalMetric label="Break credit expired" value={quantity(data.expiredCreditMinutes)} />
           <HistoricalMetric label="Break taken" value={accounting(data.breakTakenMinutes, data.takenComplete)} help="Timed discretionary Break plus manual Break. Away and wallet corrections are excluded." />
           <HistoricalMetric label="Break utilization" value={data.utilization === null ? data.hasActivityData && data.earnedComplete && data.breakEarnedMinutes === 0 ? "No earned break" : "Unavailable" : percent(data.utilization)} help="How much of the break time you earned was actually used." />
           <HistoricalMetric label="Break overrun" value={debt(data.breakOverrunMinutes)} help="Break time used beyond what was available." />
@@ -50,22 +62,27 @@ export function BreakAnalyticsPanel({ data }: { data: BreakAnalytics }) {
           <HistoricalMetric label="Debt episodes fully repaid" value={count(data.repaidEpisodeCount)} />
           <HistoricalMetric label="Unresolved episodes" value={count(data.unresolvedEpisodeCount)} help="Recorded episodes with no supported recovery by this period's cutoff. Open tails may be unobserved; see coverage status." />
         </div>
-        <p className="text-xs text-gray-500">Resolved by adjustment: {data.adjustedEpisodeCount} · Resolved by adjustment/reset: {data.resetEpisodeCount}</p>
-        <p className="text-xs text-gray-500">Correction-origin episodes: {data.correctionEpisodeCount} · Incomplete episodes: {data.incompleteEpisodeCount} · Carried into period: {data.carriedEpisodeCount}</p>
-        <p className="text-xs text-gray-500">Resolved with correction and Work: {data.mixedEpisodeCount} · Correction-affected episodes: {data.correctionAffectedEpisodeCount}</p></AnalyticsDetails>
+        <details className="debt-details">
+          <summary>Debt details</summary>
+          <dl className="debt-detail-values">{detailRows(details.filter(([, value]) => value !== 0))}</dl>
+          <details className="debt-zero-details" hidden={details.every(([, value]) => value !== 0)}>
+            <summary>More details</summary>
+            <dl>{detailRows(details.filter(([, value]) => value === 0))}</dl>
+          </details>
+        </details></AnalyticsDetails>
       </section>
     </div>
     <AnalyticsDetails id="break-patterns" label="Patterns">
       <p className="text-xs text-gray-500">Active days with debt: {data.activeDaysWithDebtPercent === null ? "Unavailable" : `${Math.round(data.activeDaysWithDebtPercent)}%`} · Average daily Break earned: {quantity(data.averageDailyEarnedMinutes)} · taken: {quantity(data.averageDailyTakenMinutes)}</p>
-      <div className="break-analytics-grid">
-        <div><h4>Debt by day</h4><p className="text-xs text-gray-500">Most recent 31 recorded days. Episode counts use the start date; time and depth include carried debt.</p>
-          <table><thead><tr><th>Day</th><th>Episodes</th><th>Deepest debt</th><th>Below zero</th><th>Utilization</th></tr></thead>
+      <div className="break-history-grid">
+        <section className="break-history-card" aria-label="Debt by day"><h4>Debt by day</h4><p className="text-xs text-gray-500">Most recent 31 recorded days. Episode counts use the start date; time and depth include carried debt.</p>
+          <table className="break-history-table" aria-label="Debt by day"><thead><tr><th scope="col">Day</th><th scope="col">Episodes</th><th scope="col">Deepest debt</th><th scope="col">Below zero</th><th scope="col">Utilization</th></tr></thead>
             <tbody>{data.days.slice(-31).map(row => <tr key={row.key}><td>{row.key}</td><td>{count(row.episodeCount)}</td><td>{debt(row.deepestDebtMinutes)}</td><td>{debt(row.timeBelowZeroMinutes, true)}</td><td>{!data.earnedComplete || !data.takenComplete ? "Unavailable" : row.earnedMinutes > 0 ? percent(row.takenMinutes / row.earnedMinutes) : "No earned break"}</td></tr>)}</tbody></table>
-        </div>
-        <div><h4>Recorded ratio relationships</h4><p className="text-xs text-gray-500">Descriptive history only. Unrecorded ratio changes are not reconstructed.</p>
-          <table><thead><tr><th>Ratio</th><th>Earned</th><th>Taken</th><th>Episodes</th><th>Average / deepest debt</th></tr></thead>
+        </section>
+        <section className="break-history-card" aria-label="Recorded ratio relationships"><h4>Recorded ratio relationships</h4><p className="text-xs text-gray-500">Descriptive history only. Unrecorded ratio changes are not reconstructed.</p>
+          <table className="break-history-table" aria-label="Recorded ratio relationships"><thead><tr><th scope="col">Ratio</th><th scope="col">Earned</th><th scope="col">Taken</th><th scope="col">Episodes</th><th scope="col">Average / deepest debt</th></tr></thead>
             <tbody>{data.ratios.map(row => <tr key={String(row.ratio)}><td>{row.ratio === null ? "Unknown" : `${Math.round(row.ratio * 100) / 100}:1`}</td><td>{quantity(row.earnedMinutes)}</td><td>{quantity(row.takenMinutes)}</td><td>{row.episodeCount}</td><td>{quantity(row.averageDebtDepthMinutes)} / {quantity(row.deepestDebtMinutes)}</td></tr>)}</tbody></table>
-        </div>
+        </section>
       </div>
     </AnalyticsDetails>
     <details className="break-patterns"><summary>About these metrics</summary>

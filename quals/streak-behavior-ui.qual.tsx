@@ -5,7 +5,8 @@ import type { BehaviorDay, SessionRecord } from "../src/shared/types.ts";
 import { CheckInControl } from "../src/frontend/components/CheckInControl.tsx";
 import { BehaviorScorePanel } from "../src/frontend/components/BehaviorScorePanel.tsx";
 import { ProductivityHub } from "../src/frontend/components/ProductivityHub.tsx";
-import { buildAnalyticsSummary, buildAnalysisLines } from "../src/frontend/utils/analytics-engine.ts";
+import { buildAnalyticsSummary } from "../src/frontend/utils/analytics-engine.ts";
+import { analyzeData } from "../src/frontend/utils/data-analysis.ts";
 import { scoreBehaviorSession } from "../src/frontend/utils/behavior-score.ts";
 import { appendProductivityEvent, commitFocus, hasCheckedInToday, loadProductivity, longestManualStreak, manualStreakLength, saveProductivity } from "../src/frontend/utils/productivity.ts";
 import { MINUTE, T0, productivity, timer } from "./fixtures.ts";
@@ -205,7 +206,7 @@ describe("Behavior Score presentation", () => {
     }
     const renderer = mount(<Harness />);
     vi.setSystemTime(T0 + 3 * MINUTE);
-    const finishFirst = () => renderer.root.findAllByType("button").filter(button => button.props.children === "Complete")[0].props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() });
+    const finishFirst = () => renderer.root.findAllByType("button").filter(button => button.props["aria-label"] === "Complete")[0].props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() });
     act(() => { complete && finishFirst(); });
     vi.setSystemTime(T0 + 4 * MINUTE);
     act(() => { renderer.root.findByProps({ "aria-label": "Select Studium secundum" }).props.onClick(); });
@@ -236,7 +237,7 @@ describe("Behavior Score presentation", () => {
     }
     const renderer = mount(<Harness />);
     vi.setSystemTime(T0 + MINUTE);
-    act(() => { complete && renderer.root.findAllByType("button").filter(button => button.props.children === "Complete")[0].props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }); });
+    act(() => { complete && renderer.root.findAllByType("button").filter(button => button.props["aria-label"] === "Complete")[0].props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }); });
     const openBeforeAdd = current.openTaskStartedAt;
     const segmentsBeforeAdd = structuredClone(current.segments);
     vi.setSystemTime(T0 + 2 * MINUTE);
@@ -268,6 +269,6 @@ describe("Behavior Score presentation", () => {
     })) });
     const summary = buildAnalyticsSummary(store, null, T0);
     expect(summary.ratings).toEqual({ count: 3, average: 4 });
-    expect(buildAnalysisLines(summary).join(" ")).not.toContain("Self-rated focus");
+    expect(JSON.stringify(analyzeData(store, "all", T0))).not.toContain("Self-rated focus");
   });
 });

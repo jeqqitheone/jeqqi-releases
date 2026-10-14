@@ -57,20 +57,15 @@ test("presentation rules put fixed toasts at the top and remove column scrollers
   expect(rules(".notification-lane")).toContain("z-index: 40");
   expect(rules(".notification")).not.toContain("anchor(--app-header bottom");
   expect(css).not.toContain(".settings-column");
-  expect(rules(".settings-workspace")).toContain("repeat(3, minmax(0, 1fr))");
-  expect(rules(".settings-advanced-content")).toContain("overflow-y: auto");
+  expect(readFileSync("src/frontend/components/settings-layout.css", "utf8")).toContain("column-count: 3");
+  expect(rules(".settings-advanced-content")).toContain("overflow: visible");
   expect(css).toContain('.task-progress-fill[data-scheduled="true"]');
   expect(css).toContain("--schedule-lightness: 60%");
 });
 
-test("desktop Settings has explicit spanning grid areas and readable two-column notification types", () => {
-  const css = readFileSync(new URL("../src/frontend/style.css", import.meta.url), "utf8");
-  expect(css).toContain('"timer notifications right"');
-  expect(css).toContain('"timer appearance right"');
-  expect(css).toContain('"updates coldturkey right"');
-  expect(css).toContain('"updates coldturkey right"');
-  expect(css).toMatch(/\.notification-types\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-  expect(css).toContain(".settings-screen.settings-screen { height: 100dvh; }");
-  expect(css).not.toMatch(/\.settings-workspace\s*\{[^}]*overflow(?:-y)?:\s*hidden/);
-  expect(css).toContain("align-items: start");
+test("Settings uses natural columns and readable two-column notification types", () => {
+  const css = readFileSync("src/frontend/style.css", "utf8"), layout = readFileSync("src/frontend/components/settings-layout.css", "utf8");
+  expect(layout).toContain("column-count: 3");
+  expect(layout).toContain("column-count: 2");
+  expect(css).toContain(".notification-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
 });

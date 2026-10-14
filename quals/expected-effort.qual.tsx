@@ -98,7 +98,7 @@ test("numeric effort filtering/sorting keeps due/estimate independent and remove
   const app = hub(store);
   await act(async () => app.r.root.findByProps({ "aria-label": "Sort" }).props.onClick());
   await act(async () => app.r.root.findByProps({ "aria-label": "Sort rule 1" }).props.onChange({ target: { value: "effort-high" } }));
-  expect(rows(app.r).map(row => text(row.findByType("strong")))).toEqual(["Task 8", "Task 5", "Task 3"]);
+  expect(rows(app.r).map(row => text(row.findByType("strong")))).toEqual(["Task 3", "Task 8", "Task 5"]);
   await act(async () => app.r.root.findByProps({ "aria-label": "Filter" }).props.onClick());
   await act(async () => app.r.root.findByProps({ "aria-label": "Maximum Expected Effort" }).props.onChange({ target: { value: "5" } }));
   await act(async () => app.r.root.findByProps({ "aria-label": "Minimum Expected Effort" }).props.onChange({ target: { value: "5" } }));

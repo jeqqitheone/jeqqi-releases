@@ -19,6 +19,7 @@ vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(asyn
   expect(command in replies).toBe(true);
   return replies[command];
 }) }));
+vi.mock("../src/frontend/components/DevLayout.tsx", () => ({ DevLayout: () => null }));
 vi.mock("react-dom", () => ({ createPortal: (element: React.ReactNode) => element }));
 let r: ReactTestRenderer | undefined;
 beforeEach(async () => {

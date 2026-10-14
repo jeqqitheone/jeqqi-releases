@@ -1,3 +1,4 @@
+import {DailyPaletteSettings} from "./DailyPaletteSettings.tsx";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Card, CardHeader } from "./Card.tsx";
 import { AppearanceSettings } from "./ProductivitySettings.tsx";
@@ -47,20 +48,21 @@ export function PersonalizationSettings() {
   const restoreAppearance = () => {
     saveProductivity({ ...loadProductivity(), appearance: DEFAULT_STORE.appearance });
     applyAppearance(DEFAULT_STORE.appearance);
-    update(s => ({ ...s, theme: defaults().theme, panelStyle: "Rounded", timerSize: "Standard", motion: "Full" }));
+    update(s => ({ ...s, theme: defaults().theme, dailyPalette: undefined, panelStyle: "Rounded", timerSize: "Standard", motion: "Full" }));
   };
   const restoreMedia = () => { void manageAssets(async () => { update(s => ({ ...s, sounds: defaults().sounds, toasts: defaults().toasts })); await pruneAssets([]); }).catch(() => setError("Unavailable")); };
   const preview = (event: ToastEvent) => { toast.close(); toast.show(event === "allTasksComplete" ? "1 task · 4s focused" : "", `preview:${event}:${Date.now()}`, event); };
   // TODO: human review of specification-provided personalization labels; preview copy is the supplied example.
-  return <Card className="settings-personalization"><CardHeader>Personalization</CardHeader>
+  return <Card className="settings-personalization"><CardHeader>Appearance &amp; Personalization</CardHeader>
     <details open><summary>Appearance</summary>
       <AppearanceSettings key={loadProductivity().appearance} />
+      <DailyPaletteSettings state={state}/>
       <label>Theme<select aria-label="Theme preset" value={state.theme.preset} onChange={e => update(s => selectPreset(s, e.currentTarget.value))}>{Object.keys(PRESETS).map(name => <option key={name}>{name}</option>)}<option disabled>Custom</option></select></label>
       <div className="color-pickers">{COLOR_KEYS.map(key => <label key={key}>{key[0].toUpperCase() + key.slice(1)}<input type="color" aria-label={`${key} color`} value={state.theme.colors[key]} onChange={e => update(s => setColor(s, key, e.currentTarget.value))} /></label>)}</div>
       <button type="button" onClick={() => update(s => selectPreset(s, "JEQQI Default"))}>Restore JEQQI Default</button>
       <label>Panel style<select aria-label="Panel style" value={state.panelStyle} onChange={e => update(s => ({ ...s, panelStyle: e.currentTarget.value as Personalization["panelStyle"] }))}>{["Rounded", "Moderate", "Square"].map(v => <option key={v}>{v}</option>)}</select></label>
       <label>Timer size<select aria-label="Timer size" value={state.timerSize} onChange={e => update(s => ({ ...s, timerSize: e.currentTarget.value as Personalization["timerSize"] }))}>{["Compact", "Standard", "Large"].map(v => <option key={v}>{v}</option>)}</select></label>
-      <div className="theme-preview" style={themeVariables(state.theme.colors) as CSSProperties} aria-label="Theme preview"><div><strong>JEQQI</strong><p>Normal text</p><button type="button">Accent</button><span data-tone="success">Success</span><span data-tone="warning">Warning</span><span data-tone="danger">Danger</span></div></div>
+      <div className="theme-preview" style={themeVariables(state.theme.colors) as CSSProperties} aria-label="Theme preview"><div><strong>J.E.Q.Q.I.</strong><p>Normal text</p><button type="button">Accent</button><span data-tone="success">Success</span><span data-tone="warning">Warning</span><span data-tone="danger">Danger</span></div></div>
       <button type="button" onClick={restoreAppearance}>Restore appearance defaults</button>
     </details>
     <details><summary>Sounds</summary><p className="text-xs">WAV / MP3 · 12 MB</p>{SOUND_EVENTS.map(event => <section className="personalization-event" key={event}><h4>{EVENT_LABELS[event]}</h4><MediaPicker label={`${EVENT_LABELS[event]} audio`} kind="audio" choice={state.sounds[event]} change={choice => sound(event, choice)} /><button type="button" onClick={() => previewSound(event)}>Test Sound</button></section>)}</details>

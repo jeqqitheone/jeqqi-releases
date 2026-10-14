@@ -68,7 +68,7 @@ test("Settings help is English and describes native breaks and accepted manual b
   const text = render(<SchoolYoutubeSettings runtime={runtime()} generalName="Qual General" now={T0} />);
   for (const english of [
     "Keep this Cold Turkey block ON and locked. Set its break type to Delay, with a 5-second wait and 15-minute break.",
-    "Cold Turkey can still provide its own manual break controls. JEQQI cannot prevent a deliberate manual break request.",
+    "Cold Turkey can still provide its own manual break controls. J.E.Q.Q.I. cannot prevent a deliberate manual break request.",
     "This helps prevent impulsive access; it cannot prevent deliberate changes. Exit Cold Turkey before real commands. J.E.Q.Q.I. leaves other blocks unchanged.",
   ]) expect(text).toContain(english);
   for (const latin of LATIN) expect(text).not.toContain(latin);
@@ -113,7 +113,7 @@ test("native setup help has an accessible focus/hover tooltip and preserves disa
   const info = renderer.root.findByProps({ "aria-label": "About native School YouTube breaks" });
   const tooltip = renderer.root.findByProps({ id: info.props["aria-describedby"] });
   expect(tooltip.props.role).toBe("tooltip");
-  expect(tooltip.props.children).toContain("JEQQI temporarily requests Cold Turkey breaks instead of turning this block off.");
+  expect(tooltip.props.children).toContain("J.E.Q.Q.I. temporarily requests Cold Turkey breaks instead of turning this block off.");
   for (const minutes of [60, 90]) expect(renderer.root.findByProps({ "aria-label": `Allow ${minutes} min School YouTube pass` }).props.disabled).toBe(true);
   expect(JSON.stringify(renderer.toJSON())).not.toContain("School YouTube Dev diagnostics");
   expect(value.status.store.settings.durations).toEqual([15, 30, 45, 60, 90]);

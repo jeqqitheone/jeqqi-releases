@@ -4,6 +4,7 @@ import { appendProductivityEvent, type ProductivityStore } from "./productivity.
 import { recordBehaviorBoundary } from "./behavior-session.ts";
 import { updateBehaviorDays } from "./behavior-days.ts";
 import { startOffDuty } from "./timer-actions.ts";
+import { cutTaskDuty } from "./task-elapsed.ts";
 import { assertLocal } from "./local-records.ts";
 import { getPreferences, setPreferences } from "./settings-api.ts";
 
@@ -45,5 +46,5 @@ export function applySystemIdle(store: ProductivityStore, state: TimerState, idl
     balanceAtEnd: stateAfter.savedBreakMinutes, source: "system_idle", lastInputAt: idle.lastInputAt,
     observedAt: idle.observedAt, thresholdMinutes: settings.minutes,
   });
-  return { state: stateAfter, store: updateBehaviorDays(recorded, stateAfter, idle.observedAt, cutoff), cutoff };
+  return { state: stateAfter, store: updateBehaviorDays(cutTaskDuty(recorded,cutoff,idle.observedAt), stateAfter, idle.observedAt, cutoff), cutoff };
 }

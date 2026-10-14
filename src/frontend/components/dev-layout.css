@@ -1,0 +1,25 @@
+.dev-layout { --layout-accent: var(--jeqqi-accent, var(--refine-ring)); --layout-panel: var(--jeqqi-panel, var(--refine-surface)); --layout-text: var(--jeqqi-panel-text, var(--refine-text)); }
+.dev-layout-tools { position: fixed; right: .5rem; bottom: .5rem; z-index: 150; display: block; padding: .4rem; width: min(22rem, calc(100vw - 1rem)); max-height: 45dvh; overflow: auto; border: 1px solid var(--layout-accent); border-radius: .4rem; background: var(--layout-panel); color: var(--layout-text); font-size: .75rem; }
+.dev-layout-tools :is(button, select) { padding: .2rem .35rem; border: 1px solid var(--layout-accent); border-radius: .25rem; }
+.dev-layout-tools label { display: flex; align-items: center; gap: .2rem; }
+.dev-layout-tools textarea { width: 100%; font-family: monospace; }
+.dev-layout-tools button:disabled { opacity: .5; }
+.dev-layout :is(button, select, textarea, input):focus-visible { outline: 2px solid var(--layout-accent); outline-offset: 2px; }
+.dev-layout-outline { position: fixed; z-index: 110; outline: 1px dashed var(--layout-accent); outline-offset: -1px; pointer-events: none; box-sizing: border-box; background: transparent !important; }
+.dev-layout-outline[data-layout-selected="true"] { z-index: 115; outline: 2px solid var(--layout-accent); }
+.dev-layout-drag, .dev-layout-resize { position: absolute; pointer-events: auto; touch-action: none; background: var(--layout-panel); color: var(--layout-text); border: 1px solid var(--layout-accent); border-radius: .2rem; padding: .15rem .3rem; font-size: .7rem; }
+.dev-layout-drag { top: 0; left: 0; cursor: grab; max-width: 100%; }
+.dev-layout-outline[data-region="task-workspace"] > .dev-layout-drag { left: auto; right: 0; }
+.dev-layout-resize { right: 0; bottom: 0; cursor: nwse-resize; }
+.dev-layout-dimensions { position: absolute; right: .2rem; bottom: 1.6rem; padding: .1rem; background: var(--layout-panel); color: var(--layout-text); font-size: .7rem; }
+.dev-layout-guide { position: fixed; pointer-events: none; z-index: 120; border-color: var(--layout-accent); border-style: dashed; border-width: 0; }
+.dev-layout-guide[data-axis="x"] { top: 0; height: 100dvh; border-left-width: 1px; }
+.dev-layout-guide[data-axis="y"] { left: 0; width: 100vw; border-top-width: 1px; }
+
+.dev-layout-entry { display: inline-flex; margin-inline-start: .4rem; font-size: .7rem; }
+.dev-layout-entry > button { padding: .15rem .35rem; border: 1px dashed var(--layout-accent); border-radius: .25rem; }
+.dev-layout-toolbar-heading { display: flex; align-items: center; gap: .35rem; }
+.dev-layout-toolbar-heading strong { flex: 1; }
+.dev-layout-toolbar-body:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
+.dev-layout-toolbar-drag { cursor: move; touch-action: none; }
+.cold-turkey-dev > .dev-layout { grid-column: 1 / -1; min-width: 0; }

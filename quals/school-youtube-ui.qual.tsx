@@ -165,3 +165,18 @@ test("visibility preference hides Main and Focus panels without changing configu
   expect(r.root.findAllByProps({className:"school-youtube-access"}).length).toBeGreaterThan(0);
   await mount("settings");expect(text()).toContain("Show School YouTube panel on main screen");expect(section()).toBeDefined();
 });
+
+test("hidden School panel leaves no container in normal or Focus mode and survives remount without changing feature state", async () => {
+  const { defaults, savePersonalization } = await import("../src/frontend/utils/personalization.ts");
+  await mount(); await tick();
+  const schoolBefore = loadSchoolStore(), callsBefore = schoolCalls();
+  await act(async () => savePersonalization({ ...defaults(), schoolPanelVisible: false }));
+  expect(r.root.findAllByProps({ className: "school-youtube-access" })).toHaveLength(0);
+  await click("Focus");
+  expect(r.root.findAllByProps({ className: "focus-mode-status" })).toHaveLength(1);
+  expect(r.root.findAllByProps({ className: "school-youtube-access" })).toHaveLength(0);
+  await click("Focus ON");
+  act(() => r.unmount()); await mount();
+  expect(r.root.findAllByProps({ className: "school-youtube-access" })).toHaveLength(0);
+  expect(loadSchoolStore()).toEqual(schoolBefore); expect(schoolCalls()).toEqual(callsBefore);
+});

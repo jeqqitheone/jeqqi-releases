@@ -10,8 +10,8 @@ interface NotificationProps {
   onClose: () => void;
 }
 
-export function NotificationLane({ children }: { children?: React.ReactNode }) {
-  return <div className="notification-lane">{children}</div>;
+export function NotificationLane({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
+  return <div className={`notification-lane ${className}`.trim()}>{children}</div>;
 }
 
 export function Notification({ message, type, onClose }: NotificationProps) {

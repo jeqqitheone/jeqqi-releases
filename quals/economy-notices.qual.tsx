@@ -12,12 +12,27 @@ import { behaviorDate } from "../src/frontend/utils/behavior-days.ts";
 describe("earned-credit notices", () => {
   it("forecast follows debt and current ratio without changing wallet or history", () => {
     const view=render(<DebtForecast balance={-18} fraction={1/3}/>);
-    expect(text(view)).toContain("54 min");
+    expect(text(view)).toContain("54m");
     act(()=>view.update(<DebtForecast balance={-18} fraction={1/4}/>));
-    expect(text(view)).toContain("1 h 12 min");
-    expect(text(view)).toContain("Task bonuses may reduce this.");
+    expect(text(view)).toContain("1h 12m");
+    expect(text(view)).toContain("Bonuses may reduce this");
     act(()=>view.update(<DebtForecast balance={0} fraction={1/4}/>));
     expect(view.toJSON()).toBeNull();
+  });
+  it.each([
+    [-5.475, 1/4, "21m 54s", "4"],
+    [-.25, 1/3, "45s", "3"],
+    [-180.125, 1/4, "12h", "4"],
+    [-100.3, 1/4, "6h 41m", "4"],
+    [-45.25, 1/4, "3h 1m", "4"],
+    [-5, 1/6, "30m", "6"],
+  ])("compact forecast preserves recovery arithmetic for %s at %s", (balance, fraction, duration, ratio) => {
+    const view = render(<DebtForecast balance={balance as number} fraction={fraction as number}/>);
+    expect(view.root.findByProps({className:"debt-forecast-label"}).props.children).toBe("Debt-free estimate");
+    expect(view.root.findByProps({className:"debt-forecast-duration"}).children.join("")).toBe(duration + " focused Work");
+    expect(view.root.findByProps({className:"debt-forecast-ratio"}).children.join("")).toBe("Ratio: 1/" + ratio);
+    expect(text(view)).not.toContain(" min");
+    expect(text(view)).not.toContain(" sec");
   });
   it("advisory checks all open due/overdue tasks, never future/undated/completed", () => {
     const store=productivity();const base=store.tasks[0];

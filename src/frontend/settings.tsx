@@ -1,8 +1,18 @@
 ﻿/** @jsxImportSource react */
 
 import "./components/interactive-theme.css";
+import "./components/dialog-theme.css";
+import "./components/settings-layout.css";
+import { WalletResetSettings } from "./components/WalletResetSettings.tsx";
+import "./components/task-surfaces.css";
+import "./components/ui-refinements.css";
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+declare const __JEQQI_DEV_WALLET__: boolean;
+const DevLayout = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__
+  ? lazy(() => import("./components/DevLayout.tsx").then(module => ({ default: module.DevLayout }))) : () => null;
+
+import { useSettingsTaskDuty } from "./hooks/useTaskDuty.ts";
 import { Container, Input, Label } from "./components/ui/index.ts";
 import { getLocalProfile, saveLocalProfile, type LocalProfile } from "./utils/local-profile.ts";
 import {
@@ -99,7 +109,7 @@ function DataManagementSection() {
 
   return (
     <section id="data-management" className="bg-white rounded-lg border border-red-200 p-6">
-      <h2 className="text-lg font-semibold mb-2">Data Management</h2>
+      <h2 className="text-lg font-semibold mb-2">Data &amp; Backup</h2>
       {/* TODO: human review of backup/restore copy. */}
       <div className="mb-4 space-y-2">
         <button type="button" onClick={exportCsv} className="block text-sm text-blue-600 hover:underline">Export focus CSV</button>
@@ -376,6 +386,7 @@ function FocusModeSection() {
 // --- Settings Page ---
 
 function SettingsPage() {
+  useSettingsTaskDuty();
   const [notification, setNotification] = useState(0);
   const behaviorError = useBehaviorDay(async () => ({ state: await loadLocalTimerState(), store: loadProductivity(), loading: false }),
     async (state, store, cutoff) => {
@@ -389,6 +400,7 @@ function SettingsPage() {
 
   return (
     <Container size="lg" className="settings-screen">
+      <Suspense fallback={null}><DevLayout /></Suspense>
       <div className="settings-header flex items-center justify-between">
         <h1 className="header-brand text-xl font-bold">Settings</h1>
         <a href="/" className="header-controls text-sm text-gray-500 hover:text-gray-700">
@@ -405,14 +417,16 @@ function SettingsPage() {
           <section className="settings-timer bg-white"><h2 className="text-lg font-semibold mb-3">Timer &amp; Session</h2>
             <SystemIdleSettings />
             <BreakGraceSettings />
+            <WalletResetSettings />
             <TimerFocusSettings />
           </section>
           <NotificationSection />
           <PersonalizationSettings />
-          <UpdatesSection />
-          <div className="settings-right-column">
+          {/* TODO: human review of the specification-provided Integrations heading. */}
+          <section className="settings-integrations bg-white"><h2 className="text-lg font-semibold">Integrations</h2><ColdTurkeySection /></section>
           <DataManagementSection />
           <LocalProfileSection onSaved={() => setNotification(value => value + 1)} />
+          <UpdatesSection />
           {/* TODO: human review of the specification-provided Advanced heading. */}
           <details className="settings-advanced bg-white"><summary>Advanced</summary>
             <div className="settings-advanced-content">
@@ -420,8 +434,6 @@ function SettingsPage() {
               <FocusModeSection />
             </div>
           </details>
-          </div>
-          <ColdTurkeySection />
       </div>
     </Container>
   );

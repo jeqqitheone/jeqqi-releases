@@ -8,7 +8,7 @@ import { behaviorDate } from "./behavior-days.ts";
 
 const MINUTE = 60000;
 type Mode = "work" | "break" | "hold" | "unknown";
-type Kind = Mode | "manual_work" | "manual_break" | "adjustment" | "reset" | "anchor";
+type Kind = Mode | "manual_work" | "manual_break" | "adjustment" | "reset" | "expiration" | "reward" | "anchor";
 type Resolution = "work" | "adjustment" | "mixed" | "reset" | "unknown" | "open";
 interface Point { at: number; balance: number | null; mode: Mode; ratio: number | null; reset: boolean; correction?: boolean; graceStart?: number; graceEnd?: number }
 // A trace is a recorded wallet interval or a posted ledger movement, never a live wallet projection.
@@ -22,6 +22,7 @@ export interface HistoricalDebtEpisode {
 }
 interface NegativeSlice { from: number; to: number; before: number; after: number; repaid: number; overrun: number; ratio: number | null; episode: HistoricalDebtEpisode | null }
 export interface BreakHistory {
+  expirations?: import("./wallet-reset.ts").WalletExpiration[];
   corrections?: SessionCorrection[]; trace: Trace[]; episodes: HistoricalDebtEpisode[]; negative: NegativeSlice[]; manual: ManualEntry[];
 }
 export interface BreakPattern {
@@ -30,6 +31,8 @@ export interface BreakPattern {
 }
 export interface RatioPattern extends Omit<BreakPattern, "key"> { ratio: number | null; averageDebtDepthMinutes: number | null }
 export interface BreakAnalytics {
+  expiredCreditMinutes: number;
+  carriedCreditMinutes: number;
   hasActivityData: boolean; earnedComplete: boolean; takenComplete: boolean; debtCoverage: "none" | "partial" | "complete";
   breakEarnedMinutes: number; breakTakenMinutes: number; manualEarnedMinutes: number; manualTakenMinutes: number;
   netActivityMinutes: number; utilization: number | null; correctionMinutes: number;
@@ -87,7 +90,10 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
   validateManualStore(store);
   const points = nativePoints(store);
   const manual = store.manualEntries ?? [];
-  const postings = manual.map((entry, index) => ({ entry, index, at: Date.parse(entry.createdAt) }))
+  const rewards = [...(store.economy?.grants ?? []).map(event => ({ at: event.at, delta: event.granted })), ...(store.economy?.reversals ?? []).map(event => ({ at: event.at, delta: event.delta }))];
+  const postings = [...manual.map((entry, index) => ({ index, at: Date.parse(entry.createdAt), apply: (native: number | null) => post(entry, Date.parse(entry.createdAt), native) })),
+    ...rewards.map((event, index) => ({ index: manual.length + index, at: event.at, apply: (native: number | null) => movement(event.at, native, event.delta, "reward") })),
+    ...(store.walletReset?.events ?? []).map((event, index) => ({ index: manual.length + rewards.length + index, at: event.at, apply: (native: number | null) => movement(event.at, native, -event.expired, "expiration") }))]
     .sort((a, b) => a.at - b.at || a.index - b.index);
   const trace: Trace[] = [];
   let offset: number | null = 0; let posting = 0; let effective: number | null = null;
@@ -108,6 +114,11 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
       earned: known && entry.kind === "work" ? entry.minutes / entry.ratio : 0,
       taken: known && entry.kind === "break" ? entry.minutes : 0,
       correction: known && entry.kind === "wallet_adjustment" ? entry.delta : 0 });
+  };
+  const movement = (at: number, native: number | null, delta: number, kind: "reward" | "expiration") => {
+    const before = native !== null && offset !== null ? native + offset : null;
+    offset = offset === null ? null : offset + delta;
+    emit({ from: at, to: at, before, after: native !== null && offset !== null ? native + offset : null, kind, ratio: null, earned: 0, taken: 0 });
   };
   const linearInterval = (left: Point, right: Point) => {
     right = (right.reset || right.correction) && left.mode === "hold" ? { ...right, balance: left.balance, ratio: left.ratio }
@@ -134,7 +145,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
       cursor = to;
     };
     while (posting < postings.length && postings[posting].at <= right.at) {
-      const item = postings[posting++]; span(item.at); post(item.entry, item.at, nativeAt(item.at));
+      const item = postings[posting++]; span(item.at); item.apply(nativeAt(item.at));
     }
     span(right.at);
   };
@@ -150,7 +161,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
   for (const point of points) {
     if (previous !== null && point.at > previous.at) interval(previous, point);
     while (posting < postings.length && postings[posting].at <= point.at) {
-      const item = postings[posting++]; post(item.entry, item.at, point.at === item.at ? point.balance : null);
+      const item = postings[posting++]; item.apply(point.at === item.at ? point.balance : null);
     }
     offset = point.reset ? 0 : offset;
     const after = point.balance !== null && offset !== null ? point.balance + offset : null;
@@ -160,7 +171,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
   }
   const last = previous ?? { at: postings[posting]?.at ?? 0, balance: null, ratio: null, reset: false, mode: "unknown" as const };
   interval(last, { ...last, at: Infinity, ratio: null, balance: last.mode === "hold" ? last.balance : null });
-  return { trace, manual, corrections: store.sessionCorrections ?? [], ...deriveEpisodes(trace) };
+  return { trace, manual, expirations: store.walletReset?.events ?? [], corrections: store.sessionCorrections ?? [], ...deriveEpisodes(trace) };
 }
 
 function deriveEpisodes(trace: Trace[]): Pick<BreakHistory, "episodes" | "negative"> {
@@ -178,7 +189,7 @@ function deriveEpisodes(trace: Trace[]): Pick<BreakHistory, "episodes" | "negati
     }
     const movement = after - before;
     const crossing = movement === 0 ? from : from + (to - from) * -before / movement;
-    const administrative = kind === "adjustment" || kind === "reset";
+    const administrative = kind === "adjustment" || kind === "reset" || kind === "reward" || kind === "expiration";
     if (before >= 0 && after < 0) {
       open = { startedAt: to === from ? from : crossing, endedAt: null, startingDebtMinutes: to === from ? -after : 0,
         deepestDebtMinutes: -after, repaidMinutes: 0, resolution: "open", origin: administrative ? "correction" : "activity", ratio, correctedAt: administrative ? from : null };
@@ -309,6 +320,8 @@ export function summarizeBreakHistory(history: BreakHistory, start: number | nul
   const daily = [...days.values()].sort((a, b) => a.key.localeCompare(b.key));
   const active = daily.filter(row => row.earnedMinutes > 0 || row.takenMinutes > 0);
   const result: BreakAnalytics = { hasActivityData, earnedComplete, takenComplete, debtCoverage: known === 0 ? "none" : unknown > 0 || unattributed > 0 ? "partial" : "complete",
+    carriedCreditMinutes: (history.expirations ?? []).filter(event => (start === null || event.at >= start) && event.at <= end).reduce((sum, event) => sum + (event.carried ?? 0), 0),
+    expiredCreditMinutes: (history.expirations ?? []).filter(event => (start === null || event.at >= start) && event.at <= end).reduce((sum, event) => sum + event.expired, 0),
     breakEarnedMinutes: earned, breakTakenMinutes: taken, manualEarnedMinutes: manual.earnedBreakMinutes, manualTakenMinutes: manual.breakMinutes,
     netActivityMinutes: earned - taken, utilization: earned > 0 && earnedComplete && takenComplete ? taken / earned : null, correctionMinutes: correction,
     episodeCount: activity.length, startedEpisodeCount: starts.length, carriedEpisodeCount: activity.length - starts.length,

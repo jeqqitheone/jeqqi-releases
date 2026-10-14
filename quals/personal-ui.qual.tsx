@@ -135,18 +135,16 @@ test("Main alone owns ratio and collapsed Getting Started; Settings retains only
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
 });
 
-test("Settings preserves independent left/middle cards and the ordered right-column flow", async () => {
+test("Settings preserves natural-height cards in the intended information order", async () => {
   const settings = await mount("settings");
   const workspace = settings.root.findByProps({ className: "settings-workspace" });
   const grid = (settings.toJSON() as ReactTestRendererJSON).children!.find(child => typeof child !== "string" && child.props.className === "settings-workspace") as ReactTestRendererJSON;
-  expect(grid.children).toHaveLength(6);
+  expect(grid.children).toHaveLength(8);
   expect(grid.children!.map(child => (child as ReactTestRendererJSON).props.id ?? (child as ReactTestRendererJSON).props.className)).toEqual([
-    "settings-timer bg-white", "notifications", expect.stringContaining("settings-personalization"), "updates", "settings-right-column", "cold-turkey",
+    "settings-timer bg-white", "notifications", expect.stringContaining("settings-personalization"), "settings-integrations bg-white", "data-management", "local-profile", "updates", "settings-advanced bg-white",
   ]);
-  const right = grid.children!.find(child => typeof child !== "string" && child.props.className === "settings-right-column") as ReactTestRendererJSON;
-  expect(right.children!.map(child => (child as ReactTestRendererJSON).props.id ?? (child as ReactTestRendererJSON).props.className)).toEqual(["data-management", "local-profile", "settings-advanced bg-white"]);
   const rendered = JSON.stringify(grid);
-  for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data Management", "Local Profile", "Advanced", "Focus Mode"]) expect(rendered).toContain(heading);
+  for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data & Backup", "Local Profile", "Advanced", "Focus Mode"]) expect(rendered).toContain(heading);
   expect(workspace.findAllByProps({ id: "updates" })).toHaveLength(1);
   expect(workspace.findAllByProps({ id: "data-management" })).toHaveLength(1);
 });
@@ -390,8 +388,8 @@ test("presentation styles retain 45/55, give the timer priority, match stats and
   const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
   expect(rules(".main-layout")).toContain("minmax(0, 9fr) minmax(0, 11fr)");
-  expect(rules(".working-column")).not.toMatch(/overflow(?:-y)?\s*:/);
-  expect(rules(".working-column .timer-card")).toContain("minmax(0, 2fr) minmax(0, 1fr)");
+  expect(rules(".working-column")).toContain("overflow: visible");
+  expect(rules(".working-column .timer-card")).toContain("minmax(0, 2fr) minmax(10.5rem, 1fr)");
   expect(rules(".timer-readout")).toContain("align-self: stretch");
   expect(rules(".working-column .timer-face")).toContain("width: 100%");
   expect(rules(".working-column .timer-face")).toContain("display: flex");
@@ -402,9 +400,9 @@ test("presentation styles retain 45/55, give the timer priority, match stats and
   expect(rules(".working-column .timer-value")).toContain("clamp(3rem, 22cqw, 5rem)");
   expect(rules(".working-column .timer-value")).toContain("var(--timer-length)");
   expect(rules(".working-column .timer-mode")).toContain("font-size: 1.25rem");
-  expect(rules(".wallet-value")).toContain("2.25rem");
-  expect(rules(".timer-actions")).toContain("grid-column: 1 / -1");
-  expect(rules(".break-wallet")).toContain("aspect-ratio: 1");
+  expect(rules(".wallet-value")).toContain("2rem");
+  expect(rules(".timer-actions")).toContain("grid-area: actions");
+  expect(rules(".break-wallet")).toContain("min-height: 13rem");
   expect(rules(".stats-pair")).toContain("grid-auto-rows: 1fr");
   expect(rules(".working-column .stats-pair")).toContain("align-items: stretch");
   expect(rules(".analytics-metrics")).toContain("display: grid");

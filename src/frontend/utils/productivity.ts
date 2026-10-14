@@ -1,4 +1,5 @@
 import { accountingStorage } from "./accounting-storage.ts";
+import { validateWalletReset } from "./wallet-reset.ts";
 import type { AppearanceMode, ProductivityEvent, ProductivityEventType, TaskCategory, TaskFocusSegment, TaskRecord, TimerState } from "../../shared/types.ts";
 
 import { STORAGE_KEY, mergeLocalRecords, readProductivityData, type LocalTimerEvent } from "./local-records.ts";
@@ -11,8 +12,11 @@ import { validateCorrections, correctedSegments, correctionCuts, type SessionCor
 import { validateSchoolTask } from "./school-youtube.ts";
 import { activateRewards, beginRewardWork, forfeitContinuity, validateEconomy } from "./rewards.ts";
 import { walletSandboxActive } from "./accounting-storage.ts";
+import { startTaskClock, sampleTaskDuty, migrateTaskClocks, validateTaskClocks, type TaskDuty } from "./task-elapsed.ts";
 
 export interface ProductivityStore {
+  walletReset?: import("./wallet-reset.ts").WalletReset;
+  taskDuty?: TaskDuty;
   economy?: import("./rewards.ts").Economy;
   sessionCorrections?: SessionCorrection[];
   manualEntries?: ManualEntry[];
@@ -143,14 +147,18 @@ function loadLegacyProductivity(): ProductivityStore {
 export function loadProductivity(): ProductivityStore {
   recoverAccounting();
   const store = activateRewards(migrateTaskEffort(loadLegacyProductivity()), Date.now());
+  validateWalletReset(store);
+  validateTaskClocks(store);
   validateManualStore(store);
   validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
   validateEconomy(store);
-  return store;
+  return migrateTaskClocks(store);
 }
 
 export function saveProductivity(store: ProductivityStore): void {
+  validateWalletReset(store);
+  validateTaskClocks(store);
   validateManualStore(store);
   validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
@@ -268,7 +276,9 @@ export function commitFocus(store: ProductivityStore, endedAt: number): Producti
 
 export function beginFocus(store: ProductivityStore, startedAt: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction">): ProductivityStore {
   const continued = store.openTaskStartedAt === startedAt && store.economy?.open?.taskId === store.activeTaskId;
-  return { ...(continued ? store : beginRewardWork(store, startedAt, state)), openTaskStartedAt: startedAt };
+  const opened = { ...(continued ? store : beginRewardWork(store, startedAt, state)), openTaskStartedAt: startedAt };
+  const sampled = store.taskDuty && startedAt < store.taskDuty.through ? opened : sampleTaskDuty(opened, "working", startedAt);
+  return startTaskClock(sampled, startedAt, sampled.activeTaskId===null ? 0:actualFocusMinutes(sampled,sampled.activeTaskId,startedAt));
 }
 
 export function switchTask(store: ProductivityStore, taskId: string | null, at: number, isWorking: boolean, state?: TimerState): ProductivityStore {

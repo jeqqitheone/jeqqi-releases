@@ -13,6 +13,7 @@ import { loadProductivity, saveProductivity, actualFocusMinutes, actionableTasks
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { buildAnalyticsSummary } from "../src/frontend/utils/analytics-engine.ts";
 import { MINUTE, T0, productivity, timer, TASK_ID } from "./fixtures.ts";
+import { configureWalletReset, makeResetSchedule, carryoverPolicy } from "../src/frontend/utils/wallet-reset.ts";
 
 const root = vi.hoisted(() => ({ element: null as unknown }));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { root.element = element; } }) }));
@@ -54,6 +55,28 @@ async function advance(minutes: number) {
 }
 async function openCorrection(r: ReactTestRenderer) { await click(r, "Adjust Time"); await click(r, "Subtract Work"); }
 const cues = (name: string) => played.filter(item => item.src.includes(name));
+
+test("full app startup applies one missed reset and reload cannot replay it",async()=>{
+ const store=configureWalletReset(productivity(),makeResetSchedule("daily",T0),T0,carryoverPolicy("off")),due=+new Date(store.walletReset!.nextReset!);
+ vi.setSystemTime(due+4*86400000);saveProductivity(store);await saveState(timer({mode:"off_duty",savedBreakMinutes:30}));
+ let r=await mount();expect(display(r).savedBreakMinutes).toBe(0);expect(loadProductivity().walletReset!.events).toHaveLength(1);
+ expect(loadProductivity().manualEntries??[]).toEqual([]);act(()=>r.unmount());r=await mount();
+ expect(display(r).savedBreakMinutes).toBe(0);expect(loadProductivity().walletReset!.events).toHaveLength(1);
+});
+test("full app running Work reaches a scheduled reset and keeps earning without ending its session",async()=>{
+ const store=configureWalletReset(productivity(),makeResetSchedule("daily",T0),T0,carryoverPolicy("off")),due=+new Date(store.walletReset!.nextReset!),start=due-30000;
+ vi.setSystemTime(start);saveProductivity(store);await saveState(timer({mode:"working",savedBreakMinutes:30,workStartTime:start,runStartedAt:start,sessionStartedAt:start,sessionId:"reset-work"}));
+ const r=await mount();await advance(.5);expect(display(r).savedBreakMinutes).toBeCloseTo(0);expect(display(r).state).toMatchObject({mode:"working",sessionId:"reset-work"});
+ expect(loadProductivity().walletReset!.events).toHaveLength(1);await advance(3);expect(display(r).savedBreakMinutes).toBeCloseTo(1);
+});
+test("full app scheduled reset in Break consumes no grace debt and later records debt exactly once",async()=>{
+ const store=configureWalletReset(productivity(),makeResetSchedule("daily",T0),T0,carryoverPolicy("off")),due=+new Date(store.walletReset!.nextReset!),start=due-30000;
+ vi.setSystemTime(start);saveProductivity(store);await saveState(timer({mode:"breaking",savedBreakMinutes:30,breakStartTime:start,runStartedAt:start,sessionStartedAt:start,sessionId:"reset-break",breakLimitAt:start+30*MINUTE,breakGraceEndsAt:start+31*MINUTE,breakBudgetMinutes:30,breakEndBalance:0,breakDebtGraceSeconds:60}));
+ const r=await mount();await advance(.5);expect(display(r).savedBreakMinutes).toBe(0);expect(display(r).state.mode).toBe("breaking");
+ await advance(59/60);expect(display(r).savedBreakMinutes).toBe(0);expect(loadProductivity().timelineEvents.filter(e=>e.type==="debt_began")).toHaveLength(0);
+ await advance(2/60);expect(display(r).savedBreakMinutes).toBeCloseTo(-1/60);expect(loadProductivity().timelineEvents.filter(e=>e.type==="debt_began")).toHaveLength(1);
+ expect(loadProductivity().walletReset!.events).toHaveLength(1);
+});
 
 test("weekday reset stays prohibited even when the disabled UI callback is invoked", async () => {
   await saveState(timer({ savedBreakMinutes: -8 })); saveProductivity(productivity());
@@ -160,10 +183,10 @@ test("Active Task groups title/status, focused progress/actions and aligned dead
   expect(css).toContain('grid-template-areas: "identity" "progress" "metrics" "actions"');
   expect(css).toContain(".active-task-title-row");
   const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1].trim() === ".productivity-shell > .active-task-panel").map(match => match[2]).join(";");
-  expect(rules).not.toMatch(/max-height|overflow(?:-x|-y)?\s*:/);
+  expect(rules).toContain("max-height: none; overflow: visible");
 });
 
-test("upper-left Active Task recomposes narrow content without scroll/clipping", () => {
+test("upper-left Active Task recomposes narrow content and bounds long-content overflow", () => {
   const css = readFileSync("src/frontend/style.css", "utf8");
   const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
   expect(rules(".productivity-shell > .active-task-panel")).toContain('grid-template-areas: "identity" "progress" "metrics" "actions"');
@@ -179,7 +202,7 @@ test("upper-left Active Task recomposes narrow content without scroll/clipping",
   expect(rules(".active-task-progress .task-progress-track")).toContain("margin-top: 0.15rem");
   expect(rules(".active-task-progress .mt-1")).toContain("margin-top: 0.15rem");
   expect(rules(".active-task-actions")).toContain("margin-top: 0.15rem");
-  expect(rules(".productivity-shell > .active-task-panel")).not.toMatch(/(?:max-)?height\s*:|overflow(?:-x|-y)?\s*:/);
+  expect(rules(".productivity-shell > .active-task-panel")).toContain("max-height: none; overflow: visible");
 });
 
 test("Active Task uses the existing concise due date while preserving full date/time and schedule meaning", () => {
@@ -196,13 +219,13 @@ test("Active Task uses the existing concise due date while preserving full date/
 test("task browser uses remaining desktop space and bounds only expanded content", () => {
   const css = readFileSync(new URL("../src/frontend/style.css", import.meta.url), "utf8");
   const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
-  expect(rules(".main-layout")).toContain("grid-template-rows: auto minmax(0, 1fr)");
-  expect(rules(".main-layout")).toContain('grid-template-areas: "active browser" "working browser"');
+  expect(rules(".main-layout")).toContain("grid-template-rows: auto minmax(min-content, auto) minmax(min-content, 1fr)");
+  expect(rules(".main-layout")).toContain('grid-template-areas: "active debt" "active browser" "working browser"');
   expect(css).toContain('@media (min-width: 960px) and (min-height: 700px)');
   expect(rules(".main-screen.main-screen")).toContain("height: 100dvh");
   expect(rules(".main-screen.main-screen")).toContain("max-width: none");
   expect(rules(".main-screen.main-screen")).not.toMatch(/overflow[^;]*hidden/);
-  expect(rules(".productivity-shell > .active-task-panel")).not.toMatch(/max-height|overflow(?:-x|-y)?\s*:/);
+  expect(rules(".productivity-shell > .active-task-panel")).toContain("max-height: none; overflow: visible");
   expect(rules(".context-column, .productivity-shell")).toContain("display: contents");
   expect(rules(".task-browser > .school-youtube-access")).toContain("flex: none");
   expect(rules(".workspace-content")).toContain("calc(100dvh - 10rem)");
@@ -220,7 +243,7 @@ test("task browser uses remaining desktop space and bounds only expanded content
   expect(rules(".task-focus-summary")).toContain("min-width: 0");
   expect(rules(".task-due-summary")).toContain("flex: none");
 });
-test("left dashboard rail tightens actual card headings and control spacing without panel scrolling", () => {
+test("left dashboard rail tightens actual card headings and control spacing with bounded rail overflow", () => {
   const css = readFileSync("src/frontend/style.css", "utf8");
   const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
   expect(rules(".working-column .ratio-card > .text-lg")).toContain("margin: 0");
@@ -229,7 +252,8 @@ test("left dashboard rail tightens actual card headings and control spacing with
   expect(rules(".working-column .timer-actions > .space-y-3 > * + *")).toContain("margin-top: 0.35rem");
   expect(rules(".working-column .headline-stats-card .text-lg")).toContain("line-height: 1.25");
   expect(rules(".working-column .headline-stats-card .text-2xl")).toContain("line-height: 1.25");
-  for (const selector of [".working-column", ".working-column .timer-card", ".working-column .ratio-card", ".working-column .headline-stats-card", ".task-browser > .productivity-nav", ".task-browser > .school-youtube-access"]) {
+  expect(rules(".working-column")).toContain("overflow: visible");
+  for (const selector of [".working-column .timer-card", ".working-column .ratio-card", ".working-column .headline-stats-card", ".task-browser > .productivity-nav", ".task-browser > .school-youtube-access"]) {
     expect(rules(selector)).not.toMatch(/overflow(?:-x|-y)?\s*:|(?:max-)?height\s*:(?!\s*0\b)/);
   }
 });
@@ -283,7 +307,7 @@ test("completion feedback and actionable acknowledgment occur only on completion
   const store = productivity(); store.tasks[0] = { ...store.tasks[0], estimateMinutes: 360, actualFocusMinutes: 318 };
   store.tasks.push({ ...store.tasks[0], id: "future", dueDate: "2026-10-03", title: "Future" });
   const app = hub(store); expect(text(app.r)).not.toContain("All actionable tasks completed.");
-  await act(async () => rows(app.r).find(row => words(row).includes("Opus"))!.findAllByType("button").find(button => button.props.children === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  await act(async () => rows(app.r).find(row => words(row).includes("Opus"))!.findAllByType("button").find(button => button.props["aria-label"] === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   expect(text(app.r)).toContain("Finished 42 min under estimate"); expect(text(app.r)).toContain("Estimated:");
   expect(app.r.root.findAllByType(Notification)).toHaveLength(1);
   expect(app.messages).toHaveLength(1);
@@ -464,7 +488,7 @@ test("idle dashboard spans the freed Active Task row with a flexible timer and c
   expect(rules('.main-layout[data-active-task="false"] .timer-value')).toContain("26cqw");
   for (const selector of ['.main-layout[data-active-task="false"] .working-column', '.main-layout[data-active-task="false"] .timer-card']) expect(rules(selector)).not.toMatch(/overflow(?:-x|-y)?\s*:|padding\s*:|(?:min-)?height\s*:(?!\s*0\b)/);
   expect(rules(".main-screen.main-screen")).toContain("height: 100dvh");
-  expect(rules(".main-layout")).toContain('grid-template-areas: "active browser" "working browser"');
+  expect(rules(".main-layout")).toContain('grid-template-areas: "active debt" "active browser" "working browser"');
 });
 
 test("one created actionable task completes 1 -> 0, celebrates once without reward and never replays on reload", async () => {
@@ -589,7 +613,7 @@ test("last actionable completion reaches the Goku top toast once, preserves stat
   const r = await mount();
   expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(2);
   await action(r, "onStartWork"); await advance(2);
-  const finish = async (title: string) => act(async () => rows(r).find(row => words(row).includes(title))!.findAllByType("button").find(b => b.props.children === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  const finish = async (title: string) => act(async () => rows(r).find(row => words(row).includes(title))!.findAllByType("button").find(b => b.props["aria-label"] === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   await finish("Second");
   expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(1);
   expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
@@ -639,13 +663,13 @@ test("filters and restored completed states cannot announce actionable completio
 test("completion toast supports existing manual dismissal and future-only completion cannot trigger it", async () => {
   const store = productivity(); store.tasks.push({ ...store.tasks[0], id: "future", title: "Future", dueDate: "2026-10-03" });
   const app = hub(store);
-  await act(async () => rows(app.r).find(row => words(row).includes("Opus"))!.findAllByType("button").find(b => b.props.children === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  await act(async () => rows(app.r).find(row => words(row).includes("Opus"))!.findAllByType("button").find(b => b.props["aria-label"] === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   expect(app.messages).toHaveLength(1);
   expect(app.messages[0]).toBe("1 task · 0m focused");
   await act(async () => app.r.root.findByProps({ role: "alert" }).props.onKeyDown({ key: "Enter", preventDefault: vi.fn() }));
   await act(async () => vi.advanceTimersByTimeAsync(301));
   expect(app.r.root.findAllByType(Notification)).toHaveLength(0);
-  await act(async () => rows(app.r)[0].findAllByType("button").find(b => b.props.children === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  await act(async () => rows(app.r)[0].findAllByType("button").find(b => b.props["aria-label"] === "Complete")!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   expect(app.messages).toHaveLength(1);
   expect(app.r.root.findAllByType(Notification)).toHaveLength(0);
   expect(app.store().tasks.every(task => task.status === "completed")).toBe(true);
@@ -655,13 +679,13 @@ test("completion toast supports existing manual dismissal and future-only comple
 test("compact open row exposes one Complete beside status and Edit without an expanded duplicate", () => {
   const app = hub(); const row = rows(app.r)[0]; const summary = row.findByType("summary");
   const complete = summary.findByProps({ className: "task-complete" });
-  expect(complete.type).toBe("button"); expect(complete.props.children).toBe("Complete");
+  expect(complete.type).toBe("button"); expect(complete.props["aria-label"]).toBe("Complete"); expect(complete.findByProps({ className: "task-complete-state" }).children).toEqual(["Incomplete"]);
   expect(complete.props.disabled).toBe(false);
   expect(row.findByType("details").props.open).toBe(false);
   expect(words(summary.findByProps({ className: "task-row-heading" }))).toContain("Edit");
   expect(summary.findAllByProps({ className: "task-schedule-badge" })).toHaveLength(1);
-  expect(row.findByProps({ className: "task-detail-content" }).findAllByType("button").filter(b => b.props.children === "Complete")).toHaveLength(0);
-  expect(row.findAllByType("button").filter(b => b.props.children === "Complete")).toHaveLength(1);
+  expect(row.findByProps({ className: "task-detail-content" }).findAllByType("button").filter(b => b.props["aria-label"] === "Complete")).toHaveLength(0);
+  expect(row.findAllByType("button").filter(b => b.props["aria-label"] === "Complete")).toHaveLength(1);
   const css = readFileSync("src/frontend/style.css", "utf8");
   const rules = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1].trim() === selector).map(match => match[2]).join(";");
   expect(rules(".task-complete")).toContain("flex: none");
@@ -714,7 +738,7 @@ test("completed compact rows have no Complete; existing Reopen remounts a usable
   act(() => controls.props.onChange({ ...controls.props.preferences, filters: { ...controls.props.preferences.filters, completion: ["completed"] } }));
   const row = rows(app.r)[0];
   expect(row.findByType("summary").findAllByProps({ className: "task-complete" })).toHaveLength(0);
-  expect(row.findAllByType("button").filter(b => b.props.children === "Complete")).toHaveLength(0);
+  expect(row.findAllByType("button").filter(b => b.props["aria-label"] === "Complete")).toHaveLength(0);
   const reopen = row.findByProps({ className: "task-detail-content" }).findAllByType("button").find(b => b.props.children === "Reopen")!;
   await act(async () => reopen.props.onClick());
   const latest = app.r.root.findByType(TaskBrowserControls);
@@ -742,4 +766,59 @@ test("compact Complete stays disabled while a store commit is pending and dispat
   await act(async () => finish(event)); expect(writes).toHaveLength(1);
   await act(async () => flush()); expect(rows(r)).toHaveLength(0);
   expect(loadProductivity().timelineEvents.filter(e => e.type === "task_completed")).toHaveLength(1);
+});
+
+
+test("active actionable task exposes the shared completion control in its top heading", async () => {
+  const app=hub();const heading=app.r.root.findByProps({className:"active-task-heading"});
+  const control=heading.findByProps({className:"task-complete"});expect(control.props["aria-label"]).toBe("Complete");
+  expect(control.findByProps({className:"task-complete-state"}).children).toEqual(["Incomplete"]);
+  expect(control.findByProps({className:"task-complete-action"}).children).toEqual(["Complete"]);
+  await act(async()=>control.props.onClick({preventDefault:vi.fn(),stopPropagation:vi.fn()}));
+  expect(app.store().tasks[0].status).toBe("completed");expect(app.store().activeTaskId).toBeNull();
+  expect(app.store().timelineEvents.filter(e=>e.type==="task_completed")).toHaveLength(1);expect(app.messages).toHaveLength(1);
+  expect(text(app.r)).toContain("under estimate");
+});
+
+test.each(["none","completed","future"])("active completion is absent for a non-actionable active task: %s",kind=>{
+ const store=productivity();store.activeTaskId=kind==="none"?null:store.tasks[0].id;
+ store.tasks[0]={...store.tasks[0],status:kind==="completed"?"completed":"open",dueDate:kind==="future"?"2099-01-01":null};
+ const app=hub(store);expect(app.r.root.findAllByProps({className:"active-task-heading"}).flatMap(node=>node.findAllByProps({className:"task-complete"}))).toHaveLength(0);
+});
+
+test("active and row controls share pending state and dispatch one completion across stale click handlers", async()=>{
+ const initial=productivity(),writes:Array<React.SetStateAction<typeof initial>>=[];let flush!:()=>void;
+ function Harness(){const [store,set]=React.useState(initial);flush=()=>writes.forEach(write=>set(write));return <ProductivityHub store={store} setStore={write=>writes.push(write)} timerState={timer()} breakBalance={0}/>;}
+ let r!:ReactTestRenderer;act(()=>{r=create(<Harness/>);});renderers.push(r);
+ const active=r.root.findByProps({className:"active-task-heading"}).findByProps({className:"task-complete"}).props.onClick;
+ const row=rows(r)[0].findByProps({className:"task-complete"}).props.onClick,event={preventDefault:vi.fn(),stopPropagation:vi.fn()};
+ await act(async()=>{active(event);row(event);active(event);});expect(writes).toHaveLength(1);
+ expect(r.root.findAllByProps({className:"task-complete"}).every(node=>node.props.disabled&&node.props["aria-busy"])).toBe(true);
+ await act(async()=>flush());await act(async()=>{active(event);row(event);});expect(writes).toHaveLength(1);
+ expect(loadProductivity().timelineEvents.filter(e=>e.type==="task_completed")).toHaveLength(1);
+});
+
+
+test("completion labels reserve one compact grid cell and use the same hover and keyboard treatment", () => {
+  const css=readFileSync("src/frontend/style.css","utf8");
+  expect(css).toContain(".task-complete > span { grid-area: 1 / 1; }");
+  expect(css).toContain(".task-complete-action { visibility: hidden; }");
+  expect(css).toContain(".task-complete:is(:hover, :focus-visible):not(:disabled) .task-complete-state { visibility: hidden; }");
+  expect(css).toContain(".task-complete:is(:hover, :focus-visible):not(:disabled) .task-complete-action { visibility: visible; }");
+  expect(css).toContain(".task-complete:focus-visible");
+  const theme=readFileSync("src/frontend/components/interactive-theme.css","utf8");
+  expect(theme).toContain(".task-complete:is(:hover, :focus-visible):not(:disabled) { --control-tone: var(--jeqqi-success); --control-text: var(--jeqqi-success-text); }");
+  expect(theme).not.toContain('[data-tone="success"], .task-complete');
+});
+
+
+test("full app Balanced boundary retains two minutes during Break, then uses normal grace and one debt entry",async()=>{
+ const {breakBudget}=await import("../src/frontend/utils/timer-policy.ts");
+ const store=configureWalletReset(productivity(),makeResetSchedule("daily",T0),T0),due=+new Date(store.walletReset!.nextReset!),start=due-30000;
+ vi.setSystemTime(start);saveProductivity(store);await saveState(timer({mode:"breaking",savedBreakMinutes:20.5,breakStartTime:start,runStartedAt:start,sessionStartedAt:start,sessionId:"carryover-break",breakDebtGraceSeconds:60,...breakBudget(20.5,20.5,0,start,60)}));
+ const r=await mount();await advance(.5);expect(display(r).savedBreakMinutes).toBeCloseTo(2);expect(display(r).state.mode).toBe("breaking");
+ expect(loadProductivity().walletReset!.events[0]).toMatchObject({before:20,carried:2,expired:18,after:2});
+ await advance(2);expect(display(r).savedBreakMinutes).toBeCloseTo(0);await advance(1);expect(display(r).savedBreakMinutes).toBeCloseTo(0);
+ await advance(1/60);expect(display(r).savedBreakMinutes).toBeCloseTo(-1/60);expect(loadProductivity().timelineEvents.filter(e=>e.type==="debt_began")).toHaveLength(1);
+ expect(loadProductivity().walletReset!.events).toHaveLength(1);
 });

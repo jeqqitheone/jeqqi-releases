@@ -132,7 +132,8 @@ test("actual workspace navigation reaches Dashboard, Analytics/Break Debt, data 
   expect(r!.root.findByType(BehaviorScorePanel)).toBeDefined();
   for (const label of ["Focus by task", "Focus by category", "Time of day", "Analyze My Data"]) expect(text()).toContain(label);
   await click("Analyze My Data");
-  expect(r!.root.findByProps({ className: "analysis-box mt-3" })).toBeDefined();
+  expect(r!.root.findByProps({ className: "analysis-report" })).toBeDefined();
+  expect(r!.root.findByProps({ className: "analysis-report" }).props["data-range"]).toBe("7d");
   await click("History"); expect(text()).toContain("Adjustment history");
   await click("Task history"); expect(r!.root.findByProps({ className: "completed-task-archive" })).toBeDefined();
   await click("Timeline"); expect(r!.root.findByProps({ "data-workspace-view": "timeline" })).toBeDefined();
@@ -234,7 +235,7 @@ test("actual completion uses creation effort despite an edit, credits the shared
   task.expectedEffort=2;
   saveProductivity(activateRewards(productivity({tasks:[task],activeTaskId:task.id}),T0));
   await saveState(timer());await mount();await click("Start Session");
-  vi.setSystemTime(T0+60*60000);
+  vi.setSystemTime(T0+60*60000-1000);await tick();
   const before=display().savedBreakMinutes;await click("Complete");
   const store=loadProductivity(),grant=store.economy!.grants[0];
   expect(grant).toMatchObject({originalExpectedEffort:8,effortRate:.075,credit:20,effortBonus:1.5});

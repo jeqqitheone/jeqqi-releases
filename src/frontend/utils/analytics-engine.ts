@@ -204,18 +204,3 @@ export function buildAnalyticsSummary(store: ProductivityStore, rangeStart: numb
   };
 }
 
-export function buildAnalysisLines(summary: AnalyticsSummary): string[] {
-  if (summary.focus.sessionCount < 3) return ["Not enough history yet"];
-  const lines = [
-    `Focus continuity: ${summary.indicators.focusContinuity} (${summary.pauses.perFocusHour.toFixed(1)} pauses/hour; average uninterrupted segment ${Math.round(summary.focus.averageMinutes)}m).`,
-    `Task stability: ${summary.indicators.taskStability} (${summary.switching.perFocusHour.toFixed(1)} switches/hour).`,
-    `Work consistency: ${summary.indicators.workConsistency} (${Math.round(summary.focus.activeDays)} active days; median interval ${Math.round(summary.focus.medianMinutes)}m).`,
-  ];
-  if (summary.comparison.focusMinutes > 0) lines.push(`Compared with the previous period: ${Math.round(summary.focus.totalMinutes)}m focus now versus ${Math.round(summary.comparison.focusMinutes)}m before.`);
-  if (summary.pauses.count > 0) lines.push(`Pause reasons: ${Object.entries(summary.pauses.reasonCounts).map(([reason, count]) => `${reason} ${count}`).join(", ")}.`);
-  if (summary.estimates.edits === 0) lines.push("Planning stability: no estimate edits recorded in this period.");
-  else lines.push(`Planning stability: ${summary.estimates.edits} estimate edits, average adjustment ${Math.round(summary.estimates.averageAdjustmentMinutes)}m.`);
-  return lines;
-}
-
-

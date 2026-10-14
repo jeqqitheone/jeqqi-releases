@@ -1,5 +1,7 @@
 ﻿/** @jsxImportSource react */
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { popoverPosition } from "../utils/popover-position.ts";
+import "./away-reason.css";
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { Button } from "./Button.tsx";
 import { OnboardingTip } from "./OnboardingTip.tsx";
@@ -65,6 +67,46 @@ function ReasonPrompt({ title, options, onSelect }: { title: string; options: st
       )}
     </div>
   );
+}
+
+export function AwayReasonChooser({ onSelect }: { onSelect: (reason: string, detail?: string) => void }) {
+  const anchor = useRef<HTMLButtonElement>(null);
+  const popover = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const panel = popover.current, control = anchor.current;
+    if (!panel || !control) return;
+    const pane = control.closest<HTMLElement>(".working-column")!;
+    const position = () => {
+      if (!panel.matches(":popover-open")) return;
+      const r = pane.getBoundingClientRect();
+      const left = Math.max(8, r.left + 8), top = Math.max(8, r.top + 8);
+      const bounds = { x: left, y: top, width: Math.min(innerWidth - 8, r.right - 8) - left, height: Math.min(innerHeight - 8, r.bottom - 8) - top };
+      panel.style.maxWidth = `${bounds.width}px`;
+      const p = popoverPosition(control.getBoundingClientRect(), panel.getBoundingClientRect(), bounds);
+      panel.style.left = `${p.left}px`; panel.style.top = `${p.top}px`;
+    };
+    const toggle = () => {
+      const visible = panel.matches(":popover-open");
+      setOpen(visible);
+      if (!visible && (document.activeElement === document.body || panel.contains(document.activeElement))) control.focus({ preventScroll: true });
+    };
+    panel.addEventListener("toggle", toggle);
+    panel.showPopover(); position(); panel.querySelector<HTMLButtonElement>("button")!.focus({ preventScroll: true });
+    const observer = new ResizeObserver(position); observer.observe(panel); observer.observe(pane);
+    window.addEventListener("resize", position); window.addEventListener("scroll", position, true);
+    return () => { observer.disconnect(); panel.removeEventListener("toggle", toggle); window.removeEventListener("resize", position); window.removeEventListener("scroll", position, true); };
+  }, []);
+  return <>
+    <button ref={anchor} type="button" className="away-reason-anchor text-center text-sm text-gray-500" aria-haspopup="dialog" aria-expanded={open} onClick={() => { popover.current!.showPopover(); popover.current!.querySelector<HTMLButtonElement>("button")!.focus({ preventScroll: true }); }}>Away</button>
+    <div ref={popover} {...{ popover: "auto" }} role="dialog" aria-label="Away reason" className="away-reason-popover" data-transient-ui>
+      <ReasonPrompt title="Away reason" options={["Food", "Bathroom", "Ibadah", "Gym", "School", "Interruption", "Needed to step away", "Other", "Skip"]} onSelect={(reason, detail) => {
+        popover.current?.hidePopover();
+        anchor.current?.parentElement!.querySelector<HTMLButtonElement>(":scope > button:not(.away-reason-anchor)")!.focus({ preventScroll: true });
+        onSelect(reason, detail);
+      }} />
+    </div>
+  </>;
 }
 
 export function ActionButtons({
@@ -163,11 +205,8 @@ export function ActionButtons({
 
       {state.mode === "paused" && (
         <div className="space-y-2">
-          <div className="text-center text-sm text-gray-500">Away</div>
+          {onAwayReasonSelect && awayReasonOpen ? <AwayReasonChooser onSelect={onAwayReasonSelect} /> : <div className="text-center text-sm text-gray-500">Away</div>}
           <Button type="button" onClick={onResumePausedWork} className="w-full" variant="primary" size="lg">Resume Work</Button>
-          {onAwayReasonSelect && awayReasonOpen && (
-            <ReasonPrompt title="Away reason" options={["Food", "Bathroom", "Ibadah", "Gym", "School", "Interruption", "Needed to step away", "Other", "Skip"]} onSelect={onAwayReasonSelect} />
-          )}
         </div>
       )}
 
@@ -178,7 +217,7 @@ export function ActionButtons({
             disabled={!breakAvailable} variant="secondary" size="sm">Take Break</Button>
       </div>}
       {!["idle", "off_duty"].includes(state.mode) && <div className="session-controls">
-        <Button type="button" onClick={onPause} disabled={state.mode === "paused"} variant="warning" size="sm" title="Away — your saved break balance is preserved">Away</Button>
+        {state.mode !== "paused" && <Button type="button" onClick={onPause} variant="warning" size="sm" title="Away — your saved break balance is preserved">Away</Button>}
         <Button type="button" onClick={onPauseTracking!} disabled={state.mode === "tracking_paused"} variant="secondary" size="sm">Pause Tracking</Button>
         <Button type="button" onClick={onOffDuty} variant="secondary" size="sm">End Session</Button>
       </div>}

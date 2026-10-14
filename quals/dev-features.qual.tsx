@@ -47,3 +47,18 @@ test("tutorial simulations request presentation targets without creating tasks; 
   await click("Show panel"); expect(loadPersonalization().schoolPanelVisible).toBe(true);
   expect(Object.keys(snapshot())).toEqual(Object.keys(before)); expect(native.permission.realEnabled).toBe(false);
 });
+test("synthetic analysis preview/reset and local preset cycling do not write real state or dispatch commands",async()=>{
+ await mount();await click("Dev Feature Tests");const before=snapshot();
+ await click("Preview Analysis");expect(JSON.stringify(r!.toJSON())).toContain("Summary");
+ await act(async()=>r!.root.findByProps({"aria-label":"Analysis scenario"}).props.onChange({target:{value:"Heavy Break Debt"}}));
+ await click("Preview Analysis");expect(JSON.stringify(r!.toJSON())).toContain("Break Debt");
+ await click("Reset Analysis Preview");expect(r!.root.findAll(n=>n.props.className==="analysis-report")).toHaveLength(0);
+ expect(snapshot()).toEqual(before);expect(native.invoke.mock.calls.every(([name])=>name==="cold_turkey_dev_control")).toBe(true);
+});
+
+test("Elapsed scenarios are in-memory previews and leave accounting and native control untouched",async()=>{
+ await mount();await click("Dev Feature Tests");const before=snapshot();native.invoke.mockClear();
+ await click("Task Elapsed Test");expect(JSON.stringify(r!.toJSON())).toContain("1 h 35 min");expect(JSON.stringify(r!.toJSON())).toContain("50");
+ await click("Task Switching Test");expect(JSON.stringify(r!.toJSON())).toContain("30 min");
+ await click("Reset");expect(snapshot()).toEqual(before);expect(native.invoke).not.toHaveBeenCalled();
+});

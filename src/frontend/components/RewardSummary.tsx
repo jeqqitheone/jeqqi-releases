@@ -7,7 +7,7 @@ import "../economy.css";
 
 // TODO: human review of specification-provided reward labels and descriptions.
 const descriptions: Record<string, string> = {
-  "Expected Effort Bonus": "More demanding tasks can earn a small additional completion bonus. JEQQI uses the effort rating saved when the task was first created, so changing it later does not increase the reward.",
+  "Expected Effort Bonus": "More demanding tasks can earn a small additional completion bonus. J.E.Q.Q.I. uses the effort rating saved when the task was first created, so changing it later does not increase the reward.",
   "Completion Dividend": "Extra break credit earned when you finish an eligible task.",
   "Estimate Accuracy Bonus": "Extra break credit for finishing close to the estimate you committed to when work began.",
   "Task Continuity Bonus": "Rewards finishing a task without switching your active task to something else first. Breaks and pauses do not reset it.",

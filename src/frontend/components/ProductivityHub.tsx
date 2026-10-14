@@ -1,9 +1,17 @@
+import {SubtaskRow} from "./SubtaskRow.tsx";
+import {renameSubtask} from "../utils/subtasks.ts";
+import { TaskElapsed } from "./TaskElapsed.tsx";
+import { CARRYOVER_PRESETS, RESET_PRESETS } from "../utils/wallet-reset.ts";
+import { captureTaskCompletion, taskTurnaround } from "../utils/task-elapsed.ts";
+import { PERIODS, periodGroups, type TaskPeriod } from "../utils/task-periods.ts";
+import "./task-workflow.css";
 /** @jsxImportSource react */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { TaskCategory, ExpectedEffort, TaskRecord, TimerState } from "../../shared/types.ts";
 import { formatMinutes, formatTaskDate, formatTaskTime } from "../../shared/utils.ts";
-import { buildAnalyticsSummary, buildAnalysisLines } from "../utils/analytics-engine.ts";
+import { buildAnalyticsSummary } from "../utils/analytics-engine.ts";
+import { DataAnalysisPanel } from "./DataAnalysisReport.tsx";
 import { taskSchedule, type TaskSchedule } from "../utils/task-schedule.ts";
 import { Card, CardHeader } from "./Card.tsx";
 import { Button } from "./Button.tsx";
@@ -185,8 +193,10 @@ function LocalTimelineView({ store }: { store: ProductivityStore }) {
     checkpoint_reached: "Focus checkpoint reached",
     session_time_corrected: "Corrected session time",
     wallet_empty: "Break Wallet: 0",
+    subtask_renamed: "Subtask renamed",
+    wallet_auto_reset: "Break Wallet auto-reset",
   };
-  return <Card><CardHeader>Timeline</CardHeader>{events.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : <div className="space-y-1">{events.map((event) => <div key={event.id} className="flex justify-between gap-2 text-sm border-b border-gray-100 py-1"><span>{labels[event.type] ?? event.type}{event.metadata?.checkpointMinutes ? `: ${event.metadata.checkpointMinutes}m` : ""}{event.type === "session_time_corrected" ? `: ${event.metadata?.kind} -${formatDuration(Number(event.metadata?.minutes))} · wallet ${formatDuration(Number(event.metadata?.walletDelta))}` : ""}</span><span className="text-gray-500 whitespace-nowrap">{new Date(event.timestamp).toLocaleString()}</span></div>)}</div>}</Card>;
+  return <Card><CardHeader>Timeline</CardHeader>{events.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : <div className="space-y-1">{events.map((event) => <div key={event.id} className="flex justify-between gap-2 text-sm border-b border-gray-100 py-1"><span>{labels[event.type] ?? event.type}{event.type === "wallet_auto_reset" ? `: Before ${formatDuration(Number(event.metadata?.balanceBefore))} · Carryover ${formatDuration(Number(event.metadata?.carriedCreditMinutes??0))} · Expired ${formatDuration(Number(event.metadata?.expiredCreditMinutes))} · After ${formatDuration(Number(event.metadata?.balanceAfter))} · ${RESET_PRESETS[event.metadata?.schedule as keyof typeof RESET_PRESETS]} · ${CARRYOVER_PRESETS[event.metadata?.carryoverPreset as keyof typeof CARRYOVER_PRESETS]??"Off"}${event.metadata?.carryoverPercent!==undefined?` · ${event.metadata.carryoverPercent}% · max ${event.metadata.carryoverMaximumMinutes}m`:""}` : ""}{event.type === "subtask_renamed" ? `: "${event.metadata?.before}" → "${event.metadata?.after}"` : ""}{event.metadata?.checkpointMinutes ? `: ${event.metadata.checkpointMinutes}m` : ""}{event.type === "session_time_corrected" ? `: ${event.metadata?.kind} -${formatDuration(Number(event.metadata?.minutes))} · wallet ${formatDuration(Number(event.metadata?.walletDelta))}` : ""}</span><span className="text-gray-500 whitespace-nowrap">{new Date(event.timestamp).toLocaleString()}</span></div>)}</div>}</Card>;
 }
 
 function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, showSchoolPanel, now, activeTask, activeActual, view, navigation, children, onAllTasksCompleted, onCompletionAccounting }: ProductivityHubProps & { now: number; activeTask: TaskRecord | null; activeActual: number; view: View; navigation: React.ReactNode; children: React.ReactNode }) {
@@ -200,11 +210,19 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
   const [dueTime, setDueTime] = useState("");
   const [expectedEffort, setExpectedEffort] = useState<ExpectedEffort>(5);
   const [estimateError, setEstimateError] = useState("");
+  const [period,setPeriod] = useState<TaskPeriod>("All");
   const [browser, setBrowser] = useState(loadBrowser);
   const changeBrowser = (preferences: BrowserPreferences) => { saveBrowser(preferences); setBrowser({ preferences, warning: null }); };
   const [subtaskDrafts, setSubtaskDrafts] = useState<Record<string, string>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completedId, setCompletedId] = useState<string | null>(null);
+  const completion = useRef({ pending: new Set<string>(), tasks: store.tasks });
+  completion.current.tasks = store.tasks;
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => {
+    completion.current.pending = new Set([...completion.current.pending].filter(id => store.tasks.some(task => task.id === id && task.status === "open")));
+    setPendingIds(completion.current.pending);
+  }, [store.tasks]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editEstimate, setEditEstimate] = useState("");
   const completedTask = store.tasks.find(task => task.id === completedId);
@@ -235,7 +253,8 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
     const allFinished = completing && previousActionableCount > 0 && currentActionableCount === 0;
     const transition = (previous: ProductivityStore) => {
       const committed = timerState.mode === "working" && previous.activeTaskId === task.id ? commitFocus(previous, at) : previous;
-      const updated = { ...committed, tasks: committed.tasks.map(item => item.id === task.id ? { ...item, status: completing ? "completed" as const : "open" as const, completedAt: completing ? new Date(at).toISOString() : null } : item) };
+      const captured = completing ? captureTaskCompletion(committed,task.id,at,timerState,actualFocusMinutes(committed,task.id,at)) : committed;
+      const updated = { ...captured, tasks: captured.tasks.map(item => item.id === task.id ? { ...item, status: completing ? "completed" as const : "open" as const, completedAt: completing ? new Date(at).toISOString() : null } : item) };
       const recorded = appendProductivityEvent(updated, completing ? "task_completed" : "task_reopened", at, { taskId: task.id });
       const rewarded = completing ? grantReward(recorded, task.id, at, manualWalletBalance(previous, breakBalanceAt(timerState, at))) : recorded;
       return completing && previous.activeTaskId === task.id ? switchTask(rewarded, null, at, timerState.mode === "working", timerState) : rewarded;
@@ -246,6 +265,13 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
     onCompletionAccounting ? onCompletionAccounting(predicted, at) : updateStore(setStore, transition);
     completing && void presentEvent("taskComplete", `task-presentation:${task.id}:${at}`, [task.title, reward].filter(Boolean).join("\n"));
     allFinished && onAllTasksCompleted?.([completionSummary(store, at), reward.split("\n")[0]].filter(Boolean).join("\n"), `task-completed:${task.id}:${at}`);
+  };
+  const requestCompletion = (task: TaskRecord) => {
+    // One pending gate serves both controls; current status rejects stale handlers after completion.
+    if (completion.current.pending.has(task.id) || !completion.current.tasks.some(item => item.id === task.id && item.status === "open")) return;
+    completion.current.pending.add(task.id);
+    setPendingIds(new Set(completion.current.pending));
+    complete(task);
   };
   const remove = (task: TaskRecord) => updateStore(setStore, (previous) => {
     const committed = previous.activeTaskId === task.id
@@ -277,15 +303,18 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
   const calendarDay = dayKey(now);
   const visibleTasks = useMemo(() => queryTasks(store, browser.preferences, now), [store, browser.preferences, calendarDay]);
 
+  const groups = useMemo(()=>periodGroups(visibleTasks,period,now),[visibleTasks,period,calendarDay]);
+  const displayedCount = groups.reduce((n,group)=>n+group.tasks.length,0);
+
   return (
     <section className="productivity-shell">
       {activeTask && (
         <Card className="active-task-panel">
-          <div className="active-task-identity"><CardHeader>Active task</CardHeader>
+          <div className="active-task-identity"><div className="active-task-heading"><CardHeader>Active task</CardHeader>{actionableTasks(store, now).some(task => task.id === activeTask.id) && <CompactComplete key={activeTask.id} task={activeTask} onComplete={requestCompletion} busy={pendingIds.has(activeTask.id)} />}</div>
           <div className="active-task-title-row"><div className="text-lg font-semibold">{activeTask.title}</div><TaskScheduleBadge schedule={activeSchedule!} /></div>
           <div className="task-summary">{activeTask.category && <>{activeTask.category} · </>}Expected Effort: {activeTask.expectedEffort}/10 · {effortLabel(activeTask.expectedEffort)}</div>
           </div>
-          <div className="active-task-work"><div className="active-task-progress"><TaskProgress task={activeTask} actual={activeActual} schedule={activeSchedule!} /></div>
+          <div className="active-task-work"><div className="active-task-progress"><TaskProgress task={activeTask} actual={activeActual} schedule={activeSchedule!} /><TaskElapsed store={store} task={activeTask} now={now}/></div>
           <div className="active-task-actions"><div className="flex flex-wrap gap-1">
             {[-30, -15, 15, 30].map((delta) => <button key={delta} type="button" onClick={() => adjustEstimate(activeTask, delta)} className="quick-adjust">{delta > 0 ? "+" : ""}{delta}m</button>)}
             <button type="button" className="quick-adjust" onClick={() => { setEditingId(activeTask.id); setEditEstimate(activeTask.estimateMinutes == null ? "" : formatDuration(activeTask.estimateMinutes)); }}>Edit estimate</button>
@@ -303,7 +332,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
       {/* TODO: human review of the English task-management summary. */}
       <section className="task-management" data-workspace-view="tasks" aria-label="Tasks" hidden={view !== "tasks"}>
         <div className="tasks-toolbar">
-          <h2>Tasks ({visibleTasks.length})</h2>
+          <h2>Tasks ({displayedCount})</h2>
           <TaskBrowserControls preferences={browser.preferences} warning={browser.warning} onChange={changeBrowser} />
           {/* TODO: human review of the English task-creation and Cancel labels. */}
           <details className="task-create" open={creating} onToggle={event => setCreating(event.currentTarget.open)}>
@@ -322,15 +351,18 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
         {estimateError && <p className="text-sm text-red-600 mt-2">{estimateError}</p>}
           </div></details>
         </div>
+        <nav className="task-periods" aria-label="Task due period">{PERIODS.map(label=><button type="button" key={label} aria-pressed={period===label} onClick={()=>setPeriod(label)}>{label}</button>)}</nav>
         {store.pendingCategoryMigrationIds.length > 0 && <p className="text-sm text-orange-600 mb-2">Choose a category for migrated tasks with legacy categories.</p>}
         {completedTask?.status === "completed" && <div className="task-completion-feedback" role="status">
           {completionFeedback(store, completedTask, now)}
           {completedTask.estimateMinutes !== null && <div>Estimated: {formatDuration(completedTask.estimateMinutes!)} · Actual focused work: {formatDuration(actualFocusMinutes(store, completedTask.id, now))}</div>}
         </div>}
 
-        {visibleTasks.length === 0 && <p className="text-sm text-gray-500">No tasks match these filters.</p>}
+        {displayedCount === 0 && <p className="text-sm text-gray-500">No tasks match these filters.</p>}
         <div className="task-list-window" role="region" aria-label="Task list" tabIndex={0}>
-          {visibleTasks.map((task) => {
+          {groups.map(group=><section className="task-period-group" key={group.period} data-period={group.period}>
+          {period === "All" && <h3 className="task-period-heading">{group.period} ({group.tasks.length})</h3>}
+          {group.tasks.map((task) => {
             const actual = actualFocusMinutes(store, task.id, now);
             const schedule = taskSchedule(task, actual, timerState, breakBalance, now);
             return (
@@ -339,12 +371,12 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
                 <div className="flex-1 min-w-0">
                   {/* TODO: human review of the task summary labels supplied in the specification. */}
                   <details className="task-edit" open={expandedId === task.id}><summary aria-expanded={expandedId === task.id} onClick={event => { event.preventDefault(); setExpandedId(expandedId === task.id ? null : task.id); }}>
-                    <span className="task-row-heading"><strong className="task-title" title={task.title}>{task.title}</strong><TaskScheduleBadge schedule={schedule} />{task.status !== "completed" && <CompactComplete task={task} onComplete={complete} />}<span>Edit</span></span>
+                    <span className="task-row-heading"><strong className="task-title" title={task.title}>{task.title}</strong><TaskScheduleBadge schedule={schedule} />{task.status !== "completed" && <CompactComplete task={task} onComplete={requestCompletion} busy={pendingIds.has(task.id)} />}<span>Edit</span></span>
                     <span className="task-summary" title={`${task.category ?? ""} · Effort ${task.expectedEffort}/10 · ${effortLabel(task.expectedEffort)}`}>{task.category} · Effort {task.expectedEffort}/10 · {effortLabel(task.expectedEffort)}</span>
-                    <span className="task-compact-metrics"><span className="task-focus-summary">Focused {durationText(actual)}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}</span><span className="task-due-summary">{task.dueDate !== null && task.dueTime && <span className="task-due-time">{formatTaskTime(task.dueTime)}</span>}<span className="task-due-date">{task.dueDate === null ? "No due date" : formatTaskDate(task.dueDate, true)}</span></span></span>
+                    <span className="task-compact-metrics"><span className="task-focus-summary">Focused {durationText(actual)}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}</span><TaskElapsed store={store} task={task} now={now}/><span className="task-due-summary">{task.dueDate !== null && task.dueTime && <span className="task-due-time">{formatTaskTime(task.dueTime)}</span>}<span className="task-due-date">{task.dueDate === null ? "No due date" : formatTaskDate(task.dueDate, true)}</span></span></span>
                   </summary>
                   <div className="task-detail-content" role="region" aria-label={`Task details: ${task.title}`} tabIndex={0}>
-                  <TaskProgress task={task} actual={actual} schedule={schedule} />
+                  <TaskProgress task={task} actual={actual} schedule={schedule} /><TaskElapsed store={store} task={task} now={now} details/>
                   <DeadlineStatus task={task} schedule={schedule} />
                   <button type="button" className="quick-adjust" onClick={() => { setEditingId(task.id); setEditEstimate(task.estimateMinutes === null ? "" : formatDuration(task.estimateMinutes)); }}>Edit estimate</button>
                   {editingId === task.id && <div className="task-estimate-editor"><Input value={editEstimate} onChange={setEditEstimate} placeholder="1h 30m" /><Button type="button" size="sm" onClick={() => saveEstimate(task)}>Save estimate</Button><div>{parseDurationInput(editEstimate).error ?? formatDuration(parseDurationInput(editEstimate).minutes ?? 0)}</div></div>}
@@ -353,18 +385,18 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
                   <div className="task-date-edit"><input aria-label="Due date" type="date" value={task.dueDate ?? ""} onChange={(event) => updateTask(task, { dueDate: event.target.value || null })} /><input aria-label="Due time" type="time" value={task.dueTime ?? ""} onChange={(event) => updateTask(task, { dueTime: event.target.value || null })} /></div>
                   <SchoolTaskYoutube task={task} eligibilityDelay={eligibilityDelay} onChange={checked => updateTask(task, { requiresYoutube: checked })} />
                   {task.subtasks.length > 0 && <div className="text-xs text-gray-500">{task.subtasks.filter((item) => item.completed).length} / {task.subtasks.length} subtasks complete</div>}
-                  <div className="flex gap-1 mt-1"><Input value={subtaskDrafts[task.id] ?? ""} onChange={(value) => setSubtaskDrafts((previous) => ({ ...previous, [task.id]: value }))} placeholder="Add subtask" /><button type="button" className="text-xs" onClick={() => addSubtask(task)}>Add</button></div>
-                  {task.subtasks.map((subtask) => <label key={subtask.id} className="block text-xs text-gray-600"><input type="checkbox" checked={subtask.completed} onChange={() => updateTask(task, { subtasks: task.subtasks.map((item) => item.id === subtask.id ? { ...item, completed: !item.completed } : item) })} /> {subtask.title}</label>)}
+                  <div className="task-subtask-create flex gap-1 mt-1"><Input value={subtaskDrafts[task.id] ?? ""} onChange={(value) => setSubtaskDrafts((previous) => ({ ...previous, [task.id]: value }))} placeholder="Add subtask" /><button type="button" className="task-inline-action text-xs" data-tone="accent" onClick={() => addSubtask(task)}>Add</button></div>
+                  {task.subtasks.map((subtask) => <SubtaskRow key={subtask.id} subtask={subtask} onRename={title=>updateStore(setStore,previous=>renameSubtask(previous,task.id,subtask.id,title,Date.now()))} onToggle={() => updateTask(task, { subtasks: task.subtasks.map((item) => item.id === subtask.id ? { ...item, completed: !item.completed } : item) })}/>)}
                   <div className="flex flex-wrap gap-1 justify-end">
-                  {task.status === "completed" && <button type="button" className="text-xs" onClick={() => complete(task)}>Reopen</button>}
-                  <button type="button" className="text-xs text-red-600" onClick={() => remove(task)}>Delete</button>
+                  {task.status === "completed" && <button type="button" className="task-inline-action text-xs" data-tone="accent" onClick={() => complete(task)}>Reopen</button>}
+                  <button type="button" className="task-inline-action text-xs text-red-600" onClick={() => remove(task)}>Delete</button>
                   </div>
                   </div>
                   </details>
                 </div>
               </div>
             );
-          })}
+          })}</section>)}
         </div>
       </section>
       {children}
@@ -384,19 +416,15 @@ function TaskProgress({ task, actual, schedule }: { task: TaskRecord; actual: nu
 }
 
 // TODO: human review of the canonical schedule labels supplied in the specification.
-function CompactComplete({ task, onComplete }: { task: TaskRecord; onComplete: (task: TaskRecord) => void }) {
-  const pending = useRef(false);
-  const [busy, setBusy] = useState(false);
+// TODO: human review of specification-provided Incomplete/Complete labels and action accessibility copy.
+function CompactComplete({ task, onComplete, busy }: { task: TaskRecord; onComplete: (task: TaskRecord) => void; busy: boolean }) {
   const activate = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
     // The ref closes the pre-render double-click window; the state exposes the disabled control.
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
     onComplete(task);
   };
-  return <button type="button" className="task-complete" disabled={busy} aria-busy={busy} onClick={activate}>Complete</button>;
+  return <button type="button" className="task-complete" disabled={busy} aria-busy={busy} onClick={activate} aria-label="Complete" title="Complete"><span className="task-complete-state" aria-hidden="true">Incomplete</span><span className="task-complete-action" aria-hidden="true">Complete</span></button>;
 }
 
 function TaskScheduleBadge({ schedule }: { schedule: TaskSchedule }) {
@@ -418,7 +446,7 @@ function DashboardWorkspace({ store, breakBalance, now }: { store: ProductivityS
   const [section, setSection] = useState<"overview" | "analytics">("overview");
   return <><nav className="dashboard-sections" aria-label="Dashboard sections">
     {(["overview", "analytics"] as const).map(id => <button key={id} type="button" className="quick-adjust" aria-pressed={section === id} onClick={() => setSection(id)}>{id === "overview" ? "Overview" : "Analytics"}</button>)}
-  </nav>{section === "overview" ? <section aria-label="Dashboard overview"><DashboardView store={store} breakBalance={breakBalance} now={now} /></section> : <><AnalyticsView store={store} now={now} /><DataAnalysisPanel store={store} now={now} /></>}</>;
+  </nav>{section === "overview" ? <section aria-label="Dashboard overview"><DashboardView store={store} breakBalance={breakBalance} now={now} /></section> : <AnalyticsView store={store} now={now} />}</>;
 }
 
 function DashboardView({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
@@ -445,6 +473,7 @@ function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }
   const start = rangeStart(range, new Date(now));
   const segments = focusSegmentsInRange(store, start, now);
   const summary = useAnalyticsSummary(store, start, now);
+  const turnaround=taskTurnaround(store,start,now);
   const total = summary.focus.totalMinutes;
   const taskRows = summary.tasks.filter((row) => row.minutes > 0).map((row) => ({ task: store.tasks.find((task) => task.id === row.taskId) ?? { title: row.label, id: row.taskId ?? "no-task", estimateMinutes: null, expectedEffort: null }, actual: row.minutes, sessions: row.sessions }));
   const byCategory = new Map(summary.tasks.reduce((groups, row) => groups.set(row.category, (groups.get(row.category) ?? 0) + row.minutes), new Map<string, number>()));
@@ -461,16 +490,10 @@ function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }
     <section className="analytics-section" aria-label="Break & Wallet"><h3>Break &amp; Wallet</h3><div className="analytics-metrics"><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /></div><BreakAnalyticsPanel data={summary.debt} /></section>
     <RewardAnalytics store={store} from={start} to={now} />
     <section className="analytics-section" aria-label="Task performance"><h3>Task performance</h3><div className="analytics-metrics"><Metric label="Tasks completed" value={String(store.tasks.filter(task => task.status === "completed" && task.completedAt && Date.parse(task.completedAt) <= now && (start === null || Date.parse(task.completedAt) >= start)).length)} /><Metric label="Over estimate" value={String(summary.estimates.completedOverEstimate)} /><Metric label="Under estimate" value={String(summary.estimates.completedUnderEstimate)} /></div>
+      <div className="analytics-metrics" data-task-turnaround><Metric label="Average task active-duty turnaround" value={turnaround.average===null ? "Unavailable":durationText(turnaround.average)}/><Metric label="Focused / Elapsed share" value={turnaround.focusedShare===null ? "Unavailable":`${Math.round(turnaround.focusedShare*100)}%`}/><Metric label="Elapsed vs Estimate" value={turnaround.elapsedEstimate===null ? "Unavailable":`${turnaround.elapsedEstimate.toFixed(2)}?`}/></div><p className="text-xs">Elapsed ? {turnaround.known}/{turnaround.completed} ? <InfoHelp label="Elapsed" text="How much active-duty time passed between first genuinely starting this task and completing it, excluding Off Duty."/></p>
       <AnalyticsDetails id="focus-by-task" label="Focus by task" initialOpen>{taskRows.length === 0 ? <p className="text-sm text-gray-500">Not enough history yet</p> : taskRows.map(({ task, actual, sessions }) => <div key={task.id} className="analytics-task-row text-sm border-b border-gray-100 py-1"><span>{task.title} · {sessions} interval{sessions === 1 ? "" : "s"}{task.expectedEffort !== null && ` · Expected Effort: ${task.expectedEffort}/10`}</span><span>{durationText(actual)}{task.estimateMinutes == null ? "" : ` / ${durationText(task.estimateMinutes)} · ${actual > task.estimateMinutes ? `${durationText(actual - task.estimateMinutes)} over` : `${durationText(task.estimateMinutes - actual)} under`}`}</span></div>)}</AnalyticsDetails>
       <h4>Focus by category</h4>{Array.from(byCategory).map(([category, minutes]) => <div key={category} className="analytics-category-row text-sm border-b border-gray-100 py-1"><span>{category}</span><span>{durationText(minutes)} · {total ? Math.round(minutes / total * 100) : 0}%</span><progress max={Math.max(1, total)} value={minutes} aria-label={category} /></div>)}
-    </section></Card>;
-}
-
-function DataAnalysisPanel({ store, now }: { store: ProductivityStore; now: number }) {
-  const [open, setOpen] = useState(false);
-  const summary = useAnalyticsSummary(store, null, now);
-  const lines = buildAnalysisLines(summary);
-  return <Card><CardHeader>Analyze My Data <InfoHelp label="About Analyze My Data" text="Summarizes patterns across your recorded JEQQI activity." /></CardHeader><Button type="button" size="sm" onClick={() => setOpen((value) => !value)}>{open ? "Hide analysis" : "Analyze My Data"}</Button>{open && <div className="analysis-box mt-3">{lines.map((line) => <p key={line}>{line}</p>)}</div>}</Card>;
+    </section><DataAnalysisPanel store={store} now={now} range={range} /></Card>;
 }
 
 function TaskHistoryView({ store, setStore, now }: { store: ProductivityStore; setStore: ProductivityHubProps["setStore"]; now: number }) {
@@ -496,7 +519,7 @@ function TaskHistoryView({ store, setStore, now }: { store: ProductivityStore; s
     {/* TODO: human review of completed-task archive labels supplied in the specification. */}
     <div className="completed-task-archive">{completed.map(task => <div key={task.id} className="completed-task-row">
       <div><strong>{task.title}</strong><div className="task-summary">{task.category} · Effort {task.expectedEffort}/10 · {effortLabel(task.expectedEffort)} · {task.completedAt && new Date(task.completedAt).toLocaleString()}</div>
-      <div className="task-summary">Focused {durationText(actualFocusMinutes(store, task.id, now))}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{task.dueDate ? ` · Due ${formatTaskDate(task.dueDate, true)}` : ""} · {task.subtasks.filter(item => item.completed).length} / {task.subtasks.length} subtasks complete</div></div>
+      <div className="task-summary">Focused {durationText(actualFocusMinutes(store, task.id, now))}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{task.dueDate ? ` · Due ${formatTaskDate(task.dueDate, true)}` : ""} · {task.subtasks.filter(item => item.completed).length} / {task.subtasks.length} subtasks complete</div><TaskElapsed store={store} task={task} now={now} details/></div>
       <button type="button" className="quick-adjust" onClick={() => reopen(task.id)}>Reopen Task</button>
     </div>)}</div></Card>
     <Card><CardHeader>Task focus history</CardHeader><div className="flex flex-wrap gap-2 mb-3"><select value={taskFilter} onChange={(event) => setTaskFilter(event.target.value)}><option value="">All tasks</option><option value="__none">No task</option>{store.tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="">All categories</option>{TASK_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select><label className="text-xs">From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label><label className="text-xs">To <input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label></div>{segments.length === 0 ? <p className="text-sm text-gray-500">No task focus history yet.</p> : <div className="space-y-1">{segments.map((segment, index) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return <div key={`${segment.startedAt}-${index}`} className="flex flex-col sm:flex-row sm:justify-between text-sm border-b border-gray-100 py-1"><span>{task?.title ?? "No task"}{task?.category ? ` · ${task.category}` : ""}</span><span className="text-gray-500">{new Date(segment.startedAt).toLocaleString()} · {durationText(minutes)} <input aria-label="Interval tags" className="ml-1 w-28" placeholder="tag1, tag2" value={(segment.tags ?? []).join(", ")} onChange={(event) => updateSegment(segment, { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })} /></span></div>; })}</div>}</Card></>;

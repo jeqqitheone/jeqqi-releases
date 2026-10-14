@@ -29,7 +29,9 @@ export const EVENT_LABELS: Record<SoundEvent, string> = {
 export interface AssetRef { id: string; name: string; mime: string; size: number }
 export type MediaChoice = { mode: "default" | "none" } | { mode: "custom"; asset: AssetRef };
 export interface ToastChoice { visual: MediaChoice; text: { mode: "default" | "custom"; value: string } }
+export interface DailyPalette { enabled: boolean; date: string; preset: string; colors: Colors }
 export interface Personalization {
+  dailyPalette?: DailyPalette;
   schoolPanelVisible?: boolean;
   version: 1;
   theme: { enabled: boolean; preset: string; colors: Colors };
@@ -59,6 +61,8 @@ export function validatePersonalization(value: unknown): asserts value is Person
   assertLocal(object(value) && value.version === 1 && object(value.theme));
   assertLocal(value.schoolPanelVisible === undefined || typeof value.schoolPanelVisible === "boolean");
   assertLocal(typeof value.theme.enabled === "boolean" && typeof value.theme.preset === "string" && (value.theme.preset === "Custom" || Object.hasOwn(PRESETS, value.theme.preset)));
+  const daily = value.dailyPalette;
+  assertLocal(daily === undefined || object(daily) && typeof daily.enabled === "boolean" && typeof daily.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.date) && localPaletteDate(+new Date(`${daily.date}T12:00`)) === daily.date && typeof daily.preset === "string" && Object.hasOwn(PRESETS,daily.preset) && object(daily.colors) && COLOR_KEYS.every(key => (daily.colors as Record<string,unknown>)[key] === PRESETS[daily.preset as string][key]));
   const colors = value.theme.colors;
   assertLocal(object(colors) && COLOR_KEYS.every(key => typeof colors[key] === "string" && /^#[a-fA-F0-9]{6}$/.test(colors[key] as string)));
   assertLocal(["Rounded", "Moderate", "Square"].includes(String(value.panelStyle)) && ["Compact", "Standard", "Large"].includes(String(value.timerSize)) && ["Full", "Reduced", "Off"].includes(String(value.motion)));
@@ -74,7 +78,10 @@ export function validatePersonalization(value: unknown): asserts value is Person
 export function loadPersonalization(): Personalization {
   const raw = localStorage.getItem(PERSONALIZATION_KEY);
   const value: unknown = raw === null ? defaults() : JSON.parse(raw);
-  validatePersonalization(value); return value;
+  validatePersonalization(value);
+  const current = refreshDailyPalette(value, Date.now());
+  current !== value && localStorage.setItem(PERSONALIZATION_KEY, JSON.stringify(current));
+  return current;
 }
 const subscribers = new Set<() => void>();
 export const subscribePersonalization = (f: () => void) => { subscribers.add(f); return () => { subscribers.delete(f); }; };
@@ -90,8 +97,14 @@ export function luminance(color: string): number {
 }
 export function contrast(a: string, b: string) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
 export const foreground = (color: string) => contrast(color, "#000000") >= contrast(color, "#ffffff") ? "#000000" : "#ffffff";
+export function blendSurface(panel: string, tone: string, influence: number): string {
+  assertLocal(/^#[a-fA-F0-9]{6}$/.test(panel) && /^#[a-fA-F0-9]{6}$/.test(tone) && influence >= 0 && influence <= 1);
+  return "#" + [1,3,5].map(i => Math.round(parseInt(panel.slice(i,i+2),16)*(1-influence)+parseInt(tone.slice(i,i+2),16)*influence).toString(16).padStart(2,"0")).join("");
+}
 export function themeVariables(colors: Colors): Record<string, string> {
-  return Object.fromEntries(COLOR_KEYS.flatMap(key => [[`--jeqqi-${key}`, colors[key]], [`--jeqqi-${key}-text`, foreground(colors[key])]]));
+  const surfaces = [["accent-surface",colors.accent,.12],["accent-hover",colors.accent,.18],["accent-selected",colors.accent,.24],["danger-surface",colors.danger,.12],["success-surface",colors.success,.12]] as const;
+  return Object.fromEntries([...COLOR_KEYS.flatMap(key => [[`--jeqqi-${key}`, colors[key]], [`--jeqqi-${key}-text`, foreground(colors[key])]]),
+    ...surfaces.flatMap(([key,tone,influence]) => { const color=blendSurface(colors.panel,tone,influence); return [[`--jeqqi-${key}`,color],[`--jeqqi-${key}-text`,foreground(color)]]; })]);
 }
 export function headerThemeVariables(colors: Colors): Record<string, string> {
   const readable = (text: string, surface: string, minimum = 4.5) => contrast(text, surface) >= minimum ? text : foreground(surface);
@@ -108,3 +121,19 @@ export const effectiveMotion = (motion: Personalization["motion"], reduced: bool
 export function assetReferences(state: Personalization): AssetRef[] {
   return [...Object.values(state.sounds), ...Object.values(state.toasts).map(t => t.visual)].flatMap(c => c.mode === "custom" ? [c.asset] : []);
 }
+
+// Daily selection retains the underlying theme and selects only contrast-qualified semantic presets.
+const localPaletteDate = (at:number) => {const d=new Date(at);assertLocal(Number.isFinite(at));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+export function refreshDailyPalette(state:Personalization,at:number):Personalization {
+  const date=localPaletteDate(at),daily=state.dailyPalette;
+  if (!daily?.enabled || daily.date===date) return state;
+  const choices=Object.keys(PRESETS).filter(name=>name!==daily.preset);
+  const seed=[...date].reduce((hash,char)=>Math.imul(hash^char.charCodeAt(0),16777619)>>>0,2166136261);
+  const preset=choices[seed%choices.length];
+  return {...state,dailyPalette:{enabled:true,date,preset,colors:{...PRESETS[preset]}}};
+}
+export function setDailyPalette(state:Personalization,enabled:boolean,at:number):Personalization {
+  const daily=state.dailyPalette??{enabled:false,date:"1970-01-01",preset:state.theme.preset==="Custom"?"JEQQI Default":state.theme.preset,colors:{...PRESETS[state.theme.preset==="Custom"?"JEQQI Default":state.theme.preset]}};
+  return refreshDailyPalette({...state,dailyPalette:{...daily,enabled}},at);
+}
+export const effectiveTheme=(state:Personalization):Personalization["theme"]=>state.dailyPalette?.enabled?{enabled:true,preset:state.dailyPalette.preset,colors:state.dailyPalette.colors}:state.theme;

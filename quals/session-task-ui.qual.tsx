@@ -18,7 +18,7 @@ function mount(store = productivity(), state = timer()) {
   return { r, store: () => current };
 }
 const text = (r: ReactTestRenderer) => JSON.stringify(r.toJSON());
-function click(r: ReactTestRenderer, label: string) { act(() => r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() })); }
+function click(r: ReactTestRenderer, label: string) { act(() => r.root.findAllByType("button").find(n => n.props.children === label || n.props["aria-label"] === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() })); }
 
 test("completed task leaves Tasks immediately and is retained in Task history with Reopen Task", () => {
   const app = mount();

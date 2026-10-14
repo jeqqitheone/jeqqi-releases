@@ -1,3 +1,4 @@
+import "./dev-wallet-test.css";
 import { useEffect, useState, type ReactNode } from "react";
 import type { TimerState } from "../../shared/types.ts";
 import type { ProductivityStore } from "../utils/productivity.ts";
@@ -31,6 +32,8 @@ export function DevWalletTest({ state, store, mock, onChange, features }: {
   // TODO: human review of the Dev-only labels supplied in the specification.
   return access && <details className="dev-wallet-test" data-test-setup={active}>
     <summary>Dev Break Wallet Test State {active && <strong>· Test setup</strong>}</summary>
+    <div className="dev-wallet-test-body">
+    <button type="button" className="dev-wallet-test-close" aria-label="Close" onClick={event => { event.currentTarget.closest("details")!.open = false; }}>&#x00d7;</button>
     {features}
     <div className="dev-wallet-test-actions">
       <button type="button" disabled={!ready} onClick={() => set(0)}>Set to 0</button>
@@ -39,6 +42,7 @@ export function DevWalletTest({ state, store, mock, onChange, features }: {
       <label>Custom duration (sec)<input type="number" step="1" value={seconds} disabled={!ready} onChange={event => setSeconds(event.target.value)} /></label>
       <button type="button" disabled={!ready || seconds === "" || !Number.isSafeInteger(Number(seconds))} onClick={() => set(Number(seconds))}>Set</button>
       <button type="button" disabled={!ready || !active} onClick={restore}>Restore previous Dev wallet</button>
+    </div>
     </div>
   </details>;
 }

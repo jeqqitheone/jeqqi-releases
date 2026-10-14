@@ -28,6 +28,7 @@ export interface SessionStats {
 }
 
 export interface TaskRecord {
+  taskClock?: import("../frontend/utils/task-elapsed.ts").TaskClock;
   id: string;
   title: string;
   category: TaskCategory | null;
@@ -67,6 +68,8 @@ export interface TaskFocusSegment {
 }
 
 export type ProductivityEventType =
+  | "subtask_renamed"
+  | "wallet_auto_reset"
   | "focus_started"
   | "focus_stopped"
   | "break_started"

@@ -65,7 +65,8 @@ export const TimerContainer = React.memo(function TimerContainer({
   onboarding,
   walletControls,
 }: TimerContainerProps) {
-  const [currentTime, setCurrentTime] = useState(Date.now());
+  const [, setCurrentTime] = useState(Date.now());
+  const currentTime = Date.now();
 
   useEffect(() => {
     if (state.mode === "idle") {

@@ -99,7 +99,7 @@ test.each([true, false])("due time edits save and recalculate immediately (activ
 
 test("estimate edits immediately recalculate projection, margin, status and completion width", () => {
   const app = mount(T0 + 200 * MINUTE);
-  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label || n.props["aria-label"] === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   click("Edit estimate");
   act(() => app.r.root.findByProps({ placeholder: "e.g. 1h 30m" }).props.onChange("210"));
   click("Save estimate");
@@ -122,7 +122,7 @@ test("the existing refresh crosses the actual deadline without edits or switchin
 
 test("completed tasks stay archived and never acquire a new live overdue status", () => {
   const app = mount(T0 + MINUTE);
-  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
+  const click = (label: string) => act(() => app.r.root.findAllByType("button").find(n => n.props.children === label || n.props["aria-label"] === label)!.props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() }));
   click("Complete");
   const completed = structuredClone(app.store().tasks[0]);
   click("Task history");

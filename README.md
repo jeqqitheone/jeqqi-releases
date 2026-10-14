@@ -1,5 +1,7 @@
 # Third Time - Productivity Timer
 
+J.E.Q.Q.I. — Just Efficient Quiet Quality Intervals.
+
 A minimalist web app implementing the "Third Time" productivity method.
 
 ## The Method

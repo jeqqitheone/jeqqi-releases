@@ -104,7 +104,7 @@ test.each([
   const due = summary.findByProps({ className: "task-due-summary" });
   expect(due.children.map(child => typeof child === "string" ? child : child.children.join(""))).toEqual(lines);
   expect(summary.findByProps({ className: "task-schedule-badge" }).props["data-status"]).toBe(status);
-  expect(summary.findAllByType("button").some(button => button.props.children === "Complete")).toBe(true);
+  expect(summary.findAllByType("button").some(button => button.props["aria-label"] === "Complete")).toBe(true);
   expect(summary.findByProps({ className: "task-row-heading" }).findAllByType("span").at(-1)!.children).toEqual(["Edit"]);
   expect(row.findByType("details").props.open).toBe(false);
   expect(store).toEqual(before);
@@ -178,9 +178,9 @@ test("live Work ticks update focus labels without reshuffling committed-progress
   saveBrowser(prefs(["focus-most"]));
   const r = mount(store, timer({ mode: "working", workStartTime: T0, sessionStartedAt: T0 }));
   const titles = () => r.root.findAll(n => typeof n.type === "string" && n.props.className?.split(" ").includes("task-row")).map(row => row.findByType("strong").props.children);
-  expect(titles()).toEqual(["Beta", "Alpha", "Charlie", "Delta"]);
+  expect(titles()).toEqual(["Alpha", "Beta", "Charlie", "Delta"]);
   act(() => vi.advanceTimersByTime(61 * MINUTE));
-  expect(titles()).toEqual(["Beta", "Alpha", "Charlie", "Delta"]);
+  expect(titles()).toEqual(["Alpha", "Beta", "Charlie", "Delta"]);
   expect(JSON.stringify(r.toJSON())).toContain("2 h 1 min");
 });
 

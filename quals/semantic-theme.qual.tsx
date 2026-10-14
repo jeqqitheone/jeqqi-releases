@@ -14,7 +14,7 @@ test("semantic colors and readable foregrounds track every preset and custom pan
  }
 });
 test("all semantic controls and retained structural bars share theme-aware interaction states",()=>{
- const css=readFileSync("src/frontend/components/interactive-theme.css","utf8");
+ const css=readFileSync("src/frontend/components/interactive-theme.css","utf8")+readFileSync("src/frontend/components/task-surfaces.css","utf8");
  for(const hook of ["data-tone","task-complete","check-in-fire","task-create > summary","wallet-clear-button","productivity-nav","focus-mode-status","school-youtube-access","focus-visible",":hover",":active",":disabled",'aria-pressed="true"'])expect(css).toContain(hook);
  expect(css).toContain("summary::marker");expect(css).toContain('content: ""');
  for(const path of ["src/frontend/index.tsx","src/frontend/settings.tsx"])expect(readFileSync(path,"utf8")).toContain('import "./components/interactive-theme.css"');

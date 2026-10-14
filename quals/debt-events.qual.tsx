@@ -51,7 +51,8 @@ async function mount() {
   const display = () => renderer.root.findByType(TimerDisplay).props as ComponentProps<typeof TimerDisplay>;
   return {
     balance: () => display().savedBreakMinutes,
-    action: async (name: "onTakeBreak" | "onOffDuty" | "onResumeOffDuty") => {
+    notices: () => renderer.root.findAllByProps({ className: "debt-entry-toast notification" }),
+    action: async (name: "onTakeBreak" | "onOffDuty" | "onResumeOffDuty" | "onResumeWork") => {
       await act(async () => { display()[name](); });
     },
     unmount: () => {
@@ -177,4 +178,23 @@ describe("Debt events in the real App lifecycle", () => {
     expect(reloaded.balance()).toBe(0);
     expect(events()).toEqual(before);
   });
+});
+
+
+test.each([1, 0, -1])("restoring wallet %s with debt history never replays an entry toast", async balance => {
+  await seed({savedBreakMinutes:balance});const app=await mount();expect(app.notices()).toHaveLength(0);
+  await at(1);expect(app.notices()).toHaveLength(0);
+});
+
+test("live debt toast respects grace, one episode, dismissal, repayment and a later new crossing", async () => {
+  await seed({mode:"working",workStartTime:T0,savedBreakMinutes:1/60});saveProductivity(productivity());
+  const app=await mount();await app.action("onTakeBreak");
+  await at(1/60);expect(app.balance()).toBe(0);expect(app.notices()).toHaveLength(0);
+  await at(61/60);expect(app.balance()).toBe(0);expect(app.notices()).toHaveLength(0);
+  await at(62/60);expect(app.balance()).toBeCloseTo(-1/60);expect(app.notices()).toHaveLength(1);
+  await at(63/60);expect(app.notices()).toHaveLength(1);
+  await act(async () => { vi.advanceTimersByTime(4000); await Promise.resolve(); });expect(app.notices()).toHaveLength(0);
+  await app.action("onResumeWork");await at(90/60);expect(app.balance()).toBeGreaterThanOrEqual(0);expect(app.notices()).toHaveLength(0);
+  await app.action("onTakeBreak");await at(160/60);expect(app.notices()).toHaveLength(1);
+  expect(debtEvents().map(e=>e.type)).toEqual(["debt_began","debt_repaid","debt_began"]);
 });

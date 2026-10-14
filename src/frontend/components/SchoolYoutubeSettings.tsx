@@ -25,8 +25,8 @@ export function SchoolYoutubeSettings({ runtime, generalName, now }: { runtime: 
   return <details className="school-youtube-settings"><summary>School YouTube Access</summary>
     <div className="school-youtube-content">
       <p>For temporary school access to work, YouTube must not also be blocked by another active Cold Turkey block. Put YouTube in this dedicated block if you want J.E.Q.Q.I. to control its temporary availability.</p>
-      <p>Keep this Cold Turkey block ON and locked. Set its break type to Delay, with a 5-second wait and 15-minute break. <InfoHelp label="About native School YouTube breaks" text="JEQQI temporarily requests Cold Turkey breaks instead of turning this block off. Longer passes use sequential protected 15-minute periods with a short re-block/countdown gap. Ending access revokes the current break. If JEQQI closes, the current native period expires by itself." /></p>
-      <small>Cold Turkey can still provide its own manual break controls. JEQQI cannot prevent a deliberate manual break request.</small>
+      <p>Keep this Cold Turkey block ON and locked. Set its break type to Delay, with a 5-second wait and 15-minute break. <InfoHelp label="About native School YouTube breaks" text="J.E.Q.Q.I. temporarily requests Cold Turkey breaks instead of turning this block off. Longer passes use sequential protected 15-minute periods with a short re-block/countdown gap. Ending access revokes the current break. If J.E.Q.Q.I. closes, the current native period expires by itself." /></p>
+      <small>Cold Turkey can still provide its own manual break controls. J.E.Q.Q.I. cannot prevent a deliberate manual break request.</small>
       <div>Strict School YouTube Access: {store.settings.strict ? "ON" : "OFF"}</div>
       <div>Today: {schoolUsage(store, now).toFixed(2)} / {store.settings.dailyCap} min used/reserved</div>
       <label><input type="checkbox" aria-label="School YouTube enabled" checked={draft.enabled} disabled={locked}

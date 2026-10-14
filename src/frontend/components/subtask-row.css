@@ -1,0 +1,6 @@
+.subtask-row { display:flex; align-items:center; gap:.35rem; font-size:.75rem; margin-block:.2rem; min-width:0; }
+.subtask-row > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.subtask-row > input { flex-shrink:0; }
+.subtask-row form { display:flex; flex:1; gap:.3rem; flex-wrap:wrap; min-width:0; }
+.subtask-row form input { flex:1 1 9rem; min-width:0; padding:.15rem .3rem; }
+.subtask-row button { font-size:.75rem; padding:.1rem .3rem; }

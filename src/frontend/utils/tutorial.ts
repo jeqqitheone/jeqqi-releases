@@ -3,16 +3,16 @@ export interface TutorialStep { id: string; title: string; text: string; target:
 // TODO: human review of the tutorial copy supplied in the specification.
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
   { id: "check-in", title: "Check-in / Streak", target: ".check-in-fire", text: "Log your daily check-in here to build your streak." },
-  { id: "session", title: "Timer / Session", target: ".timer-card", text: "Start a session here. JEQQI tracks focused Work separately from Break, Away and Pause." },
+  { id: "session", title: "Timer / Session", target: ".timer-card", text: "Start a session here. J.E.Q.Q.I. tracks focused Work separately from Break, Away and Pause." },
   { id: "ratio", title: "Work:Break ratio", target: ".ratio-card", text: "This controls how quickly you earn Break Wallet time. For example, 1/4 earns 1 minute of break for every 4 minutes of focused Work." },
   { id: "wallet", title: "Break Wallet / Debt", target: ".break-wallet", text: "Focused Work earns break time. Using more than you have creates Break Debt, which future Work repays." },
   { id: "tasks", title: "Tasks / Active Task", target: ".task-browser", text: "Create tasks, choose what you're working on and track focused time against estimates." },
-  { id: "planning", title: "Due / Projected / Margin / Expected Effort", target: ".active-task-panel", fallback: ".task-browser", text: "JEQQI compares your focused time, estimate and deadline to show whether you're on track." },
+  { id: "planning", title: "Due / Projected / Margin / Expected Effort", target: ".active-task-panel", fallback: ".task-browser", text: "J.E.Q.Q.I. compares your focused time, estimate and deadline to show whether you're on track." },
   { id: "filter-sort", title: "Filter / Sort", target: ".task-browser-controls", text: "Filter and combine sort rules to surface the tasks you need." },
   { id: "adjust-time", title: "Adjust Time", target: ".session-stats-actions .manual-accounting-control", text: "Correct tracked Work, Break or wallet history when something was recorded incorrectly." },
   { id: "analytics-history", title: "Analytics / History", target: ".productivity-nav", text: "Analytics shows patterns in your Work, Breaks, debt and tasks. History and Timeline let you inspect what happened." },
   { id: "focus", title: "Focus Mode", target: ".main-focus-control", text: "Focus Mode removes most dashboard clutter and keeps your timer and current task front and center." },
-  { id: "settings", title: "Settings / Personalization / Backup", target: ".header-settings", text: "Customize JEQQI, configure notifications and integrations, and manage backups here." },
+  { id: "settings", title: "Settings / Personalization / Backup", target: ".header-settings", text: "Customize J.E.Q.Q.I., configure notifications and integrations, and manage backups here." },
 ];
 
 export const TUTORIAL_PREFERENCE = "jeqqi_tutorial_v1";

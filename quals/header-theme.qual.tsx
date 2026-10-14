@@ -52,7 +52,7 @@ test("JEQQI Default retains its background, green check-in and blue selected Foc
 });
 
 test("all header surfaces and disclosure popup consume theme colors without layout changes", () => {
-  const header = css.slice(css.indexOf("html[data-jeqqi-theme=\"true\"] .main-header { background: var(--jeqqi-background)"));
+  const header = css.match(/html\[data-jeqqi-theme="true"\][^{]*(?:header|check-in|getting-started|main-focus-control)[^{]*\{[^}]*\}/g)!.join("\n");
   expect(header).toContain(".header-controls :is(button, input)");
   expect(header).toContain('.header-action:is(:active, [aria-pressed="true"])');
   expect(header).toContain(".check-in-control button");

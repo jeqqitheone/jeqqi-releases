@@ -125,13 +125,14 @@ test("Dev UI exposes quick values, custom seconds and restore, labels test setup
   expect(onChange.mock.calls[0][0].state.savedBreakMinutes).toBe(0);
   expect(JSON.stringify(r!.toJSON())).toContain("Test setup");
   await act(async () => r!.update(<DevWalletTest state={timer({ mode: "breaking" })} store={loadProductivity()} mock onChange={onChange} />));
-  expect(buttons().every(b => b.props.disabled)).toBe(true);
+  expect(buttons().filter(b => b.props.className !== "dev-wallet-test-close").every(b => b.props.disabled)).toBe(true);
+  expect(buttons().find(b => b.props.className === "dev-wallet-test-close")!.props.disabled).toBeUndefined();
 });
 
 test("real-control permission disables wallet qualification without sending any native control command", async () => {
   native.permission.realEnabled = true;
   await act(async () => { r = create(<DevWalletTest state={idle()} store={loadProductivity()} mock={false} onChange={vi.fn()} />); });
-  expect(r!.root.findAllByType("button").every(b => b.props.disabled)).toBe(true);
+  expect(r!.root.findAllByType("button").filter(b => b.props.className !== "dev-wallet-test-close").every(b => b.props.disabled)).toBe(true);
   const set = () => r!.root.findAllByType("button").find(b => b.props.children === "Set to 0")!;
   expect(() => set().props.onClick()).toThrow();
   native.permission.realEnabled = false;

@@ -30,7 +30,7 @@ export function BehaviorScorePanel({ days }: { days: BehaviorDay[] }) {
     .sort((left, right) => right.date.localeCompare(left.date));
   // TODO: human review of specification-provided score copy and Latin explanatory copy.
   return <section className="mt-5 space-y-3" aria-label="Recent Behavior Score">
-    <h4 className="text-base font-semibold">Recent Behavior Score <InfoHelp label="Recent Behavior Score" text="A personal JEQQI summary based on your recent work and rest patterns. It is not a scientific measure of productivity." /></h4>
+    <h4 className="text-base font-semibold">Recent Behavior Score <InfoHelp label="Recent Behavior Score" text="A personal J.E.Q.Q.I. summary based on your recent work and rest patterns. It is not a scientific measure of productivity." /></h4>
     {recent.total == null ? <p className="text-sm text-gray-500">Behavior Score will appear after your first Work period in the desktop app.</p> : <>
       <div className="behavior-score-overview"><strong className="text-lg"><span>Recent Behavior</span><span>{points(recent.total)} / 100</span><span>{behaviorLabel(recent.total)}</span></strong><div className="text-sm text-gray-500">{recent.count} days analyzed</div></div>
       {recent.components && <ComponentBreakdown values={recent.components} />}
