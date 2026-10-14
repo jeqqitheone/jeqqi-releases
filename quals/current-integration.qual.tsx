@@ -31,7 +31,7 @@ vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(asyn
     cold_turkey_dev_control: { dev: false, canEnableReal: false, realEnabled: false, runtimeId: "production-qual" },
     cold_turkey_info: { dev: false, executable: "C:/Qual/Cold Turkey Blocker.exe", uiRunning: false, error: null },
     system_idle: { observedAt: Date.now(), lastInputAt: Date.now(), idleMillis: 0 },
-    updater_info: { version: "0.1.8", availability: "ready" },
+    updater_info: { version: "0.1.9", availability: "ready" },
   };
   expect(command in replies).toBe(true);
   return replies[command];

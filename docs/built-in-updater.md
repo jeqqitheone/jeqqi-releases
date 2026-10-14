@@ -1,10 +1,10 @@
 # Built-in updater
 
-The owner verified installation, data preservation, startup and production UI for v0.1.7, then published and froze that release. Installed production remains **0.1.7**. Source is now prepared as **0.1.8**, expected tag **v0.1.8**. The asset-only host is **jeqqitheone/jeqqi-releases**. Production identity, public key and endpoint remain unchanged. No 0.1.8 signed production installer, installation, tag or publication is authorized by this version-preparation step.
+The owner reports published/installed production baseline **0.1.8**. Source is prepared as **0.1.9**, expected tag **v0.1.9**. The asset-only host is **jeqqitheone/jeqqi-releases**. Production identity, public key and endpoint remain unchanged. The owner-local signed candidate build is prepared separately; the agent does not execute it. Installation, tagging, pushing and publication are not authorized by this preparation step.
 
 ## Architecture and Settings
 
-`src/frontend/utils/updater.ts` owns the updater state and one official update resource. `UpdatesSection.tsx` renders that state above Data Management in the Settings workspace's maintenance column. The updater does not import timer, task, productivity, wallet, history, backup, or persistence modules and does not read or write app storage. No data schema or migration changed.
+`src/frontend/utils/updater.ts` owns the updater state and one official update resource. `UpdatesSection.tsx` renders that state in the Updates card of the Settings workspace. The updater does not import timer, task, productivity, wallet, history, backup, or persistence modules and does not read or write app storage. No data schema or migration changed.
 
 Settings reads the installed application's version through `updater_info`, which returns Tauri's `app.package_info().version`, together with the native updater policy. No frontend version literal is used. Browser previews display an unavailable version and disabled controls.
 
@@ -36,7 +36,7 @@ Production now uses this endpoint:
 https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json
 ```
 
-`src-tauri/tauri.conf.json` retains `createUpdaterArtifacts: true`, `requireSignedVersion: true`, and passive Windows installation. Its `plugins.updater.pubkey` contains the real public `.key.pub` contents configured in the earlier wiring pass and remains unchanged. Canonical base64, the minisign public-key box, Ed25519 record length/algorithm, and the public key ID were checked. The existing native policy permits configured non-debug production registration while still rejecting Dev and debug identities. Source preparation does not modify installed production 0.1.7. The owner reports that the public 0.1.5 release was discovered and installed through the configured Latest endpoint.
+`src-tauri/tauri.conf.json` retains `createUpdaterArtifacts: true`, `requireSignedVersion: true`, and passive Windows installation. Its `plugins.updater.pubkey` contains the real public `.key.pub` contents configured in the earlier wiring pass and remains unchanged. Canonical base64, the minisign public-key box, Ed25519 record length/algorithm, and the public key ID were checked. The existing native policy permits configured non-debug production registration while still rejecting Dev and debug identities. Source preparation does not modify installed production 0.1.8. The owner reports that the public 0.1.5 release was discovered and installed through the configured Latest endpoint.
 
 Native assertions retain HTTPS-only transport, valid TLS, no endpoint credentials/query/fragment, no downgrades, and signed-version binding. The official plugin verifies the downloaded artifact's signature before installation. Only a newer semantic version is offered. No updater service, Settings component, permissions, application storage, or native registration code was changed during release wiring.
 
@@ -65,16 +65,20 @@ The installed CLI's `src/bundle.rs` and `src/signer/generate.rs` confirm these b
 
 ## Application version rules
 
-Tauri's application version is authoritative: source is currently **0.1.8**, while installed/published production remains **0.1.7**. The post-v0.1.7 feature batch is committed locally and has not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
+Tauri's application version is authoritative: source is prepared as **0.1.9**, while the owner-reported installed/published baseline is **0.1.8**. The post-v0.1.8 feature batch is committed locally and has not been released. `src-tauri/Cargo.toml` and the `app` entry in `src-tauri/Cargo.lock` must match the source version. `package.json` and the root entries of `package-lock.json` intentionally remain **1.0.0**: they are npm package metadata, not the installed application's version. The frontend obtains its installed version from native package metadata, not npm.
 
 `scripts/release-version.mts` rejects missing, duplicate, unsupported, malformed, or mismatched explicit application-version declarations. It ignores dependency versions and npm's independent version. It prints only the validated application version. Its optional argument must be exactly `v<application-version>`:
 
 ```powershell
 npm.cmd run release:validate
-npm.cmd run release:validate -- v0.1.8
+npm.cmd run release:validate -- v0.1.9
 ```
 
 Tauri's `beforeBuildCommand` is now `npm.cmd run release:prepare`, which validates before invoking the unchanged Vite build. This hook also applies to direct `cargo tauri build` and isolated Dev builds. The manifest CLI calls the same validator. The prepared workflow validates its requested release tag before building. Do not bypass the hook or override release configuration with `--config`, `TAURI_CONFIG`, `--no-sign`, a different target, or a different output directory in the production procedure below.
+
+The 0.1.9 version preparation changes the three application-version sources: the top-level version in `src-tauri/tauri.conf.json`, `[package].version` in `src-tauri/Cargo.toml`, and only the `app` package version in `src-tauri/Cargo.lock`. Current-release quals and the manifest CLI fixture follow 0.1.9; the exact tag is **v0.1.9**. Node metadata remains **1.0.0** and dependency versions are unchanged. Feature commit `6b8df8106b029295c98708013f1fcc01c7ea34f2` freezes the approved 126-file post-v0.1.8 batch, including the accepted transparent logo. Version preparation is a separate local commit. The ignored owner helper is `src-tauri/target/build-v0.1.9-owner.ps1`; it requires the exact clean preparation commit, rejects stale candidate outputs, prompts privately, clears signing variables in finally, and performs the locked production build. The agent does not run the helper. Artifact verification must precede manifest generation, installation or publication; those later steps are not authorized. Frozen v0.1.8 artifacts remain untouched.
+
+### Historical v0.1.8 preparation record
 
 The intentional 0.1.8 bump changes exactly these application-version sources: `src-tauri/tauri.conf.json`'s top-level `version`, `src-tauri/Cargo.toml`'s `[package].version`, and the `app` package's version in `src-tauri/Cargo.lock`. Current-release expectations and the manifest CLI fixture in `quals/updater-release.qual.ts` follow 0.1.8; `quals/release-version.qual.ts` also rejects the previous `v0.1.7` tag. Unrelated fixture/dependency versions and Node metadata remain unchanged. The exact release tag is **v0.1.8**. Feature commit `009fe0a97d6339bb869bcc284004dcfb3efe56f4` freezes the approved 150-file workflow, rewards, personalization, focus and native School YouTube Delay-break batch, including the Goku celebration and accepted opaque logo. Versioning is a separate local commit. The feature/audit documents retain historical 0.1.7 development-version and artifact records; they do not describe the current candidate metadata. Signed artifact generation needs separate owner authorization and private owner-shell password entry; stale signatures must not be reused. No current manifest is generated during version preparation, and published v0.1.7 artifacts remain untouched. Installation, tagging, pushing and publication are not authorized. The historical 0.1.5 procedure below is retained as a record of that release.
 
@@ -99,7 +103,7 @@ Format and trusted-comment checks are not cryptographic proof. Fixture quals use
 
 ## Historical 0.1.5 local signed build - owner-controlled
 
-The 0.1.5 commands below are historical release-procedure reference; that release was published and installed by the owner. They are not the current 0.1.8 candidate commands. The current candidate requires the exact clean reviewed 0.1.8 preparation commit, exact-tag validation, owner-shell password entry, fresh artifacts/signature and cryptographic verification before it can be declared ready. No signed build, installation or remote action is authorized for this candidate.
+The 0.1.5 commands below are historical release-procedure reference; that release was published and installed by the owner. They are not the current 0.1.9 candidate commands. The current candidate requires the exact clean reviewed 0.1.9 preparation commit, exact-tag validation, owner-shell password entry, fresh artifacts/signature and cryptographic verification before it can be declared ready. The agent is not authorized to execute a signed build, installation or remote action for this candidate.
 
 1. Securely back up the existing external key and password. Its public contents are already configured. Vet/translate the existing Latin updater copy before shipping it.
 2. The source is already prepared as 0.1.5; the 0.1.4 bootstrap is installed. Keep production name, identifier, and storage defaults unchanged. Do not manually install the 0.1.5 installer: it is reserved for the built-in updater qualification.

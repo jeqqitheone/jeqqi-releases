@@ -58,5 +58,5 @@ test("Dev carryover UI has all approved scenarios and production invocation is r
 });
 test("active branding uses the new expansion and tutorial punctuation without changing identities",()=>{
  expect(readFileSync("src/frontend/index.tsx","utf8")).toContain("Just Efficient Quiet Quality Intervals");expect(readFileSync("src/frontend/utils/tutorial.ts","utf8")).not.toMatch(/\bJEQQI\b/);
- const config=JSON.parse(readFileSync("src-tauri/tauri.conf.json","utf8"));expect(config.version).toBe("0.1.8");expect(config.identifier).toBe("com.jeqqi.desktop");expect(config.app.windows[0].title).toBe("J.E.Q.Q.I. — Just Efficient Quiet Quality Intervals");
+ const config=JSON.parse(readFileSync("src-tauri/tauri.conf.json","utf8"));expect(config.version).toBe("0.1.9");expect(config.identifier).toBe("com.jeqqi.desktop");expect(config.app.windows[0].title).toBe("J.E.Q.Q.I. — Just Efficient Quiet Quality Intervals");
 });
