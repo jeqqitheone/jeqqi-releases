@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-salah-guard-complete"
+description = "Enables the salah_guard_complete command without any pre-configured scope."
+commands.allow = ["salah_guard_complete"]
+
+[[permission]]
+identifier = "deny-salah-guard-complete"
+description = "Denies the salah_guard_complete command without any pre-configured scope."
+commands.deny = ["salah_guard_complete"]

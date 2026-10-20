@@ -1,0 +1,321 @@
+{
+  "base": "250d78a927d12e8b8eeeb446775c4fd73037a17f",
+  "scope": "Owner-approved navigation, native Salah protection, themes, reminders and minimal dependency patches",
+  "files": [
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "bytes": 1123854,
+      "sha256": "19d7813d8cc5ac0b1d1eea42dd85afef0467fa0b02c820fd1fc1f77bdd881776"
+    },
+    {
+      "path": "docs/salah-native-protection-progress.md",
+      "bytes": 14648,
+      "sha256": "310891affd43e2838831887ae26ec91c16924b9885b693bdcef4321942cd7718"
+    },
+    {
+      "path": "docs/salah-theme-reminders-report.md",
+      "bytes": 7400,
+      "sha256": "f4edd95bdb0c138156d83ea2af7028b6e4513b68e97155b6d32f4604219fec98"
+    },
+    {
+      "path": "docs/v0.1.12-feature-review.md",
+      "bytes": 3796,
+      "sha256": "d7e8555a41fae8949e42a320b3a276102f0542225c5a8f60d1e018d09697feed"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 62985,
+      "sha256": "61b0399560c3c885e1a42691e5735e880de182af73fbdb26aae544e3acf191a1"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2419,
+      "sha256": "f7a171610ea1d36097fb2e9b2debec3be366f75da14c23a81f0dc72d962b242c"
+    },
+    {
+      "path": "quals/additional-salah-reminders.qual.tsx",
+      "bytes": 7060,
+      "sha256": "7391225dbcbd3a056bf3ff71c3965f076234f8098bd1319fef11c1016229f259"
+    },
+    {
+      "path": "quals/current-integration.qual.tsx",
+      "bytes": 23647,
+      "sha256": "a0f31ac9efafa38b3c4d8b2a6473aa8b3e4e6e943134a117a1df567be8b0d849"
+    },
+    {
+      "path": "quals/dev-wallet-app.qual.tsx",
+      "bytes": 6718,
+      "sha256": "8e6ff0babfc485da22fa0c9948ecf4c48920a148df84ebbe6b617627b67191d7"
+    },
+    {
+      "path": "quals/layout-restoration.qual.tsx",
+      "bytes": 4338,
+      "sha256": "a2aab6a6056f82734c9510dc3ab7fb22ab34afceae77ea13018faefac9c7b318"
+    },
+    {
+      "path": "quals/native-salah-fixture.ts",
+      "bytes": 2165,
+      "sha256": "7c996edb33f708af9c1c48ad78c21efc0286d133dc89dbdcddfd4837542ad914"
+    },
+    {
+      "path": "quals/profile-isolation.qual.ts",
+      "bytes": 5885,
+      "sha256": "80509cc43e42887ca6f6952108274ee320e20b7a89a7f2d08d723e10c885c4ac"
+    },
+    {
+      "path": "quals/resume-work.qual.tsx",
+      "bytes": 11602,
+      "sha256": "e6687f2d81e310bdfcf079450c5fdbdd4303c7d16633a0080a57abd7000e144d"
+    },
+    {
+      "path": "quals/salah-dev-startup.qual.tsx",
+      "bytes": 9253,
+      "sha256": "3cee84046c4999302810c4ac3484bee235c3492b23e353de4278b9098862223f"
+    },
+    {
+      "path": "quals/salah-native.qual.tsx",
+      "bytes": 7393,
+      "sha256": "37b63ed596bf99f28cb01221f5f9400b4d3de442c8aa61e18676120f65e1d9e3"
+    },
+    {
+      "path": "quals/salah-presentation.qual.tsx",
+      "bytes": 6192,
+      "sha256": "ff5cb1f64a295041e861ac0f564d6dc46ba5c60b0edafa625eb8945774ad3657"
+    },
+    {
+      "path": "quals/salah-refinement.qual.tsx",
+      "bytes": 6854,
+      "sha256": "afa4d5fecce75054d82f5ab71b4065f76b5088bcbe50f54484567be744426161"
+    },
+    {
+      "path": "quals/updater-release.qual.ts",
+      "bytes": 11515,
+      "sha256": "df2797065bbb734c47c89658ccd758929ab061e5d992a6374904206c0064c479"
+    },
+    {
+      "path": "scripts/qual-conditional-rendered.mts",
+      "bytes": 21122,
+      "sha256": "8540a87ee8fe6bf8f60ab7014a84da61c46cc1a66ba357445f4d118f7aa47764"
+    },
+    {
+      "path": "scripts/qual-dashboard-rendered.mts",
+      "bytes": 26763,
+      "sha256": "00687b7240360af1d226618cdbbdc1f3b9444a61bdff06bde444726ce8617d13"
+    },
+    {
+      "path": "scripts/qual-freeform-rendered.mts",
+      "bytes": 32534,
+      "sha256": "307b9a2c999fed804c916fc388b8e48db4796615cbc6f5becd3d5d3e3a5d1397"
+    },
+    {
+      "path": "scripts/qual-layout-production.mts",
+      "bytes": 4989,
+      "sha256": "57804104bc41dc1529481157996d249212726a0c87de3472ad1faee43e17acca"
+    },
+    {
+      "path": "scripts/qual-layout-startup.mts",
+      "bytes": 8828,
+      "sha256": "e3d22d03ba52723b0b7b548a54bf9d83e52136b1487889796ffa808db3782390"
+    },
+    {
+      "path": "scripts/qual-production-preview.mts",
+      "bytes": 16251,
+      "sha256": "bd7140ada054378d607075ba4a8ee6ddb5853079cab8e301afa1e0ead3856f61"
+    },
+    {
+      "path": "scripts/qual-salah-native.mts",
+      "bytes": 10882,
+      "sha256": "4dd817c83fe493388f5116fbfec46befdc788393c1e460ce1039515e85ef4ab1"
+    },
+    {
+      "path": "scripts/qual-salah-presentation.mts",
+      "bytes": 10314,
+      "sha256": "70658fcff6ea0ec8177b3c58df25d15d50bcd6f397a4875c7017058738e72cfd"
+    },
+    {
+      "path": "scripts/tauri-isolated.mts",
+      "bytes": 3185,
+      "sha256": "888bafdbdaf76c236d612c7ea26937e2e6ae5f240d54d2013f45df674b7937f4"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "bytes": 130901,
+      "sha256": "4c5dd91d013a8275a81fb50879509ee029f98ad64b005c0166c2fcf3982723de"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "bytes": 1088,
+      "sha256": "32f4b46d6016ec269f827535ffec85c48731b5fb6bbf66a357e8f9308902196e"
+    },
+    {
+      "path": "src-tauri/build.rs",
+      "bytes": 431,
+      "sha256": "b6078bc388388087d310af573cf5eb123ff19ef16a5d66954395d91ad91341fa"
+    },
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "bytes": 741,
+      "sha256": "a3329cfe74f6ed318d820142ee63818f4bd2b289b90aca76c98588f8d3ecc849"
+    },
+    {
+      "path": "src-tauri/capabilities/salah.json",
+      "bytes": 402,
+      "sha256": "8d147b204e7ba04280d81d040feb7fa803525652b4ff5d9c7af4e216f1c1243e"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/salah_guard_begin.toml",
+      "bytes": 402,
+      "sha256": "3571d322877fd578c471ff69b75de90895fc33ab53c6373620e6dd320c0a17a8"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/salah_guard_complete.toml",
+      "bytes": 420,
+      "sha256": "c04ff5a892f81f5fb6ff8d3dcc48ab87e43cd38800ffd26fa24e8205a7df6066"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/salah_guard_dev.toml",
+      "bytes": 390,
+      "sha256": "846bfc139eb4fc5200a08e5c93f10d60f3f2efce00d133cd633eea5147f03379"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/salah_guard_get.toml",
+      "bytes": 390,
+      "sha256": "d9dd1484e975ed3aaba2c2fac0993e5a0da095872c797e29c5ea3b61cfea28c8"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/salah_guard_quit.toml",
+      "bytes": 396,
+      "sha256": "ed9e30bc945569db81dd11166898c028c5ac10e598e630ab3ecf25afd19a927a"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/salah_guard_request_ack.toml",
+      "bytes": 438,
+      "sha256": "9f63fe6aa4a3b5e084a40cc75604aef5bdfc55d29d6554b68a567e90441ae409"
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "bytes": 1935,
+      "sha256": "adef31d8f42f3adfeb8be9d0c347cd53c70918df4ce433d136e27aa18215efc4"
+    },
+    {
+      "path": "src-tauri/src/qualification_profile.rs",
+      "bytes": 1536,
+      "sha256": "f86365f27f4059651825e9b5cb58d1e66293bd398259d1f968f7525a16ff47c8"
+    },
+    {
+      "path": "src-tauri/src/salah_guard.rs",
+      "bytes": 14568,
+      "sha256": "e7085e60bad0307dbb360083fa2639470e100f2162a83a7b41956382ef9214bc"
+    },
+    {
+      "path": "src-tauri/src/salah_windows.rs",
+      "bytes": 8442,
+      "sha256": "f821649f303f0d4970f1c2911f12717943c6eabed8ddcbc84a5d4f883ca1742c"
+    },
+    {
+      "path": "src-tauri/tauri.dev.conf.json",
+      "bytes": 958,
+      "sha256": "704d3a57532de849ef3e992e469e19f2e3eb2bc13524f88ca6c59f4cec888e51"
+    },
+    {
+      "path": "src/frontend/components/DevSalah.tsx",
+      "bytes": 9438,
+      "sha256": "33c589612d997d5d398e8eeea9eebde4843626d2a3697f9d6c4c54dbd9a82ebd"
+    },
+    {
+      "path": "src/frontend/components/DevSalahGate.tsx",
+      "bytes": 793,
+      "sha256": "b2e8ccc11e4548f2c68072836f918dc1430ee56a5168ae60820853840a3b1cb4"
+    },
+    {
+      "path": "src/frontend/components/DevSalahNativeControls.tsx",
+      "bytes": 853,
+      "sha256": "e3b0f73ca7efb6e4611c30d0006ad0a076229a464a1c11b4229ace2331f32127"
+    },
+    {
+      "path": "src/frontend/components/NativeSalahBootstrap.tsx",
+      "bytes": 1602,
+      "sha256": "353eb3ea0429aed2ee43a70f8cdcca493601e521588edf4ea7d9b58a7b369fc5"
+    },
+    {
+      "path": "src/frontend/components/SalahCompanion.tsx",
+      "bytes": 1836,
+      "sha256": "122308f09740b5a66e369b8bdee33b44400f58cd65a0a6fcc766cce62af1427c"
+    },
+    {
+      "path": "src/frontend/components/SalahGate.tsx",
+      "bytes": 10115,
+      "sha256": "a4dc15bd3ab6407285eb847ae6bb8c694155f9b94ba516620453caecaffd4667"
+    },
+    {
+      "path": "src/frontend/components/continuation-layout.css",
+      "bytes": 20279,
+      "sha256": "bb4c04ea727a0193f0cc571ebd7416b005ee82b511132cdeba88b4d371b71cd7"
+    },
+    {
+      "path": "src/frontend/components/dev-salah.css",
+      "bytes": 472,
+      "sha256": "5da9454ea1cfd4d861cd10d8a1e7d7c8d72faaedbc66219ce38829b344284744"
+    },
+    {
+      "path": "src/frontend/components/dialog-theme.css",
+      "bytes": 5368,
+      "sha256": "a7932134ce72741e7e7c237c6b836e83183ac46c93c0911c8f66580b375156fa"
+    },
+    {
+      "path": "src/frontend/components/salah-native.css",
+      "bytes": 555,
+      "sha256": "9bd8b85fed34fa7129125c5df2eab56b3469faca987c195f014b8ee5f4e496f8"
+    },
+    {
+      "path": "src/frontend/components/salah.css",
+      "bytes": 6204,
+      "sha256": "2f1eb565bb658c4b4f2d5ca196cda87136bf316a1c72452a4a6455cb30bdca8b"
+    },
+    {
+      "path": "src/frontend/hooks/usePersonalization.ts",
+      "bytes": 2058,
+      "sha256": "d2edc3bdbaf5482137e60ba310e1bf4722791ab0336bdada95d34789544af77d"
+    },
+    {
+      "path": "src/frontend/hooks/useSalahAppearance.ts",
+      "bytes": 664,
+      "sha256": "d377ed8fb58354a21d7e6680728467e0a4fe316fb75a71b2c8ac70bd59e5ed6c"
+    },
+    {
+      "path": "src/frontend/salah-window.tsx",
+      "bytes": 203,
+      "sha256": "817b5133cfd5704891ab0eb35afdbc168725a4d302d48a3448ec49651584e28c"
+    },
+    {
+      "path": "src/frontend/salah.html",
+      "bytes": 324,
+      "sha256": "6832b68fc866aae43c9062a631690aca149dac920ee8f87135cbe5040f99d69a"
+    },
+    {
+      "path": "src/frontend/utils/salah-appearance.ts",
+      "bytes": 779,
+      "sha256": "c33b8e9cf6331c54c01ee94007ed6498bacb423a9b6911e5342396cb0113c488"
+    },
+    {
+      "path": "src/frontend/utils/salah-native.ts",
+      "bytes": 1425,
+      "sha256": "a70ae9684ff73724752fc6d885bd13d830478324cd957b9559c7cd3754e2f87d"
+    },
+    {
+      "path": "src/frontend/utils/salah-reminders.ts",
+      "bytes": 9811,
+      "sha256": "4dc2d51c133aac6d72e08775e09596d0b77a7e9dc89fa27ca034ffe49d8b2f00"
+    },
+    {
+      "path": "src/frontend/utils/salah.ts",
+      "bytes": 9737,
+      "sha256": "e2be2454a6a1507441652d76612b2f24fcdafc93eb0f74c14d63a3980dcab8ed"
+    },
+    {
+      "path": "vite.config.mts",
+      "bytes": 774,
+      "sha256": "14aaadc4e623b4a4545120801468038c1860b79eb8397a7fc1687c1b4099fd81"
+    }
+  ]
+}

@@ -33,11 +33,13 @@ test("Dev uses a different identifier, product name, and executable", () => {
   for (const field of ["identifier", "productName", "mainBinaryName"]) expect(dev()[field]).not.toBe(production[field]);
 });
 
-test("Dev overrides only identity, title, and its development server while retaining identifier-scoped storage", () => {
+test("Dev overrides identity, title, development server and qualification SDK while retaining identifier-scoped storage", () => {
   const override = dev();
   expect(Object.keys(override).sort()).toEqual(["app", "build", "bundle", "identifier", "mainBinaryName", "productName"]);
   expect(override.bundle).toEqual({ createUpdaterArtifacts: false });
-  expect(Object.keys(override.app).sort()).toEqual(["security", "windows"]);
+  expect(Object.keys(override.app).sort()).toEqual(["security", "windows", "withGlobalTauri"]);
+  expect(override.app.withGlobalTauri).toBe(true);
+  expect(production.app.withGlobalTauri ?? false).toBe(false);
   expect(override.app.windows).toHaveLength(1);
   expect(override.app.windows[0].title).toBe("J.E.Q.Q.I. Dev");
   expect({ ...override.app.windows[0], title: production.app.windows[0].title }).toEqual(production.app.windows[0]);

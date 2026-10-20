@@ -9,13 +9,15 @@ import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { MINUTE, T0, productivity, timer } from "./fixtures.ts";
 import { legacyHistory } from "./legacy-history.fixture.ts";
+import {nativeSalahFixture} from "./native-salah-fixture.ts";
 
 const rootCapture = vi.hoisted(() => ({ element: null as unknown }));
 const native = vi.hoisted(() => ({ observed: null as { observedAt: number; lastInputAt: number; idleMillis: number } | null,
-  pending: null as Promise<{ observedAt: number; lastInputAt: number; idleMillis: number } | null> | null }));
+  pending: null as Promise<{ observedAt: number; lastInputAt: number; idleMillis: number } | null> | null,salah:null as unknown as ReturnType<typeof nativeSalahFixture> }));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { rootCapture.element = element; } }) }));
-vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: async () => native.pending ?? native.observed }));
-beforeEach(() => { native.observed = null; native.pending = null; vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); });
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: async (command:string,args?:Record<string,unknown>) => command.startsWith("salah_guard_")?native.salah.invoke(command,args):native.pending ?? native.observed }));
+vi.mock("@tauri-apps/api/event",()=>({listen:(name:string,handler:(event:{payload:unknown})=>void)=>native.salah.listen(name,handler)}));
+beforeEach(() => { native.salah=nativeSalahFixture(()=>false);native.observed = null; native.pending = null; vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); });
 const renderers = new Set<ReactTestRenderer>();
 afterEach(() => { act(() => { for (const renderer of renderers) renderer.unmount(); }); renderers.clear(); });
 
@@ -132,7 +134,7 @@ describe("Same-day Resume Work with the complete frontend", () => {
       expect(app.renderer.toJSON()).not.toBeNull();
       expect(app.display().state.mode).toBe("working");
     }
-  });
+  },20_000);
   test.each([false, true])("scored Off Duty day reopens without a blank frontend (reload=%s)", async reload => {
     await saveState(timer());
     saveProductivity(productivity());

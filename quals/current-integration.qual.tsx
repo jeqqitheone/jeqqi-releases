@@ -24,14 +24,17 @@ import { productivity, timer, T0 } from "./fixtures.ts";
 import { configureSalah,loadSalah,salahDefaults,saveSalah } from "../src/frontend/utils/salah.ts";
 import { prayerDay,prayerDefaults } from "../src/frontend/utils/prayer-times.ts";
 import { recordBehaviorBoundary } from "../src/frontend/utils/behavior-session.ts";
+import {nativeSalahFixture} from "./native-salah-fixture.ts";
 vi.mock("@tauri-apps/plugin-notification",()=>({isPermissionGranted:async()=>false,sendNotification:vi.fn(),requestPermission:async()=>"denied"}));
 vi.mock("@tauri-apps/api/window",()=>({getCurrentWindow:()=>({requestUserAttention:async()=>{}}),UserAttentionType:{Informational:2}}));
 
-const bridge = vi.hoisted(() => ({ element: null as unknown, clips: [] as string[], calls: [] as Array<{ command: string; args?: Record<string, unknown> }> }));
+const bridge = vi.hoisted(() => ({ element: null as unknown, clips: [] as string[], calls: [] as Array<{ command: string; args?: Record<string, unknown> }>, salah:null as unknown as ReturnType<typeof nativeSalahFixture> }));
+vi.mock("@tauri-apps/api/event",()=>({listen:(name:string,handler:(event:{payload:unknown})=>void)=>bridge.salah.listen(name,handler)}));
 vi.mock("react-dom",()=>({createPortal:(element:React.ReactNode)=>element}));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { bridge.element = element; } }) }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(async (command: string, args?: Record<string, unknown>) => {
   bridge.calls.push({ command, args });
+  if(command.startsWith("salah_guard_"))return bridge.salah.invoke(command,args);
   if (command === "cold_turkey_request") return { success: true, mock: false, exitCode: 0, error: null,
     dispatch: { blockName: args!.blockName, action: args!.action, args: [coldTurkeyFlag(args!.action as ColdTurkeyAction), args!.blockName] } };
   const replies: Record<string, unknown> = {
@@ -46,6 +49,7 @@ vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(asyn
 const entries = new Map<string, React.ReactElement>();
 let r: ReactTestRenderer | undefined;
 beforeEach(async () => {
+  bridge.salah=nativeSalahFixture(()=>false);
   bridge.calls.length = 0;
   bridge.clips.length = 0;
   vi.stubGlobal("__JEQQI_DEV_WALLET__", false);

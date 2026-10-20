@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-salah-guard-quit"
+description = "Enables the salah_guard_quit command without any pre-configured scope."
+commands.allow = ["salah_guard_quit"]
+
+[[permission]]
+identifier = "deny-salah-guard-quit"
+description = "Denies the salah_guard_quit command without any pre-configured scope."
+commands.deny = ["salah_guard_quit"]

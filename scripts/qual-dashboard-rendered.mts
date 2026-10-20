@@ -36,7 +36,7 @@ try {
    initialize&&Object.entries({...(legacy?{...fixture.checkpoints,"jeqqi.dev.layout.v1":fixture.layout,"jeqqi.dev.layout.saved.v1":fixture.saved,"jeqqi.dev.layout.good.v1":fixture.good,"jeqqi.dev.layout.revision":fixture.revision}:{}),thirdtimer_productivity_v1:JSON.stringify(store),"jeqqi.timerState":JSON.stringify(state),"jeqqi.timerStateVersion":"1","jeqqi.salah":JSON.stringify(salah),"jeqqi.personalization.v1":JSON.stringify(personal),"dashboard.qual.init":"1"}).forEach(([k,v])=>localStorage.setItem(k,v));
    const callbacks=new Map<number,unknown>();let next=0;
    Object.assign(window,{isTauri:true,__TAURI_INTERNALS__:{metadata:{currentWindow:{label:"main"},currentWebview:{label:"main"}},transformCallback:(c:unknown)=>{callbacks.set(++next,c);return next;},unregisterCallback:(id:number)=>callbacks.delete(id),invoke:async(c:string)=>{
-    const replies:Record<string,unknown>={cold_turkey_dev_control:{dev:!production,canEnableReal:!production,realEnabled:false,runtimeId:"dashboard-qual"},cold_turkey_info:{dev:!production,executable:null,uiRunning:false,error:null},system_idle:{observedAt:Date.now(),lastInputAt:Date.now(),idleMillis:0},updater_info:{version:"0.1.11",availability:"ready"},"plugin:notification|is_permission_granted":false};
+    const replies:Record<string,unknown>={cold_turkey_dev_control:{dev:!production,canEnableReal:!production,realEnabled:false,runtimeId:"dashboard-qual"},cold_turkey_info:{dev:!production,executable:null,uiRunning:false,error:null},system_idle:{observedAt:Date.now(),lastInputAt:Date.now(),idleMillis:0},updater_info:{version:"0.1.11",availability:"ready"},"plugin:notification|is_permission_granted":false,salah_guard_get:{record:null,now:Date.now(),closeBlocked:false,recovery:null,dev:!production,fresh:false,revision:1},salah_guard_dev:{record:null,now:Date.now(),closeBlocked:false,recovery:null,dev:!production,fresh:false,revision:1},"plugin:event|listen":1,"plugin:event|unlisten":null};
     if(!(c in replies))throw new Error(`Unexpected qualification IPC: ${c}`);return replies[c];
    }}});
   },{store,state,salah,personal,production,legacy,fixture,before});
@@ -54,7 +54,21 @@ try {
     return bad;
    });
    return {active,timer,browser,wallet,streak,calendar,help,account,gear,escaped,overflow,lower,leaks,focus:box(".main-focus-control"),nav:box(".productivity-nav"),salah:document.querySelector(".salah-bar")?box(".salah-bar"):null,workspace:box(".workspace-content"),navButtons:Array.from(document.querySelectorAll(".productivity-nav button")).map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,x:r.x,y:r.y,right:r.right,bottom:r.bottom};}),timerInternalScroll:document.querySelector(".timer-card")!.scrollHeight>document.querySelector(".timer-card")!.clientHeight+1,scrollWidth:document.documentElement.scrollWidth,bodyWidth:innerWidth};
-  });const geometry=await measure();measurements.push({showTimes,size,geometry});await writeFile(`${output}/measurements.json`,JSON.stringify(measurements,null,2));
+  });const geometry=await measure();
+  const navigationPlacement=await page.locator(".productivity-nav").evaluate(nav=>{
+   const box=(e:Element)=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+   const panels=()=>Array.from(document.querySelectorAll(".active-task-panel,.timer-card,.break-wallet,.workspace-frame,.salah-bar,.check-in-control,.calendar-widget")).map(e=>({selector:e.className,box:box(e)}));
+   const current=panels(),buttons=Array.from(nav.querySelectorAll("button")).map(box),gap=getComputedStyle(nav).gap;
+   const style=nav.style.alignContent;nav.style.alignContent="start";
+   const previous=panels(),oldButtons=Array.from(nav.querySelectorAll("button")).map(box);nav.style.alignContent=style;
+   const border=document.querySelector(".workspace-frame")!.getBoundingClientRect().top;
+   return {otherPanelsUnchanged:JSON.stringify(current)===JSON.stringify(previous),movedDown:buttons[0].y-oldButtons[0].y,gap,panelGap:border-Math.max(...buttons.map(b=>b.y+b.height)),buttons};
+  });
+  assert(navigationPlacement.otherPanelsUnchanged,"Lowering navigation must not move or resize any established dashboard panel");
+  assert.deepEqual(geometry.navButtons.map(b=>b.text),["Tasks","Dashboard","History","Task history","Timeline"]);
+  assert(navigationPlacement.panelGap>=3&&navigationPlacement.panelGap<=12,"Navigation must leave a small gap above the workspace border");
+  assert(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),"Navigation must not introduce an outer-page scrollbar");
+  measurements.push({showTimes,size,geometry,navigationPlacement});await writeFile(`${output}/measurements.json`,JSON.stringify(measurements,null,2));
   await page.screenshot({path:`${output}/${size.width}x${size.height}-${showTimes?"visible":"hidden"}.png`,fullPage:true});
   if(before){pass(`Archived binary source + actual ${showTimes?"visible":"hidden"} layout: ${geometry.escaped.length} escaped Active Task sections at ${size.width}x${size.height}`);await context.close();continue;}
   if(legacy&&!production){const archived=await page.evaluate(({key,archive})=>({revision:localStorage.getItem(key),backup:JSON.parse(localStorage.getItem(archive)!)}),{key:TEMPLATE_KEY,archive:TEMPLATE_ARCHIVE_KEY});assert.equal(archived.revision,TEMPLATE_REVISION);assert.equal(archived.backup.records["jeqqi.dev.layout.v1"],fixture.layout);assert.equal(archived.backup.records["jeqqi.dev.layout.saved.v1"],fixture.saved);}

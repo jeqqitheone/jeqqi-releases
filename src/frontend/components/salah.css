@@ -1,12 +1,17 @@
-.salah-overlay { --salah-background:#f9fafb; --salah-text:#111827; position:fixed; inset:0; z-index:2147483647; display:grid; place-items:center; padding:1.5rem; box-sizing:border-box; background:color-mix(in srgb,var(--salah-background) 94%,transparent); color:var(--salah-text); animation:salah-fade 1.5s ease-out; overflow:visible; }
-.thirdtimer-dark .salah-overlay { --salah-background:#111827; --salah-text:#f3f4f6; }
-html[data-jeqqi-theme="true"] .salah-overlay { --salah-background:var(--jeqqi-background); --salah-text:var(--jeqqi-background-text); }
-.salah-panel { max-width:42rem; text-align:center; font-size:clamp(1rem,2vw,1.5rem); line-height:1.5; }
-.salah-panel h1 { font-size:clamp(2.5rem,6vw,5rem); margin:0; }
-.salah-panel blockquote { font-size:clamp(1.3rem,3vw,2.3rem); margin:1rem 0; }
-.salah-minimum { font-variant-numeric:tabular-nums; font-size:1.5rem; }
-.salah-panel button { margin-top:1rem; padding:.6rem 1.2rem; border:2px solid var(--jeqqi-header-accent-ring,currentColor); border-radius:.5rem; background:var(--dialog-accent,#7c3aed); color:var(--dialog-accent-text,#fff); }
-.salah-panel button:focus-visible { outline:3px solid currentColor; outline-offset:4px; }
+.salah-overlay { position:fixed; inset:0; z-index:2147483647; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(.5rem,2dvh,1rem); padding:clamp(.5rem,2.5vmin,1.5rem); box-sizing:border-box; background:var(--dialog-page); color:var(--dialog-text); font-family:inherit; animation:salah-fade 1.5s ease-out; overflow:hidden; }
+.salah-panel { box-sizing:border-box; inline-size:min(54rem,100%); min-inline-size:0; display:grid; gap:clamp(.35rem,1.5dvh,.85rem); padding:clamp(.75rem,3vmin,2rem); border:1px solid var(--dialog-border); border-radius:.65rem; background:var(--dialog-panel); color:var(--dialog-text); box-shadow:0 12px 40px color-mix(in srgb,var(--dialog-text) 15%,transparent); text-align:center; font-size:clamp(.95rem,2vmin,1.15rem); line-height:1.45; }
+.salah-panel :is(h1,p,blockquote) { margin:0; }
+.salah-panel h1 { font-size:clamp(1.35rem,3.5vmin,2.1rem); line-height:1.2; font-weight:700; }
+.salah-prayer-name { font-size:clamp(1rem,2.5vmin,1.4rem); font-weight:600; }
+.salah-panel blockquote { font-size:clamp(1.05rem,2.5vmin,1.5rem); line-height:1.45; overflow-wrap:anywhere; text-wrap:pretty; }
+.salah-panel blockquote::before,.salah-panel blockquote::after { content:none; }
+.salah-panel cite { display:block; margin-top:.4em; font-size:.8em; font-style:normal; }
+.salah-minimum { font-variant-numeric:tabular-nums; font-size:clamp(1rem,2.5vmin,1.35rem); }
+.salah-panel button { justify-self:center; min-block-size:2.6rem; margin:0; padding:.5rem 1.2rem; border:2px solid currentColor; border-radius:.5rem; background:var(--dialog-accent); color:var(--dialog-accent-text); font:inherit; font-weight:600; cursor:pointer; }
+html body .salah-overlay .salah-panel button:focus-visible { outline:3px solid var(--dialog-text) !important; outline-offset:4px; }
+.salah-panel button:hover:not(:disabled) { box-shadow:inset 0 0 0 1px currentColor; }
+.salah-panel button:disabled { background:var(--dialog-panel); color:var(--dialog-text); cursor:not-allowed; border-style:dashed; }
+@media(max-height:600px) { .salah-panel { gap:.3rem; padding:.65rem; font-size:.9rem; } .salah-panel h1 { font-size:1.25rem; } .salah-panel blockquote { font-size:1rem; line-height:1.35; } .salah-panel button { min-block-size:2.3rem; padding:.35rem .8rem; } }
 @keyframes salah-fade { from { opacity:0; } to { opacity:1; } }
 html[data-jeqqi-motion="Reduced"] .salah-overlay { animation-duration:80ms; }
 html[data-jeqqi-motion="Off"] .salah-overlay { animation:none; }

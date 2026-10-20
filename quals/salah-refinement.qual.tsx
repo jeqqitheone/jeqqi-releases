@@ -43,7 +43,7 @@ test("audio preferences do not alter a captured lock or accounting",()=>{
  toggleSalahMute("Asr");expect(loadSalah().active).toEqual(state.active);expect(adhanAllowed(loadSalah().settings,"Asr")).toBe(false);
 });
 test("the reminder pool preserves the original 30, adds all 30 exact new strings and reaches every random bucket",()=>{
- const original:string[]=JSON.parse(readFileSync("quals/fixtures-salah-reminders.json","utf8")),added:string[]=JSON.parse(readFileSync("quals/fixtures-additional-salah-reminders.json","utf8")),pool=[...original,...added];
+ const original:string[]=JSON.parse(readFileSync("quals/fixtures-salah-reminders.json","utf8")),added:string[]=JSON.parse(readFileSync("quals/fixtures-additional-salah-reminders.json","utf8")),pool=[...original,...added].map(text=>text.replace(/^“/,"").replace(/”(?= — Qur'an |$)/,""));
  expect(SALAH_REMINDERS).toEqual(pool);expect(pool).toHaveLength(60);expect(new Set(pool).size).toBe(60);
  pool.forEach((quote,index)=>expect(selectSalahReminder(()=>(index+.5)/pool.length)).toBe(quote));
  expect(selectSalahReminder(()=>.999999)).toBe(pool.at(-1));expect(()=>selectSalahReminder(()=>1)).toThrow();

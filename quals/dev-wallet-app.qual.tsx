@@ -7,11 +7,14 @@ import { loadProductivity, saveProductivity } from "../src/frontend/utils/produc
 import { loadState, saveState } from "../src/frontend/utils/state-persistence.ts";
 import { endWalletSandbox, walletSandboxActive } from "../src/frontend/utils/accounting-storage.ts";
 import { timer, productivity } from "./fixtures.ts";
+import {nativeSalahFixture} from "./native-salah-fixture.ts";
 
-const captured = vi.hoisted(() => ({ element: null as unknown, calls: [] as string[] }));
+const captured = vi.hoisted(() => ({ element: null as unknown, calls: [] as string[],salah:null as unknown as ReturnType<typeof nativeSalahFixture> }));
+vi.mock("@tauri-apps/api/event",()=>({listen:(name:string,handler:(event:{payload:unknown})=>void)=>captured.salah.listen(name,handler)}));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { captured.element = element; } }) }));
-vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(async (command: string) => {
+vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(async (command: string,args?:Record<string,unknown>) => {
   captured.calls.push(command);
+  if(command.startsWith("salah_guard_"))return captured.salah.invoke(command,args);
   const replies: Record<string, unknown> = {
     cold_turkey_dev_control: { dev: true, canEnableReal: true, realEnabled: false, runtimeId: "qual" },
     cold_turkey_info: { dev: true, executable: null, uiRunning: false, error: null },
@@ -25,6 +28,7 @@ vi.mock("react-dom", () => ({ createPortal: (element: React.ReactNode) => elemen
 vi.mock("../src/frontend/components/WorkspaceOverlay.tsx",()=>({WorkspaceOverlay:({children}:{children:React.ReactNode})=>children}));
 let r: ReactTestRenderer | undefined;
 beforeEach(async () => {
+  captured.salah=nativeSalahFixture();
   devPresentation.initialize(()=>{},localStorage);devPresentation.tests(true);
   vi.stubGlobal("__JEQQI_DEV_WALLET__", true);
   vi.stubGlobal("window", { setTimeout, location: { search: "", href: "http://qual.invalid/" } });

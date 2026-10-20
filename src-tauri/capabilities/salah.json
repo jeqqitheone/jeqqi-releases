@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "salah-companions",
+  "description": "Synchronized Salah display and acknowledgment; no accounting, updater or general window permissions.",
+  "windows": ["salah-screen-*"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "allow-salah-guard-get", "allow-salah-guard-request-ack", "allow-salah-guard-dev"]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-salah-guard-begin"
+description = "Enables the salah_guard_begin command without any pre-configured scope."
+commands.allow = ["salah_guard_begin"]
+
+[[permission]]
+identifier = "deny-salah-guard-begin"
+description = "Denies the salah_guard_begin command without any pre-configured scope."
+commands.deny = ["salah_guard_begin"]

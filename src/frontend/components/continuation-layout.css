@@ -135,10 +135,10 @@ html:has(.main-screen), body:has(.main-screen), #root:has(.main-screen) { overfl
   .main-screen .main-layout { grid-template-columns:minmax(0,9fr) minmax(0,11fr); grid-template-rows:auto auto max-content minmax(0,1fr); grid-template-areas:"debt debt" "focus browser" "active browser" "working browser"; }
   .main-screen .main-layout > .working-column { gap:var(--dashboard-gap); }
   .main-screen .main-layout > .working-column > .timer-card { flex:1 0 auto; min-height:15rem; grid-template-rows:minmax(min-content,1fr) auto; }
-  .main-screen .main-layout .productivity-nav { padding-inline-end:calc(2 * var(--utility-tile-size) + 1rem); min-height:calc(var(--utility-tile-height) - var(--salah-height) + 2.4rem - 2 * var(--dashboard-gap)); align-content:start; }
+  .main-screen .main-layout .productivity-nav { padding-inline-end:calc(2 * var(--utility-tile-size) + 1rem); min-height:calc(var(--utility-tile-height) - var(--salah-height) + 2.4rem - 2 * var(--dashboard-gap)); align-content:end; }
   .main-screen:has(.main-layout[data-focus-mode="false"]) .main-header.main-header:not(:has(.salah-bar)) { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:2rem 2rem; }
   .main-screen .main-header.main-header:not(:has(.salah-bar)) :is(.header-controls,.header-extras) { grid-column:2; }
-  .main-screen:not(:has(.salah-bar)) .productivity-nav { min-height:calc(var(--utility-tile-height) - 1.6rem - 2 * var(--dashboard-gap)); align-content:start; }
+  .main-screen:not(:has(.salah-bar)) .productivity-nav { min-height:calc(var(--utility-tile-height) - 1.6rem - 2 * var(--dashboard-gap)); align-content:end; }
   .main-screen:has(.main-layout[data-focus-mode="true"]) .main-header.main-header { grid-template-rows:2rem auto; }
   .main-screen .main-layout .active-task-panel { max-height:none; min-height:max-content; overflow:visible; }
   .main-screen .task-browser { overflow:visible; min-height:0; }

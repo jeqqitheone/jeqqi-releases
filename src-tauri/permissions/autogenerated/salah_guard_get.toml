@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-salah-guard-get"
+description = "Enables the salah_guard_get command without any pre-configured scope."
+commands.allow = ["salah_guard_get"]
+
+[[permission]]
+identifier = "deny-salah-guard-get"
+description = "Denies the salah_guard_get command without any pre-configured scope."
+commands.deny = ["salah_guard_get"]

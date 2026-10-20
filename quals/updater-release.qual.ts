@@ -106,9 +106,9 @@ test("production has a valid public key and authoritative endpoint, and Dev disa
   expect(bytes.readBigUInt64LE(2).toString(16).toUpperCase().padStart(16, "0")).toBe(record![1]);
   expect(dev.bundle.createUpdaterArtifacts).toBe(false);
 });
-test("permissions expose only the chosen updater, idle, resource close and Cold Turkey methods", () => {
+test("permissions expose only the chosen updater, idle, resource close, Cold Turkey and native Salah methods", () => {
   const capability = JSON.parse(readFileSync(new URL("../src-tauri/capabilities/default.json", import.meta.url), "utf8"));
-  expect(capability.permissions).toEqual(["notification:default", "core:window:allow-request-user-attention", "allow-system-idle", "allow-updater-info", "allow-updater-check", "updater:allow-download", "updater:allow-install", "core:resources:allow-close", "allow-cold-turkey-info", "allow-cold-turkey-request", "allow-cold-turkey-dev-control"]);
+  expect(capability.permissions).toEqual(["notification:default", "core:window:allow-request-user-attention", "core:event:allow-listen", "core:event:allow-unlisten", "allow-system-idle", "allow-updater-info", "allow-updater-check", "updater:allow-download", "updater:allow-install", "core:resources:allow-close", "allow-cold-turkey-info", "allow-cold-turkey-request", "allow-cold-turkey-dev-control", "allow-salah-guard-get", "allow-salah-guard-begin", "allow-salah-guard-request-ack", "allow-salah-guard-complete", "allow-salah-guard-quit", "allow-salah-guard-dev"]);
   expect(capability).not.toHaveProperty("remote");
 });
 

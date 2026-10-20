@@ -15,7 +15,7 @@ export interface SalahHistory { key: string; name: PrayerOccurrence["name"]; rem
 export interface SalahState { version:1; settings:PrayerSettings; configuredAt:number; handled:string[]; notified:string[]; active:SalahLock|null; history:SalahHistory[]; recentReminders?:string[] }
 export const salahDefaults = (): SalahState => ({version:1,settings:prayerDefaults(),configuredAt:0,handled:[],notified:[],active:null,history:[]});
 // Newest-first exclusions include legacy active/history quotes without inventing missing ones.
-const recentSalahReminders=(state:SalahState):string[]=>[...new Set([state.active?.reminder,...state.recentReminders??[],...state.history.slice().reverse().map(event=>event.reminder)].filter((reminder):reminder is string=>reminder!==undefined))].slice(0,SALAH_RECENT_LIMIT);
+const recentSalahReminders=(state:SalahState):string[]=>[...new Set([state.active?.reminder,...state.recentReminders??[],...state.history.slice().reverse().map(event=>event.reminder)].filter((reminder):reminder is string=>reminder!==undefined).map(salahReminder))].slice(0,SALAH_RECENT_LIMIT);
 export function validateSalah(value: SalahState): void {
   assertLocal(value !== null && typeof value === "object" && value.version===1 && Number.isFinite(value.configuredAt)); validatePrayerSettings(value.settings);
   assertLocal(Array.isArray(value.handled) && value.handled.every(key=>typeof key==="string") && new Set(value.handled).size===value.handled.length && Array.isArray(value.history));

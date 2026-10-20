@@ -8,6 +8,7 @@
     "beforeDevCommand": "npm.cmd run dev -- --port 1421"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "J.E.Q.Q.I. Dev",

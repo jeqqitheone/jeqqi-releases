@@ -1,1 +1,3 @@
 .dev-salah:has(.salah-overlay) .dev-salah-controls { position:fixed; right:.5rem; bottom:.5rem; z-index:2147483647; display:flex; gap:.3rem; }
+.dev-salah-native-controls { position:fixed; inset:auto .75rem .75rem; z-index:2147483647; display:flex; flex-wrap:wrap; justify-content:end; gap:.5rem; }
+.dev-salah-native-controls button { padding:.5rem; border:1px solid currentColor; background:var(--dialog-panel,#fff); color:var(--dialog-text,#111); border-radius:.35rem; }

@@ -1,0 +1,3 @@
+.salah-close-explanation { box-sizing:border-box; max-width:min(54rem,100%); margin:0; padding:.5rem .75rem; border:1px solid var(--dialog-border); border-radius:.4rem; background:var(--dialog-panel); color:var(--dialog-text); text-align:center; font-size:clamp(.75rem,1.8vmin,.875rem); overflow-wrap:anywhere; }
+.salah-overlay { flex-direction:column; }
+.native-salah-recovery { position:fixed; inset:auto 1rem 1rem; z-index:2147483647; padding:.75rem; background:var(--dialog-panel,#fff); color:var(--dialog-text,#111); border:1px solid currentColor; }

@@ -9,7 +9,8 @@ export function usePersonalization() {
     const midnight = () => { const next = new Date(); next.setHours(24,0,0,0); timer = setTimeout(() => { reload(); midnight(); }, Math.max(1,+next-Date.now())); };
     const unsubscribe = subscribePersonalization(reload); midnight();
     globalThis.addEventListener?.("focus", reload);
-    return () => { unsubscribe(); clearTimeout(timer); globalThis.removeEventListener?.("focus",reload); };
+    globalThis.window?.addEventListener?.("storage",reload);
+    return () => { unsubscribe(); clearTimeout(timer); globalThis.removeEventListener?.("focus",reload); globalThis.window?.removeEventListener?.("storage",reload); };
   }, []);
   return state;
 }

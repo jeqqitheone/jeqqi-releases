@@ -21556,7 +21556,7 @@
   {
     "id": "dev-salah-dev-salah-f4899a",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 38,
+    "line": 62,
     "component": "DevSalah",
     "tag": "section",
     "parentSource": null,
@@ -21569,7 +21569,7 @@
   {
     "id": "dev-salah-salah-dev-887c7b",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 38,
+    "line": 62,
     "component": "DevSalah",
     "tag": "h3",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21582,7 +21582,7 @@
   {
     "id": "dev-salah-include-adhan-857bbe",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 39,
+    "line": 63,
     "component": "DevSalah",
     "tag": "label",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21595,7 +21595,7 @@
   {
     "id": "dev-salah-include-adhan-6a1d48",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 39,
+    "line": 63,
     "component": "DevSalah",
     "tag": "input",
     "parentSource": "dev-salah-include-adhan-857bbe",
@@ -21608,7 +21608,7 @@
   {
     "id": "dev-salah-simulation-mode-6c8f13",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 40,
+    "line": 64,
     "component": "DevSalah",
     "tag": "select",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21621,7 +21621,7 @@
   {
     "id": "dev-salah-simulation-metho-abf0aa",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 41,
+    "line": 65,
     "component": "DevSalah",
     "tag": "select",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21634,7 +21634,7 @@
   {
     "id": "dev-salah-simulation-asr-c-7a7bfa",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 42,
+    "line": 66,
     "component": "DevSalah",
     "tag": "select",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21647,7 +21647,7 @@
   {
     "id": "dev-salah-simulation-minim-e44ae5",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 43,
+    "line": 67,
     "component": "DevSalah",
     "tag": "select",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21660,7 +21660,7 @@
   {
     "id": "dev-salah-p-1dd198",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 44,
+    "line": 68,
     "component": "DevSalah",
     "tag": "p",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21673,7 +21673,7 @@
   {
     "id": "dev-salah-simulate-c0c99d",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 45,
+    "line": 69,
     "component": "DevSalah",
     "tag": "button",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21686,7 +21686,7 @@
   {
     "id": "dev-salah-dev-salah-contro-31f427",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 48,
+    "line": 72,
     "component": "DevSalah",
     "tag": "div",
     "parentSource": "dev-salah-dev-salah-f4899a",
@@ -21699,7 +21699,7 @@
   {
     "id": "dev-salah-simulate-minimum-41feeb",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 48,
+    "line": 72,
     "component": "DevSalah",
     "tag": "button",
     "parentSource": "dev-salah-dev-salah-contro-31f427",
@@ -21712,7 +21712,7 @@
   {
     "id": "dev-salah-reset-dev-salah-3b468c",
     "file": "src/frontend/components/DevSalah.tsx",
-    "line": 48,
+    "line": 72,
     "component": "DevSalah",
     "tag": "button",
     "parentSource": "dev-salah-dev-salah-contro-31f427",

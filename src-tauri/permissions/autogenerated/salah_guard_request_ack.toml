@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-salah-guard-request-ack"
+description = "Enables the salah_guard_request_ack command without any pre-configured scope."
+commands.allow = ["salah_guard_request_ack"]
+
+[[permission]]
+identifier = "deny-salah-guard-request-ack"
+description = "Denies the salah_guard_request_ack command without any pre-configured scope."
+commands.deny = ["salah_guard_request_ack"]

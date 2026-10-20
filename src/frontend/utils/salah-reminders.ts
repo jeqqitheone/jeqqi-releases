@@ -2,75 +2,81 @@ import { assertLocal } from "./local-records.ts";
 
 // TODO: human review of the additional reminder text supplied in the specification.
 // The exact reminder pool supplied for the prayer-time lock.
-export const SALAH_REMINDERS = [
-  "\u201cAnd establish prayer for My remembrance.\u201d \u2014 Qur'an 20:14",
-  "\u201cIndeed, prayer has been decreed upon the believers a decree of specified times.\u201d \u2014 Qur'an 4:103",
-  "\u201c[Are] men whom neither commerce nor sale distracts from the remembrance of Allah and performance of prayer...\u201d \u2014 Qur'an 24:37",
-  "\u201cMaintain with care the [obligatory] prayers...\u201d \u2014 Qur'an 2:238",
-  "\u201cAnd enjoin prayer upon your family [and people] and be steadfast therein.\u201d \u2014 Qur'an 20:132",
-  "\u201cBut there came after them successors who neglected prayer and pursued desires; so they are going to meet evil...\u201d \u2014 Qur'an 19:59",
-  "\u201cAnd they who carefully maintain their prayers...\u201d \u2014 Qur'an 23:9",
-  "\u201cIndeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater.\u201d \u2014 Qur'an 29:45",
-  "\u201cO you who have believed, let not your wealth and your children divert you from remembrance of Allah.\u201d \u2014 Qur'an 63:9",
-  "\u201cSo woe to those who pray ... [But] who are heedless of their prayer...\u201d \u2014 Qur'an 107:4\u20135",
-  "\u201cO you who have believed, seek help through patience and prayer.\u201d \u2014 Qur'an 2:153",
-  "\u201cAnd I did not create the jinn and mankind except to worship Me.\u201d \u2014 Qur'an 51:56",
-  "\u201cAnd establish prayer and give zakah, and whatever good you put forward for yourselves - you will find it with Allah.\u201d \u2014 Qur'an 2:110",
-  "\u201cWhat put you into Saqar? ... We were not of those who prayed...\u201d \u2014 Qur'an 74:42\u201343",
-  "\u201cHe has certainly succeeded who purifies himself ... And mentions the name of his Lord and prays.\u201d \u2014 Qur'an 87:14\u201315",
-  "Your work can wait. Your Salah comes first.",
-  "Pause what you are doing. It is time to stand before your Lord.",
-  "Allah gave you this time. Do not forget His right over you.",
-  "What are you doing that is more important than your obligation to Allah?",
-  "Do not let the dunya distract you from the One who created you.",
-  "You can return to your work. First, answer the call to prayer.",
-  "Do not make finishing this task an excuse to keep delaying Salah.",
-  "The One who gave you your time deserves to be worshipped within it.",
-  "Your timer can pause. Do not neglect your Salah.",
-  "Are you guarding your tasks more carefully than you guard your prayers?",
-  "No productivity streak is worth missing an obligatory prayer.",
-  "Do not let 'just five more minutes' become the reason you miss Salah.",
-  "Allah sees what you choose to prioritize when prayer time arrives.",
-  "You do not know how many more prayers you will live to perform.",
-  "Your Salah is not an interruption to your day. It is one of its greatest priorities.",
-  "\u201cHas the time not come for those who have believed that their hearts should become humbly submissive at the remembrance of Allah...\u201d \u2014 Qur'an 57:16",
-  "\u201c[The time of] their account has approached for the people, while they are in heedlessness turning away.\u201d \u2014 Qur'an 21:1",
-  "\u201cOh, I wish I had sent ahead [some good] for my life.\u201d \u2014 Qur'an 89:24",
-  "\u201cBut never will Allah delay a soul when its time has come.\u201d \u2014 Qur'an 63:11",
-  "\u201cEvery soul will taste death...\u201d \u2014 Qur'an 3:185",
-  "\u201cAnd this worldly life is not but diversion and amusement.\u201d \u2014 Qur'an 29:64",
-  "\u201cAnd let every soul look to what it has put forth for tomorrow...\u201d \u2014 Qur'an 59:18",
-  "\u201cO mankind, indeed you are laboring toward your Lord with [great] exertion and will meet it.\u201d \u2014 Qur'an 84:6",
-  "\u201cOne day, the adhan will be called, and you will no longer be alive to answer it.\u201d",
-  "\u201cYour next breath is not guaranteed. Why are you acting as though your next prayer is?\u201d",
-  "\u201cYour grave will not contain your unfinished assignments. It will contain you.\u201d",
-  "\u201cYou are racing to meet a deadline while forgetting the appointed time Allah set for Salah.\u201d",
-  "\u201cYou cannot ask death for five more minutes. Why keep gambling with the time you have?\u201d",
-  "\u201cYou have answered countless notifications today. Have you answered the call to prayer?\u201d",
-  "\u201cDo not become more obedient to your timer than you are to Allah.\u201d",
-  "\u201cThe One whose mercy you beg for has commanded you to pray. What are you waiting for?\u201d",
-  "\u201cAre you delaying your prayer to finish something you might not live to finish?\u201d",
-  "\u201cYou would stop everything for an urgent message from someone important. What about your obligation to Allah?\u201d",
-  "\u201cOne day your screen will go dark for the last time, but your deeds will remain.\u201d",
-  "\u201cFinish your task after Salah. You might not get the chance to pray after your task.\u201d",
-  "\u201cWhen the record of your deeds is laid before you, what will matter more: this task or your Salah?\u201d",
-  "\u201cWhat worldly task would be worth neglecting your Salah for when you stand before Allah?\u201d",
-  "\u201cYour work may earn you a grade. Your Salah is something you will answer for before Allah.\u201d",
-  "\u201cDo not train your heart to hear the reminder of prayer and ignore it.\u201d",
-  "\u201cPray before making excuses for delay becomes second nature.\u201d",
-  "\u201cOne day, you will be unable to make another sujood. Make use of the opportunity Allah has given you now.\u201d",
-  "\u201cThe minutes you waste were never yours to begin with. They were given to you by Allah.\u201d",
-  "\u201cDo not exchange the time of prayer for another scroll, another game, or another line of code.\u201d",
-  "\u201cEvery passing minute brings you closer to meeting Allah. What are you prioritizing?\u201d",
-  "\u201cYour soul could be taken while your cursor is still blinking. Stand before Allah in prayer while you can.\u201d"
-] as const;
+export type SalahMessage = {id:string;text:string} & ({kind:"quran";reference:string}|{kind:"custom"});
+export const SALAH_MESSAGES = [
+  {"id":"salah-01","kind":"quran","text":"And establish prayer for My remembrance.","reference":"Qur'an 20:14"},
+  {"id":"salah-02","kind":"quran","text":"Indeed, prayer has been decreed upon the believers a decree of specified times.","reference":"Qur'an 4:103"},
+  {"id":"salah-03","kind":"quran","text":"[Are] men whom neither commerce nor sale distracts from the remembrance of Allah and performance of prayer...","reference":"Qur'an 24:37"},
+  {"id":"salah-04","kind":"quran","text":"Maintain with care the [obligatory] prayers...","reference":"Qur'an 2:238"},
+  {"id":"salah-05","kind":"quran","text":"And enjoin prayer upon your family [and people] and be steadfast therein.","reference":"Qur'an 20:132"},
+  {"id":"salah-06","kind":"quran","text":"But there came after them successors who neglected prayer and pursued desires; so they are going to meet evil...","reference":"Qur'an 19:59"},
+  {"id":"salah-07","kind":"quran","text":"And they who carefully maintain their prayers...","reference":"Qur'an 23:9"},
+  {"id":"salah-08","kind":"quran","text":"Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater.","reference":"Qur'an 29:45"},
+  {"id":"salah-09","kind":"quran","text":"O you who have believed, let not your wealth and your children divert you from remembrance of Allah.","reference":"Qur'an 63:9"},
+  {"id":"salah-10","kind":"quran","text":"So woe to those who pray ... [But] who are heedless of their prayer...","reference":"Qur'an 107:4–5"},
+  {"id":"salah-11","kind":"quran","text":"O you who have believed, seek help through patience and prayer.","reference":"Qur'an 2:153"},
+  {"id":"salah-12","kind":"quran","text":"And I did not create the jinn and mankind except to worship Me.","reference":"Qur'an 51:56"},
+  {"id":"salah-13","kind":"quran","text":"And establish prayer and give zakah, and whatever good you put forward for yourselves - you will find it with Allah.","reference":"Qur'an 2:110"},
+  {"id":"salah-14","kind":"quran","text":"What put you into Saqar? ... We were not of those who prayed...","reference":"Qur'an 74:42–43"},
+  {"id":"salah-15","kind":"quran","text":"He has certainly succeeded who purifies himself ... And mentions the name of his Lord and prays.","reference":"Qur'an 87:14–15"},
+  {"id":"salah-16","kind":"custom","text":"Your work can wait. Your Salah comes first."},
+  {"id":"salah-17","kind":"custom","text":"Pause what you are doing. It is time to stand before your Lord."},
+  {"id":"salah-18","kind":"custom","text":"Allah gave you this time. Do not forget His right over you."},
+  {"id":"salah-19","kind":"custom","text":"What are you doing that is more important than your obligation to Allah?"},
+  {"id":"salah-20","kind":"custom","text":"Do not let the dunya distract you from the One who created you."},
+  {"id":"salah-21","kind":"custom","text":"You can return to your work. First, answer the call to prayer."},
+  {"id":"salah-22","kind":"custom","text":"Do not make finishing this task an excuse to keep delaying Salah."},
+  {"id":"salah-23","kind":"custom","text":"The One who gave you your time deserves to be worshipped within it."},
+  {"id":"salah-24","kind":"custom","text":"Your timer can pause. Do not neglect your Salah."},
+  {"id":"salah-25","kind":"custom","text":"Are you guarding your tasks more carefully than you guard your prayers?"},
+  {"id":"salah-26","kind":"custom","text":"No productivity streak is worth missing an obligatory prayer."},
+  {"id":"salah-27","kind":"custom","text":"Do not let 'just five more minutes' become the reason you miss Salah."},
+  {"id":"salah-28","kind":"custom","text":"Allah sees what you choose to prioritize when prayer time arrives."},
+  {"id":"salah-29","kind":"custom","text":"You do not know how many more prayers you will live to perform."},
+  {"id":"salah-30","kind":"custom","text":"Your Salah is not an interruption to your day. It is one of its greatest priorities."},
+  {"id":"salah-31","kind":"quran","text":"Has the time not come for those who have believed that their hearts should become humbly submissive at the remembrance of Allah...","reference":"Qur'an 57:16"},
+  {"id":"salah-32","kind":"quran","text":"[The time of] their account has approached for the people, while they are in heedlessness turning away.","reference":"Qur'an 21:1"},
+  {"id":"salah-33","kind":"quran","text":"Oh, I wish I had sent ahead [some good] for my life.","reference":"Qur'an 89:24"},
+  {"id":"salah-34","kind":"quran","text":"But never will Allah delay a soul when its time has come.","reference":"Qur'an 63:11"},
+  {"id":"salah-35","kind":"quran","text":"Every soul will taste death...","reference":"Qur'an 3:185"},
+  {"id":"salah-36","kind":"quran","text":"And this worldly life is not but diversion and amusement.","reference":"Qur'an 29:64"},
+  {"id":"salah-37","kind":"quran","text":"And let every soul look to what it has put forth for tomorrow...","reference":"Qur'an 59:18"},
+  {"id":"salah-38","kind":"quran","text":"O mankind, indeed you are laboring toward your Lord with [great] exertion and will meet it.","reference":"Qur'an 84:6"},
+  {"id":"salah-39","kind":"custom","text":"One day, the adhan will be called, and you will no longer be alive to answer it."},
+  {"id":"salah-40","kind":"custom","text":"Your next breath is not guaranteed. Why are you acting as though your next prayer is?"},
+  {"id":"salah-41","kind":"custom","text":"Your grave will not contain your unfinished assignments. It will contain you."},
+  {"id":"salah-42","kind":"custom","text":"You are racing to meet a deadline while forgetting the appointed time Allah set for Salah."},
+  {"id":"salah-43","kind":"custom","text":"You cannot ask death for five more minutes. Why keep gambling with the time you have?"},
+  {"id":"salah-44","kind":"custom","text":"You have answered countless notifications today. Have you answered the call to prayer?"},
+  {"id":"salah-45","kind":"custom","text":"Do not become more obedient to your timer than you are to Allah."},
+  {"id":"salah-46","kind":"custom","text":"The One whose mercy you beg for has commanded you to pray. What are you waiting for?"},
+  {"id":"salah-47","kind":"custom","text":"Are you delaying your prayer to finish something you might not live to finish?"},
+  {"id":"salah-48","kind":"custom","text":"You would stop everything for an urgent message from someone important. What about your obligation to Allah?"},
+  {"id":"salah-49","kind":"custom","text":"One day your screen will go dark for the last time, but your deeds will remain."},
+  {"id":"salah-50","kind":"custom","text":"Finish your task after Salah. You might not get the chance to pray after your task."},
+  {"id":"salah-51","kind":"custom","text":"When the record of your deeds is laid before you, what will matter more: this task or your Salah?"},
+  {"id":"salah-52","kind":"custom","text":"What worldly task would be worth neglecting your Salah for when you stand before Allah?"},
+  {"id":"salah-53","kind":"custom","text":"Your work may earn you a grade. Your Salah is something you will answer for before Allah."},
+  {"id":"salah-54","kind":"custom","text":"Do not train your heart to hear the reminder of prayer and ignore it."},
+  {"id":"salah-55","kind":"custom","text":"Pray before making excuses for delay becomes second nature."},
+  {"id":"salah-56","kind":"custom","text":"One day, you will be unable to make another sujood. Make use of the opportunity Allah has given you now."},
+  {"id":"salah-57","kind":"custom","text":"The minutes you waste were never yours to begin with. They were given to you by Allah."},
+  {"id":"salah-58","kind":"custom","text":"Do not exchange the time of prayer for another scroll, another game, or another line of code."},
+  {"id":"salah-59","kind":"custom","text":"Every passing minute brings you closer to meeting Allah. What are you prioritizing?"},
+  {"id":"salah-60","kind":"custom","text":"Your soul could be taken while your cursor is still blinking. Stand before Allah in prayer while you can."}
+] as const satisfies readonly SalahMessage[];
+export const SALAH_REMINDERS:readonly string[]=SALAH_MESSAGES.map(message=>message.kind==="quran"?message.text+" — "+message.reference:message.text);
 
 export const SALAH_RECENT_LIMIT=8;
-export const approvedSalahReminder=(value:unknown):value is string=>typeof value==="string"&&SALAH_REMINDERS.includes(value as typeof SALAH_REMINDERS[number]);
-export const salahReminder=(reminder?:string):string=>reminder??SALAH_REMINDERS[0];
+export const unquoteSalahReminder=(value:string):string=>value.replace(/^“([\s\S]*)”(?=(?: — Qur'an \d+:\d+(?:[–-]\d+)?)?$)/u,"$1").replace(/^"([\s\S]*)"(?=(?: — Qur'an \d+:\d+(?:[–-]\d+)?)?$)/u,"$1");
+const messages=new Map(SALAH_REMINDERS.map((text,index)=>[text,SALAH_MESSAGES[index]]));
+export const approvedSalahReminder=(value:unknown):value is string=>typeof value==="string"&&messages.has(unquoteSalahReminder(value));
+export const salahReminder=(reminder?:string):string=>unquoteSalahReminder(reminder??SALAH_REMINDERS[0]);
+export function salahMessage(reminder?:string):SalahMessage {const message=messages.get(salahReminder(reminder));assertLocal(message!==undefined);return message;}
 export function selectSalahReminder(random:()=>number=Math.random,recent:readonly string[]=[]):string {
   assertLocal(Array.isArray(recent)&&recent.every(approvedSalahReminder));
-  const eligible=SALAH_REMINDERS.filter(reminder=>!recent.slice(0,SALAH_RECENT_LIMIT).includes(reminder));
+  const prior=recent.map(unquoteSalahReminder);
+  const eligible=SALAH_REMINDERS.filter(reminder=>!prior.slice(0,SALAH_RECENT_LIMIT).includes(reminder));
   assertLocal(eligible.length>0);
   const value=random();
   assertLocal(Number.isFinite(value)&&value>=0&&value<1);

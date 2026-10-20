@@ -15,6 +15,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL("./src/frontend/index.html", import.meta.url)),
         settings: fileURLToPath(new URL("./src/frontend/settings.html", import.meta.url)),
+        salah: fileURLToPath(new URL("./src/frontend/salah.html", import.meta.url)),
       },
     },
   },

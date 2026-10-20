@@ -11,6 +11,7 @@ interface IdentityConfig {
   bundle: { createUpdaterArtifacts: boolean };
   build: { devUrl: string; beforeDevCommand: string };
   app: {
+    withGlobalTauri: boolean;
     windows: Array<Record<string, unknown>>;
     security: { devCsp: string };
     appDirectoriesOverride?: unknown;
@@ -28,7 +29,9 @@ const dev: IdentityConfig = JSON.parse(readFileSync(configPath, "utf8"));
 // Profile paths must retain Tauri's identifier-based defaults.
 assert.deepEqual(Object.keys(dev).sort(), ["app", "build", "bundle", "identifier", "mainBinaryName", "productName"]);
 assert.equal(dev.bundle.createUpdaterArtifacts, false, "Isolated builds must not produce signed production updater artifacts.");
-assert.deepEqual(Object.keys(dev.app).sort(), ["security", "windows"]);
+assert.deepEqual(Object.keys(dev.app).sort(), ["security", "windows", "withGlobalTauri"]);
+assert.equal(dev.app.withGlobalTauri,true);
+assert.ok(!production.app.withGlobalTauri);
 assert.deepEqual(dev.build, { devUrl: "http://127.0.0.1:1421", beforeDevCommand: "npm.cmd run dev -- --port 1421" });
 assert.deepEqual(dev.app.security, { devCsp: production.app.security.devCsp.replaceAll(":1420", ":1421") });
 for (const field of ["identifier", "productName", "mainBinaryName"] as const) {
