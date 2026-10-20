@@ -31,7 +31,7 @@ await context.addInitScript(({store,state,salah,oldLayout})=>{
  const app=window as unknown as {isTauri:boolean;__TAURI_INTERNALS__:unknown;__qualCalls:string[]};app.isTauri=true;app.__qualCalls=[];
  app.__TAURI_INTERNALS__={metadata:{currentWindow:{label:"main"},currentWebview:{label:"main"}},transformCallback:(callback:unknown)=>{callbacks.set(++next,callback);return next;},unregisterCallback:(id:number)=>callbacks.delete(id),invoke:async(command:string)=>{
   app.__qualCalls.push(command);
-  const replies:Record<string,unknown>={cold_turkey_dev_control:{dev:true,canEnableReal:true,realEnabled:false,runtimeId:"rendered-qual"},cold_turkey_info:{dev:true,executable:null,uiRunning:false,error:null},system_idle:{observedAt:Date.now(),lastInputAt:Date.now(),idleMillis:0},updater_info:{version:"0.1.10",availability:"ready"},"plugin:notification|is_permission_granted":false};
+  const replies:Record<string,unknown>={cold_turkey_dev_control:{dev:true,canEnableReal:true,realEnabled:false,runtimeId:"rendered-qual"},cold_turkey_info:{dev:true,executable:null,uiRunning:false,error:null},system_idle:{observedAt:Date.now(),lastInputAt:Date.now(),idleMillis:0},updater_info:{version:"0.1.11",availability:"ready"},"plugin:notification|is_permission_granted":false};
   assertBrowser(command in replies,`Unexpected qualification IPC: ${command}`);return replies[command];
  }};
  function assertBrowser(value:boolean,message:string){if(!value)throw new Error(message);}

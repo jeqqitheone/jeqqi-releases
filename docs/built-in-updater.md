@@ -1,5 +1,7 @@
 # Built-in updater
 
+Current owner-local preparation: [v0.1.11](v0.1.11-local-preparation.md). The older candidate sections below are retained as historical records.
+
 The installed local production candidate is **0.1.9**. Source is prepared as **0.1.10**, expected tag **v0.1.10**. The asset-only host is **jeqqitheone/jeqqi-releases**. Production identity, public key and endpoint remain unchanged. The owner-local signed candidate build is prepared separately; the agent does not execute it. Installation, tagging, pushing and publication are not authorized by this preparation step.
 
 ## Architecture and Settings
