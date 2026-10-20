@@ -16,7 +16,7 @@ function fixture(availability: UpdaterInfo["availability"] = "ready") {
     close: vi.fn(async () => {}), download: vi.fn(async () => {}), install: vi.fn(async () => {}),
   };
   const boundary: UpdaterBoundary = {
-    info: vi.fn(async () => ({ version: "0.1.11", availability })),
+    info: vi.fn(async () => ({ version: "0.1.12", availability })),
     check: vi.fn(async () => update),
   };
   return { update, boundary, service: new UpdaterService(boundary) };
@@ -84,7 +84,7 @@ test("update offer and completed installation render English labels without chan
 test("installed version is obtained from the boundary; mounting never checks or downloads", async () => {
   const f = fixture();
   const renderer = await mount(f.boundary);
-  expect(content(renderer)).toContain("0.1.11");
+  expect(content(renderer)).toContain("0.1.12");
   expect(f.boundary.info).toHaveBeenCalledOnce();
   expect(f.boundary.check).not.toHaveBeenCalled();
   expect(f.update.download).not.toHaveBeenCalled();
@@ -105,7 +105,7 @@ test("checking renders immediately and duplicate checks are ignored", async () =
 test("a found update displays both versions and notes as text, with no automatic download", async () => {
   const f = fixture(); const renderer = await mount(f.boundary);
   await act(async () => { await button(renderer, "Check for Updates").props.onClick(); });
-  expect(content(renderer)).toContain("0.1.11"); expect(content(renderer)).toContain("0.2.0");
+  expect(content(renderer)).toContain("0.1.12"); expect(content(renderer)).toContain("0.2.0");
   expect(content(renderer)).toContain(f.update.body);
   expect(renderer.root.findAllByType("script")).toHaveLength(0);
   expect(content(renderer)).toContain("J.E.Q.Q.I. will close while the update is installed.");
@@ -211,7 +211,7 @@ test("version detection failure renders a retryable local error", async () => {
   const renderer = await mount(f.boundary);
   expect(renderer.root.findAllByProps({ role: "alert" })).toHaveLength(1);
   await act(async () => { await button(renderer, "Retry").props.onClick(); });
-  expect(content(renderer)).toContain("0.1.11"); expect(f.boundary.check).not.toHaveBeenCalled();
+  expect(content(renderer)).toContain("0.1.12"); expect(f.boundary.check).not.toHaveBeenCalled();
 });
 test("cleanup failure is visible and a subsequent check retries cleanup before checking", async () => {
   const f = fixture(); vi.mocked(f.update.close).mockRejectedValueOnce(new Error("resource close failed"));

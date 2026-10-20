@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.1.11"
+version = "0.1.12"
 description = "J.E.Q.Q.I. — Just Efficient Quiet Quality Intervals"
 authors = ["you"]
 license = ""
