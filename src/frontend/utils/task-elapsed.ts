@@ -1,8 +1,12 @@
 import type { TaskRecord, TimerState, ProductivityEvent } from "../../shared/types.ts";
 import type { ProductivityStore } from "./productivity.ts";
 import { assertLocal } from "./local-records.ts";
+import { recordedModes } from "./work-adjustments.ts";
+import { unionWindows } from "./work-correction-data.ts";
+import { remainingWindows } from "./session-corrections.ts";
+import { manualWork } from "./manual-accounting.ts";
 
-export interface TaskRun { startedAt:number; focusedAtStart:number; completedAt:number|null; minutes:number|null; focusedMinutes:number|null; estimateMinutes:number|null; committedEstimateMinutes:number|null }
+export interface TaskRun { startedAt:number; focusedAtStart:number; completedAt:number|null; minutes:number|null; focusedMinutes:number|null; estimateMinutes:number|null; committedEstimateMinutes:number|null;incomplete?:boolean;manualFocusedMinutes?:number }
 export interface TaskClock { version:1; runs:TaskRun[] }
 interface Window { start:number; end:number }
 export interface TaskDuty { version:1; startedAt:number; through:number; mode:TimerState["mode"]; runtime:string; windows:Window[]; gaps:Window[] }
@@ -15,11 +19,14 @@ const active=(mode:TimerState["mode"])=>!["idle","off_duty"].includes(mode);
 const overlap=(w:Window,start:number,end:number)=>Math.max(0,Math.min(w.end,end)-Math.max(w.start,start));
 const emptyRun=(startedAt:number):TaskRun=>({startedAt,focusedAtStart:0,completedAt:null,minutes:null,focusedMinutes:null,estimateMinutes:null,committedEstimateMinutes:null});
 const events=(s:ProductivityStore):ProductivityEvent[]=>[...new Map([...(s.sessionHistory??[]).flatMap(session=>session.events??[]),...s.timelineEvents].map(e=>[e.id,e])).values()].sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp));
+const correctionWindows=(store:ProductivityStore,id:string,at:number,keepReversed=false)=>(store.manualEntries??[]).filter(entry=>entry.kind==="work"&&entry.taskId===id&&entry.correction!==undefined&&(!entry.deleted||keepReversed&&entry.correction.treatment==="reclassify")).flatMap(entry=>entry.kind==="work"?entry.correction!.slices:[]).filter(slice=>slice.start<at).map(slice=>({...slice,end:Math.min(slice.end,at)}));
+const outsideCorrectionMinutes=(store:ProductivityStore,task:TaskRecord,at:number)=>unionWindows(correctionWindows(store,task.id,at).flatMap(slice=>remainingWindows(slice.start,slice.end,(task.taskClock?.runs??[]).map(run=>({start:run.startedAt,end:run.completedAt??at}))))).reduce((sum,window)=>sum+(window.end-window.start)/60000,0);
 const starts=(s:ProductivityStore,id:string)=>[
   ...events(s).filter(e=>e.type==="focus_started"&&e.metadata?.behaviorVersion===1&&e.metadata.taskId===id).map(e=>Date.parse(e.timestamp)),
   ...s.segments.filter(segment=>segment.taskId===id&&segment.earning?.taskId===id&&segment.endedAt>segment.startedAt).map(segment=>Date.parse(segment.startedAt)),
 ];
-const dutyPoint=(e:ProductivityEvent):boolean|null=>["off_duty_started","session_ended"].includes(e.type)||e.type==="focus_stopped"&&["off_duty","session_complete"].includes(String(e.metadata?.terminal)) ? false
+const dutyPoint=(e:ProductivityEvent):boolean|null=>["off_duty_started","session_ended","salah_started"].includes(e.type)||e.type==="focus_stopped"&&["off_duty","session_complete"].includes(String(e.metadata?.terminal)) ? false
+  : e.type==="salah_completed" ? !["idle","off_duty"].includes(String(e.metadata?.sourceMode))
   : ["session_started","active_period_started","break_started","away_started","pause_started","tracking_paused","tracking_resumed","resume_started"].includes(e.type)||e.type==="focus_started"&&e.metadata?.behaviorVersion===1 ? true : null;
 
 // Closed native mode history can reconstruct old turnaround; an unobserved tail cannot.
@@ -69,11 +76,25 @@ function runMinutes(store:ProductivityStore,run:TaskRun,at:number):number|null {
   if (historical===null||duty.gaps.some(gap=>overlap(gap,run.startedAt,at)>0)||live&&!fresh) return null;
   return historical+duty.windows.reduce((sum,w)=>sum+overlap(w,start,end)/60000,0)+(live ? Math.max(0,at-Math.max(start,duty.through))/60000:0);
 }
-export function taskElapsed(store:ProductivityStore,task:TaskRecord,at:number):{minutes:number|null;startedAt:number|null} {
+function runProjection(store:ProductivityStore,run:TaskRun,at:number,corrections:Array<{start:number;end:number}>) {
+    const end=Math.min(run.completedAt??at,at),raw=run.incomplete?null:runMinutes(store,run,end),duty=store.taskDuty;
+    const native=recordedModes(store,end).filter(window=>window.closed&&active(window.mode as TimerState["mode"])&&!["unknown","salah"].includes(window.mode));
+    const fresh=duty!==undefined&&duty.runtime===TASK_DUTY_RUNTIME&&end-duty.through<=TASK_DUTY_GAP;
+    const known=unionWindows([...(duty?.windows??[]),...native,...store.segments.filter(segment=>segment.earning?.source==="tracked").map(segment=>({start:Date.parse(segment.startedAt),end:Date.parse(segment.endedAt)})),...corrections,...(duty&&fresh&&active(duty.mode)?[{start:duty.through,end}]:[])]).map(window=>({start:Math.max(run.startedAt,window.start),end:Math.min(end,window.end)})).filter(window=>window.end>window.start);
+    const partial=known.reduce((sum,window)=>sum+(window.end-window.start)/60000,0);
+    const missing=(duty?.gaps??[{start:run.startedAt,end}]).flatMap(gap=>remainingWindows(Math.max(gap.start,run.startedAt),Math.min(gap.end,end),known)).some(window=>window.end>window.start);
+    return {minutes:raw??(partial>0?partial:null),incomplete:raw===null&&(missing||partial===0||duty!==undefined&&end>duty.through&&!fresh)};
+
+}
+export function taskElapsed(store:ProductivityStore,task:TaskRecord,at:number):{minutes:number|null;startedAt:number|null;incomplete?:boolean} {
   const clock=task.taskClock;
-  if (!clock) return {minutes:null,startedAt:null};
-  const values=clock.runs.map(run=>runMinutes(store,run,at));
-  return {minutes:values.some(v=>v===null) ? null:values.reduce<number>((sum,v)=>sum+v!,0),startedAt:clock.runs[0].startedAt};
+  const corrections=correctionWindows(store,task.id,at,true);
+  const runs=clock?.runs??[];
+  const values=runs.map(run=>runProjection(store,run,at,corrections));
+  const outside=outsideCorrectionMinutes(store,task,at);
+  const total=values.reduce((sum,value)=>sum+(value.minutes??0),outside),known=values.some(value=>value.minutes!==null)||outside>0;
+  const starts=[...runs.map(run=>run.startedAt),...correctionWindows(store,task.id,at).map(slice=>slice.start)];
+  return {minutes:known?total:null,startedAt:starts.length?Math.min(...starts):null,...(values.some(value=>value.incomplete)?{incomplete:true}:{})};
 }
 export function captureTaskCompletion(store:ProductivityStore,id:string,at:number,state?:TimerState, focused?:number):ProductivityStore {
   const sampled=state ? sampleTaskDuty(store,state.mode,at):store;
@@ -81,7 +102,9 @@ export function captureTaskCompletion(store:ProductivityStore,id:string,at:numbe
     const run=task.taskClock?.runs.at(-1);
     if (task.id!==id||!run||run.completedAt!==null) return task;
     const plan=store.economy?.plans.find(p=>p.taskId===id);
-    return {...task,taskClock:{...task.taskClock!,runs:[...task.taskClock!.runs.slice(0,-1),{...run,completedAt:at,minutes:runMinutes(sampled,run,at),focusedMinutes:(focused??task.actualFocusMinutes)>=run.focusedAtStart ? (focused??task.actualFocusMinutes)-run.focusedAtStart:null,estimateMinutes:task.estimateMinutes,committedEstimateMinutes:plan?.estimateMinutes??null}]}};
+    const corrections=correctionWindows(store,id,at,true);
+    const projection=runProjection(sampled,run,at,corrections),manualFocusedMinutes=manualRunFocus(sampled,id,{...run,completedAt:at});
+    return {...task,taskClock:{...task.taskClock!,runs:[...task.taskClock!.runs.slice(0,-1),{...run,completedAt:at,minutes:projection.minutes,...(projection.incomplete?{incomplete:true}:{}),manualFocusedMinutes,focusedMinutes:(focused??task.actualFocusMinutes)>=run.focusedAtStart ? (focused??task.actualFocusMinutes)-run.focusedAtStart:null,estimateMinutes:task.estimateMinutes,committedEstimateMinutes:plan?.estimateMinutes??null}]}};
   })};
 }
 export function migrateTaskClocks(store:ProductivityStore):ProductivityStore {
@@ -112,6 +135,7 @@ export function validateTaskClocks(store:Pick<ProductivityStore,"tasks"|"taskDut
       assertLocal(run.completedAt===null||run.completedAt>=run.startedAt);
       assertLocal(i===0||c.runs[i-1].completedAt!==null&&run.startedAt>=c.runs[i-1].completedAt!);
       assertLocal(run.completedAt!==null||i===c.runs.length-1&&run.minutes===null&&run.focusedMinutes===null);
+      assertLocal(run.incomplete===undefined||typeof run.incomplete==="boolean");assertLocal(run.manualFocusedMinutes===undefined||finite(run.manualFocusedMinutes));
     });
   }
   if (store.taskDuty===undefined) return;
@@ -120,8 +144,8 @@ export function validateTaskClocks(store:Pick<ProductivityStore,"tasks"|"taskDut
 }
 
 export function taskTurnaround(store:ProductivityStore,start:number|null,end:number) {
-  const completed=store.tasks.flatMap(task=>(task.taskClock?.runs??[]).filter(run=>run.completedAt!==null&&run.completedAt<=end&&(start===null||run.completedAt>=start)).map(run=>({taskId:task.id,category:task.category,...run})));
-  const known=completed.filter(run=>run.minutes!==null);
+  const completed=store.tasks.flatMap(task=>projectedTaskRuns(store,task).filter(run=>run.completedAt!==null&&run.completedAt<=end&&(start===null||run.completedAt>=start)).map(run=>({taskId:task.id,category:task.category,...run})));
+  const known=completed.filter(run=>run.minutes!==null&&!run.incomplete);
   const paired=known.filter(run=>run.focusedMinutes!==null&&run.minutes!>0);
   const estimates=known.filter(run=>run.estimateMinutes!==null&&run.estimateMinutes>0);
   const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
@@ -130,3 +154,6 @@ export function taskTurnaround(store:ProductivityStore,start:number|null,end:num
     focusedShare:paired.length ? sum(paired.map(r=>r.focusedMinutes!))/sum(paired.map(r=>r.minutes!)):null,
     elapsedEstimate:estimates.length ? sum(estimates.map(r=>r.minutes!))/sum(estimates.map(r=>r.estimateMinutes!)):null};
 }
+
+const manualRunFocus=(store:ProductivityStore,id:string,run:TaskRun)=>manualWork(store).filter(entry=>entry.taskId===id).filter(entry=>entry.correction?.slices.length?entry.correction.slices.some(slice=>slice.start<run.completedAt!&&slice.end>run.startedAt||store.tasks.find(task=>task.id===id)?.taskClock?.runs[0].startedAt===run.startedAt&&slice.end<=run.startedAt):entry.correction?.sessionStartedAt!==null&&entry.correction?.sessionStartedAt!==undefined&&entry.correction.sessionStartedAt>=run.startedAt&&entry.correction.sessionStartedAt<=run.completedAt!||Date.parse(entry.createdAt)>=run.startedAt&&Date.parse(entry.createdAt)<=run.completedAt!).reduce((sum,entry)=>sum+entry.minutes,0);
+export const projectedTaskRuns=(store:ProductivityStore,task:TaskRecord):TaskRun[]=>(task.taskClock?.runs??[]).map((run,i)=>({...run,minutes:run.minutes===null?null:run.minutes+(i===0?outsideCorrectionMinutes(store,task,task.taskClock?.runs.at(-1)?.completedAt??Date.now()):0),focusedMinutes:run.focusedMinutes===null?null:run.focusedMinutes+(run.manualFocusedMinutes===undefined?0:manualRunFocus(store,task.id,run)-run.manualFocusedMinutes)}));

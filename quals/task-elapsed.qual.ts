@@ -17,12 +17,12 @@ test("switching leaves A Elapsed running without attributing B Work to A",()=>{
  const {store,at,taskId}=taskElapsedScenario("Task Switching Test");const task=store.tasks.find(t=>t.id===taskId)!;
  expect(taskElapsed(store,task,at).minutes).toBe(30);expect(task.actualFocusMinutes).toBe(20);
 });
-test("reload preserves clocks and snapshots; unsupported restart gap is unavailable",()=>{
+test("reload preserves clocks and snapshots; unsupported restart gaps limit only their unknown portion",()=>{
  const done=taskElapsedScenario("Task Elapsed Test");saveProductivity(done.store);const restored=loadProductivity();
  expect(taskElapsed(restored,restored.tasks[0],done.at).minutes).toBe(95);
  let store=beginFocus(productivity(),T0,timer({mode:"working"}));store=sampleTaskDuty(store,"working",T0+1000);
- const restart=sampleTaskDuty(store,"working",T0+MINUTE,"different-runtime");expect(taskElapsed(restart,restart.tasks[0],T0+MINUTE).minutes).toBeNull();
- const sleep=sampleTaskDuty(store,"working",T0+10*MINUTE);expect(taskElapsed(sleep,sleep.tasks[0],T0+10*MINUTE).minutes).toBeNull();
+ const restart=sampleTaskDuty(store,"working",T0+MINUTE,"different-runtime");expect(taskElapsed(restart,restart.tasks[0],T0+MINUTE)).toMatchObject({minutes:1/60,incomplete:true});
+ const sleep=sampleTaskDuty(store,"working",T0+10*MINUTE);expect(taskElapsed(sleep,sleep.tasks[0],T0+10*MINUTE)).toMatchObject({minutes:1/60,incomplete:true});
 });
 test("reopening retains the first completion; estimate edits and reward state remain independent",()=>{
  const fixture=taskElapsedScenario("Task Elapsed Test");const first=JSON.stringify(fixture.store.tasks[0].taskClock);

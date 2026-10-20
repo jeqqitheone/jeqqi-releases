@@ -1,0 +1,450 @@
+{
+  "javascript": {
+    "files": 126,
+    "quals": 2085,
+    "failures": 0
+  },
+  "rust": {
+    "quals": 28,
+    "failures": 0
+  },
+  "typecheck": "passed",
+  "languageScan": "passed",
+  "renderedGroups": 214,
+  "rendered": [
+    {
+      "name": "dashboard-source",
+      "groups": 17,
+      "path": "src-tauri/target/dashboard-source/results.json",
+      "sha256": "d5f2ce6f572443d95fa387c0fba74730421a0918163e974b502e75a977b478dd",
+      "checks": [
+        "Dev entry remains clickable above a full-window panel at layer 100; editor and default restoration remain available",
+        "Dev 1920x1030, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev: no active task retains aligned timer and task workspace, Salah visible",
+        "Dev 1382x850, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1000x760, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1382x650, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 800x650, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 640x560, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 390x844, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1920x1030, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev: no active task retains aligned timer and task workspace, Salah hidden",
+        "Dev 1382x850, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1000x760, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1382x650, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 800x650, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 640x560, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 390x844, Salah hidden: contained text, balanced cards, correct panel geometry and control access"
+      ]
+    },
+    {
+      "name": "dashboard-built",
+      "groups": 17,
+      "path": "src-tauri/target/dashboard-built/results.json",
+      "sha256": "d5f2ce6f572443d95fa387c0fba74730421a0918163e974b502e75a977b478dd",
+      "checks": [
+        "Dev entry remains clickable above a full-window panel at layer 100; editor and default restoration remain available",
+        "Dev 1920x1030, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev: no active task retains aligned timer and task workspace, Salah visible",
+        "Dev 1382x850, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1000x760, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1382x650, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 800x650, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 640x560, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 390x844, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1920x1030, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev: no active task retains aligned timer and task workspace, Salah hidden",
+        "Dev 1382x850, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1000x760, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 1382x650, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 800x650, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 640x560, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Dev 390x844, Salah hidden: contained text, balanced cards, correct panel geometry and control access"
+      ]
+    },
+    {
+      "name": "dashboard-production",
+      "groups": 16,
+      "path": "src-tauri/target/dashboard-production/results.json",
+      "sha256": "8dcf85b6392d2b57a5da40fde21c344d8ec1b06c9e9b8e7343bd0858f7ea671e",
+      "checks": [
+        "Production 1920x1030, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production: no active task retains aligned timer and task workspace, Salah visible",
+        "Production 1382x850, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production 1000x760, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production 1382x650, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production 800x650, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production 640x560, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production 390x844, Salah visible: contained text, balanced cards, correct panel geometry and control access",
+        "Production 1920x1030, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Production: no active task retains aligned timer and task workspace, Salah hidden",
+        "Production 1382x850, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Production 1000x760, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Production 1382x650, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Production 800x650, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Production 640x560, Salah hidden: contained text, balanced cards, correct panel geometry and control access",
+        "Production 390x844, Salah hidden: contained text, balanced cards, correct panel geometry and control access"
+      ]
+    },
+    {
+      "name": "conditional-rendered",
+      "groups": 25,
+      "path": "src-tauri/target/conditional-rendered/results.json",
+      "sha256": "60a58c3cbbe796848656e00e8f92d2b6e75d963b8f5bb7501e299d91e6d08000",
+      "checks": [
+        "Salah Visible saves real element position, dimensions and typography with enforcement OFF",
+        "First hidden preview uses responsive defaults, without inheriting the visible canvas or changing prayer settings",
+        "Hidden variant saves independent real dimensions, scale and typography",
+        "Repeated preview switching restores both layouts exactly and leaves domain records unchanged",
+        "Hidden variant retains real pointer movement across parents and independent handle resizing",
+        "Edits persist automatically before variant switches without an explicit Save",
+        "Window resize and reload select the actual breakpoint, retaining its independent variant geometry",
+        "Breakpoints and variant dimensions remain independent",
+        "Finishing a hidden preview returns to the real visible prayer setting",
+        "An already-open Main page switches automatically when Settings changes the display, without navigation or reload",
+        "Changing the real header setting automatically restores the saved hidden layout",
+        "Enforcement ON with header OFF retains the hidden variant and enabled enforcement",
+        "Enabling the real prayer display restores the original visible layout",
+        "Copying requires confirmation, checkpoints the destination and leaves the source intact",
+        "Undo and Redo work within the hidden variant",
+        "Layout export/import restores both variants, saved/good recovery records and checkpoint histories",
+        "Inspector wheel, focused-number protection, native scrollbar, sticky recovery and all 53 keyboard controls at 640x560",
+        "Inspector wheel, focused-number protection, native scrollbar, sticky recovery and all 53 keyboard controls at 1000x760",
+        "Inspector wheel, focused-number protection, native scrollbar, sticky recovery and all 53 keyboard controls at 1920x1080",
+        "Inspector can move to either side and its sections collapse independently",
+        "Plain canvas wheel pans and Ctrl-wheel zooms without intercepting inspector scroll",
+        "Explicit Pan mode moves the camera without moving saved elements",
+        "Both variants survive browser-profile shutdown and restart with exact stored records",
+        "Ordinary application scrolling still works after leaving Edit Layout",
+        "Active Salah lock cannot be bypassed through editor shortcuts or layout preview"
+      ]
+    },
+    {
+      "name": "conditional-built",
+      "groups": 25,
+      "path": "src-tauri/target/conditional-built/results.json",
+      "sha256": "0ab33d31f711f55839afc8a558f539bff0fb4e8f5e4740beb37f1f875853048c",
+      "checks": [
+        "Salah Visible saves real element position, dimensions and typography with enforcement OFF",
+        "First hidden preview uses responsive defaults, without inheriting the visible canvas or changing prayer settings",
+        "Hidden variant saves independent real dimensions, scale and typography",
+        "Repeated preview switching restores both layouts exactly and leaves domain records unchanged",
+        "Hidden variant retains real pointer movement across parents and independent handle resizing",
+        "Edits persist automatically before variant switches without an explicit Save",
+        "Window resize and reload select the actual breakpoint, retaining its independent variant geometry",
+        "Breakpoints and variant dimensions remain independent",
+        "Finishing a hidden preview returns to the real visible prayer setting",
+        "An already-open Main page switches automatically when Settings changes the display, without navigation or reload",
+        "Changing the real header setting automatically restores the saved hidden layout",
+        "Enforcement ON with header OFF retains the hidden variant and enabled enforcement",
+        "Enabling the real prayer display restores the original visible layout",
+        "Copying requires confirmation, checkpoints the destination and leaves the source intact",
+        "Undo and Redo work within the hidden variant",
+        "Layout export/import restores both variants, saved/good recovery records and checkpoint histories",
+        "Inspector wheel, focused-number protection, native scrollbar, sticky recovery and all 53 keyboard controls at 640x560",
+        "Inspector wheel, focused-number protection, native scrollbar, sticky recovery and all 53 keyboard controls at 1000x760",
+        "Inspector wheel, focused-number protection, native scrollbar, sticky recovery and all 53 keyboard controls at 1920x1080",
+        "Inspector can move to either side and its sections collapse independently",
+        "Plain canvas wheel pans and Ctrl-wheel zooms without intercepting inspector scroll",
+        "Explicit Pan mode moves the camera without moving saved elements",
+        "Both variants survive browser-profile shutdown and restart with exact stored records",
+        "Ordinary application scrolling still works after leaving Edit Layout",
+        "Active Salah lock cannot be bypassed through editor shortcuts or layout preview"
+      ]
+    },
+    {
+      "name": "freeform-rendered",
+      "groups": 46,
+      "path": "src-tauri/target/freeform-rendered/results.json",
+      "sha256": "f8ac928b037a4a923c5bad9f6530faa86f47752aef3a50d11e25a34ab7e96b7d",
+      "checks": [
+        "Title follows real pointer across the header",
+        "Title typography changes independently",
+        "Title text bounds resize independently",
+        "Title font responds to direct visual scaling handle",
+        "Typography inspector reflects real defaults and changes weight and wrapping",
+        "Focus moves from left to right",
+        "Streak card moves away from its original slot",
+        "Calendar moves outside its original header region",
+        "Current streak typography is independent of its card",
+        "Only Asr time is enlarged",
+        "Salah bar resizes by pointer without changing child typography",
+        "Break Wallet moves independently of Timer",
+        "Individual timer button width and height follow pointer resize",
+        "Explicit Save Layout stores the edited canvas",
+        "Previous explicit checkpoints restore earlier canvas state through the UI",
+        "Fresh browser process with the same synthetic profile retains every changed element",
+        "Restore Default Layout removes overrides and real elements return to coded flow",
+        "Normal timer controls work after editing and default restoration",
+        "Logo scales independently with optional aspect lock",
+        "SVG icon moves and scales independently through its real HTML frame",
+        "Individual Elements selects the icon frame with its compatible legacy identity",
+        "Fire glyph moves and scales independently of its card",
+        "All eight handles accept real pointer resizing",
+        "Alt-click cycles between nested real elements",
+        "Numeric coordinates accept actual keyboard typing of a negative value",
+        "Fit selected reaches distant negative coordinates and very large dimensions",
+        "Ctrl-wheel zoom and Space-drag pan work on the expanded canvas",
+        "Window resize preserves overrides and the selected window class",
+        "Reset restores original CSS after non-unit scaling",
+        "Shift multi-selection and Group move both real components together",
+        "Multi-selection alignment applies to both selected objects",
+        "Copy/paste restores saved canvas properties",
+        "Keyboard nudge, Undo and Redo restore canvas geometry",
+        "Bring forward and Send backward change real overlap hit order",
+        "Send backward places a customized widget behind an untouched panel",
+        "Numeric layer ordering includes untouched overlapping panels",
+        "Bring forward restores the widget above the untouched panel",
+        "Customized elements continue to follow live theme variables",
+        "Dashboard, Analytics, Tasks, History, Task history and Timeline expose real element hierarchy",
+        "Task instance layout changes preserve the second task and domain records",
+        "Template edits affect repeated tasks and instance edits retain their own visible positions",
+        "Scale container and contents scales real child presentation",
+        "Settings Salah panel uses the same freeform dimensions",
+        "A real adjustment dialog title moves within the editor while keeping dialog ownership",
+        "Tutorial text is independently selectable and movable",
+        "Salah acknowledgement lock stays above customization and blocks editor shortcuts"
+      ]
+    },
+    {
+      "name": "freeform-built",
+      "groups": 46,
+      "path": "src-tauri/target/freeform-built/results.json",
+      "sha256": "2bdf2c11497597a10605e3410dd33d67fa772e4778da69d2a120f3f49dd326b8",
+      "checks": [
+        "Title follows real pointer across the header",
+        "Title typography changes independently",
+        "Title text bounds resize independently",
+        "Title font responds to direct visual scaling handle",
+        "Typography inspector reflects real defaults and changes weight and wrapping",
+        "Focus moves from left to right",
+        "Streak card moves away from its original slot",
+        "Calendar moves outside its original header region",
+        "Current streak typography is independent of its card",
+        "Only Asr time is enlarged",
+        "Salah bar resizes by pointer without changing child typography",
+        "Break Wallet moves independently of Timer",
+        "Individual timer button width and height follow pointer resize",
+        "Explicit Save Layout stores the edited canvas",
+        "Previous explicit checkpoints restore earlier canvas state through the UI",
+        "Fresh browser process with the same synthetic profile retains every changed element",
+        "Restore Default Layout removes overrides and real elements return to coded flow",
+        "Normal timer controls work after editing and default restoration",
+        "Logo scales independently with optional aspect lock",
+        "SVG icon moves and scales independently through its real HTML frame",
+        "Individual Elements selects the icon frame with its compatible legacy identity",
+        "Fire glyph moves and scales independently of its card",
+        "All eight handles accept real pointer resizing",
+        "Alt-click cycles between nested real elements",
+        "Numeric coordinates accept actual keyboard typing of a negative value",
+        "Fit selected reaches distant negative coordinates and very large dimensions",
+        "Ctrl-wheel zoom and Space-drag pan work on the expanded canvas",
+        "Window resize preserves overrides and the selected window class",
+        "Reset restores original CSS after non-unit scaling",
+        "Shift multi-selection and Group move both real components together",
+        "Multi-selection alignment applies to both selected objects",
+        "Copy/paste restores saved canvas properties",
+        "Keyboard nudge, Undo and Redo restore canvas geometry",
+        "Bring forward and Send backward change real overlap hit order",
+        "Send backward places a customized widget behind an untouched panel",
+        "Numeric layer ordering includes untouched overlapping panels",
+        "Bring forward restores the widget above the untouched panel",
+        "Customized elements continue to follow live theme variables",
+        "Dashboard, Analytics, Tasks, History, Task history and Timeline expose real element hierarchy",
+        "Task instance layout changes preserve the second task and domain records",
+        "Template edits affect repeated tasks and instance edits retain their own visible positions",
+        "Scale container and contents scales real child presentation",
+        "Settings Salah panel uses the same freeform dimensions",
+        "A real adjustment dialog title moves within the editor while keeping dialog ownership",
+        "Tutorial text is independently selectable and movable",
+        "Salah acknowledgement lock stays above customization and blocks editor shortcuts"
+      ]
+    },
+    {
+      "name": "startup-recovery-rendered",
+      "groups": 10,
+      "path": "src-tauri/target/startup-recovery-rendered/results.json",
+      "sha256": "eeffde89fd4a4b48937ad384b258eb1e8c37ab0325d0b4084e8fc81e92cd3d81",
+      "checks": [
+        "actual nine-override profile layout",
+        "truncated working and saved layouts, invalid session",
+        "invalid region and valid sibling",
+        "unsupported version",
+        "legacy export wrapper",
+        "invalid breakpoint",
+        "backup storage unavailable",
+        "portable canvas without revision marker",
+        "damaged hidden variant with valid visible sibling",
+        "profile owner storage unavailable"
+      ]
+    },
+    {
+      "name": "startup-recovery-built",
+      "groups": 10,
+      "path": "src-tauri/target/startup-recovery-built/results.json",
+      "sha256": "eeffde89fd4a4b48937ad384b258eb1e8c37ab0325d0b4084e8fc81e92cd3d81",
+      "checks": [
+        "actual nine-override profile layout",
+        "truncated working and saved layouts, invalid session",
+        "invalid region and valid sibling",
+        "unsupported version",
+        "legacy export wrapper",
+        "invalid breakpoint",
+        "backup storage unavailable",
+        "portable canvas without revision marker",
+        "damaged hidden variant with valid visible sibling",
+        "profile owner storage unavailable"
+      ]
+    },
+    {
+      "name": "element-layout-production",
+      "groups": 2,
+      "path": "src-tauri/target/element-layout-production/results.json",
+      "sha256": "18a24695436517e66325acdc81a3d83234ce7a798cd71232d0dfe0a13796ca05",
+      "checks": [
+        "Production /: no Dev metadata, editor, shortcuts or layout-storage access",
+        "Production /settings.html: no Dev metadata, editor, shortcuts or layout-storage access"
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "size": {
+        "width": 1920,
+        "height": 1030
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": false
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 850
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": false
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 760
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": false
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 650
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 800,
+        "height": 650
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 640,
+        "height": 560
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "showTimes": true,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 1920,
+        "height": 1030
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": false
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 850
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": false
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 760
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": false
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 650
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 800,
+        "height": 650
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 640,
+        "height": 560
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    },
+    {
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "showTimes": false,
+      "sharedPanelPositionsAndWidthsMatch": true,
+      "stackedWorkspaceYIncludesDevOnlyFixtureRow": true
+    }
+  ],
+  "artifact": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-dashboard-baseline.exe",
+    "sha256": "a4131267adb00dfec1b0b8e2379c81c923f43e7dd886b3339e6e12050416b8f5",
+    "bytes": 22917120,
+    "product": "J.E.Q.Q.I. Dev",
+    "version": "0.1.10",
+    "signature": "NotSigned",
+    "launched": false
+  },
+  "devAssetManifest": "src-tauri/target/dashboard-dev-assets.json",
+  "nativeExecutableLaunched": false,
+  "limits": "Rendered checks use headless Edge, synthetic data and mocked native IPC. No installed production executable or live profile was changed."
+}

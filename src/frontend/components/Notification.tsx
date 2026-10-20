@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 import { useEffect, useRef, useState } from "react";
 import { getAsset } from "./Icons.tsx";
@@ -11,7 +12,7 @@ interface NotificationProps {
 }
 
 export function NotificationLane({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
-  return <div className={`notification-lane ${className}`.trim()}>{children}</div>;
+  return <div className={`notification-lane ${className}`.trim()} data-layout-id={layoutEditingBuild ? "notification-la-div-b4c16d" : undefined}>{children}</div>;
 }
 
 export function Notification({ message, type, onClose }: NotificationProps) {
@@ -58,10 +59,10 @@ export function Notification({ message, type, onClose }: NotificationProps) {
       aria-label={`${type} notification: ${message}. Press Enter or Space to dismiss.`}
       className={`notification px-4 py-2 text-sm font-medium rounded-lg shadow-md transition-opacity cursor-pointer
              ${notificationColors[type]} ${isClosing ? "slide-out" : ""}`}
-    >
-      <div className="flex gap-2 items-center">
-        <span className="">{icon}</span>
-        <span>{message}</span>
+     data-layout-id={layoutEditingBuild ? "notification-div-b2c51e" : undefined}>
+      <div className="flex gap-2 items-center" data-layout-id={layoutEditingBuild ? "notification-div-004996" : undefined}>
+        <span className="" data-layout-id={layoutEditingBuild ? "notification-span-390825" : undefined}>{icon}</span>
+        <span data-layout-id={layoutEditingBuild ? "notification-span-e41313" : undefined}>{message}</span>
       </div>
     </div>
   );

@@ -22,10 +22,11 @@ export interface TimerActionResult {
  */
 export function startWork(currentState: TimerState): TimerActionResult {
   const now = Date.now();
+  const {manualWorkTime:_manualWork,manualBreakTime:_manualBreak,...sessionState}=currentState;
 
   return {
     newState: {
-      ...currentState,
+      ...sessionState,
       mode: "working",
       ...inactiveBreak,
       runStartedAt: now,

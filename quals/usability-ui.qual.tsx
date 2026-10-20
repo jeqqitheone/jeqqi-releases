@@ -16,6 +16,7 @@ import { MINUTE, T0, productivity, timer, TASK_ID } from "./fixtures.ts";
 import { configureWalletReset, makeResetSchedule, carryoverPolicy } from "../src/frontend/utils/wallet-reset.ts";
 
 const root = vi.hoisted(() => ({ element: null as unknown }));
+vi.mock("react-dom",()=>({createPortal:(element:React.ReactNode)=>element}));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { root.element = element; } }) }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: vi.fn() }));
 const renderers: ReactTestRenderer[] = [];
@@ -405,7 +406,8 @@ test("wallet restriction uses described hover/focus tooltip without a dashboard 
   expect(wallet.findByProps({ "aria-label": "About manual Break Wallet reset" })).toBe(help);
   const tooltip = r.root.findByProps({ id: help.props["aria-describedby"] });
   expect(help.props["aria-describedby"]).toBe(tooltip.props.id);
-  expect(words(tooltip)).toBe("Manual Break Wallet reset is available on Saturday and Sunday.");
+  expect(words(tooltip)).toContain("Manual Break Wallet reset is available on Saturday and Sunday.");
+  expect(words(tooltip)).toContain("Reset schedule:");expect(words(tooltip)).toContain("Carryover:");
   expect(text(r)).not.toContain("Break Wallet can only be cleared");
   const css = readFileSync("src/frontend/style.css", "utf8");
   expect(css).toContain('.wallet-reset-help:hover > [role="tooltip"]');

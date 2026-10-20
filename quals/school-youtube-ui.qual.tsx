@@ -7,6 +7,7 @@ import { saveColdTurkeySettings, DEFAULT_COLD_TURKEY } from "../src/frontend/uti
 import { coldTurkeyFlag, type ColdTurkeyAction } from "../src/frontend/utils/cold-turkey-sync.ts";
 import { newSchoolStore, saveSchoolStore, loadSchoolStore, schoolTaskPatch, SCHOOL_MINUTE as M } from "../src/frontend/utils/school-youtube.ts";
 import { timer, productivity, T0 } from "./fixtures.ts";
+import { createFullBackup,restoreFullBackup } from "../src/frontend/utils/data-backup.ts";
 
 const bridge = vi.hoisted(() => ({ element: null as unknown, real: false, runtime: "qual-runtime", calls: vi.fn() }));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { bridge.element = element; } }) }));
@@ -51,6 +52,17 @@ const tick = async (ms = 1000) => { await act(async () => { await vi.advanceTime
 const purpose = async () => { await act(async () => { r.root.findByProps({ "aria-label": "Why do you need YouTube for this task?" }).props.onChange({ target: { value: "Professor tutorial" } }); }); };
 const schoolCalls = () => bridge.calls.mock.calls.filter(([name]) => name === "Qual YouTube");
 const save = async () => { await act(async () => { await section().findAllByType("button").find(node => node.props.children === "Save")!.props.onClick(); }); };
+
+test.each([
+ ["School YouTube enabled","enabled",false], ["Strict School YouTube Access","strict",false], ["School YouTube block name","blockName","Qual Revised YouTube"],
+ ["School YouTube daily cap","dailyCap",90], ["School YouTube cooldown","cooldown",20], ["School YouTube eligibility delay","eligibilityDelay",15],
+] as const)("%s commits its effective or protected pending value and survives restart/backup",async(label,key,value)=>{
+ await mount("settings");await act(async()=>r.root.findByProps({"aria-label":label}).props.onChange({target:{value:String(value),checked:value}}));await save();
+ const stored=loadSchoolStore();expect({...stored.settings,...stored.pending?.patch}[key]).toBe(value);const backup=createFullBackup();act(()=>r.unmount());localStorage.clear();restoreFullBackup(JSON.stringify(backup));await mount("settings");expect(r.root.findByProps({"aria-label":label}).props[typeof value==="boolean"?"checked":"value"]).toBe(value);
+});
+test.each([15,30,45])("School duration %sm persists through the real editor and restart/backup",async minutes=>{
+ await mount("settings");await act(async()=>r.root.findByProps({"aria-label":`Allow ${minutes} min School YouTube pass`}).props.onChange({target:{checked:false}}));await save();const stored=loadSchoolStore();expect(({...stored.settings,...stored.pending?.patch}).durations).not.toContain(minutes);const backup=createFullBackup();act(()=>r.unmount());localStorage.clear();restoreFullBackup(JSON.stringify(backup));await mount("settings");expect(r.root.findByProps({"aria-label":`Allow ${minutes} min School YouTube pass`}).props.checked).toBe(false);
+});
 
 test("Main requests only the School native grant for a purpose-bound pass while the general Work block stays unchanged", async () => {
   await mount(); await tick(); expect(button("15 min").props.disabled).toBe(true);

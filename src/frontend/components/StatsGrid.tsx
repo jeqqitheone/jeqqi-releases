@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 interface StatItem {
   value: string | number;
@@ -30,13 +31,13 @@ export function StatsGrid({ stats, columns = 3 }: StatsGridProps) {
   return (
     <div
       className={`grid gap-4 text-center ${gridCols[columns as keyof typeof gridCols]}`}
-    >
+     data-layout-id={layoutEditingBuild ? "stats-grid-div-709e98" : undefined}>
       {stats.map((stat, index) => (
-        <div key={`${stat.label}-${index}`}>
-          <div className={`text-2xl font-bold ${colorClasses[stat.color || "gray"]}`}>
+        <div key={`${stat.label}-${index}`} data-layout-context={layoutEditingBuild ? stat.label : undefined} data-layout-id={layoutEditingBuild ? "stats-grid-div-3718f9" : undefined}>
+          <div className={`text-2xl font-bold ${colorClasses[stat.color || "gray"]}`} data-layout-id={layoutEditingBuild ? "stats-grid-div-929822" : undefined}>
             {stat.value}
           </div>
-          <div className="text-sm text-gray-600">{stat.label}</div>
+          <div className="text-sm text-gray-600" data-layout-id={layoutEditingBuild ? "stats-grid-div-83eb5a" : undefined}>{stat.label}</div>
         </div>
       ))}
     </div>

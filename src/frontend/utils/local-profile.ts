@@ -1,6 +1,7 @@
 ﻿const PROFILE_KEY = "thirdtimer_local_profile_v1";
 
 export interface LocalProfile {
+  google?: import("./integrations.ts").GoogleIdentity | null;
   id: string;
   displayName: string;
   createdAt: string;

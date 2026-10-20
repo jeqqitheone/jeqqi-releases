@@ -1,0 +1,16 @@
+{
+  "source": "Open-Meteo Geocoding / GeoNames",
+  "sourceUrl": "https://geocoding-api.open-meteo.com/v1/search?name=Leesburg&count=20&language=en&format=json&countryCode=US",
+  "resolvedOn": "2026-10-15",
+  "geonamesId": 4769125,
+  "name": "Leesburg",
+  "region": "Virginia",
+  "country": "United States",
+  "latitude": 39.11566,
+  "longitude": -77.5636,
+  "timezone": "America/New_York",
+  "qualificationDate": "2026-10-15",
+  "method": "NorthAmerica",
+  "madhab": "Shafi",
+  "referenceComparison": "IslamicFinder timetable comparison not performed; algorithm parity is not claimed."
+}

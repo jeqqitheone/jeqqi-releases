@@ -73,7 +73,7 @@ describe("Manual check-in controls", () => {
     expect(manualStreakLength(loaded, new Date(T0))).toBe(2);
     expect(longestManualStreak(loaded)).toBe(2);
     const renderer = mount(<CheckInControl store={loaded} setStore={() => {}} now={T0} />);
-    expect(content(renderer)).toContain("Check-in streak: 2 days · longest 2");
+    expect(content(renderer)).toContain("Current: 2 daysLongest: 2");
   });
 
   test("two placements share the existing check-in action and reload preserves the logged date", () => {
@@ -99,7 +99,7 @@ describe("Manual check-in controls", () => {
     act(() => { renderer.unmount(); });
     renderers.delete(renderer);
     const reloaded = mount(<Harness />);
-    expect(content(reloaded)).toContain("Check-in streak: 2 days · longest 2");
+    expect(content(reloaded)).toContain("Current: 2 daysLongest: 2");
     expect(reloaded.root.findAllByType("button").map(button => button.props["aria-label"])).toEqual(["Today Logged", "Today Logged"]);
   });
 

@@ -1,0 +1,794 @@
+[
+  {
+    "id": "header",
+    "name": "Header",
+    "level": "screen",
+    "panel": "header",
+    "selector": ".main-header",
+    "minimumWidth": 320,
+    "minimumHeight": 80
+  },
+  {
+    "id": "left-workspace",
+    "name": "Left workspace",
+    "level": "screen",
+    "panel": "left-workspace",
+    "selector": ".working-column",
+    "minimumWidth": 300,
+    "minimumHeight": 280
+  },
+  {
+    "id": "right-workspace",
+    "name": "Right workspace",
+    "level": "screen",
+    "panel": "right-workspace",
+    "selector": ".context-column",
+    "minimumWidth": 320,
+    "minimumHeight": 240
+  },
+  {
+    "id": "settings-workspace",
+    "name": "Settings",
+    "level": "screen",
+    "panel": "settings-workspace",
+    "selector": ".settings-workspace",
+    "minimumWidth": 320,
+    "minimumHeight": 240
+  },
+  {
+    "id": "branding",
+    "name": "J.E.Q.Q.I. branding",
+    "level": "screen",
+    "panel": "branding",
+    "selector": ".main-header .header-brand",
+    "minimumWidth": 170,
+    "minimumHeight": 48
+  },
+  {
+    "id": "salah-bar",
+    "name": "Salah bar",
+    "level": "screen",
+    "panel": "salah-bar",
+    "selector": ".salah-bar",
+    "minimumWidth": 300,
+    "minimumHeight": 90
+  },
+  {
+    "id": "calendar-widget",
+    "name": "Calendar and reminders",
+    "level": "screen",
+    "panel": "calendar-widget",
+    "selector": ".calendar-widget",
+    "minimumWidth": 100,
+    "minimumHeight": 100
+  },
+  {
+    "id": "account-controls",
+    "name": "Account controls",
+    "level": "screen",
+    "panel": "account-controls",
+    "selector": ".main-header .header-controls",
+    "minimumWidth": 230,
+    "minimumHeight": 36
+  },
+  {
+    "id": "streak",
+    "name": "Check-in streak",
+    "level": "screen",
+    "panel": "streak",
+    "selector": ".check-in-control",
+    "minimumWidth": 100,
+    "minimumHeight": 100
+  },
+  {
+    "id": "getting-started",
+    "name": "Getting Started",
+    "level": "screen",
+    "panel": "getting-started",
+    "selector": ".getting-started",
+    "minimumWidth": 100,
+    "minimumHeight": 30
+  },
+  {
+    "id": "main-navigation",
+    "name": "Navigation",
+    "level": "screen",
+    "panel": "main-navigation",
+    "selector": ".productivity-nav",
+    "minimumWidth": 280,
+    "minimumHeight": 36
+  },
+  {
+    "id": "task-controls",
+    "name": "Task controls",
+    "level": "screen",
+    "panel": "task-controls",
+    "selector": ".task-browser-controls",
+    "minimumWidth": 240,
+    "minimumHeight": 60
+  },
+  {
+    "id": "period-filters",
+    "name": "Period filters",
+    "level": "screen",
+    "panel": "period-filters",
+    "selector": ".task-periods",
+    "minimumWidth": 240,
+    "minimumHeight": 36
+  },
+  {
+    "id": "history",
+    "name": "History",
+    "level": "screen",
+    "panel": "history",
+    "selector": "[data-workspace-view='history']",
+    "minimumWidth": 300,
+    "minimumHeight": 180
+  },
+  {
+    "id": "task-history",
+    "name": "Task History",
+    "level": "screen",
+    "panel": "task-history",
+    "selector": "[data-workspace-view='taskHistory']",
+    "minimumWidth": 300,
+    "minimumHeight": 180
+  },
+  {
+    "id": "timeline",
+    "name": "Timeline",
+    "level": "screen",
+    "panel": "timeline",
+    "selector": "[data-workspace-view='timeline']",
+    "minimumWidth": 300,
+    "minimumHeight": 180
+  },
+  {
+    "id": "settings-prayer",
+    "name": "Prayer / Salah",
+    "level": "screen",
+    "panel": "settings-prayer",
+    "selector": ".prayer-settings",
+    "minimumWidth": 300,
+    "minimumHeight": 240
+  },
+  {
+    "id": "settings-integrations",
+    "name": "Integrations",
+    "level": "screen",
+    "panel": "settings-integrations",
+    "selector": ".settings-integrations",
+    "minimumWidth": 300,
+    "minimumHeight": 180
+  },
+  {
+    "id": "prayer-location",
+    "name": "Location",
+    "level": "panel",
+    "panel": "settings-prayer",
+    "selector": ".prayer-location-settings",
+    "minimumWidth": 260,
+    "minimumHeight": 180
+  },
+  {
+    "id": "prayer-calculation",
+    "name": "Calculation",
+    "level": "panel",
+    "panel": "settings-prayer",
+    "selector": ".prayer-calculation-settings",
+    "minimumWidth": 260,
+    "minimumHeight": 130
+  },
+  {
+    "id": "prayer-times",
+    "name": "Today's Prayer Times",
+    "level": "panel",
+    "panel": "settings-prayer",
+    "selector": ".prayer-preview",
+    "minimumWidth": 260,
+    "minimumHeight": 60
+  },
+  {
+    "id": "prayer-mode",
+    "name": "Salah Mode",
+    "level": "panel",
+    "panel": "settings-prayer",
+    "selector": ".prayer-mode-settings",
+    "minimumWidth": 260,
+    "minimumHeight": 200
+  },
+  {
+    "id": "prayer-reminders",
+    "name": "Reminders",
+    "level": "panel",
+    "panel": "settings-prayer",
+    "selector": ".prayer-reminder-settings",
+    "minimumWidth": 260,
+    "minimumHeight": 120
+  },
+  {
+    "id": "prayer-testing",
+    "name": "Testing",
+    "level": "panel",
+    "panel": "settings-prayer",
+    "selector": ".prayer-testing",
+    "minimumWidth": 260,
+    "minimumHeight": 80
+  },
+  {
+    "id": "settings-away-reasons",
+    "name": "Away Reasons",
+    "level": "panel",
+    "panel": "settings-timer",
+    "selector": ".settings-timer details:nth-of-type(1)",
+    "minimumWidth": 260,
+    "minimumHeight": 36
+  },
+  {
+    "id": "settings-break-reasons",
+    "name": "Break Reasons",
+    "level": "panel",
+    "panel": "settings-timer",
+    "selector": ".settings-timer details:nth-of-type(2)",
+    "minimumWidth": 260,
+    "minimumHeight": 36
+  },
+  {
+    "id": "settings-google",
+    "name": "Google",
+    "level": "panel",
+    "panel": "settings-integrations",
+    "selector": ".google-connection",
+    "minimumWidth": 260,
+    "minimumHeight": 100
+  },
+  {
+    "id": "settings-notion",
+    "name": "Notion",
+    "level": "panel",
+    "panel": "settings-integrations",
+    "selector": ".notion-connection",
+    "minimumWidth": 260,
+    "minimumHeight": 120
+  },
+  {
+    "id": "timer-session",
+    "name": "Timer / Session",
+    "level": "screen",
+    "panel": "timer-session",
+    "selector": ".timer-card",
+    "minimumWidth": 260,
+    "minimumHeight": 120
+  },
+  {
+    "id": "break-wallet",
+    "name": "Break Wallet",
+    "level": "screen",
+    "panel": "break-wallet",
+    "selector": ".break-wallet",
+    "minimumWidth": 168,
+    "minimumHeight": 208
+  },
+  {
+    "id": "active-task",
+    "name": "Active Task",
+    "level": "screen",
+    "panel": "active-task",
+    "selector": ".active-task-panel",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "work-break-ratio",
+    "name": "Work:Break ratio",
+    "level": "screen",
+    "panel": "work-break-ratio",
+    "selector": ".ratio-card",
+    "minimumWidth": 240,
+    "minimumHeight": 48
+  },
+  {
+    "id": "session-stats",
+    "name": "Session Stats",
+    "level": "screen",
+    "panel": "session-stats",
+    "selector": ".stats-pair > :first-child",
+    "minimumWidth": 180,
+    "minimumHeight": 100
+  },
+  {
+    "id": "lifetime-stats",
+    "name": "Lifetime Stats",
+    "level": "screen",
+    "panel": "lifetime-stats",
+    "selector": ".stats-pair > :last-child",
+    "minimumWidth": 180,
+    "minimumHeight": 100
+  },
+  {
+    "id": "task-workspace",
+    "name": "Task workspace",
+    "level": "screen",
+    "panel": "task-workspace",
+    "selector": ".task-browser",
+    "minimumWidth": 260,
+    "minimumHeight": 180
+  },
+  {
+    "id": "school-youtube",
+    "name": "School YouTube panel",
+    "level": "screen",
+    "panel": "school-youtube",
+    "selector": ".school-youtube-access",
+    "minimumWidth": 240,
+    "minimumHeight": 32
+  },
+  {
+    "id": "focus-status",
+    "name": "Focus Mode",
+    "level": "screen",
+    "panel": "focus-status",
+    "selector": ".focus-mode-status",
+    "minimumWidth": 240,
+    "minimumHeight": 70
+  },
+  {
+    "id": "analytics-analysis",
+    "name": "Analyze My Data",
+    "level": "screen",
+    "panel": "analytics-analysis",
+    "selector": ".data-analysis-panel",
+    "minimumWidth": 240,
+    "minimumHeight": 80
+  },
+  {
+    "id": "dashboard",
+    "name": "Dashboard",
+    "level": "screen",
+    "panel": "dashboard",
+    "selector": "[aria-label='Dashboard overview']",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "analytics-glance",
+    "name": "At-a-glance",
+    "level": "screen",
+    "panel": "analytics-glance",
+    "selector": ".analytics-section[aria-label='At-a-glance']",
+    "minimumWidth": 240,
+    "minimumHeight": 100
+  },
+  {
+    "id": "analytics-work",
+    "name": "Work patterns",
+    "level": "screen",
+    "panel": "analytics-work",
+    "selector": ".analytics-section[aria-label='Work patterns']",
+    "minimumWidth": 240,
+    "minimumHeight": 100
+  },
+  {
+    "id": "analytics-break",
+    "name": "Break & Wallet",
+    "level": "screen",
+    "panel": "analytics-break",
+    "selector": ".analytics-section[aria-label='Break & Wallet']",
+    "minimumWidth": 240,
+    "minimumHeight": 100
+  },
+  {
+    "id": "analytics-tasks",
+    "name": "Task performance",
+    "level": "screen",
+    "panel": "analytics-tasks",
+    "selector": ".analytics-section[aria-label='Task performance']",
+    "minimumWidth": 240,
+    "minimumHeight": 100
+  },
+  {
+    "id": "settings-timer",
+    "name": "Timer & Session",
+    "level": "screen",
+    "panel": "settings-timer",
+    "selector": ".settings-timer",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "settings-notifications",
+    "name": "Notifications",
+    "level": "screen",
+    "panel": "settings-notifications",
+    "selector": "#notifications",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "settings-personalization",
+    "name": "Personalization",
+    "level": "screen",
+    "panel": "settings-personalization",
+    "selector": ".settings-personalization",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "settings-updates",
+    "name": "Updates",
+    "level": "screen",
+    "panel": "settings-updates",
+    "selector": "#updates",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "settings-data",
+    "name": "Data Management",
+    "level": "screen",
+    "panel": "settings-data",
+    "selector": "#data-management",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "settings-profile",
+    "name": "Local Profile",
+    "level": "screen",
+    "panel": "settings-profile",
+    "selector": "#local-profile",
+    "minimumWidth": 240,
+    "minimumHeight": 100
+  },
+  {
+    "id": "settings-focus",
+    "name": "Focus Mode",
+    "level": "screen",
+    "panel": "settings-focus",
+    "selector": ".settings-focus",
+    "minimumWidth": 300,
+    "minimumHeight": 180
+  },
+  {
+    "id": "settings-cold-turkey",
+    "name": "Cold Turkey Integration",
+    "level": "screen",
+    "panel": "settings-cold-turkey",
+    "selector": "#cold-turkey",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "focus-control",
+    "name": "Focus",
+    "level": "screen",
+    "panel": "focus-control",
+    "selector": ".main-focus-control",
+    "minimumWidth": 64,
+    "minimumHeight": 28
+  },
+  {
+    "id": "login-control",
+    "name": "Log in",
+    "level": "panel",
+    "panel": "account-controls",
+    "selector": ".header-controls > div",
+    "minimumWidth": 64,
+    "minimumHeight": 28
+  },
+  {
+    "id": "settings-control",
+    "name": "Settings gear",
+    "level": "panel",
+    "panel": "account-controls",
+    "selector": ".header-settings",
+    "minimumWidth": 32,
+    "minimumHeight": 32
+  },
+  {
+    "id": "header-utilities",
+    "name": "Header utilities",
+    "level": "screen",
+    "panel": "header-utilities",
+    "selector": ".header-extras",
+    "minimumWidth": 180,
+    "minimumHeight": 100
+  },
+  {
+    "id": "timer-readout",
+    "name": "Main timer",
+    "level": "panel",
+    "panel": "timer-session",
+    "selector": ".timer-readout",
+    "minimumWidth": 120,
+    "minimumHeight": 80
+  },
+  {
+    "id": "timer-actions",
+    "name": "Action buttons row",
+    "level": "panel",
+    "panel": "timer-session",
+    "selector": ".timer-actions",
+    "minimumWidth": 180,
+    "minimumHeight": 80
+  },
+  {
+    "id": "timer-value",
+    "name": "Primary timer value",
+    "level": "inner",
+    "panel": "timer-session",
+    "selector": ".timer-value",
+    "minimumWidth": 100,
+    "minimumHeight": 48
+  },
+  {
+    "id": "timer-mode",
+    "name": "Current mode label",
+    "level": "panel",
+    "panel": "timer-session",
+    "selector": ".timer-mode",
+    "minimumWidth": 80,
+    "minimumHeight": 26
+  },
+  {
+    "id": "working-on",
+    "name": "Working-on row",
+    "level": "panel",
+    "panel": "timer-session",
+    "selector": ".timer-actions label:has(select)",
+    "minimumWidth": 120,
+    "minimumHeight": 48
+  },
+  {
+    "id": "session-actions",
+    "name": "Session action buttons",
+    "level": "panel",
+    "panel": "timer-session",
+    "selector": ".session-controls",
+    "minimumWidth": 180,
+    "minimumHeight": 36
+  },
+  {
+    "id": "wallet-title",
+    "name": "Wallet title",
+    "level": "panel",
+    "panel": "break-wallet",
+    "selector": ".wallet-heading",
+    "minimumWidth": 140,
+    "minimumHeight": 24
+  },
+  {
+    "id": "wallet-balance",
+    "name": "Wallet balance",
+    "level": "panel",
+    "panel": "break-wallet",
+    "selector": ".wallet-value",
+    "minimumWidth": 120,
+    "minimumHeight": 40
+  },
+  {
+    "id": "wallet-state",
+    "name": "Wallet state",
+    "level": "panel",
+    "panel": "break-wallet",
+    "selector": ".wallet-state",
+    "minimumWidth": 80,
+    "minimumHeight": 20
+  },
+  {
+    "id": "wallet-actions",
+    "name": "Wallet forecast and actions",
+    "level": "panel",
+    "panel": "break-wallet",
+    "selector": ".reset-session-control",
+    "minimumWidth": 140,
+    "minimumHeight": 100
+  },
+  {
+    "id": "wallet-forecast",
+    "name": "Debt forecast",
+    "level": "panel",
+    "panel": "break-wallet",
+    "selector": ".debt-forecast",
+    "minimumWidth": 120,
+    "minimumHeight": 66
+  },
+  {
+    "id": "wallet-buttons",
+    "name": "Wallet action buttons",
+    "level": "panel",
+    "panel": "break-wallet",
+    "selector": ".wallet-reset-row",
+    "minimumWidth": 100,
+    "minimumHeight": 28
+  },
+  {
+    "id": "active-identity",
+    "name": "Task identity",
+    "level": "panel",
+    "panel": "active-task",
+    "selector": ".active-task-identity",
+    "minimumWidth": 180,
+    "minimumHeight": 64
+  },
+  {
+    "id": "active-progress",
+    "name": "Focused and elapsed",
+    "level": "panel",
+    "panel": "active-task",
+    "selector": ".active-task-progress",
+    "minimumWidth": 180,
+    "minimumHeight": 70
+  },
+  {
+    "id": "active-actions",
+    "name": "Estimate buttons",
+    "level": "panel",
+    "panel": "active-task",
+    "selector": ".active-task-actions",
+    "minimumWidth": 180,
+    "minimumHeight": 36
+  },
+  {
+    "id": "active-deadlines",
+    "name": "Due / projected / margin",
+    "level": "panel",
+    "panel": "active-task",
+    "selector": ".active-task-schedule",
+    "minimumWidth": 180,
+    "minimumHeight": 64
+  },
+  {
+    "id": "active-title",
+    "name": "Task title and status",
+    "level": "panel",
+    "panel": "active-task",
+    "selector": ".active-task-title-row",
+    "minimumWidth": 180,
+    "minimumHeight": 32
+  },
+  {
+    "id": "active-badges",
+    "name": "Task category and effort",
+    "level": "panel",
+    "panel": "active-task",
+    "selector": ".active-task-identity > .task-summary",
+    "minimumWidth": 140,
+    "minimumHeight": 24
+  },
+  {
+    "id": "calendar-date",
+    "name": "Date display",
+    "level": "panel",
+    "panel": "calendar-widget",
+    "selector": ".calendar-date-tile",
+    "minimumWidth": 80,
+    "minimumHeight": 55
+  },
+  {
+    "id": "calendar-hijri",
+    "name": "Hijri date",
+    "level": "panel",
+    "panel": "calendar-widget",
+    "selector": ".calendar-widget > .calendar-hijri",
+    "minimumWidth": 80,
+    "minimumHeight": 24
+  },
+  {
+    "id": "streak-action",
+    "name": "Check-in action",
+    "level": "inner",
+    "panel": "streak",
+    "selector": ".check-in-fire",
+    "minimumWidth": 36,
+    "minimumHeight": 36
+  },
+  {
+    "id": "streak-current",
+    "name": "Current streak",
+    "level": "inner",
+    "panel": "streak",
+    "selector": ".streak-current",
+    "minimumWidth": 80,
+    "minimumHeight": 24
+  },
+  {
+    "id": "streak-longest",
+    "name": "Longest streak",
+    "level": "inner",
+    "panel": "streak",
+    "selector": ".streak-longest",
+    "minimumWidth": 80,
+    "minimumHeight": 20
+  },
+  {
+    "id": "task-list",
+    "name": "Task list presentation",
+    "level": "panel",
+    "panel": "task-workspace",
+    "selector": ".task-list-window",
+    "minimumWidth": 220,
+    "minimumHeight": 120
+  },
+  {
+    "id": "dashboard-today",
+    "name": "Today card",
+    "level": "screen",
+    "panel": "dashboard-today",
+    "selector": "[aria-label='Dashboard overview'] > .bg-white:first-child",
+    "minimumWidth": 240,
+    "minimumHeight": 120
+  },
+  {
+    "id": "dashboard-values",
+    "name": "Dashboard values",
+    "level": "panel",
+    "panel": "dashboard-today",
+    "selector": "[aria-label='Dashboard overview'] .metric-grid",
+    "minimumWidth": 220,
+    "minimumHeight": 100
+  },
+  {
+    "id": "dashboard-focus",
+    "name": "Focus today card",
+    "level": "screen",
+    "panel": "dashboard-focus",
+    "selector": "[aria-label='Dashboard overview'] .metric:nth-child(1)",
+    "minimumWidth": 100,
+    "minimumHeight": 60
+  },
+  {
+    "id": "dashboard-intervals",
+    "name": "Focus intervals card",
+    "level": "screen",
+    "panel": "dashboard-intervals",
+    "selector": "[aria-label='Dashboard overview'] .metric:nth-child(2)",
+    "minimumWidth": 100,
+    "minimumHeight": 60
+  },
+  {
+    "id": "dashboard-wallet",
+    "name": "Break balance card",
+    "level": "screen",
+    "panel": "dashboard-wallet",
+    "selector": "[aria-label='Dashboard overview'] .metric:nth-child(3)",
+    "minimumWidth": 100,
+    "minimumHeight": 60
+  },
+  {
+    "id": "dashboard-completed",
+    "name": "Completed today card",
+    "level": "screen",
+    "panel": "dashboard-completed",
+    "selector": "[aria-label='Dashboard overview'] .metric:nth-child(4)",
+    "minimumWidth": 100,
+    "minimumHeight": 60
+  },
+  {
+    "id": "dashboard-days",
+    "name": "Active days card",
+    "level": "screen",
+    "panel": "dashboard-days",
+    "selector": "[aria-label='Dashboard overview'] .metric:nth-child(5)",
+    "minimumWidth": 100,
+    "minimumHeight": 60
+  },
+  {
+    "id": "history-heading",
+    "name": "History heading",
+    "level": "inner",
+    "panel": "history",
+    "selector": "[data-workspace-view='history'] .text-lg",
+    "minimumWidth": 160,
+    "minimumHeight": 28
+  },
+  {
+    "id": "timeline-heading",
+    "name": "Timeline heading",
+    "level": "inner",
+    "panel": "timeline",
+    "selector": "[data-workspace-view='timeline'] .text-lg",
+    "minimumWidth": 160,
+    "minimumHeight": 28
+  }
+]

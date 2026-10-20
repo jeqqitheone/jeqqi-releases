@@ -27,6 +27,8 @@ export const SORT_OPTIONS = [
   { id: "active-last", label: "Active task last", dimension: "active", direction: -1, reverse: "active-first" },
   { id: "az", label: "A–Z", dimension: "title", direction: 1, reverse: "za" },
   { id: "za", label: "Z–A", dimension: "title", direction: -1, reverse: "az" },
+  // TODO: human review of the specification-provided Manual label.
+  { id: "manual", label: "Manual", dimension: "manual", direction: 1, reverse: "manual" },
 ] as const;
 export type SortId = typeof SORT_OPTIONS[number]["id"];
 export const DUE_STATES = ["overdue", "today", "upcoming", "none"] as const;
@@ -59,10 +61,11 @@ export function validateBrowser(value: unknown): asserts value is BrowserPrefere
   assertLocal(choices(value.sort, SORT_OPTIONS.map(option => option.id)) && (value.sort as unknown[]).length <= 3);
   const dimensions = (value.sort as SortId[]).map(id => sortOption(id).dimension);
   assertLocal(new Set(dimensions).size === dimensions.length);
+  assertLocal(!(value.sort as SortId[]).includes("manual") || (value.sort as SortId[]).length === 1);
 }
-const KEY = "jeqqi.taskBrowser";
+export const BROWSER_KEY = "jeqqi.taskBrowser";
 export function loadBrowser(): { preferences: BrowserPreferences; warning: string | null } {
-  const raw = localStorage.getItem(KEY);
+  const raw = localStorage.getItem(BROWSER_KEY);
   try {
     const preferences: unknown = raw === null ? browserDefaults() : JSON.parse(raw);
     validateBrowser(preferences);
@@ -73,7 +76,7 @@ export function loadBrowser(): { preferences: BrowserPreferences; warning: strin
 }
 export function saveBrowser(preferences: BrowserPreferences): void {
   validateBrowser(preferences);
-  localStorage.setItem(KEY, JSON.stringify(preferences));
+  localStorage.setItem(BROWSER_KEY, JSON.stringify(preferences));
 }
 function dueState(task: TaskRecord, today: string): DueState {
   return task.dueDate == null ? "none" : task.dueDate < today ? "overdue" : task.dueDate === today ? "today" : "upcoming";
@@ -112,6 +115,7 @@ export function queryTasks(store: ProductivityStore, preferences: BrowserPrefere
     dueState: () => dueState(task, today) === "none" ? null : STATUS_ORDER[rule]!.indexOf(dueState(task, today)),
     active: () => Number(task.id !== store.activeTaskId),
     title: () => task.title,
+    manual: () => task.manualOrder ?? store.tasks.indexOf(task),
   }[sortOption(rule).dimension]());
   return tasks.sort((a, b) => preferences.sort.reduce((result, rule) => result || compareValue(value(a, rule), value(b, rule), sortOption(rule).direction), 0) || Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id));
 }

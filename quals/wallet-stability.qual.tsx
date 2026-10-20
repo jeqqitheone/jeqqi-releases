@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { readFileSync } from "node:fs";
 import { act, create } from "react-test-renderer";
 import { expect, test } from "vitest";
@@ -39,8 +39,8 @@ test.each([[-5,"30m"],[-45,"4h 30m"],[-72,"7h 12m"],[-180,"18h"],[-600,"60h"]])(
   } finally { act(() => view.unmount()); }
 });
 
-test("Dev layout overrides cannot squeeze wallet below its content bounds", () => {
-  const editor = readFileSync("src/frontend/components/DevLayout.tsx", "utf8");
+test("Dev freeform wallet sizing is independent of its original content bounds", () => {
+  const editor = readFileSync("src/frontend/utils/layout-catalog.ts", "utf8");
   expect(editor).toContain('["break-wallet", "Break Wallet", ".break-wallet", 168, 208]');
-  expect(editor).toContain('contentHeight(region.element, Math.max(region.minWidth, r.width))');
+  expect(readFileSync("src/frontend/utils/freeform-dom.ts","utf8")).toContain('height:`${canvas.height}px`');
 });

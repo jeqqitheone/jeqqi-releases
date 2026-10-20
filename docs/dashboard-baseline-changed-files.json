@@ -1,0 +1,34 @@
+[
+  {
+    "file": "quals/layout-editor-ui.qual.tsx",
+    "sha256": "6c7ccd7e2f5b0feefed1c4a8684271b529e0527eeb60b15599ef43a590d2ed07"
+  },
+  {
+    "file": "quals/salah-refinement.qual.tsx",
+    "sha256": "2995b26c49a04ec1c06b6258212630becfadbfbec19cd85f878cf901515dc7cf"
+  },
+  {
+    "file": "scripts/qual-freeform-rendered.mts",
+    "sha256": "3e9ec5f3ebd80a361fe3ffede5d8415d969167f65006973b53e22e1c9a78dfac"
+  },
+  {
+    "file": "src/frontend/components/continuation-layout.css",
+    "sha256": "7a4446c3215382fd1a27d7e7d31d206387e46d37fa161c67e619746ca8b9a2bb"
+  },
+  {
+    "file": "src/frontend/components/dev-layout.css",
+    "sha256": "f21ceac7546886a4ffdc6c65861faff8dd9ec480bf12921bb444e211f8cb97cb"
+  },
+  {
+    "file": "src/frontend/components/FreeformEditor.tsx",
+    "sha256": "154a22bfb4c70e3ad9034e2d5afb38f6f1ae49f84978d3d4afea34c441e9b590"
+  },
+  {
+    "file": "package.json",
+    "sha256": "233c13cfbb0221dda1a66f21ea010f2113058874290eeebe4a72c3ab05231552"
+  },
+  {
+    "file": "scripts/qual-dashboard-rendered.mts",
+    "sha256": "42066e6cff25eaebb1c18a22004284ab3c62485e8150e1c2ee47ec1079156285"
+  }
+]

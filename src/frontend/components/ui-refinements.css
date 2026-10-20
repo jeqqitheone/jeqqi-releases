@@ -10,7 +10,7 @@ html body [data-info-help] > button {
   border: 1px solid var(--refine-border) !important; border-radius: 50%; font-size: .9rem; line-height: 1; cursor: help;
   background: var(--refine-surface) !important; color: var(--refine-text) !important;
 }
-html body [data-info-help] > button > svg { display: block; width: .75rem; height: .75rem; fill: currentColor; }
+html body [data-info-help] > button > svg, html body [data-info-help] > button > [data-layout-graphic] > svg { display: block; width: .75rem; height: .75rem; fill: currentColor; }
 html body [data-info-help] > [role="tooltip"] { background: var(--jeqqi-panel, var(--refine-surface)) !important; color: var(--jeqqi-panel-text, var(--refine-text)) !important; border: 1px solid var(--refine-border) !important; font-weight: 400; line-height: 1.4; }
 .break-analytics .metric-label { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .15rem; line-height: 1.5; }
 .break-analytics .metric-label > span:first-child { min-width: 0; flex: 1 0 min-content; overflow-wrap: normal; }

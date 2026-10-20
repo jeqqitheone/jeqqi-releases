@@ -1,0 +1,137 @@
+{
+  "basis": "Current uncommitted batch at start of this request; unrelated earlier changes preserved",
+  "commentsPreserved": true,
+  "changes": [
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "sha256": "1ac36f9e6c2b92253482de93b029f4982f49feb55d9e4fb735262834d131302a"
+    },
+    {
+      "path": "quals/dev-wallet-app.qual.tsx",
+      "sha256": "6e1010f043e935830686b24597aabf62efa1da56045d046c3e88b722b45085ef"
+    },
+    {
+      "path": "quals/dev-wallet.qual.tsx",
+      "sha256": "e796f302c8d6b606042a9fa4e5edb186487687bcb121e4d01ed6539ba8dcacbc"
+    },
+    {
+      "path": "quals/element-inventory.qual.ts",
+      "sha256": "0bf4f077f409c59b2ffadc603c98fa3720596439c26d10dc6c8f76442f26a04d"
+    },
+    {
+      "path": "quals/task-pages.qual.ts",
+      "sha256": "501125e0633b04caf4dd600d08e1be5fd6ab238ab74f7f466b5845dc44996a1e"
+    },
+    {
+      "path": "scripts/qual-dashboard-rendered.mts",
+      "sha256": "d57c57da1cac613a82ede43281bc38b1b0683487915653d833e420c4944c86a8"
+    },
+    {
+      "path": "scripts/qual-freeform-rendered.mts",
+      "sha256": "4fb9fd493fb86b0ae64dcc1e31c8b96e9a0d2dd4cb939ed552b58dfabfe1be14"
+    },
+    {
+      "path": "scripts/qual-layout-production.mts",
+      "sha256": "f6c9b09f0c1f8fdad73e8b1c7bb50aa019171fb0b9b886ef222ee4f276388c1e"
+    },
+    {
+      "path": "src/frontend/components/ColdTurkeySection.tsx",
+      "sha256": "13aeb8637e0282e15d0e354921d9fbfa9456f1aac08bf5c2af3edcfa76f5dda1"
+    },
+    {
+      "path": "src/frontend/components/continuation-layout.css",
+      "sha256": "5fab1bceeebab7806d0cbc85707313f42735ae7ea62eccf1048d9d4bc6b8501a"
+    },
+    {
+      "path": "src/frontend/components/dev-layout.css",
+      "sha256": "251e5a21849a07c4544127b1af34d27374384df3964606a1ffb187d2b1327a19"
+    },
+    {
+      "path": "src/frontend/components/dev-wallet-test.css",
+      "sha256": "8fbf46221d61935decba5f7e1de90f28e9cdac1b1bef07d03a344ecc86be31d7"
+    },
+    {
+      "path": "src/frontend/components/DevFeatureTests.tsx",
+      "sha256": "ce13ec0ca4c894ee7b6e3cb8ad61844e4b070d38f55fa448b731a71c3465c9dc"
+    },
+    {
+      "path": "src/frontend/components/DevLayout.tsx",
+      "sha256": "a5f6ac224efea529fda6d790386991b767232551d649d3163c1e391389159abb"
+    },
+    {
+      "path": "src/frontend/components/DevSalahSettings.tsx",
+      "sha256": "b7522913175f974a79ffea06d87843eb2a44c6dc9ab987a703b6c046ae73ac07"
+    },
+    {
+      "path": "src/frontend/components/DevWalletTest.tsx",
+      "sha256": "f61e95d20b7cd6f711ff80cd87751cc00d095fcc496de4d4f6a8348b11dafc79"
+    },
+    {
+      "path": "src/frontend/components/FreeformEditor.tsx",
+      "sha256": "a8c3e28bfbcefdc59819648bfdc5cc67793c0018ca5f3b9edb8efca3ab888cf0"
+    },
+    {
+      "path": "src/frontend/components/ProductivityHub.tsx",
+      "sha256": "ac1654bfd3c0bbdf656b0a1ffa43302768b8365681c15121fbb5b80d4123cb68"
+    },
+    {
+      "path": "src/frontend/components/SchoolYoutubeReceipt.tsx",
+      "sha256": "994a3ac1f28278556694c7136e5f86878d0e9d5eb23009fa072cb00f4bc35c1d"
+    },
+    {
+      "path": "src/frontend/components/WorkspaceOverlay.tsx",
+      "sha256": "ee020824929c265ddb503fafa519296daaa263ead577673f5963376f66639aba"
+    },
+    {
+      "path": "src/frontend/utils/freeform-dom.ts",
+      "sha256": "906f18ef435c208526ada4478df43912a0896c062ed328f646170f429cf8cf7f"
+    },
+    {
+      "path": "src/frontend/utils/layout-elements.ts",
+      "sha256": "9cbf683507d2fb26684d7580244822bbe3bf192a2037c138809ac6f8f99df34e"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "sha256": "9a271ef260a3b259f8003921b5e8a1fccf9a7132d064d8c534923b52d1c29e3e"
+    },
+    {
+      "path": "src-tauri/tauri.dev.conf.json",
+      "sha256": "54186e375d1e6fa5c0cce5a5772022c2e8c2bcf0b24e61d49f2eec2f69b1da6d"
+    },
+    {
+      "path": "src/frontend/utils/dev-presentation.ts",
+      "sha256": "92589cf261d4a1ca4d05f568eb9837354007e68e1ae1f2b2a3467c92e4698217"
+    },
+    {
+      "path": "src/frontend/components/DevToolbar.tsx",
+      "sha256": "f7b98941ed0339e8e950711b147fdaaaa8d6e7b86d66fd5adc43ed83bd2b14a6"
+    },
+    {
+      "path": "quals/dev-presentation.qual.ts",
+      "sha256": "ae84aa86db0f1faa62d014cd6abd001141c9eb0878b7f5016a4121c5bb14c619"
+    },
+    {
+      "path": "quals/fixtures-preview-profile.json",
+      "sha256": "6fb62e006ce746951220f10933eb0d45fe8d4e5329a434cba4706edb627fe227"
+    },
+    {
+      "path": "scripts/qual-production-preview.mts",
+      "sha256": "03aa232f6b95855afedd6ff8b4d2699b02f61fda1624b7b065a288772a0f55ad"
+    },
+    {
+      "path": "scripts/qual-production-preview-before.mts",
+      "sha256": "a245453666485e098f73fdff04420ac208a56eb19f24d89fb80132227fb29e9b"
+    }
+  ],
+  "generatedArtifacts": [
+    "docs/production-preview-progress.md",
+    "docs/production-preview-validation.json",
+    "docs/production-preview-change-manifest.json",
+    "docs/screenshots/production-preview/fresh-1000x760-visible-off.png",
+    "docs/screenshots/production-preview/fresh-1000x760-visible-on.png",
+    "docs/screenshots/production-preview/fresh-1916x1006-visible-off.png",
+    "docs/screenshots/production-preview/fresh-1916x1006-visible-on.png",
+    "docs/screenshots/production-preview/migrated-1916x1006-hidden-off.png",
+    "docs/screenshots/production-preview/production-fresh-1916x1006-visible-off.png"
+  ]
+}

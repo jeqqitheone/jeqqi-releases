@@ -79,6 +79,11 @@ export async function saveState(
  */
 let saveTimeout: number | null = null;
 
+export function cancelPendingStateSave(): void {
+  saveTimeout !== null && clearTimeout(saveTimeout);
+  saveTimeout = null;
+}
+
 export function debouncedSaveState(
   state: TimerState,
   delay: number = 500,

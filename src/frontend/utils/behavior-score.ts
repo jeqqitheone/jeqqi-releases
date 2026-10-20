@@ -1,5 +1,6 @@
 import type { BehaviorComponents, BehaviorScore, ProductivityEvent, SessionRecord } from "../../shared/types.ts";
 import { assertLocal } from "./local-records.ts";
+import { includedMinutes } from "./salah-exclusion.ts";
 
 const limits: BehaviorComponents = { breakDiscipline: 30, focusContinuity: 25, debtRecovery: 20, taskStability: 15, workRestBalance: 10 };
 const componentNames = Object.keys(limits) as Array<keyof BehaviorComponents>;
@@ -26,7 +27,7 @@ function workIntervals(events: ProductivityEvent[], timeline: ProductivityEvent[
       assertLocal(open === null);
       open = event;
     } else if (open !== null) {
-      const minutes = (time(event) - time(open)) / 60000;
+      const minutes = includedMinutes(timeline,time(open),time(event));
       assertLocal(minutes >= 0);
       intervals.push({ start: open, stop: event, minutes });
       open = null;
@@ -43,7 +44,7 @@ function restIntervals(events: ProductivityEvent[], starts: string[], ends: stri
     if (!starts.includes(event.type)) return [];
     const end = events.slice(index + 1).find(candidate => ends.includes(candidate.type) || candidate.metadata?.terminal === "session_complete");
     assertLocal(end !== undefined);
-    return [(time(end) - time(event)) / 60000];
+    return [includedMinutes(events,time(event),time(end))];
   });
 }
 

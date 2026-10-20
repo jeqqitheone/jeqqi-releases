@@ -1,9 +1,10 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
 /** @jsxImportSource react */
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { assertLocal } from "../utils/local-records.ts";
 
 // TODO: human review of the English overlay Close label.
-export function WorkspaceOverlay({ title, onClose, children, closeDisabled = false }: { title: string; onClose: () => void; children: ReactNode; closeDisabled?: boolean }) {
+export function WorkspaceOverlay({ title, onClose, children, closeDisabled = false, layoutId, devOnly = false }: { title: string; onClose: () => void; children: ReactNode; closeDisabled?: boolean; layoutId?: string; devOnly?: boolean }) {
   const titleId = useId();
   const previousFocus = useRef(document.activeElement as HTMLElement | null);
   useEffect(() => () => previousFocus.current?.focus(), []);
@@ -22,10 +23,10 @@ export function WorkspaceOverlay({ title, onClose, children, closeDisabled = fal
     }
   };
 
-  return <div className="workspace-overlay" role="dialog" aria-modal={true} aria-labelledby={titleId} onKeyDown={keyDown}>
-    <div className="overlay-panel">
-      <div className="overlay-header"><h2 id={titleId}>{title}</h2><button type="button" className="quick-adjust" autoFocus disabled={closeDisabled} onClick={onClose}>Close</button></div>
-      <div className="overlay-content">{children}</div>
+  return <div className={devOnly ? "workspace-overlay dev-layout" : "workspace-overlay"} role="dialog" aria-modal={true} aria-labelledby={titleId} onKeyDown={keyDown} data-layout-id={layoutEditingBuild ? layoutId ?? "workspace-overl-workspace-overla-6da6b7" : undefined}>
+    <div className="overlay-panel" data-layout-id={layoutEditingBuild ? "workspace-overl-overlay-panel-f2a7c5" : undefined}>
+      <div className="overlay-header" data-layout-id={layoutEditingBuild ? "workspace-overl-overlay-header-f034f3" : undefined}><h2 id={titleId} data-layout-id={layoutEditingBuild ? "workspace-overl-h2-da0541" : undefined}>{title}</h2><button type="button" className="quick-adjust" autoFocus disabled={closeDisabled} onClick={onClose} data-layout-id={layoutEditingBuild ? "workspace-overl-quick-adjust-c2d2dd" : undefined}>Close</button></div>
+      <div className="overlay-content" data-layout-id={layoutEditingBuild ? "workspace-overl-overlay-content-e15ac4" : undefined}>{children}</div>
     </div>
   </div>;
 }

@@ -1,0 +1,98 @@
+﻿param([switch]$PreflightOnly)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+Set-Location -LiteralPath '__PROJECT_ROOT__'
+$reviewedHead = '__REVIEWED_HEAD__'
+$expectedConfigurationHash = '__CONFIG_HASH__'
+
+function Assert-ReviewedTree {
+    $head = & git rev-parse HEAD
+    if ($LASTEXITCODE -ne 0 -or $head -cne $reviewedHead) { throw 'HEAD does not match the reviewed release commit.' }
+    $changes = & git status --porcelain=v1 --untracked-files=all
+    if ($LASTEXITCODE -ne 0 -or $changes) { throw 'The working tree is not clean.' }
+}
+
+Assert-ReviewedTree
+foreach ($name in @('TAURI_CONFIG','CARGO_TARGET_DIR','CARGO_BUILD_TARGET','RUSTFLAGS','CARGO_ENCODED_RUSTFLAGS','RUSTC_WRAPPER','RUSTC_WORKSPACE_WRAPPER','CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS','JEQQI_DEV_WALLET','TAURI_SIGNING_PRIVATE_KEY','TAURI_SIGNING_PRIVATE_KEY_PASSWORD')) {
+    if (Test-Path -LiteralPath "Env:$name") { throw "Use a fresh shell without $name overrides." }
+}
+
+$configPath = Join-Path (Get-Location) 'src-tauri\tauri.conf.json'
+$config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($config.version -cne '__VERSION__' -or $config.identifier -cne 'com.jeqqi.desktop' -or $config.mainBinaryName -cne 'jeqqi' -or !$config.bundle.createUpdaterArtifacts) {
+    throw 'Unexpected production version, identity, binary name or signing configuration.'
+}
+if ((Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash -cne $expectedConfigurationHash) {
+    throw 'Production configuration differs from the verified configuration.'
+}
+
+$sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+if (!(Test-Path -LiteralPath $sevenZip -PathType Leaf)) { throw '7-Zip is required for bundled-executable verification.' }
+
+$installer = Join-Path (Get-Location) 'src-tauri\target\release\bundle\nsis\J.E.Q.Q.I.___VERSION___x64-setup.exe'
+$signature = "$installer.sig"
+$binary = Join-Path (Get-Location) 'src-tauri\target\release\jeqqi.exe'
+$record = Join-Path (Get-Location) 'src-tauri\target\candidate-v__VERSION__-provenance.json'
+foreach ($path in @($installer,$signature,$record)) {
+    if (Test-Path -LiteralPath $path) { throw "Existing candidate file requires review before another build: $path" }
+}
+
+& npm.cmd run release:validate -- v__VERSION__
+if ($LASTEXITCODE -ne 0) { throw 'Exact release validation failed.' }
+if ($PreflightOnly) {
+    Write-Output 'Preflight passed: exact clean HEAD, v__VERSION__, production configuration and no existing candidate outputs. No signing key accessed; no build started.'
+    return
+}
+
+$keyPath = 'C:\Users\jabib\.tauri\jeqqi-updater.key'
+if (!(Test-Path -LiteralPath $keyPath -PathType Leaf)) { throw 'Established signing key was not found.' }
+$signingPassword = $null
+$buildStarted = $null
+try {
+    $signingPassword = Read-Host 'Updater signing-key password (private local input)' -AsSecureString
+    Assert-ReviewedTree
+    $buildStarted = [DateTime]::UtcNow
+    $env:TAURI_SIGNING_PRIVATE_KEY = $keyPath
+    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [System.Net.NetworkCredential]::new('', $signingPassword).Password
+    & npm.cmd run tauri:build -- --ci -- --locked
+    if ($LASTEXITCODE -ne 0) { throw 'Build/signing failed. Do not use or install its output.' }
+} finally {
+    [Environment]::SetEnvironmentVariable('TAURI_SIGNING_PRIVATE_KEY_PASSWORD', $null, 'Process')
+    [Environment]::SetEnvironmentVariable('TAURI_SIGNING_PRIVATE_KEY', $null, 'Process')
+    if ($null -ne $signingPassword) { $signingPassword.Dispose() }
+    Remove-Variable signingPassword
+}
+
+Assert-ReviewedTree
+$artifacts = foreach ($path in @($installer,$signature,$binary)) {
+    $file = Get-Item -LiteralPath $path
+    if ($file.Length -le 0 -or $file.LastWriteTimeUtc -lt $buildStarted) { throw "Missing, empty or stale candidate output: $path" }
+    [ordered]@{ path = $file.FullName; bytes = $file.Length; sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash; lastWriteUtc = $file.LastWriteTimeUtc.ToString('o') }
+}
+$binaryMetadata = (Get-Item -LiteralPath $binary).VersionInfo
+if ($binaryMetadata.ProductVersion -cne '__VERSION__') { throw 'Built executable product version is not __VERSION__.' }
+# TODO: human review of owner-local artifact verification status copy.
+$verification = & cargo run --quiet --manifest-path tools/verify-local-signature/Cargo.toml --locked --target-dir src-tauri/target/signature-verifier -- $configPath $installer $signature '__VERSION__'
+if ($LASTEXITCODE -ne 0) { throw 'Updater signature verification failed. Do not install the candidate.' }
+$verified = ($verification -join "`n") | ConvertFrom-Json
+$unpacked = Join-Path (Get-Location) ('src-tauri\target\candidate-v__VERSION__-unpacked-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $unpacked | Out-Null
+& $sevenZip x $installer "-o$unpacked" '-y' '-r' 'jeqqi.exe' | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Could not extract the bundled executable. Do not install the candidate.' }
+$bundled = @(Get-ChildItem -LiteralPath $unpacked -Filter jeqqi.exe -File -Recurse)
+if ($bundled.Count -ne 1) { throw 'Expected exactly one bundled production executable.' }
+$payloadVerification = & node --experimental-transform-types scripts/verify-local-payload.mts $binary $bundled[0].FullName
+if ($LASTEXITCODE -ne 0 -or $bundled[0].VersionInfo.ProductVersion -cne '__VERSION__') { throw 'Bundled executable does not match the verified production executable.' }
+$payload = ($payloadVerification -join "`n") | ConvertFrom-Json
+
+[ordered]@{
+    sourceCommit = $reviewedHead; applicationVersion = '__VERSION__'; expectedTag = 'v__VERSION__'; identity = $config.identifier
+    buildStartedUtc = $buildStarted.ToString('o'); buildCompletedUtc = [DateTime]::UtcNow.ToString('o')
+    configurationSha256 = (Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash
+    fileVersion = $binaryMetadata.FileVersion; productVersion = $binaryMetadata.ProductVersion
+    artifacts = @($artifacts); cryptographicSignatureVerification = 'Verified with minisign-verify'; trustedSignature = $verified
+    bundledExecutable = $bundled[0].FullName; bundledExecutableMatches = $true; payloadComparison = $payload
+    authenticode = [ordered]@{ binary = (Get-AuthenticodeSignature -LiteralPath $binary).Status.ToString(); installer = (Get-AuthenticodeSignature -LiteralPath $installer).Status.ToString() }
+} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $record -Encoding UTF8
+Write-Output 'Updater signature, trusted version and bundled executable verified; signing variables cleared. No installation or publication performed.'

@@ -32,7 +32,7 @@ test("the existing task browser saves a rename through the shared store path and
  const initial=productivity();initial.tasks[0].subtasks=[subtask];let saved=initial;
  function Harness(){const [store,setStore]=React.useState(initial);saved=store;return <ProductivityHub store={store} setStore={setStore} timerState={timer({mode:"off_duty"})} breakBalance={0}/>;}
  act(()=>{r=create(<Harness/>);});const row=()=>r.root.findByType(SubtaskRow);
- act(()=>row().findByType("button").props.onClick({stopPropagation:vi.fn()}));
+ act(()=>row().findAllByType("button").find(button=>button.props.children==="Edit")!.props.onClick({stopPropagation:vi.fn()}));
  act(()=>row().findByProps({"aria-label":"Subtask title"}).props.onChange({currentTarget:{value:"UV and pack body"}}));
  act(()=>row().findByType("form").props.onSubmit({preventDefault:vi.fn(),stopPropagation:vi.fn()}));
  expect(saved.tasks[0].subtasks).toEqual([{...subtask,title:"UV and pack body"}]);expect(loadProductivity().tasks[0].subtasks).toEqual(saved.tasks[0].subtasks);

@@ -1,4 +1,7 @@
 import { validateCheckInRepair } from "./check-in-repair.ts";
+import { validateAwayReasons } from "./away-reasons.ts";
+import { validateReasons } from "./reasons.ts";
+import { validateNotionState } from "./notion-sync.ts";
 import { weekStartsOn } from "./calendar.ts";
 import { validateTaskClocks } from "./task-elapsed.ts";
 import { validateWalletReset } from "./wallet-reset.ts";
@@ -39,6 +42,8 @@ export function validateTimer(value: unknown): asserts value is Data {
   assertLocal([value.sessionEndedAt, value.trackingPausedAt].every(item => optional(item, part => nullable(part, timestamp))));
   assertLocal(value.mode !== "tracking_paused" || timestamp(value.trackingPausedAt));
   assertLocal(nonnegative(value.totalWorkTime) && nonnegative(value.totalBreakTime));
+  assertLocal(optional(value.manualWorkTime,nonnegative)&&optional(value.manualBreakTime,finite));
+  assertLocal(value.totalWorkTime+1e-8>=Number(value.manualWorkTime??0)&&value.totalBreakTime-Number(value.manualBreakTime??0)>=-1e-8);
   assertLocal(value.mode !== "working" || finite(value.workStartTime));
   assertLocal(value.mode !== "breaking" || finite(value.breakStartTime));
 }
@@ -53,6 +58,7 @@ function validateTask(value: unknown): void {
   assertLocal(optional(value.dueDate, item => nullable(item, date)));
   assertLocal(optional(value.dueTime, item => nullable(item, part => text(part) && /^([01]\d|2[0-3]):[0-5]\d$/.test(part))));
   readEffort(value);
+  assertLocal(optional(value.manualOrder, item => nonnegative(item) && Number.isSafeInteger(item)));
   assertLocal(optional(value.originalExpectedEffort, item => item === null || finite(item) && Number.isInteger(item) && item >= 1 && item <= 10));
   assertLocal(optional(value.subtasks, Array.isArray));
   (value.subtasks as unknown[] | undefined)?.forEach(item => {
@@ -77,6 +83,9 @@ export function validateProductivity(value: unknown): asserts value is Data {
   validateCorrections(value as unknown as import("./productivity.ts").ProductivityStore);
   validateEconomy(value as unknown as import("./productivity.ts").ProductivityStore);
   value.tasks.forEach(validateTask);
+  value.awayReasons !== undefined && validateAwayReasons(value.awayReasons);
+  value.breakReasons !== undefined && validateReasons(value.breakReasons);
+  validateNotionState(value as unknown as import("./productivity.ts").ProductivityStore);
   value.segments.forEach(validateSegment);
   assertLocal(new Set(value.tasks.map(task => task.id)).size === value.tasks.length);
   assertLocal(optional(value.activeTaskId, item => nullable(item, text)));

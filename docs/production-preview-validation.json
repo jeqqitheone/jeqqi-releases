@@ -1,0 +1,123 @@
+{
+  "javascript": {
+    "quals": 2100,
+    "files": 129,
+    "failures": 0,
+    "command": "npm.cmd run quals -- --maxWorkers=2 --testTimeout=20000"
+  },
+  "rust": {
+    "quals": 28,
+    "failures": 0
+  },
+  "typecheck": "passed",
+  "cargo": {
+    "debug": "check --locked passed",
+    "release": "check --locked --release passed",
+    "rust": "test --locked --lib passed"
+  },
+  "build": {
+    "dev": "cargo tauri build --no-bundle -- --locked passed",
+    "production": "Vite build passed"
+  },
+  "minimumViewport": {
+    "width": 1000,
+    "height": 760
+  },
+  "renderedGroups": 413,
+  "finalOptimizedGroups": 236,
+  "archivedBeforeCaptures": 12,
+  "rendered": [
+    {
+      "name": "production-preview-source-fresh",
+      "groups": 96,
+      "path": "src-tauri/target/production-preview-source-fresh/results.json",
+      "sha256": "a420cb357c8eb059734199167ffb01944433d5dd9b75a56030d6c380804f023a"
+    },
+    {
+      "name": "production-preview-built-fresh",
+      "groups": 100,
+      "path": "src-tauri/target/production-preview-built-fresh/results.json",
+      "sha256": "86ef8be51bb69d3d6d10bbb19e1cbe5c5ca9a88040ba73d82a4635b260569afb"
+    },
+    {
+      "name": "production-preview-production-fresh",
+      "groups": 32,
+      "path": "src-tauri/target/production-preview-production-fresh/results.json",
+      "sha256": "f33143e659e2b7437b16ecf863aee226355fd66289e2181cc24b1de6c3506b2a"
+    },
+    {
+      "name": "freeform-rendered",
+      "groups": 46,
+      "path": "src-tauri/target/freeform-rendered/results.json",
+      "sha256": "76c28fc74545bfc096b43f303221778578a8cc9948b29f6c79db52e4c43c47bf"
+    },
+    {
+      "name": "freeform-built",
+      "groups": 47,
+      "path": "src-tauri/target/freeform-built/results.json",
+      "sha256": "25feb183ff86ef631fb9af98f4806bf24038d244ab8c616d9ebf2a24618c198b"
+    },
+    {
+      "name": "conditional-rendered",
+      "groups": 25,
+      "path": "src-tauri/target/conditional-rendered/results.json",
+      "sha256": "ecd35b9acbc48dae504c59be5be5984cb7382a5e4c09d73667fd2a59866dff3e"
+    },
+    {
+      "name": "conditional-built",
+      "groups": 25,
+      "path": "src-tauri/target/conditional-built/results.json",
+      "sha256": "57aaaa3ce320693f17d07e10d719cfc1ba53dec0fe82918d4ba164054ce2f63e"
+    },
+    {
+      "name": "startup-recovery-rendered",
+      "groups": 10,
+      "path": "src-tauri/target/startup-recovery-rendered/results.json",
+      "sha256": "eeffde89fd4a4b48937ad384b258eb1e8c37ab0325d0b4084e8fc81e92cd3d81"
+    },
+    {
+      "name": "startup-recovery-built",
+      "groups": 10,
+      "path": "src-tauri/target/startup-recovery-built/results.json",
+      "sha256": "eeffde89fd4a4b48937ad384b258eb1e8c37ab0325d0b4084e8fc81e92cd3d81"
+    },
+    {
+      "name": "final-main-built-fresh",
+      "groups": 20,
+      "path": "src-tauri/target/final-main-built-fresh/results.json",
+      "sha256": "749f6540be12a3f215e0930eceb2aa951b5cb78bbbda71321cef7823d14d1c0f"
+    },
+    {
+      "name": "element-layout-production",
+      "groups": 2,
+      "path": "src-tauri/target/element-layout-production/results.json",
+      "sha256": "18a24695436517e66325acdc81a3d83234ce7a798cd71232d0dfe0a13796ca05"
+    }
+  ],
+  "geometryParity": {
+    "exact": true,
+    "combinations": 16,
+    "scope": "Coded default main-page geometry, identical synthetic data/theme/settings, fresh and extracted actual Dev layout records; custom Dev layouts separately retain their geometry across ten toggles"
+  },
+  "languageAudit": {
+    "files": 207,
+    "strings": 12171,
+    "findings": []
+  },
+  "profile": {
+    "backup": "C:/Users/jabib/Documents/thirdTimerDesktop/src-tauri/target/preview-profile-original",
+    "filesByteVerified": 2359,
+    "liveDevUnchanged": true,
+    "productionProfileAccessed": false
+  },
+  "nativeIPC": "Mocked in headless Edge rendered checks. Executable deliberately not launched.",
+  "executable": {
+    "path": "src-tauri/target/isolated-dev/release/jeqqi-dev-production-preview.exe",
+    "bytes": 22921216,
+    "sha256": "600a1aca13d06b15fce4399738f9e656091bfa343ebfc543d5bd92ab9a11f83a",
+    "version": "0.1.10",
+    "signature": "NotSigned",
+    "launched": false
+  },
+  "diffWhitespace": "passed"
+}

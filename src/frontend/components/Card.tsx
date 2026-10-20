@@ -1,19 +1,22 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 interface CardProps {
   children: React.ReactNode;
   className?: string;
+  layoutId?: string;
+  layoutContext?: string;
 }
 
-export function CardHeader({ children, className = "" }: CardProps) {
-  return <div className={`mb-3 text-lg font-semibold ${className}`}>{children}</div>;
+export function CardHeader({ children, className = "", layoutId }: CardProps) {
+  return <div className={`mb-3 text-lg font-semibold ${className}`} data-layout-id={layoutEditingBuild ? layoutId ?? "card-header-div-7c8107" : undefined}>{children}</div>;
 }
 
-export function Card({ children, className = "" }: CardProps) {
+export function Card({ children, className = "", layoutId,layoutContext }: CardProps) {
   return (
     <div
       className={`px-4 pt-3 pb-4 sm:px-6 sm:pt-4 sm:pb-6 my-4 bg-white rounded-lg border(2 gray-200) ${className}`}
-    >
+     data-layout-context={layoutEditingBuild ? layoutContext : undefined} data-layout-id={layoutEditingBuild ? layoutId ?? "card-div-262171" : undefined}>
       {children}
     </div>
   );

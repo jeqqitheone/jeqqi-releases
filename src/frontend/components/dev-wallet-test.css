@@ -2,3 +2,5 @@
 .dev-wallet-test > summary { cursor: pointer; }
 .dev-wallet-test-body { position: fixed; z-index: 145; bottom: .5rem; left: .5rem; right: .5rem; max-height: 60dvh; overflow: auto; padding: .75rem 2rem .75rem .75rem; border: 1px solid var(--jeqqi-accent, #93c5fd); border-radius: .4rem; background: var(--jeqqi-panel, #1f2937); color: var(--jeqqi-panel-text, #fff); }
 .dev-wallet-test-close { position: absolute; top: .25rem; right: .5rem; }
+
+.dev-layout .dev-wallet-test-body { position:relative; inset:auto; max-height:none; overflow:visible; border:0; }

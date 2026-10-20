@@ -6,6 +6,8 @@ export interface TimerState {
   breakFraction: number;
   totalWorkTime: number;
   totalBreakTime: number;
+  manualWorkTime?: number;
+  manualBreakTime?: number;
   sessionStartedAt: number | null;
   // Legacy paused means Away; tracking_paused is neutral tracking suspension.
   trackingPausedAt?: number | null;
@@ -28,6 +30,8 @@ export interface SessionStats {
 }
 
 export interface TaskRecord {
+  external?: import("../frontend/utils/notion-sync.ts").ExternalTask;
+  manualOrder?: number;
   taskClock?: import("../frontend/utils/task-elapsed.ts").TaskClock;
   id: string;
   title: string;
@@ -68,6 +72,10 @@ export interface TaskFocusSegment {
 }
 
 export type ProductivityEventType =
+  | "salah_started"
+  | "salah_completed"
+  | "subtasks_reordered"
+  | "tasks_reordered"
   | "subtask_renamed"
   | "wallet_auto_reset"
   | "focus_started"
@@ -202,6 +210,8 @@ export interface BehaviorDay {
 }
 
 export interface SessionRecord {
+  manualWorkTime?: number;
+  manualBreakTime?: number;
   id: string | number;
   intent: string | null;
   workTime: number;       // minutes

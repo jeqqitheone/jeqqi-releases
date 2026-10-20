@@ -3,7 +3,7 @@ import type { ProductivityStore } from "./productivity.ts";
 import { appendProductivityEvent } from "./productivity.ts";
 import { recordBehaviorBoundary } from "./behavior-session.ts";
 import { startOffDuty } from "./timer-actions.ts";
-import { manualWalletBalance } from "./manual-accounting.ts";
+import { manualWalletBalance,reclassifiedSlices } from "./manual-accounting.ts";
 import { breakEndAt, breakBudget, runStartAt, breakMetadata, graceMillis } from "./timer-policy.ts";
 import { assertLocal } from "./local-records.ts";
 import { reconcileRewards } from "./rewards.ts";
@@ -11,7 +11,7 @@ import { reconcileRewards } from "./rewards.ts";
 export type CorrectionKind = "work" | "break";
 export interface CorrectionSlice { start: number; end: number; taskId: string | null; fraction: number; graceStart?: number; graceEnd?: number }
 export interface SessionCorrection { id: string; sessionId: string; sessionStartedAt: number; at: number; kind: CorrectionKind; slices: CorrectionSlice[]; note?: string; scope?: "historical"; correctionId?: string; historicalDate?: string; requestedMinutes?: number; normalCreditReversed?: number; rewardAdjustment?: number; walletBefore?: number; walletAfter?: number }
-type Correctable = Pick<ProductivityStore, "sessionCorrections">;
+type Correctable = Pick<ProductivityStore, "sessionCorrections"|"manualEntries">;
 const stamp = (at: number) => new Date(at).toISOString();
 const time = (event: ProductivityEvent) => Date.parse(event.timestamp);
 const minutes = (slice: { start: number; end: number }) => (slice.end - slice.start) / 60000;
@@ -55,18 +55,21 @@ export function correctedSegments(store: Correctable, segments: TaskFocusSegment
 }
 
 export function correctedEvents(store: Correctable, events: ProductivityEvent[], at: number): ProductivityEvent[] {
-  if (!(store.sessionCorrections ?? []).length) return events;
   let result = events;
   for (const [kind, starts, ends] of [
     ["work", ["focus_started"], ["focus_stopped"]],
     ["break", ["break_started"], ["break_ended", "tracking_paused", "off_duty_started", "session_ended"]],
+    ["away",["away_started","pause_started"],["resume_started","focus_started","tracking_paused","break_started","off_duty_started","session_ended"]],
+    ["tracking",["tracking_paused"],["tracking_resumed","focus_started","resume_started","break_started","away_started","off_duty_started","session_ended"]],
   ] as const) {
     const ordered = [...events].sort((a, b) => time(a) - time(b));
     const replacements = new Map<string, ProductivityEvent[]>();
-    for (const event of ordered.filter(event => (starts as readonly string[]).includes(event.type))) {
+    const removed=reclassifiedSlices(store).filter(slice=>slice.from===({break:"breaking",away:"paused",tracking:"tracking_paused",work:"never"}[kind]));
+    const cuts=[...(kind==="work"||kind==="break"?correctionCuts(store,kind):[]),...removed];
+    for (const event of ordered.filter(event => cuts.length>0&&(starts as readonly string[]).includes(event.type))) {
       const end = ordered.slice(ordered.indexOf(event) + 1).find(item => (ends as readonly string[]).includes(item.type));
-      const windows = remainingWindows(time(event), Math.min(end ? time(end) : at, at), correctionCuts(store, kind));
-      const pairEnd = kind === "work" ? "focus_stopped" : "break_ended";
+      const windows = remainingWindows(time(event), Math.min(end ? time(end) : at, at), cuts);
+      const pairEnd = {work:"focus_stopped",break:"break_ended",away:"resume_started",tracking:"tracking_resumed"}[kind] as ProductivityEvent["type"];
       replacements.set(event.id, windows.filter(window => window.end > window.start).flatMap((window, index): ProductivityEvent[] => [
         { ...event, id: `${event.id}:corrected:${index}:start`, timestamp: stamp(window.start) },
         { ...(end ?? event), id: `${event.id}:corrected:${index}:end`, type: pairEnd, timestamp: stamp(window.end),

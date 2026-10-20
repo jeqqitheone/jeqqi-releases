@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 interface Tab {
   id: string;
@@ -22,10 +23,10 @@ export function Tabs({
 }: TabsProps) {
   if (variant === "pill") {
     return (
-      <div className={`flex flex-wrap gap-1 ${className}`}>
+      <div className={`flex flex-wrap gap-1 ${className}`} data-layout-id={layoutEditingBuild ? "tabs-div-f81e48" : undefined}>
         {tabs.map((t) => (
           <button
-            key={t.id}
+            key={t.id} data-layout-context={layoutEditingBuild ? t.id : undefined}
             aria-pressed={activeTab === t.id}
             type="button"
             onClick={() => onTabChange(t.id)}
@@ -34,7 +35,7 @@ export function Tabs({
                 ? "bg-gray-800 text-white"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
-          >
+           data-layout-id={layoutEditingBuild ? "tabs-button-f69865" : undefined}>
             {t.label}
           </button>
         ))}
@@ -43,10 +44,10 @@ export function Tabs({
   }
 
   return (
-    <div className={`flex gap-1 border-b ${className}`}>
+    <div className={`flex gap-1 border-b ${className}`} data-layout-id={layoutEditingBuild ? "tabs-div-c20b27" : undefined}>
       {tabs.map((t) => (
         <button
-          key={t.id}
+          key={t.id} data-layout-context={layoutEditingBuild ? t.id : undefined}
             aria-pressed={activeTab === t.id}
           type="button"
           onClick={() => onTabChange(t.id)}
@@ -55,7 +56,7 @@ export function Tabs({
               ? "border-blue-600 text-blue-600"
               : "border-transparent text-gray-500 hover:text-gray-700"
           }`}
-        >
+         data-layout-id={layoutEditingBuild ? "tabs-button-711a6b" : undefined}>
           {t.label}
         </button>
       ))}

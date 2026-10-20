@@ -1,0 +1,520 @@
+{
+  "javascript": {
+    "files": 125,
+    "quals": 2069,
+    "command": "npm run quals -- --maxWorkers=4 --testTimeout=30000"
+  },
+  "typecheck": "passed",
+  "viteDevBuild": "passed",
+  "viteProductionBuild": "passed",
+  "cargoLockedDebugCheck": "passed",
+  "cargoLockedReleaseCheck": "passed",
+  "rustSourceChangedThisPass": false,
+  "sourceRendered": {
+    "checks": [
+      "Title follows real pointer across the header",
+      "Title typography changes independently",
+      "Title text bounds resize independently",
+      "Title font responds to direct visual scaling handle",
+      "Typography inspector reflects real defaults and changes weight and wrapping",
+      "Focus moves from left to right",
+      "Streak card moves away from its original slot",
+      "Calendar moves outside its original header region",
+      "Current streak typography is independent of its card",
+      "Only Asr time is enlarged",
+      "Salah bar resizes by pointer without changing child typography",
+      "Break Wallet moves independently of Timer",
+      "Individual timer button width and height follow pointer resize",
+      "Explicit Save Layout stores the edited canvas",
+      "Previous explicit checkpoints restore earlier canvas state through the UI",
+      "Fresh browser process with the same synthetic profile retains every changed element",
+      "Restore Default Layout removes overrides and real elements return to coded flow",
+      "Normal timer controls work after editing and default restoration",
+      "Logo scales independently with optional aspect lock",
+      "SVG icon moves and scales independently through its real HTML frame",
+      "Individual Elements selects the icon frame with its compatible legacy identity",
+      "Fire glyph moves and scales independently of its card",
+      "All eight handles accept real pointer resizing",
+      "Alt-click cycles between nested real elements",
+      "Numeric coordinates accept actual keyboard typing of a negative value",
+      "Fit selected reaches distant negative coordinates and very large dimensions",
+      "Wheel zoom and Space-drag pan work on the expanded canvas",
+      "Window resize preserves overrides and the selected window class",
+      "Reset restores original CSS after non-unit scaling",
+      "Shift multi-selection and Group move both real components together",
+      "Multi-selection alignment applies to both selected objects",
+      "Copy/paste restores saved canvas properties",
+      "Keyboard nudge, Undo and Redo restore canvas geometry",
+      "Bring forward and Send backward change real overlap hit order",
+      "Send backward places a customized widget behind an untouched panel",
+      "Numeric layer ordering includes untouched overlapping panels",
+      "Bring forward restores the widget above the untouched panel",
+      "Customized elements continue to follow live theme variables",
+      "Dashboard, Analytics, Tasks, History, Task history and Timeline expose real element hierarchy",
+      "Task instance layout changes preserve the second task and domain records",
+      "Template edits affect repeated tasks and instance edits retain their own visible positions",
+      "Scale container and contents scales real child presentation",
+      "Settings Salah panel uses the same freeform dimensions",
+      "A real adjustment dialog title moves within the editor while keeping dialog ownership",
+      "Tutorial text is independently selectable and movable",
+      "Salah acknowledgement lock stays above customization and blocks editor shortcuts"
+    ],
+    "errors": [],
+    "inventory": [
+      {
+        "screen": "Dashboard",
+        "targets": 235
+      },
+      {
+        "screen": "Analytics",
+        "targets": 499
+      },
+      {
+        "screen": "Tasks",
+        "targets": 273
+      },
+      {
+        "screen": "History",
+        "targets": 219
+      },
+      {
+        "screen": "Task history",
+        "targets": 218
+      },
+      {
+        "screen": "Timeline",
+        "targets": 220
+      }
+    ],
+    "measurements": [
+      {
+        "selector": ".brand-wordmark h1",
+        "before": {
+          "x": 56,
+          "y": 72.796875,
+          "width": 149.21875,
+          "height": 35.1875
+        },
+        "after": {
+          "x": 506,
+          "y": 102.796875,
+          "width": 149.21875,
+          "height": 35.1875
+        }
+      },
+      {
+        "selector": ".main-focus-control button",
+        "before": {
+          "x": 8,
+          "y": 189.546875,
+          "width": 53.375,
+          "height": 26
+        },
+        "after": {
+          "x": 1108,
+          "y": 190.546875,
+          "width": 53.375,
+          "height": 26
+        }
+      },
+      {
+        "selector": ".check-in-control",
+        "before": {
+          "x": 1143.609375,
+          "y": 75.171875,
+          "width": 112,
+          "height": 112
+        },
+        "after": {
+          "x": 793.59375,
+          "y": 175.171875,
+          "width": 112,
+          "height": 112
+        }
+      },
+      {
+        "selector": ".calendar-widget",
+        "before": {
+          "x": 1262,
+          "y": 75.171875,
+          "width": 112,
+          "height": 112
+        },
+        "after": {
+          "x": 812,
+          "y": 295.171875,
+          "width": 112,
+          "height": 112
+        }
+      },
+      {
+        "selector": ".break-wallet",
+        "before": {
+          "x": 417.5,
+          "y": 264.953125,
+          "width": 192,
+          "height": 208
+        },
+        "after": {
+          "x": 567.5,
+          "y": 324.9375,
+          "width": 192,
+          "height": 208
+        }
+      },
+      {
+        "selector": ".salah-time[data-layout-context='Asr'] [data-layout-graphic]",
+        "before": {
+          "x": 635.3125,
+          "y": 30.578125,
+          "width": 14,
+          "height": 14
+        },
+        "after": {
+          "x": 635.296875,
+          "y": 66.5625,
+          "width": 14,
+          "height": 14
+        }
+      },
+      {
+        "selector": ".check-in-fire > span",
+        "before": {
+          "x": 1181.484375,
+          "y": 99.671875,
+          "width": 36.25,
+          "height": 26.40625
+        },
+        "after": {
+          "x": 1141.46875,
+          "y": 120.671875,
+          "width": 36.25,
+          "height": 26.390625
+        }
+      },
+      {
+        "selector": ".check-in-control",
+        "before": {
+          "x": 1143.609375,
+          "y": 75.1875,
+          "width": 112,
+          "height": 112
+        },
+        "after": {
+          "x": 843.59375,
+          "y": 105.1875,
+          "width": 112,
+          "height": 112
+        }
+      },
+      {
+        "selector": ".workspace-overlay h2",
+        "before": {
+          "x": 371,
+          "y": 146.625,
+          "width": 95.328125,
+          "height": 26.390625
+        },
+        "after": {
+          "x": 451,
+          "y": 181.625,
+          "width": 95.3125,
+          "height": 26.375
+        }
+      },
+      {
+        "selector": ".tutorial-popover h2",
+        "before": {
+          "x": 864.1875,
+          "y": 128.1875,
+          "width": 290.8125,
+          "height": 20.515625
+        },
+        "after": {
+          "x": 934.1875,
+          "y": 158.1875,
+          "width": 290.796875,
+          "height": 20.5
+        }
+      }
+    ],
+    "profile": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\freeform-rendered\\profile-1792325320783",
+    "browser": "155.0.4283.62"
+  },
+  "optimizedRendered": {
+    "checks": [
+      "Title follows real pointer across the header",
+      "Title typography changes independently",
+      "Title text bounds resize independently",
+      "Title font responds to direct visual scaling handle",
+      "Typography inspector reflects real defaults and changes weight and wrapping",
+      "Focus moves from left to right",
+      "Streak card moves away from its original slot",
+      "Calendar moves outside its original header region",
+      "Current streak typography is independent of its card",
+      "Only Asr time is enlarged",
+      "Salah bar resizes by pointer without changing child typography",
+      "Break Wallet moves independently of Timer",
+      "Individual timer button width and height follow pointer resize",
+      "Explicit Save Layout stores the edited canvas",
+      "Previous explicit checkpoints restore earlier canvas state through the UI",
+      "Fresh browser process with the same synthetic profile retains every changed element",
+      "Restore Default Layout removes overrides and real elements return to coded flow",
+      "Normal timer controls work after editing and default restoration",
+      "Logo scales independently with optional aspect lock",
+      "SVG icon moves and scales independently through its real HTML frame",
+      "Individual Elements selects the icon frame with its compatible legacy identity",
+      "Fire glyph moves and scales independently of its card",
+      "All eight handles accept real pointer resizing",
+      "Alt-click cycles between nested real elements",
+      "Numeric coordinates accept actual keyboard typing of a negative value",
+      "Fit selected reaches distant negative coordinates and very large dimensions",
+      "Wheel zoom and Space-drag pan work on the expanded canvas",
+      "Window resize preserves overrides and the selected window class",
+      "Reset restores original CSS after non-unit scaling",
+      "Shift multi-selection and Group move both real components together",
+      "Multi-selection alignment applies to both selected objects",
+      "Copy/paste restores saved canvas properties",
+      "Keyboard nudge, Undo and Redo restore canvas geometry",
+      "Bring forward and Send backward change real overlap hit order",
+      "Send backward places a customized widget behind an untouched panel",
+      "Numeric layer ordering includes untouched overlapping panels",
+      "Bring forward restores the widget above the untouched panel",
+      "Customized elements continue to follow live theme variables",
+      "Dashboard, Analytics, Tasks, History, Task history and Timeline expose real element hierarchy",
+      "Task instance layout changes preserve the second task and domain records",
+      "Template edits affect repeated tasks and instance edits retain their own visible positions",
+      "Scale container and contents scales real child presentation",
+      "Settings Salah panel uses the same freeform dimensions",
+      "A real adjustment dialog title moves within the editor while keeping dialog ownership",
+      "Tutorial text is independently selectable and movable",
+      "Salah acknowledgement lock stays above customization and blocks editor shortcuts"
+    ],
+    "errors": [],
+    "inventory": [
+      {
+        "screen": "Dashboard",
+        "targets": 235
+      },
+      {
+        "screen": "Analytics",
+        "targets": 499
+      },
+      {
+        "screen": "Tasks",
+        "targets": 273
+      },
+      {
+        "screen": "History",
+        "targets": 219
+      },
+      {
+        "screen": "Task history",
+        "targets": 218
+      },
+      {
+        "screen": "Timeline",
+        "targets": 220
+      }
+    ],
+    "measurements": [
+      {
+        "selector": ".brand-wordmark h1",
+        "before": {
+          "x": 56,
+          "y": 72.796875,
+          "width": 149.21875,
+          "height": 35.1875
+        },
+        "after": {
+          "x": 506,
+          "y": 102.796875,
+          "width": 149.21875,
+          "height": 35.1875
+        }
+      },
+      {
+        "selector": ".main-focus-control button",
+        "before": {
+          "x": 8,
+          "y": 189.546875,
+          "width": 53.375,
+          "height": 26
+        },
+        "after": {
+          "x": 1108,
+          "y": 190.546875,
+          "width": 53.375,
+          "height": 26
+        }
+      },
+      {
+        "selector": ".check-in-control",
+        "before": {
+          "x": 1143.609375,
+          "y": 75.171875,
+          "width": 112,
+          "height": 112
+        },
+        "after": {
+          "x": 793.59375,
+          "y": 175.171875,
+          "width": 112,
+          "height": 112
+        }
+      },
+      {
+        "selector": ".calendar-widget",
+        "before": {
+          "x": 1262,
+          "y": 75.171875,
+          "width": 112,
+          "height": 112
+        },
+        "after": {
+          "x": 812,
+          "y": 295.171875,
+          "width": 112,
+          "height": 112
+        }
+      },
+      {
+        "selector": ".break-wallet",
+        "before": {
+          "x": 417.5,
+          "y": 264.953125,
+          "width": 192,
+          "height": 208
+        },
+        "after": {
+          "x": 567.5,
+          "y": 324.9375,
+          "width": 192,
+          "height": 208
+        }
+      },
+      {
+        "selector": ".salah-time[data-layout-context='Asr'] [data-layout-graphic]",
+        "before": {
+          "x": 635.3125,
+          "y": 30.578125,
+          "width": 14,
+          "height": 14
+        },
+        "after": {
+          "x": 635.296875,
+          "y": 66.5625,
+          "width": 14,
+          "height": 14
+        }
+      },
+      {
+        "selector": ".check-in-fire > span",
+        "before": {
+          "x": 1181.484375,
+          "y": 99.671875,
+          "width": 36.25,
+          "height": 26.40625
+        },
+        "after": {
+          "x": 1141.46875,
+          "y": 120.671875,
+          "width": 36.25,
+          "height": 26.390625
+        }
+      },
+      {
+        "selector": ".check-in-control",
+        "before": {
+          "x": 1143.609375,
+          "y": 75.1875,
+          "width": 112,
+          "height": 112
+        },
+        "after": {
+          "x": 843.59375,
+          "y": 105.1875,
+          "width": 112,
+          "height": 112
+        }
+      },
+      {
+        "selector": ".workspace-overlay h2",
+        "before": {
+          "x": 371,
+          "y": 146.625,
+          "width": 95.328125,
+          "height": 26.390625
+        },
+        "after": {
+          "x": 451,
+          "y": 181.625,
+          "width": 95.3125,
+          "height": 26.375
+        }
+      },
+      {
+        "selector": ".tutorial-popover h2",
+        "before": {
+          "x": 864.1875,
+          "y": 128.1875,
+          "width": 290.8125,
+          "height": 20.515625
+        },
+        "after": {
+          "x": 934.1875,
+          "y": 158.1875,
+          "width": 290.796875,
+          "height": 20.5
+        }
+      }
+    ],
+    "profile": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\freeform-rendered\\profile-1792325531560",
+    "browser": "155.0.4283.62"
+  },
+  "startupSource": {
+    "checks": [
+      "actual nine-override profile layout",
+      "truncated working and saved layouts, invalid session",
+      "invalid region and valid sibling",
+      "unsupported version",
+      "legacy export wrapper",
+      "invalid breakpoint",
+      "backup storage unavailable",
+      "portable canvas without revision marker"
+    ],
+    "errors": []
+  },
+  "startupOptimized": {
+    "checks": [
+      "actual nine-override profile layout",
+      "truncated working and saved layouts, invalid session",
+      "invalid region and valid sibling",
+      "unsupported version",
+      "legacy export wrapper",
+      "invalid breakpoint",
+      "backup storage unavailable",
+      "portable canvas without revision marker"
+    ],
+    "errors": []
+  },
+  "productionExclusion": {
+    "checks": [
+      "Production /: no Dev metadata, editor, shortcuts or layout-storage access",
+      "Production /settings.html: no Dev metadata, editor, shortcuts or layout-storage access"
+    ],
+    "errors": []
+  },
+  "executable": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-freeform-layout.exe",
+    "sha256": "36dd0233c2f9a6185ff09a40f4f6127b2e100866860b61b5d3241ddbcb5b79f1",
+    "bytes": 22913024,
+    "version": "0.1.10",
+    "product": "J.E.Q.Q.I. Dev",
+    "signature": "NotSigned",
+    "launched": false
+  },
+  "nativeLaunchVerified": false,
+  "whitespaceAudit": "passed",
+  "productionBundleDevChunks": 0
+}

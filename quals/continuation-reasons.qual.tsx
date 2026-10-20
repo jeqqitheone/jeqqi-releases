@@ -1,0 +1,21 @@
+import React from "react";
+import { act,create } from "react-test-renderer";
+import { expect,test } from "vitest";
+import { ConfigurableReasonEditor } from "../src/frontend/components/ConfigurableReasonEditor.tsx";
+import { reasonDefaults,reasonList,validReasonText } from "../src/frontend/utils/reasons.ts";
+import { loadProductivity,saveProductivity } from "../src/frontend/utils/productivity.ts";
+import { productivity } from "./fixtures.ts";
+test.each(["away","break"] as const)("%s custom deletion, duplicate validation, order and history survive reload",type=>{
+ const store=productivity();store.timelineEvents=[{id:"old",type:type==="away"?"away_started":"break_started",timestamp:new Date().toISOString(),metadata:{reason:"Walk",activity:"Walk"}}];saveProductivity(store);
+ expect(validReasonText(" food ",reasonDefaults(type))).toBe(false);
+ let r!:ReturnType<typeof create>;act(()=>{r=create(<ConfigurableReasonEditor type={type}/>);});
+ const input=()=>r.root.findByProps({"aria-label":"New reason"});
+ act(()=>input().props.onChange({currentTarget:{value:" Walk "}}));act(()=>r.root.findAllByType("form").at(-1)!.props.onSubmit({preventDefault(){}}));
+ expect(reasonList(loadProductivity(),type).at(-1)!.text).toBe("Walk");
+ const custom=reasonList(loadProductivity(),type).at(-1)!;
+ act(()=>r.root.findByProps({"aria-label":"Delete Walk"}).props.onClick());expect(reasonList(loadProductivity(),type).some(item=>item.id===custom.id)).toBe(true);
+ act(()=>r.root.findByProps({"aria-label":"Confirm delete Walk"}).props.onClick());
+ expect(reasonList(loadProductivity(),type).some(item=>item.id===custom.id)).toBe(false);
+ expect(loadProductivity().timelineEvents).toEqual(store.timelineEvents);
+ act(()=>r.unmount());act(()=>{r=create(<ConfigurableReasonEditor type={type}/>);});expect(reasonList(loadProductivity(),type)).toEqual(reasonDefaults(type));act(()=>r.unmount());
+});

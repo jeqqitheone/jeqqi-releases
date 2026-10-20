@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "./utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 import { renderToString } from "npm:react-dom@18.2.0/server";
 
@@ -16,7 +17,7 @@ export default function () {
       strokeLinejoin="round"
       className="lucide lucide-clock-icon lucide-clock"
       aria-label="Clock"
-    >
+     data-layout-id={layoutEditingBuild ? "favicon-http-clock-53b257" : undefined}>
       <circle cx="12" cy="12" r="10" />
       <title>Clock</title>
       <polyline points="12 6 12 12 16 14" />

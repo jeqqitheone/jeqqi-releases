@@ -4,7 +4,7 @@ import type { GlobalAggregate, PeriodSummary, SessionPage, SessionRecord } from 
 import { loadProductivity, type ProductivityStore } from "./productivity.ts";
 import { assertLocal, readLocalRecords, writeLocalRecords } from "./local-records.ts";
 
-import { manualTotals } from "./manual-accounting.ts";
+import { manualTotals,manualSessionTotals } from "./manual-accounting.ts";
 
 export { readLocalRecords } from "./local-records.ts";
 
@@ -70,6 +70,7 @@ export function localSessions(): SessionRecord[] {
     ?? [...focus].filter(session => Date.parse(session.endedAt) <= interval.startedAt)
       .sort((a, b) => Date.parse(b.endedAt) - Date.parse(a.endedAt))[0]);
   return rows.map(session => {
+    const manual=String(session.id).startsWith("focus:")?{work:0,rest:0}:manualSessionTotals(store,Date.parse(session.startedAt));
     const intervals = rest.filter((_, index) => owners[index]?.id === session.id);
     const awayTime = intervals.filter(interval => interval.kind === "away")
       .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
@@ -77,8 +78,11 @@ export function localSessions(): SessionRecord[] {
       .reduce((sum, interval) => sum + (interval.endedAt - interval.startedAt) / 60000, 0);
     return {
       ...session,
-      awayTime: session.awayTime ?? awayTime,
-      breakTime: archives.includes(session) ? session.breakTime : breakTime,
+      workTime:session.workTime+manual.work,
+      manualWorkTime:manual.work,manualBreakTime:manual.rest,
+      awayTime: store.timelineEvents.some(event=>["away_started","pause_started"].includes(event.type)&&Date.parse(event.timestamp)>=Date.parse(session.startedAt)&&Date.parse(event.timestamp)<=Date.parse(session.endedAt))?awayTime:session.awayTime??awayTime,
+      pausedTime:intervals.filter(interval=>interval.kind==="paused").reduce((sum,interval)=>sum+(interval.endedAt-interval.startedAt)/60000,0),
+      breakTime: archives.includes(session) ? session.breakTime+manual.rest : breakTime,
       events: [...new Map([...(session.events ?? []), ...store.timelineEvents.filter(event =>
         intervals.some(interval => Date.parse(event.timestamp) >= interval.startedAt && Date.parse(event.timestamp) <= interval.endedAt))]
         .map(event => [event.id, event])).values()],
@@ -130,7 +134,7 @@ export function localTimeline(limit: number, cursor?: string): SessionPage {
 
 export function localAggregate(): GlobalAggregate {
   const rows = localSessions();
-  const nativeWork = rows.reduce((sum, session) => sum + session.workTime, 0);
+  const nativeWork = rows.reduce((sum, session) => sum + session.workTime-(session.manualWorkTime??0), 0);
   const store = loadProductivity();
   const sessions = rows.filter(row => !String(row.id).startsWith("focus:"));
   const starts = store.timelineEvents.filter(event => event.type === "session_started" && !sessions.some(row => event.metadata?.sessionId ? row.id === event.metadata.sessionId : row.startedAt === event.timestamp));
@@ -139,7 +143,7 @@ export function localAggregate(): GlobalAggregate {
   return {
     totalSessions: sessions.length + starts.length,
     totalWorkTime,
-    totalBreakTime: rows.reduce((sum, session) => sum + session.breakTime, 0) + manual.breakMinutes,
+    totalBreakTime: rows.reduce((sum, session) => sum + session.breakTime-(session.manualBreakTime??0), 0) + manual.breakMinutes,
     avgSessionLength: sessions.length ? sessions.reduce((sum, row) => sum + row.workTime, 0) / sessions.length : 0,
     distinctIntents: 0,
     firstSessionDate: rows.at(-1)?.startedAt ?? null,
@@ -157,7 +161,7 @@ export function localSummary(period: "daily" | "weekly"): PeriodSummary[] {
   for (const session of localSessions()) {
     const key = summaryPeriod(period === "daily" ? new Date(session.endedAt).toISOString().slice(0,10) : localDateKey(new Date(session.endedAt)), period, start);
     const group = groups.get(key) ?? { period: key, totalWorkTime: 0, totalBreakTime: 0, sessionCount: 0 };
-    groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime, totalBreakTime: group.totalBreakTime + session.breakTime, sessionCount: group.sessionCount + Number(!String(session.id).startsWith("focus:")) });
+    groups.set(key, { ...group, totalWorkTime: group.totalWorkTime + session.workTime-(session.manualWorkTime??0), totalBreakTime: group.totalBreakTime + session.breakTime-(session.manualBreakTime??0), sessionCount: group.sessionCount + Number(!String(session.id).startsWith("focus:")) });
   }
   const manualDates = [...new Set((store.manualEntries ?? []).filter(entry => !entry.deleted && (entry.kind === "work" || entry.kind === "break")).map(entry => entry.date))];
   for (const date of manualDates) {

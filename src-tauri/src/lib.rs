@@ -6,6 +6,7 @@ use tauri::Manager;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .plugin(tauri_plugin_notification::init())
     .manage(cold_turkey::DevControl::default())
     .on_page_load(|webview, payload| {
       if payload.event() == tauri::webview::PageLoadEvent::Started {

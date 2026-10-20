@@ -1,0 +1,9 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
+import type { AnalyticsSummary } from "../utils/analytics-engine.ts";
+import { formatDuration } from "../utils/productivity.ts";
+export function BreakReasonMetrics({reasons}:{reasons:AnalyticsSummary["breakReasons"]}) {
+  const rows=Object.entries(reasons).filter(([,row])=>row.count>=5).sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0]));
+  const leading=rows.filter(([,row])=>row.count===rows[0]?.[1].count).map(([label])=>label);
+  // TODO: human review of specification-provided metric labels and Latin coverage copy.
+  return <section className="break-reason-metrics" data-layout-id={layoutEditingBuild ? "break-reason-me-break-reason-met-d8c2ac" : undefined}><h4 data-layout-id={layoutEditingBuild ? "break-reason-me-break-reasons-9c247c" : undefined}>Break Reasons</h4>{rows.length>0?<><p data-layout-id={layoutEditingBuild ? "break-reason-me-most-common-brea-9d11e9" : undefined}>Most common break reason: {leading.join(", ")}</p><h5 data-layout-id={layoutEditingBuild ? "break-reason-me-average-break-du-9d0b81" : undefined}>Average break duration by reason</h5><dl data-layout-id={layoutEditingBuild ? "break-reason-me-dl-2e81ae" : undefined}>{rows.map(([label,row])=><div key={label} data-layout-context={layoutEditingBuild ? label : undefined} data-layout-id={layoutEditingBuild ? "break-reason-me-div-66bd90" : undefined}><dt data-layout-id={layoutEditingBuild ? "break-reason-me-dt-2bd951" : undefined}>{label}</dt><dd data-layout-id={layoutEditingBuild ? "break-reason-me-intervals-9ea291" : undefined}>{formatDuration(row.averageMinutes)} · {row.count} intervals</dd></div>)}</dl></>:<p data-layout-id={layoutEditingBuild ? "break-reason-me-at-least-five-co-792446" : undefined}>At least five completed intervals per reason are required.</p>}</section>;
+}

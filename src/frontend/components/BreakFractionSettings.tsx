@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 import React from "react";
 import type { BreakFraction } from "../../shared/types.ts";
@@ -24,10 +25,10 @@ export const BreakFractionSettings = React.memo(function BreakFractionSettings({
   onBreakFractionChange,
 }: BreakFractionSettingsProps) {
   return (
-    <Card className="ratio-card">
+    <Card className="ratio-card" layoutId={layoutEditingBuild ? "break-fraction-ratio-card-ab68a5" : undefined}>
       {/* TODO: human review of the English Work:Break ratio copy. */}
-      <CardHeader>Work:Break ratio <InfoHelp label="About Work:Break ratio" text={`Earn 1 minute of break for every ${1 / currentBreakFraction} minutes of focused work.`} /></CardHeader>
-      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+      <CardHeader layoutId={layoutEditingBuild ? "break-fraction-work-break-ratio-bf6d0e" : undefined}>Work:Break ratio <InfoHelp label="About Work:Break ratio" text={`Earn 1 minute of break for every ${1 / currentBreakFraction} minutes of focused work.`}  layoutId={layoutEditingBuild ? "break-fraction-info-help-b6cfd6" : undefined}/></CardHeader>
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" data-layout-id={layoutEditingBuild ? "break-fraction-grid-cols-3-cd9ed8" : undefined}>
         {BREAK_FRACTIONS.map((fraction) => (
           <Button
             type="button"
@@ -42,7 +43,7 @@ export const BreakFractionSettings = React.memo(function BreakFractionSettings({
             }
             title={fraction.description}
             aria-pressed={currentBreakFraction === fraction.value}
-          >
+           data-layout-context={layoutEditingBuild ? fraction.value : undefined} layoutId={layoutEditingBuild ? "break-fraction-button-dd6e98" : undefined}>
             {fraction.label}
           </Button>
         ))}

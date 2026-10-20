@@ -29,7 +29,7 @@ test("All groups dates; period changes retain filter/sort and never change activ
  const store=productivity({tasks:[{...productivity().tasks[0],id:"today",title:"Today task",dueDate:"2026-10-14"},{...productivity().tasks[0],id:"low",title:"Low",category:"School",expectedEffort:2,dueDate:"2026-10-16"},{...productivity().tasks[0],id:"high",title:"High",category:"School",expectedEffort:9,dueDate:"2026-10-16"}]});
  const p=browserDefaults();p.sort=["effort-high"];saveBrowser(p);const app=mount(store);
  expect(rows()).toEqual(["Today task","High","Low"]);expect(r.root.findAllByProps({className:"task-period-heading"})).toHaveLength(2);
- click("This Week");expect(rows()).toEqual(["High","Low"]);
+ click("This Week");expect(rows()).toEqual(["High","Today task","Low"]);
  const controls=r.root.findByType(TaskBrowserControls);act(()=>controls.props.onChange({...p,filters:{...p.filters,categories:["School"]}}));
  click("All");expect(rows()).toEqual(["High","Low"]);click("Today");expect(rows()).toEqual([]);click("This Week");expect(rows()).toEqual(["High","Low"]);
  expect(app.store()).toEqual(store);expect(r.root.findByType(TaskBrowserControls).props.preferences.sort).toEqual(["effort-high"]);

@@ -1,3 +1,4 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import type { ReactNode } from "react";
 import type { ProductivityStore } from "../utils/productivity.ts";
 import { formatDuration } from "../utils/productivity.ts";
@@ -25,7 +26,7 @@ export function rewardToastSummary(grant: RewardGrant): string {
 }
 
 function RewardMetric({ label, value, note }: { label: string; value: string; note?: ReactNode }) {
-  return <div className="metric reward-metric" data-reward-metric={label}><div className="reward-metric-value">{value}</div><div className="reward-metric-label">{label}{descriptions[label] && <InfoHelp label={label} text={descriptions[label]} />}</div>{note && <small>{note}</small>}</div>;
+  return <div className="metric reward-metric" data-reward-metric={label} data-layout-id={layoutEditingBuild ? "reward-metric-reward-metric-7d3d39" : undefined}><div className="reward-metric-value" data-layout-id={layoutEditingBuild ? "reward-metric-reward-metric-va-b3b363" : undefined}>{value}</div><div className="reward-metric-label" data-layout-id={layoutEditingBuild ? "reward-metric-reward-metric-la-7d39c7" : undefined}>{label}{descriptions[label] && <InfoHelp label={label} text={descriptions[label]}  layoutId={layoutEditingBuild ? "reward-metric-info-help-817af4" : undefined}/>}</div>{note && <small data-layout-id={layoutEditingBuild ? "reward-metric-small-3318ed" : undefined}>{note}</small>}</div>;
 }
 
 export function RewardAnalytics({ store, from, to }: { store: ProductivityStore; from: number | null; to: number }) {
@@ -40,7 +41,7 @@ export function RewardAnalytics({ store, from, to }: { store: ProductivityStore;
   const continuity = eligible.filter(row => row.grant.continuityReason !== "unavailable");
   const normal = rewardBasis(store, null, to).credit - rewardBasis(store, null, from ?? -Infinity).credit;
   const debtRepaid = rows.reduce((sum, row) => sum + row.grant.debtRepaid * (row.grant.granted > 0 ? row.entitlement.netGranted / row.grant.granted : 0), 0);
-  return <section className="analytics-section reward-analytics" aria-label="Special rewards"><h3>Special rewards</h3><div className="analytics-metrics">
+  return <section className="analytics-section reward-analytics" aria-label="Special rewards" data-layout-id={layoutEditingBuild ? "reward-analytic-special-rewards-e9caca" : undefined}><h3 data-layout-id={layoutEditingBuild ? "reward-analytic-special-rewards-3a2cfb" : undefined}>Special rewards</h3><div className="analytics-metrics" data-layout-id={layoutEditingBuild ? "reward-analytic-analytics-metric-c42a8c" : undefined}>
     <RewardMetric label="Normal Break credit earned" value={compactRewardDuration(normal)} note="post-feature eligible reward basis" />
     <RewardMetric label="Completion Dividend" value={compactRewardDuration(earned("completion"))} />
     <RewardMetric label="Estimate Accuracy Bonus" value={compactRewardDuration(earned("accuracyBonus"))} />
@@ -58,7 +59,7 @@ export function RewardAnalytics({ store, from, to }: { store: ProductivityStore;
 
 export function RewardHistory({ store }: { store: ProductivityStore }) {
   const grants = [...(store.economy?.grants ?? [])].reverse();
-  return <section className="reward-history" aria-label="Reward history"><h3>Reward history</h3>{grants.length === 0 && <p>Not enough history yet</p>}{grants.map(grant => {
+  return <section className="reward-history" aria-label="Reward history" data-layout-id={layoutEditingBuild ? "reward-history-reward-history-057260" : undefined}><h3 data-layout-id={layoutEditingBuild ? "reward-history-reward-history-1fa15e" : undefined}>Reward history</h3>{grants.length === 0 && <p data-layout-id={layoutEditingBuild ? "reward-history-not-enough-histo-6001c9" : undefined}>Not enough history yet</p>}{grants.map(grant => {
     const entitlement = rewardEntitlement(store, grant);
     const fields: Array<[string, ReactNode]> = [
       ["Original Expected Effort", grant.originalExpectedEffort ?? "Unavailable"], ["Expected Effort Bonus", compactRewardDuration(grant.effortBonus ?? 0)], ["Expected Effort Bonus percentage", Math.round((grant.effortRate ?? 0) * 1000) / 10 + "%"],
@@ -73,9 +74,9 @@ export function RewardHistory({ store }: { store: ProductivityStore }) {
       ["Actual granted reward", compactRewardDuration(grant.granted)], ["Debt repaid", compactRewardDuration(grant.debtRepaid)],
       ["Positive wallet added", compactRewardDuration(grant.positiveAdded)], ["Wallet", compactRewardDuration(grant.walletBefore) + " → " + compactRewardDuration(grant.walletAfter)],
     ];
-    return <details className="reward-audit" key={grant.id}><summary><span>{grant.title}</span><span>+{compactRewardDuration(entitlement.netGranted)} bonus</span><time dateTime={new Date(grant.at).toISOString()}>{new Date(grant.at).toLocaleString("en-US", { hour12: true })}</time></summary>
-      <dl className="reward-audit-fields">{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      {(store.economy?.reversals ?? []).filter(reversal => reversal.grantId === grant.id).map(reversal => <div className="reward-reversal" key={reversal.id}><strong>Later correction/reversal</strong><time dateTime={new Date(reversal.at).toISOString()}>{new Date(reversal.at).toLocaleString("en-US", { hour12: true })}</time><span>{compactRewardDuration(reversal.delta)} bonus</span><dl className="reward-audit-fields"><div><dt>Eligible Work basis</dt><dd>{compactRewardDuration(reversal.work)}</dd></div><div><dt>Historical normal Break credit basis</dt><dd>{compactRewardDuration(reversal.credit)}</dd></div><div><dt>Actual granted reward</dt><dd>{compactRewardDuration(reversal.entitlement)}</dd></div></dl></div>)}
+    return <details className="reward-audit" key={grant.id} data-layout-id={layoutEditingBuild ? "reward-history-reward-audit-4fac3e" : undefined}><summary data-layout-id={layoutEditingBuild ? "reward-history-summary-c917f5" : undefined}><span data-layout-id={layoutEditingBuild ? "reward-history-span-52c903" : undefined}>{grant.title}</span><span data-layout-id={layoutEditingBuild ? "reward-history-bonus-e068f3" : undefined}>+{compactRewardDuration(entitlement.netGranted)} bonus</span><time dateTime={new Date(grant.at).toISOString()} data-layout-id={layoutEditingBuild ? "reward-history-time-327740" : undefined}>{new Date(grant.at).toLocaleString("en-US", { hour12: true })}</time></summary>
+      <dl className="reward-audit-fields" data-layout-id={layoutEditingBuild ? "reward-history-reward-audit-fie-cd7daa" : undefined}>{fields.map(([label, value]) => <div key={label} data-layout-context={layoutEditingBuild ? label : undefined} data-layout-id={layoutEditingBuild ? "reward-history-div-dccf0e" : undefined}><dt data-layout-id={layoutEditingBuild ? "reward-history-dt-16d9ce" : undefined}>{label}</dt><dd data-layout-id={layoutEditingBuild ? "reward-history-dd-05cb53" : undefined}>{value}</dd></div>)}</dl>
+      {(store.economy?.reversals ?? []).filter(reversal => reversal.grantId === grant.id).map(reversal => <div className="reward-reversal" key={reversal.id} data-layout-id={layoutEditingBuild ? "reward-history-reward-reversal-a967df" : undefined}><strong data-layout-id={layoutEditingBuild ? "reward-history-later-correction-799f7b" : undefined}>Later correction/reversal</strong><time dateTime={new Date(reversal.at).toISOString()} data-layout-id={layoutEditingBuild ? "reward-history-time-c5812a" : undefined}>{new Date(reversal.at).toLocaleString("en-US", { hour12: true })}</time><span data-layout-id={layoutEditingBuild ? "reward-history-bonus-c34ff0" : undefined}>{compactRewardDuration(reversal.delta)} bonus</span><dl className="reward-audit-fields" data-layout-id={layoutEditingBuild ? "reward-history-reward-audit-fie-e70a14" : undefined}><div data-layout-id={layoutEditingBuild ? "reward-history-div-9cde37" : undefined}><dt data-layout-id={layoutEditingBuild ? "reward-history-eligible-work-ba-354bb1" : undefined}>Eligible Work basis</dt><dd data-layout-id={layoutEditingBuild ? "reward-history-dd-733f25" : undefined}>{compactRewardDuration(reversal.work)}</dd></div><div data-layout-id={layoutEditingBuild ? "reward-history-div-b35a50" : undefined}><dt data-layout-id={layoutEditingBuild ? "reward-history-historical-norma-597b69" : undefined}>Historical normal Break credit basis</dt><dd data-layout-id={layoutEditingBuild ? "reward-history-dd-c80213" : undefined}>{compactRewardDuration(reversal.credit)}</dd></div><div data-layout-id={layoutEditingBuild ? "reward-history-div-86c086" : undefined}><dt data-layout-id={layoutEditingBuild ? "reward-history-actual-granted-r-6ee2f3" : undefined}>Actual granted reward</dt><dd data-layout-id={layoutEditingBuild ? "reward-history-dd-8ee6c6" : undefined}>{compactRewardDuration(reversal.entitlement)}</dd></div></dl></div>)}
     </details>;
   })}</section>;
 }

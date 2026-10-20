@@ -4,6 +4,7 @@ import type { ProductivityStore } from "./productivity.ts";
 import { breakBalanceAt } from "./behavior-session.ts";
 import { recentBehavior, scoreBehaviorSession, validateBehaviorScore } from "./behavior-score.ts";
 import { assertLocal, validateProductivityEvent } from "./local-records.ts";
+import { salahWindows } from "./salah-exclusion.ts";
 
 const time = (event: ProductivityEvent) => Date.parse(event.timestamp);
 const stamp = (at: number) => new Date(at).toISOString();
@@ -61,7 +62,7 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     }
   }
   if (open !== null) {
-    const valid = open.metadata?.behaviorVersion === 1 && state.mode === "working" && state.workStartTime === time(open);
+    const valid = open.metadata?.behaviorVersion === 1 && state.mode === "working" && (state.workStartTime === time(open) || timeline.some(item=>item.type==="salah_completed"&&time(item)===state.workStartTime&&item.metadata?.sourceMode==="working"));
     work.push({ start: open, stop: event("focus_stopped", at, { behaviorVersion: 1, balanceMinutes: breakBalanceAt(state, at),
       taskId: store.activeTaskId, terminal: "day_boundary" }), valid, open: true });
   }
@@ -124,6 +125,8 @@ export function updateBehaviorDays(store: ProductivityStore, state: TimerState, 
     });
     body.push(...timeline.filter(item => time(item) >= begin && time(item) <= end &&
       ["task_changed", "task_completed", "off_duty_started", "behavior_sample", "debt_began", "debt_repaid"].includes(item.type)));
+    body.push(...salahWindows(timeline,end).filter(window=>window.start<end&&window.end>begin).flatMap((window,index)=>[
+      event("salah_started",Math.max(begin,window.start),{occurrenceKey:`day:${index}`}),event("salah_completed",Math.min(end,window.end),{occurrenceKey:`day:${index}`})]));
     body.sort((a, b) => time(a) - time(b));
     body.push(event("focus_stopped", end, { behaviorVersion: 1, terminal: "session_complete", balanceMinutes: balanceAt(end), taskId: store.activeTaskId }));
     const session: SessionRecord = { id: `day:${date}`, intent: null, startedAt: stamp(begin), endedAt: stamp(end), workTime: 0, breakTime: 0, events: body };

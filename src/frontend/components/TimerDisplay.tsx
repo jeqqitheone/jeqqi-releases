@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 import type { CSSProperties, ReactNode } from "react";
 import type { TaskRecord, TimerState } from "../../shared/types.ts";
 import { ActionButtons } from "./ActionButtons.tsx";
@@ -68,13 +69,13 @@ export function TimerDisplay({
   const walletState = savedBreakMinutes < 0 ? "debt" : "available";
 
   return (
-    <Card className="timer-card px-4 pt-6 pb-4 sm:px-8 sm:pt-8">
-      <div className="timer-readout text-center">
-        <div className={`timer-face inline-block p-6 rounded-lg mb-4 ${stateClasses[state.mode]}`}>
-          <div className="timer-value font-mono text-5xl sm:text-6xl font-medium tabular-nums text-gray-800" style={{ "--timer-length": timerText.length } as CSSProperties}>
+    <Card className="timer-card px-4 pt-6 pb-4 sm:px-8 sm:pt-8" layoutId={layoutEditingBuild ? "timer-display-timer-card-84a5eb" : undefined}>
+      <div className="timer-readout text-center" data-layout-id={layoutEditingBuild ? "timer-display-timer-readout-7cfc80" : undefined}>
+        <div className={`timer-face inline-block p-6 rounded-lg mb-4 ${stateClasses[state.mode]}`} data-layout-id={layoutEditingBuild ? "timer-display-div-93b65c" : undefined}>
+          <div className="timer-value font-mono text-5xl sm:text-6xl font-medium tabular-nums text-gray-800" style={{ "--timer-length": timerText.length } as CSSProperties} data-layout-id={layoutEditingBuild ? "timer-display-timer-value-6b5362" : undefined}>
             {timerText}
           </div>
-          <div className="timer-mode mb-1 text-xl font-semibold">
+          <div className="timer-mode mb-1 text-xl font-semibold" data-layout-id={layoutEditingBuild ? "timer-display-timer-mode-29f417" : undefined}>
             {state.mode === "idle" && "Ready to start"}
             {state.mode === "working" && "Working"}
             {state.mode === "breaking" && "Breaking"}
@@ -85,16 +86,16 @@ export function TimerDisplay({
         </div>
       </div>
 
-        <div className="break-wallet p-3 mb-4 bg-blue-50 rounded-lg" data-state={walletState}>
+        <div className="break-wallet p-3 mb-4 bg-blue-50 rounded-lg" data-state={walletState} data-layout-id={layoutEditingBuild ? "timer-display-break-wallet-0d5ad3" : undefined}>
           {/* TODO: human review of the English Break Wallet label. */}
-          <h2 className="wallet-heading">Break Wallet <InfoHelp label="Break Debt" text="Work pays this back before adding spendable break." /></h2>
-          <div className="wallet-value">{formatMinutes(savedBreakMinutes)}</div>
+          <h2 className="wallet-heading" data-layout-id={layoutEditingBuild ? "timer-display-wallet-heading-ab521c" : undefined}>Break Wallet <InfoHelp label="Break Debt" text="Work pays this back before adding spendable break."  layoutId={layoutEditingBuild ? "timer-display-info-help-76a245" : undefined}/></h2>
+          <div className="wallet-value" data-layout-id={layoutEditingBuild ? "timer-display-wallet-value-8ad8a7" : undefined}>{formatMinutes(savedBreakMinutes)}</div>
           {/* TODO: human review of the English available/debt status labels. */}
-          <div className="wallet-state">{walletState}</div>
+          <div className="wallet-state" data-layout-id={layoutEditingBuild ? "timer-display-wallet-state-ca8681" : undefined}>{walletState}</div>
           {walletControls}
         </div>
 
-      <div className="timer-actions">
+      <div className="timer-actions" data-layout-id={layoutEditingBuild ? "timer-display-timer-actions-d98ce6" : undefined}>
       <ActionButtons
         state={state}
         onStartWork={onStartWork}

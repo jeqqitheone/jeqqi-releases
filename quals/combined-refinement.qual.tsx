@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {act,create,type ReactTestRenderer} from "react-test-renderer";
 import {afterEach,expect,test,vi} from "vitest";
 import {readFileSync} from "node:fs";
@@ -32,11 +32,11 @@ test("wallet presentation uses current time on a parent render rather than an ol
   expect(r.root.findByType(TimerDisplay).props.savedBreakMinutes).toBeCloseTo(-1/60);
  } finally {vi.useRealTimers();}
 });
-test("Active Task has natural height and editor uses the same content-aware safety as fixed timer panels",()=>{
- const css=readFileSync("src/frontend/style.css","utf8"),editor=readFileSync("src/frontend/components/DevLayout.tsx","utf8");
+test("Active Task has natural height and freeform sizing no longer rewrites intrinsic heights",()=>{
+ const css=readFileSync("src/frontend/style.css","utf8"),editor=readFileSync("src/frontend/utils/freeform-dom.ts","utf8");
  expect(css).not.toContain("max-height: min(40dvh, 100%)");
- expect(editor).toContain('.active-task-panel, .settings-workspace > *');
- expect(editor).toContain('intrinsic ? "auto"');
+ expect(editor).toContain('height:`${canvas.height}px`');
+ expect(editor).not.toContain('intrinsic ? "auto"');
 });
 test("Settings uses page scrolling and natural masonry card heights with 3/2/1 columns",()=>{
  const css=readFileSync("src/frontend/components/settings-layout.css","utf8");
@@ -51,10 +51,10 @@ test("dialog design system themes surfaces, forms, semantics, backdrop and selec
  for(const token of ["--dialog-panel","--dialog-text","--dialog-border","--dialog-backdrop","--jeqqi-accent","--control-tone"]){expect(css).toContain(token);}
  expect(css).toContain('[aria-pressed="true"]');expect(css).toContain(":focus-visible");
 });
-test("production utility controls group Getting Started before account, gear and Focus",()=>{
+test("production utility controls retain account and gear while Focus belongs to the main workspace",()=>{
  const src=readFileSync("src/frontend/index.tsx","utf8");const a=src.indexOf('<div className="header-controls');const b=src.indexOf('<div className="header-brand',a);const group=src.slice(a,b);
- expect(group.indexOf("<HelpText")).toBeGreaterThanOrEqual(0);expect(group.indexOf("<HelpText")).toBeLessThan(group.indexOf("<AccountControl"));
- expect(group.indexOf("<AccountControl")).toBeLessThan(group.indexOf("<SettingsLink"));expect(group.indexOf("<SettingsLink")).toBeLessThan(group.indexOf('className="main-focus-control'));
+ expect(group.indexOf("<HelpText")).toBeLessThan(group.indexOf("<AccountControl"));expect(src.match(/<HelpText\b/g)).toHaveLength(1);
+ expect(group.indexOf("<AccountControl")).toBeLessThan(group.indexOf("<SettingsLink"));expect(group).not.toContain('className="main-focus-control');expect(src.indexOf('className="main-focus-control')).toBeGreaterThan(src.indexOf('className="main-layout"'));
 });
 
 

@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 import React from "react";
 import type { SessionStats } from "../../shared/types.ts";
@@ -33,10 +34,10 @@ export function SessionStatsDisplay({ stats, formatMinutes, children, help, titl
   ];
 
   return (
-    <Card className="headline-stats-card">
-      <CardHeader><span title={help} tabIndex={help ? 0 : undefined} aria-label={help ? `${title}. ${help}` : undefined}>{title}</span></CardHeader>
+    <Card layoutContext={title} className="headline-stats-card" layoutId={layoutEditingBuild ? "session-stats-d-headline-stats-c-96ab23" : undefined}>
+      <CardHeader layoutId={layoutEditingBuild ? "session-stats-d-card-header-d091aa" : undefined}><span title={help} tabIndex={help ? 0 : undefined} aria-label={help ? `${title}. ${help}` : undefined} data-layout-id={layoutEditingBuild ? "session-stats-d-span-c58129" : undefined}>{title}</span></CardHeader>
       <StatsGrid stats={statsData} columns={3} />
-      {children && <div className="mt-4">{children}</div>}
+      {children && <div className="mt-4" data-layout-id={layoutEditingBuild ? "session-stats-d-div-624c69" : undefined}>{children}</div>}
     </Card>
   );
 }

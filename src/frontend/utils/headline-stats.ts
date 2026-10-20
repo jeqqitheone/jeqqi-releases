@@ -28,7 +28,7 @@ export function headlineStats(state: TimerState, store: ProductivityStore, histo
   const past = history.filter(row => state.sessionStartedAt === null || Date.parse(row.endedAt) <= state.sessionStartedAt);
   const rawEvents = [...new Map([...(store.sessionHistory ?? []).flatMap(row => row.events ?? []), ...store.timelineEvents].map(event => [event.id, event])).values()]
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  const events = correctedEvents(store, rawEvents, now);
+  const events = correctedEvents({...store,manualEntries:[]}, rawEvents, now);
   const starts = rawEvents.filter(event => event.type === "focus_started").map(event => Date.parse(event.timestamp));
   const archives = history.filter(row => !String(row.id).startsWith("focus:"));
   const baseline = Math.min(...starts, ...archives.filter(row => row.workTime > 0).map(row => Date.parse(row.startedAt)),
@@ -44,13 +44,13 @@ export function headlineStats(state: TimerState, store: ProductivityStore, histo
   const rest = events.filter(event => ["break_started", "break_ended", "focus_started", "away_started", "pause_started", "tracking_paused", "off_duty_started", "session_ended"].includes(event.type));
   const breaks = rest.flatMap((event, index) => event.type === "break_started" && rest[index + 1]
     ? [{ start: Date.parse(event.timestamp), end: Date.parse(rest[index + 1].timestamp) }] : []);
-  const pastBreak = nativePast.reduce((sum, row) => sum + row.breakTime, 0) +
+  const pastBreak = nativePast.reduce((sum, row) => sum + row.breakTime-(row.manualBreakTime??0), 0) +
     breaks.filter(unarchived).reduce((sum, interval) => sum + (interval.end - interval.start) / 60000, 0);
   const manual = manualTotals({ ...store, manualEntries: (store.manualEntries ?? []).filter(entry =>
     Number.isFinite(baseline) && entry.date >= behaviorDate(baseline)) });
   const lifetime = totals(
-    nativePast.reduce((sum, row) => sum + row.workTime, 0) + unarchivedWork + workTime + manual.focusMinutes,
-    pastBreak + breakTime + manual.breakMinutes,
+    nativePast.reduce((sum, row) => sum + row.workTime-(row.manualWorkTime??0), 0) + unarchivedWork + workTime-(state.manualWorkTime??0) + manual.focusMinutes,
+    pastBreak + breakTime-(state.manualBreakTime??0) + manual.breakMinutes,
   );
   const elapsed = state.sessionStartedAt === null ? 0 : ((state.sessionEndedAt ?? now) - state.sessionStartedAt) / 60000;
   const accounted = workTime + breakTime;

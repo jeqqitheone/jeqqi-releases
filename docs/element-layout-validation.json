@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "date": "2026-10-17",
+  "quals": {
+    "passed": 2053,
+    "total": 2053,
+    "files": 123,
+    "success": true,
+    "command": "npm run quals -- --maxWorkers=2 --testTimeout=30000"
+  },
+  "rendered": {
+    "passed": 33,
+    "checks": [
+      "Startup repair archives all nine prior overrides before rendering the restored layout",
+      "Restored coded main layout renders with five prayers and two synthetic tasks",
+      "Maghrib font changes independently of the other four prayer times",
+      "Native pointer drag repositions Maghrib time",
+      "Native slider keys scale the calendar icon without distortion or lost anchoring",
+      "Salah: real element resize, arrow nudge, Undo and Redo",
+      "Timer: real element resize, arrow nudge, Undo and Redo",
+      "Break Wallet: real element resize, arrow nudge, Undo and Redo",
+      "Active Task: real element resize, arrow nudge, Undo and Redo",
+      "Streak: real element resize, arrow nudge, Undo and Redo",
+      "Calendar: real element resize, arrow nudge, Undo and Redo",
+      "Task workspace: real element resize, arrow nudge, Undo and Redo",
+      "Task-card typography applies to both templates without changing task data or ordering",
+      "Panel resizing and content typography remain independent",
+      "screen selection and keyboard adjustment change actual geometry",
+      "section selection and keyboard adjustment change actual geometry",
+      "Saved and last-known-good checkpoints restore rendered typography",
+      "Export and Import restore the working model and recovery checkpoints",
+      "Element edits survive a real page restart",
+      "Normal timer actions work after Edit Layout is disabled",
+      "Native task drag remains ordered after an editor round trip",
+      "Portaled calendar dialog contents are editable and Close works after editing",
+      "Tutorial targets are discovered without running tutorial actions during editing",
+      "Dashboard, History, Task history and Timeline expose all four selection levels",
+      "Analytics exposes registered panels and annotated elements",
+      "Settings headings support independent typography",
+      "Rendered default fit at 1000x700",
+      "Rendered default fit at 1000x760",
+      "Rendered default fit at 1382x726",
+      "Rendered default fit at 1600x900",
+      "Rendered default fit at 1920x1080",
+      "Rendered default fit at 640x560",
+      "Corrupt session and layout remain recoverable through the keyboard shortcut"
+    ],
+    "viewports": [
+      {
+        "viewport": {
+          "width": 1000,
+          "height": 700
+        },
+        "pageWidth": 1000,
+        "bodyHeight": 700,
+        "timer": {
+          "height": 269,
+          "scroll": 269,
+          "overflow": "visible"
+        },
+        "logo": {
+          "width": 40,
+          "height": 40
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 984,
+          "height": 207.5625
+        },
+        "controlInert": false
+      },
+      {
+        "viewport": {
+          "width": 1000,
+          "height": 760
+        },
+        "pageWidth": 1000,
+        "bodyHeight": 760,
+        "timer": {
+          "height": 329,
+          "scroll": 329,
+          "overflow": "visible"
+        },
+        "logo": {
+          "width": 40,
+          "height": 40
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 984,
+          "height": 207.5625
+        },
+        "controlInert": false
+      },
+      {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "pageWidth": 1382,
+        "bodyHeight": 726,
+        "timer": {
+          "height": 295,
+          "scroll": 295,
+          "overflow": "visible"
+        },
+        "logo": {
+          "width": 40,
+          "height": 40
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1366,
+          "height": 207.5625
+        },
+        "controlInert": false
+      },
+      {
+        "viewport": {
+          "width": 1600,
+          "height": 900
+        },
+        "pageWidth": 1600,
+        "bodyHeight": 900,
+        "timer": {
+          "height": 469,
+          "scroll": 469,
+          "overflow": "visible"
+        },
+        "logo": {
+          "width": 40,
+          "height": 40
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1584,
+          "height": 207.5625
+        },
+        "controlInert": false
+      },
+      {
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "pageWidth": 1920,
+        "bodyHeight": 1080,
+        "timer": {
+          "height": 649,
+          "scroll": 649,
+          "overflow": "visible"
+        },
+        "logo": {
+          "width": 40,
+          "height": 40
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1904,
+          "height": 207.5625
+        },
+        "controlInert": false
+      },
+      {
+        "viewport": {
+          "width": 640,
+          "height": 560
+        },
+        "pageWidth": 640,
+        "bodyHeight": 560,
+        "timer": {
+          "height": 221,
+          "scroll": 221,
+          "overflow": "visible"
+        },
+        "logo": {
+          "width": 40,
+          "height": 40
+        },
+        "header": {
+          "x": 16,
+          "y": 16,
+          "width": 608,
+          "height": 291.890625
+        },
+        "controlInert": false
+      }
+    ],
+    "pageErrors": [],
+    "observedTargetRows": 2595,
+    "command": "npm run quals:layout-rendered"
+  },
+  "production": {
+    "checks": [
+      "Production /: no Dev metadata, editor, shortcuts or layout-storage access",
+      "Production /settings.html: no Dev metadata, editor, shortcuts or layout-storage access"
+    ],
+    "errors": []
+  },
+  "build": {
+    "Path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-element-layout.exe",
+    "Bytes": 22908928,
+    "UpdatedUtc": "/Date(1792250990921)/",
+    "Product": "J.E.Q.Q.I. Dev",
+    "Version": "0.1.10",
+    "Signature": "NotSigned",
+    "SHA256": "1863932E7AD0D85FC8C12690EB3A8A0C7B7D832BD5E918AB928D213159AE17DE",
+    "PreviousSHA256": "77A1D1566D70DD39BD1D6FF20F20DCCA405728B539ABFDDECD4DE67681273201"
+  },
+  "otherChecks": {
+    "typescript": "passed",
+    "cargoDebugLocked": "passed",
+    "cargoReleaseLocked": "passed",
+    "version": "0.1.10",
+    "devBuild": "passed; final source; no bundle",
+    "productionFrontendBuild": "passed; restored after Dev packaging",
+    "metadataOnlyStructuralComparison": {
+      "files": 76,
+      "failures": 0
+    },
+    "commentsPreserved": true,
+    "gitDiffWhitespace": "no errors"
+  },
+  "unverified": [
+    "Native packaged executable deliberately not launched",
+    "Native-process restart and actual maximize/window behavior",
+    "Native audio playback and real Cold Turkey actions",
+    "Live external integrations",
+    "Every conditional dialog and all possible data states"
+  ]
+}

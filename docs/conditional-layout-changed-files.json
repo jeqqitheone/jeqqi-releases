@@ -1,0 +1,41 @@
+{
+  "existingFilesChangedThisPass": [
+    "src/frontend/components/dev-layout.css",
+    "src/frontend/components/DevSalah.tsx",
+    "src/frontend/components/FreeformEditor.tsx",
+    "src/frontend/components/LayoutInspector.tsx",
+    "src/frontend/components/PrayerSettings.tsx",
+    "src/frontend/components/SalahBar.tsx",
+    "src/frontend/utils/data-backup.ts",
+    "src/frontend/utils/dev-layout.ts",
+    "src/frontend/utils/layout-elements.ts",
+    "src/frontend/utils/layout-recovery.ts",
+    "quals/continuation-settings.qual.tsx",
+    "quals/salah-settings-preview.qual.tsx",
+    "quals/settings-persistence.qual.tsx",
+    "scripts/qual-freeform-rendered.mts",
+    "scripts/qual-layout-startup.mts",
+    "docs/element-layout-coverage.json",
+    "docs/element-layout-source-inventory.json",
+    "package.json"
+  ],
+  "newFilesThisPass": [
+    "docs/conditional-layout-changed-files.json",
+    "docs/conditional-layout-preservation.json",
+    "docs/conditional-layout-progress.md",
+    "docs/conditional-layout-validation.json",
+    "docs/screenshots/conditional-layout/baseline-overlap.png",
+    "docs/screenshots/conditional-layout/hidden-editor.png",
+    "docs/screenshots/conditional-layout/inspector-1000x760.png",
+    "docs/screenshots/conditional-layout/inspector-1920x1080.png",
+    "docs/screenshots/conditional-layout/inspector-640x560.png",
+    "docs/screenshots/conditional-layout/visible-editor.png",
+    "quals/conditional-layout.qual.ts",
+    "scripts/audit-ui-language.mts",
+    "scripts/qual-conditional-rendered.mts",
+    "src/frontend/utils/conditional-layout.ts",
+    "src/frontend/utils/layout-preview.ts"
+  ],
+  "artifact": "src-tauri/target/isolated-dev/release/jeqqi-dev-conditional-layout.exe",
+  "preservedUncommittedBatch": true
+}

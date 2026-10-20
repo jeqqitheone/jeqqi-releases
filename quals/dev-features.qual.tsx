@@ -9,6 +9,7 @@ vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => native.tauri, invoke: as
 vi.mock("react-dom", () => ({ createPortal: (element: React.ReactNode) => element }));
 let r: ReactTestRenderer | undefined;
 beforeEach(() => {
+  vi.stubGlobal("window", new EventTarget());
   vi.stubGlobal("__JEQQI_DEV_WALLET__", true); native.tauri = true;
   native.permission = { dev: true, canEnableReal: true, realEnabled: false }; native.invoke.mockClear();
   vi.stubGlobal("document", { activeElement: null }); savePersonalization(defaults());

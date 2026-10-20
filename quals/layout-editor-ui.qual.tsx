@@ -22,10 +22,10 @@ test("both entry points compile out the lazy editor in production; editor writes
     expect(source).toContain('const DevLayout = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__');
     expect(source).toContain('lazy(() => import("./components/DevLayout.tsx")');
   }
-  const editor = readFileSync("src/frontend/components/DevLayout.tsx", "utf8");
+  const editor = readFileSync("src/frontend/components/FreeformEditor.tsx", "utf8");
   expect(editor).not.toMatch(/coldTurkeyAdapter|saveProductivity|saveState|notification-service|accounting-storage|school-youtube-(controller|storage)/);
-  expect(editor).toContain("e.inert = true");
-  expect(editor).toContain('window.removeEventListener("resize", resized)');
+  expect(editor).toContain("event.preventDefault();event.stopPropagation()");
+  expect(editor).toContain('window.removeEventListener("resize",resize)');
   expect(editor).toContain("data-layout-selected");
   expect(editor).not.toContain("data-selected=");
   const css = readFileSync("src/frontend/components/dev-layout.css", "utf8");
@@ -44,23 +44,17 @@ test("supported narrow shells are bounded before desktop overrides and long Acti
 });
 
 test("global editor entry, current-screen scope and navigation share one guarded implementation", () => {
-  const editor = readFileSync("src/frontend/components/DevLayout.tsx", "utf8");
-  expect(editor).toContain('".main-focus-control, .settings-header"');
+  const editor = readFileSync("src/frontend/components/FreeformEditor.tsx", "utf8");
+  expect(editor).toContain('className="dev-layout dev-layout-recovery dev-layout-entry"');
+  expect(editor).not.toContain('const surface=');
   expect(editor).toContain('data-layout-screen={screen}');
-  expect(editor).toContain('regionKey(context, id, shared.has(id))');
-  expect(editor).toContain('!e.matches(".workspace-content")');
-  expect(editor).toContain('.header-controls :is(button, input)');
-  expect(editor).toContain('!e.closest(".productivity-nav, .dashboard-sections")');
-  expect(editor).toContain('if (!editing || navigating) return');
-  expect(editor).toContain('onKeyDown={toolbarKeyboard}');
-  expect(editor).toContain('clipPath: clipRegion(region, rect)');
-  expect(editor).toContain('setSelected(region.id); const step');
-  expect(editor).toContain('hidden={!session.expanded}');
-  for (const text of ["Reset current screen", "Reset current breakpoint", "Reset all Dev layouts"]) expect(editor).toContain(text);
-  expect(editor).toContain('confirmReset &&');
-  expect(editor).not.toContain('Reset entire layout');
-  const css = readFileSync("src/frontend/components/dev-layout.css", "utf8");
-  expect(css).toContain('.dev-layout-outline[data-region="task-workspace"] > .dev-layout-drag { left: auto; right: 0; }');
+  expect(editor).toContain('targetOverride');
+  expect(editor).toContain('if(!interacting||toolNode');
+  expect(editor).toContain('start(event,"move"');
+  expect(editor).toContain('Element hierarchy');
+  expect(editor).toContain('Restore Default Layout');
+  expect(editor).not.toContain('clipRegion');
+  expect(editor).not.toContain('fitRegion');
 });
 
 test("tabs own their theme states without a container fill; timer content and Dev overlay retain readable flow", () => {
@@ -74,16 +68,13 @@ test("tabs own their theme states without a container fill; timer content and De
   expect(css).toMatch(/\.working-column \{[^}]*overflow: visible/);
   expect(css).toContain('html[data-jeqqi-timer="Large"] .working-column .timer-value');
   expect(css).toContain('.working-column .timer-card { padding-block: .4rem; }');
-  const editor = readFileSync("src/frontend/components/DevLayout.tsx", "utf8");
-  expect(editor).toContain('contentHeight(region.element, Math.max(region.minWidth, r.width))');
-  expect(editor).toContain('element.closest<HTMLElement>(".settings-screen")');
-  expect(editor).toContain('page ? rectangle(page) : { x: 0, y: 0, ...viewport() }');
-  expect(editor).toContain('height: Math.max(minimum, Math.min(r.height, capacity))');
-  expect(editor).toContain('rectangle(region.element).height + slack');
-  expect(editor).toContain('pane && fixedContent(region.element)');
-  expect(editor).toContain('e.style.setProperty("position", "relative")');
-  expect(editor).not.toContain('e.style.setProperty("translate"');
-  expect(editor).toContain('fixedContent(e) ? "visible" : "auto"');
+  const editor = readFileSync("src/frontend/components/FreeformEditor.tsx", "utf8");
+  const painter=readFileSync("src/frontend/utils/freeform-dom.ts","utf8");
+  expect(painter).toContain('e.showPopover()');
+  expect(painter).toContain('"max-width":"none"');
+  expect(painter).toContain('"max-height":"none"');
+  expect(painter).toContain('overflow:"visible"');
+  expect(painter).not.toContain('cloneNode');
   const dev = readFileSync("src/frontend/components/DevWalletTest.tsx", "utf8"), overlay = readFileSync("src/frontend/components/dev-wallet-test.css", "utf8");
   expect(dev).toContain('import "./dev-wallet-test.css"');
   expect(overlay).toMatch(/\.dev-wallet-test-body \{[^}]*position: fixed;[^}]*max-height: 60dvh; overflow: auto/);

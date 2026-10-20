@@ -12,8 +12,16 @@ import { SCHOOL_KEY, validateSchoolStore, schoolBackup, loadSchoolStore, schoolP
 import { assertRewardRestore } from "./rewards.ts";
 import { TUTORIAL_PREFERENCE } from "./tutorial.ts";
 import { PERSONALIZATION_KEY, validatePersonalization } from "./personalization.ts";
+import { SALAH_KEY, validateSalah, loadSalah } from "./salah.ts";
+import { CALENDAR_KEY,validateCalendar } from "./calendar-notes.ts";
+import { layoutEditingBuild } from "./layout-tags.ts";
+import { isDevLayoutKey,validateLayoutBackup } from "./conditional-layout.ts";
+import { BROWSER_KEY,validateBrowser } from "./task-browser.ts";
 
 export const BACKUP_KEYS = [
+  BROWSER_KEY,
+  CALENDAR_KEY,
+  SALAH_KEY,
   TUTORIAL_PREFERENCE,
   PERSONALIZATION_KEY,
   SCHOOL_KEY,
@@ -25,6 +33,7 @@ export const BACKUP_KEYS = [
 
 export interface FullBackup {
   version: 1;
+  devLayouts?: Record<string,string>;
   productivity: Record<string, unknown>;
   timerState: Record<string, unknown> | null;
   localStorage: Record<string, string | null>;
@@ -47,6 +56,9 @@ function validateSetting(key: string, value: string | null): void {
   assertLocal(value === null || text(value));
   if (value === null) return;
   const validators: Record<string, (raw: string) => void> = {
+    [BROWSER_KEY]: raw => validateBrowser(JSON.parse(raw)),
+    [CALENDAR_KEY]: raw => validateCalendar(JSON.parse(raw)),
+    [SALAH_KEY]: raw => validateSalah(JSON.parse(raw)),
     [TUTORIAL_PREFERENCE]: raw => { const preference = JSON.parse(raw); assertLocal(object(preference) && preference.version === 1 && ["completed", "skipped"].includes(preference.status as string) && date(preference.recordedAt)); },
     [PERSONALIZATION_KEY]: raw => validatePersonalization(JSON.parse(raw)),
     [SCHOOL_KEY]: raw => validateSchoolStore(JSON.parse(raw)),
@@ -80,6 +92,7 @@ function validateBackup(value: unknown): asserts value is Data {
   assertLocal(value.version === undefined || value.version === 1);
   validateProductivity(value.productivity ?? value);
   if (Object.hasOwn(value, "timerState") && value.timerState !== null) validateTimer(value.timerState);
+  value.devLayouts!==undefined&&validateLayoutBackup(value.devLayouts);
   assertLocal(optional(value.localStorage, object));
   Object.entries((value.localStorage as Data | undefined) ?? {}).forEach(([key, raw]) => validateSetting(key, raw as string | null));
   const preferences = JSON.parse(((value.localStorage as Data | undefined)?.["jeqqi.preferences"] as string | null | undefined) ?? "{}");
@@ -102,12 +115,15 @@ export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
     const preferences: unknown = JSON.parse(settings["jeqqi.preferences"]);assertLocal(object(preferences));
     settings["jeqqi.preferences"] = JSON.stringify(Object.fromEntries(Object.entries(preferences).filter(([key]) => !obsoletePreference(key))));
   }
-  const backup = { version: 1, productivity, timerState, localStorage: settings };
+  // TODO: human review of English Dev backup labels; layout bytes include both variants and recovery archives.
+  const devLayouts=layoutEditingBuild?Object.fromEntries(Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)!).filter(isDevLayoutKey).map(key=>[key,localStorage.getItem(key)!])):undefined;
+  const backup = { version: 1, productivity, timerState, localStorage: settings,...(devLayouts===undefined?{}:{devLayouts}) };
   validateBackup(backup);
   return { ...backup, productivity: migrateTaskEffort(backup.productivity as unknown as ProductivityStore) as unknown as Data } as FullBackup;
 }
 
 export function restoreFullBackup(content: string): void {
+  assertLocal(loadSalah().active===null);
   const backup: unknown = JSON.parse(content);
   validateBackup(backup);
   assertRewardRestore(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(DEFAULT_STORE)) as ProductivityStore, (backup.productivity ?? backup) as unknown as ProductivityStore);
@@ -118,10 +134,12 @@ export function restoreFullBackup(content: string): void {
     [PERSONALIZATION_KEY]: null,
     [SCHOOL_KEY]: null,
     ...(backup.localStorage as Record<string, string | null> | undefined),
+    ...(layoutEditingBuild?backup.devLayouts as Record<string,string>|undefined:{}),
     [STORAGE_KEY]: JSON.stringify(migrateTaskEffort((backup.productivity ?? backup) as unknown as ProductivityStore)),
     ...(Object.hasOwn(backup, "timerState") ? { "jeqqi.timerState": backup.timerState === null ? null : JSON.stringify(backup.timerState) } : {}),
   };
   if (writes[SCHOOL_KEY] !== null) writes[SCHOOL_KEY] = JSON.stringify(schoolBackup(JSON.parse(writes[SCHOOL_KEY]!), Date.now()));
+  layoutEditingBuild&&backup.devLayouts!==undefined&&localStorage.setItem(`jeqqi.dev.layout.before-full-restore.${Date.now()}-${crypto.randomUUID()}`,JSON.stringify(Object.fromEntries(Object.keys(backup.devLayouts as object).map(key=>[key,localStorage.getItem(key)]))));
   const previous = Object.fromEntries(Object.keys(writes).map(key => [key, localStorage.getItem(key)]));
   const apply = (entries: Record<string, string | null>) => {
     for (const [key, value] of Object.entries(entries)) {

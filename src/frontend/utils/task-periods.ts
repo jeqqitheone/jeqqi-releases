@@ -16,6 +16,24 @@ export function taskPeriod(task:TaskRecord, now:number, start:WeekStart=DEFAULT_
   return ends.find(([,end])=>task.dueDate!<=end)![0];
 }
 export function periodGroups(tasks:TaskRecord[], period:TaskPeriod, now:number, start:WeekStart=DEFAULT_WEEK_START):Array<{period:Group;tasks:TaskRecord[]}> {
+  // Inclusive filter horizons are independent of the exclusive headings used by All.
+  if (period !== "All") {
+    const date = new Date(now), year = date.getFullYear(), month = date.getMonth();
+    const weeks = calendarWeeks(now, start);
+    const bounds: Record<Exclude<TaskPeriod, "All" | "No Due Date">, readonly [string, string]> = {
+      Today: [key(date), key(new Date(year, month, date.getDate() + 1))],
+      "This Week": [key(date), key(weeks.current.end)],
+      "Next Week": [key(weeks.next.start), key(weeks.next.end)],
+      "This Month": [key(new Date(year, month, 1)), key(new Date(year, month + 1, 1))],
+      "Next Month": [key(new Date(year, month + 1, 1)), key(new Date(year, month + 2, 1))],
+      "This Year": [`${year}-01-01`, `${year + 1}-01-01`],
+      Later: [`${year + 1}-01-01`, "~"],
+    };
+    const selected = tasks.filter(task => task.status !== "completed" && (period === "No Due Date"
+      ? task.dueDate === null
+      : task.dueDate !== null && task.dueDate >= bounds[period][0] && task.dueDate < bounds[period][1]));
+    return selected.length === 0 ? [] : [{ period, tasks: selected }];
+  }
   const order:Group[]=["Past due",...PERIODS.slice(1) as Exclude<TaskPeriod,"All">[],"Completed"];
-  return order.map(label=>({period:label,tasks:tasks.filter(task=>taskPeriod(task,now,start)===label)})).filter(group=>group.tasks.length>0 && (period==="All"||group.period===period));
+  return order.map(label=>({period:label,tasks:tasks.filter(task=>taskPeriod(task,now,start)===label)})).filter(group=>group.tasks.length>0);
 }

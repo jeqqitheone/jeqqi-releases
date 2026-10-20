@@ -108,7 +108,7 @@ test("production has a valid public key and authoritative endpoint, and Dev disa
 });
 test("permissions expose only the chosen updater, idle, resource close and Cold Turkey methods", () => {
   const capability = JSON.parse(readFileSync(new URL("../src-tauri/capabilities/default.json", import.meta.url), "utf8"));
-  expect(capability.permissions).toEqual(["allow-system-idle", "allow-updater-info", "allow-updater-check", "updater:allow-download", "updater:allow-install", "core:resources:allow-close", "allow-cold-turkey-info", "allow-cold-turkey-request", "allow-cold-turkey-dev-control"]);
+  expect(capability.permissions).toEqual(["notification:default", "core:window:allow-request-user-attention", "allow-system-idle", "allow-updater-info", "allow-updater-check", "updater:allow-download", "updater:allow-install", "core:resources:allow-close", "allow-cold-turkey-info", "allow-cold-turkey-request", "allow-cold-turkey-dev-control"]);
   expect(capability).not.toHaveProperty("remote");
 });
 

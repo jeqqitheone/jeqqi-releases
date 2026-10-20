@@ -1,0 +1,46 @@
+{
+  "comparedTo": "src-tauri/target/template-before",
+  "changed": [
+    {
+      "path": "package.json",
+      "before": "233c13cfbb0221dda1a66f21ea010f2113058874290eeebe4a72c3ab05231552",
+      "after": "fa981b2384f668c869bec3e077655653f3982eb3adba1c758252b3fefeeca86f"
+    },
+    {
+      "path": "scripts/qual-dashboard-rendered.mts",
+      "before": "42066e6cff25eaebb1c18a22004284ab3c62485e8150e1c2ee47ec1079156285",
+      "after": "33b01f3e018bc0c2e0d83c488574c7ea9844b6eddeec04e6fc75f85fbe7ed3ef"
+    },
+    {
+      "path": "scripts/qual-layout-startup.mts",
+      "before": "eeb6fb3a14efef4a5d349be5d811e0d04a626c8ace1c665c1a346a343373ce0e",
+      "after": "3906ad2d08590d14304ab538908c51453836194f8c1870bc245a11bb7e24de16"
+    },
+    {
+      "path": "src/frontend/components/continuation-layout.css",
+      "before": "7a4446c3215382fd1a27d7e7d31d206387e46d37fa161c67e619746ca8b9a2bb",
+      "after": "6a9d0f889687606a3c5158b6d47f20a4fa44bb9a4b571551482e39ca541f7b52"
+    },
+    {
+      "path": "src/frontend/components/dev-layout.css",
+      "before": "f21ceac7546886a4ffdc6c65861faff8dd9ec480bf12921bb444e211f8cb97cb",
+      "after": "06afc34f528f338428eb8973165a93c5db1daf2ab72b2efb18783f53208428de"
+    },
+    {
+      "path": "src/frontend/components/FreeformEditor.tsx",
+      "before": "154a22bfb4c70e3ad9034e2d5afb38f6f1ae49f84978d3d4afea34c441e9b590",
+      "after": "cba68177070ee7e51d504bd1878c250246b2b4fa99f2b7fc28fc1915a9a36952"
+    },
+    {
+      "path": "src/frontend/utils/freeform-dom.ts",
+      "before": "06ff724910a6bf1e1633f174dd40548e3409817cb2b73e92cf3146894cf47264",
+      "after": "f3df97c45eeb25960854174536dbcfe3f528b47434710f6e4c9a07a89bb5e68c"
+    }
+  ],
+  "added": [
+    "src/frontend/utils/layout-template.ts",
+    "quals/layout-template.qual.ts",
+    "quals/fixtures-template-legacy-layout.json"
+  ],
+  "note": "This pass only; older uncommitted work is preserved."
+}

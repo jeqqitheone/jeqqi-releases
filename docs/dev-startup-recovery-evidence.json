@@ -1,0 +1,189 @@
+{
+  "date": "2026-10-17",
+  "rootCause": {
+    "observedRunningExe": "jeqqi-dev.exe",
+    "storedKey": "jeqqi.dev.layout.v1",
+    "origin": "http://tauri.localhost",
+    "region": "desktop.main-tasks--branding",
+    "rejectedField": {
+      "anchor": "flow"
+    },
+    "expectedSortedKeys": "dx,dy,height,width",
+    "actualSortedKeys": "anchor,dx,dy,height,width",
+    "assertionOrdinal": 6,
+    "recordIsValidInCurrentSchema": true,
+    "otherAlreadyExitedProcessesNotObserved": true
+  },
+  "backup": {
+    "completeOfflineBackup": true,
+    "source": "C:\\Users\\jabib\\AppData\\Local\\com.jeqqi.desktop.dev",
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\dev-startup-profile-20261017T160121344Z",
+    "files": 2285,
+    "directories": 94,
+    "bytes": 219896493,
+    "allSourceAndBackupHashesMatch": true,
+    "allFilePathsMatch": true,
+    "errors": [],
+    "firstCaptureUnchanged": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\dev-startup-profile-20261017T153709570Z",
+    "manifestSHA256": "2a6f0f32c825cf6a5200b86acaa55da0aeaa5978e4c92de5a56fbd7c2a752ad0",
+    "enumeratedFiles": 2285,
+    "changedDuringCopy": [],
+    "firstCapture": {
+      "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\dev-startup-profile-20261017T153709570Z",
+      "completeOfflineBackup": false,
+      "enumeratedFiles": 2287,
+      "errors": [
+        {
+          "File": "EBWebView\\Default\\Extension State\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        },
+        {
+          "File": "EBWebView\\Default\\Local Storage\\leveldb\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        },
+        {
+          "File": "EBWebView\\Default\\Network\\Cookies",
+          "Error": "Exception calling \"Open\" with \"4\" argument(s): \"The process cannot access the file 'C:\\Users\\jabib\\AppData\\Local\\com.jeqqi.desktop.dev\\EBWebView\\Default\\Network\\Cookies' because it is being used by another process.\"",
+          "OriginalBytes": 20480
+        },
+        {
+          "File": "EBWebView\\Default\\Session Storage\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        },
+        {
+          "File": "EBWebView\\Default\\shared_proto_db\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        },
+        {
+          "File": "EBWebView\\Default\\shared_proto_db\\metadata\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        },
+        {
+          "File": "EBWebView\\Default\\Site Characteristics Database\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        },
+        {
+          "File": "EBWebView\\Default\\Sync Data\\LevelDB\\LOCK",
+          "Error": "Exception calling \"CopyTo\" with \"1\" argument(s): \"The process cannot access the file because another process has locked a portion of the file.\r\n\"",
+          "OriginalBytes": 0
+        }
+      ],
+      "changedDuringCopy": [
+        "EBWebView\\Default\\DIPS-wal",
+        "EBWebView\\Default\\History-journal",
+        "EBWebView\\Default\\DawnGraphiteCache\\data_1",
+        "EBWebView\\Default\\DawnWebGPUCache\\data_1",
+        "EBWebView\\Default\\Extension State\\LOG",
+        "EBWebView\\Default\\GPUCache\\data_0",
+        "EBWebView\\Default\\GPUCache\\data_1",
+        "EBWebView\\Default\\Local Storage\\leveldb\\010133.log",
+        "EBWebView\\Default\\Local Storage\\leveldb\\LOG",
+        "EBWebView\\Default\\Session Storage\\000003.log",
+        "EBWebView\\Default\\shared_proto_db\\000003.log",
+        "EBWebView\\Default\\shared_proto_db\\LOG",
+        "EBWebView\\Default\\shared_proto_db\\metadata\\000003.log",
+        "EBWebView\\Default\\shared_proto_db\\metadata\\LOG",
+        "EBWebView\\Default\\Site Characteristics Database\\LOG",
+        "EBWebView\\Default\\Sync Data\\LevelDB\\LOG",
+        "EBWebView\\GrShaderCache\\data_0",
+        "EBWebView\\GrShaderCache\\data_1",
+        "EBWebView\\GrShaderCache\\data_3",
+        "EBWebView\\ShaderCache\\data_1"
+      ],
+      "manifestSHA256": "19d45f22eca45d4cf7032348921e10469e851fce93013745029f42473e435b73",
+      "pending": "User quit of Dev or authorization to terminate only Dev; no live profile repair performed"
+    },
+    "pending": null,
+    "liveProfileRepairApplied": false
+  },
+  "quals": {
+    "passed": 2063,
+    "total": 2063,
+    "files": 124,
+    "success": true
+  },
+  "renderedStartupSource": {
+    "checks": [
+      "actual nine-override profile layout",
+      "truncated working and saved layouts, invalid session",
+      "invalid region and valid sibling",
+      "unsupported version",
+      "legacy export wrapper",
+      "invalid breakpoint",
+      "backup storage unavailable"
+    ],
+    "errors": []
+  },
+  "renderedStartupPackaged": {
+    "checks": [
+      "actual nine-override profile layout",
+      "truncated working and saved layouts, invalid session",
+      "invalid region and valid sibling",
+      "unsupported version",
+      "legacy export wrapper",
+      "invalid breakpoint",
+      "backup storage unavailable"
+    ],
+    "errors": []
+  },
+  "renderedEditor": {
+    "checks": 33,
+    "pageErrors": []
+  },
+  "production": {
+    "checks": [
+      "Production /: no Dev metadata, editor, shortcuts or layout-storage access",
+      "Production /settings.html: no Dev metadata, editor, shortcuts or layout-storage access"
+    ],
+    "errors": []
+  },
+  "assets": [
+    {
+      "file": "src-tauri\\target\\isolated-dev\\release\\build\\app-63ff419f10873552\\out\\tauri-codegen-assets\\6893e83df1af2b7fd3b8dff9db971b7134a397362e85eed491f6cb7496bc7a4c.js",
+      "matches": [
+        "jeqqi-dev-element-layout.exe"
+      ],
+      "decodedBytes": 54774,
+      "backupRepair": true,
+      "startupArchiveV2": false,
+      "keySnippet": "tures-BhXXesi2.js\";var o=t(e()),s=r(),c=(e,t)=>Math.max(0,Math.min(e.x+e.width,t.x+t.width)-Math.max(e.x,t.x))*Math.max(0,Math.min(e.y+e.height,t.y+t.height)-Math.max(e.y,t.y)),l=`jeqqi.dev.layout.v1`,u=e=>e<960?`narrow`:e<1600?`desktop`:`wide`,d=()=>({version:1,narrow:{},desktop:{},wide:{}}),f=e=>({past:[],present:e,future:[]}),ee=(e,t)=>JSON.stringify(t)=="
+    },
+    {
+      "file": "src-tauri\\target\\isolated-dev\\release\\build\\app-63ff419f10873552\\out\\tauri-codegen-assets\\733d8f41a7fedac727e918597c8e8fe22b9c4261034fa45ab324f6eed85c369f.js",
+      "matches": [
+        "jeqqi-dev-startup-recovery.exe"
+      ],
+      "decodedBytes": 56233,
+      "backupRepair": true,
+      "startupArchiveV2": true,
+      "keySnippet": "tures-BhXXesi2.js\";var o=t(e()),s=r(),c=(e,t)=>Math.max(0,Math.min(e.x+e.width,t.x+t.width)-Math.max(e.x,t.x))*Math.max(0,Math.min(e.y+e.height,t.y+t.height)-Math.max(e.y,t.y)),l=`jeqqi.dev.layout.v1`,u=e=>e<960?`narrow`:e<1600?`desktop`:`wide`,d=()=>({version:1,narrow:{},desktop:{},wide:{}}),f=e=>({past:[],present:e,future:[]}),p=(e,t)=>JSON.stringify(t)==="
+    },
+    {
+      "file": "src-tauri\\target\\isolated-dev\\release\\build\\app-63ff419f10873552\\out\\tauri-codegen-assets\\db96fc3dfc4bf160c20a0448dff742ec7ff902f5f9e3fd67956df4c176dc24ae.js",
+      "matches": [
+        "jeqqi-dev.exe"
+      ],
+      "decodedBytes": 23325,
+      "backupRepair": false,
+      "startupArchiveV2": false,
+      "keySnippet": ",t)=>Math.max(0,Math.min(e.x+e.width,t.x+t.width)-Math.max(e.x,t.x))*Math.max(0,Math.min(e.y+e.height,t.y+t.height)-Math.max(e.y,t.y)),l=(e,t,n)=>n.every(n=>c(e,n)<=c(t,n))?e:t,u=`jeqqi.dev.layout.v1`,d=e=>e<960?`narrow`:e<1600?`desktop`:`wide`,f=()=>({version:1,narrow:{},desktop:{},wide:{}}),ee=e=>({past:[],present:e,future:[]}),te=(e,t)=>JSON.stringify(t)="
+    }
+  ],
+  "freshBuild": {
+    "Path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-startup-recovery.exe",
+    "Bytes": 22908928,
+    "Product": "J.E.Q.Q.I. Dev",
+    "Version": "0.1.10",
+    "Signature": "NotSigned",
+    "SHA256": "54079CD5E382F7CF0BC4617E92AB34F8F85DC2FA3DDB79248CC4DF61CCF8C0AD"
+  },
+  "nativeExecutableLaunched": false,
+  "nativeOrBackendSourceChanged": false,
+  "productionDataModified": false
+}

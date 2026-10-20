@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 export const Link = ({
   children,
@@ -14,7 +15,7 @@ export const Link = ({
     href={href}
     rel="noreferrer"
     target="_blank"
-  >
+   data-layout-id={layoutEditingBuild ? "link-a-777b1e" : undefined}>
     {children}
   </a>
 );

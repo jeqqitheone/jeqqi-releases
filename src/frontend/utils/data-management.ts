@@ -3,6 +3,8 @@
   loadProductivity,
   saveProductivity,
 } from "./productivity.ts";
+import { loadSalah } from "./salah.ts";
+import { assertLocal } from "./local-records.ts";
 
 import type { TimerState } from "../../shared/types.ts";
 import { BACKUP_KEYS, createFullBackup } from "./data-backup.ts";
@@ -99,6 +101,7 @@ export async function wipeAllData(
 ): Promise<void> {
   const personalization = loadPersonalization();
   if (assetReferences(personalization).length > 0) await pruneAssets([]);
+  assertLocal(loadSalah().active===null);
   removeClientData(options.keepAppearance);
   options.keepAppearance && savePersonalization({ ...defaults(), theme: personalization.theme, panelStyle: personalization.panelStyle, timerSize: personalization.timerSize, motion: personalization.motion });
 }

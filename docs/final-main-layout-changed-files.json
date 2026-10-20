@@ -1,0 +1,81 @@
+{
+  "scope": "Only this final main-page adjustment pass; previous uncommitted work preserved.",
+  "snapshot": "src-tauri/target/final-main-before",
+  "changed": [
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "before": "d3b19b187dec5e75910914171a07c4f0b280045945e6fa05bd8a99556c627eeb",
+      "after": "4e728392d1a54673468e58e42e8de8f406e1b046d4ca09a4f9eba6f3cb75a5df"
+    },
+    {
+      "path": "quals/calendar-widget.qual.tsx",
+      "before": "7b0803880b5f29787b96da6206f6c66a1261f632db8e25ca15f5a1c1c5fcb117",
+      "after": "dbe4f9977413fead0b4431245520512a62f3d000f23680fe3df6bfe30b160415"
+    },
+    {
+      "path": "quals/combined-refinement.qual.tsx",
+      "before": "09bf5b8972cc5d58f42a8bd3a94d028f94c4e3e32db3ac7e331d17fdb5600e36",
+      "after": "116b973b422395f18e1cacb30a4b2e6536f45a2ffda8cf85cd6e9fcd20de1024"
+    },
+    {
+      "path": "quals/element-inventory.qual.ts",
+      "before": "0c44706558702ee852621cb0908548e41192a31873f64974e5de542837188ec9",
+      "after": "4ea5caed038b8f07d22a07afd3f291c9c79d72e1a78ceb0526b07db80310b864"
+    },
+    {
+      "path": "quals/freeform-canvas.qual.ts",
+      "before": "502c3614adba3e4ab19a5279d9c066712d73ca37b66958bea68a1cbbaf9b1eff",
+      "after": "9a0a3ba8027ca31e70adadac7f5b8f5fba122f44bff0826763f112bf2d2b9339"
+    },
+    {
+      "path": "quals/layout-restoration.qual.tsx",
+      "before": "0a34573edacbf1c2984ae921f52e331ce32ff7c844127b9a15d4d69c17f5095a",
+      "after": "c0d27a50fe74c75efa0690ca43c2a48011cfc30e7f1ff405bb826418e05c38ce"
+    },
+    {
+      "path": "scripts/qual-dashboard-rendered.mts",
+      "before": "33b01f3e018bc0c2e0d83c488574c7ea9844b6eddeec04e6fc75f85fbe7ed3ef",
+      "after": "c2455663d67d1ffe48e0dbd26e742302fa8143ab29e96c957755c9debf5d9ae3"
+    },
+    {
+      "path": "scripts/qual-freeform-rendered.mts",
+      "before": "3e9ec5f3ebd80a361fe3ffede5d8415d969167f65006973b53e22e1c9a78dfac",
+      "after": "98eaa95ae16085232f4406b9e692f3b15ca5db765feb879447354337a6da9957"
+    },
+    {
+      "path": "scripts/qual-layout-production.mts",
+      "before": "413867d8dfb071d5c0f45b9c8f2fee16bbaf3b006711d7600f2b0a28cb5efc4b",
+      "after": "75f860f0969494e12f7688ef3234cc7431fb4e65297570ced0ec608c667a4871"
+    },
+    {
+      "path": "src/frontend/components/continuation-layout.css",
+      "before": "6a9d0f889687606a3c5158b6d47f20a4fa44bb9a4b571551482e39ca541f7b52",
+      "after": "c1cfc67f803619f111ea389ced6868d7a19e567d1ec7488c6a4810ebd5e29dc7"
+    },
+    {
+      "path": "src/frontend/components/ProductivityHub.tsx",
+      "before": "fdfa9dbca768881dad2f8bacbd9641b207a2e2eb01a3130b87f2edf94ee1a26b",
+      "after": "647b4a2d4c081ac6a7890f130d72c237fbfab6cf28f5c1717ef023a978eaf62a"
+    },
+    {
+      "path": "src/frontend/index.tsx",
+      "before": "cfd04f41556509490e261b92ed7a9b6a6b71eec695b17b69c7698d517a6dda76",
+      "after": "8809ebe0e88be9334275f73389404ad21c1b0965f9464be67500aad2dd0c5fe3"
+    },
+    {
+      "path": "src/frontend/utils/layout-elements.ts",
+      "before": "3002bf7bd92d23fb71b3493d7c9b088bede711d6b74f3cb782bf2e2e8c6538e5",
+      "after": "bc0656e28a3dca62e109239470d6b99b2b74ff45564b12f6a6335ae6676a9d6c"
+    }
+  ],
+  "added": [
+    "src/frontend/components/TaskPages.tsx",
+    "src/frontend/utils/task-pages.ts",
+    "quals/task-pages.qual.ts",
+    "docs/final-main-layout-progress.md",
+    "docs/final-main-layout-changed-files.json",
+    "docs/final-main-layout-preservation.json",
+    "docs/final-main-layout-validation.json",
+    "docs/screenshots/final-main-layout/"
+  ]
+}

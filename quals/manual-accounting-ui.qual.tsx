@@ -12,6 +12,7 @@ const T0 = WEEKDAY_T0 + 2 * 86400000;
 beforeEach(() => vi.setSystemTime(T0));
 
 const capture = vi.hoisted(() => ({ element: null as unknown }));
+vi.mock("react-dom",()=>({createPortal:(element:React.ReactNode)=>element}));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { capture.element = element; } }) }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: vi.fn() }));
 const renderers = new Set<ReactTestRenderer>();
@@ -37,6 +38,17 @@ async function addWork(app: ReactTestRenderer, duration = "90m") {
   await click(app, "Adjust Time"); await field(app, "Duration", duration); await preview(app); await click(app, "Confirm");
 }
 
+test("forgotten unpause correction changes 25m Work plus 25m Pause into 50m Work and resumes from that baseline",async()=>{
+ const zero=productivity();zero.tasks[0].actualFocusMinutes=0;saveProductivity(zero);const app=await mount();await click(app,"Start Session");
+ await act(async()=>vi.advanceTimersByTime(25*MINUTE));await click(app,"Pause Tracking");await act(async()=>vi.advanceTimersByTime(25*MINUTE));
+ await addWork(app,"25m");expect(display(app).state.totalWorkTime).toBe(50);expect(display(app).state.mode).toBe("tracking_paused");
+ expect(text(app).replace(/\s+/g," ")).not.toContain("Elapsed Unavailable");expect(text(app).replace(/\s+/g," ")).toContain("Elapsed 50 min");
+ await click(app,"Resume Work");for(let i=0;i<30;i++)await act(async()=>vi.advanceTimersByTime(10000));
+ expect(display(app).state.totalWorkTime+(Date.now()-display(app).state.workStartTime!)/MINUTE).toBe(55);
+ expect(display(app).currentSessionTime).toBe(55*60);
+ expect(text(app).replace(/\s+/g," ")).toContain("Elapsed 55 min");
+});
+
 test("one compact home defaults to today's date, current task and ratio; preview then rapid confirmation applies once", async () => {
   const app = await mount();
   expect(app.root.findAllByType("button").filter(node => node.props.children === "Adjust Time")).toHaveLength(1);
@@ -55,6 +67,15 @@ test("one compact home defaults to today's date, current task and ratio; preview
   expect(display(app).state.totalWorkTime).toBe(0);
   await click(app, "Dashboard"); expect(text(app)).toContain("1 h 30 min / 2 h");
   await click(app, "Analytics"); expect(text(app)).toContain("1 h 30 min");
+});
+
+test("a rejected accounting write leaves Confirm retryable and the visible baseline unchanged until success",async()=>{
+ const app=await mount();await click(app,"Start Session");await click(app,"Adjust Time");await field(app,"Duration","25m");await preview(app);
+ const set=localStorage.setItem.bind(localStorage);let fail=true;
+ vi.spyOn(localStorage,"setItem").mockImplementation((key,value)=>{if(key==="jeqqi.accountingTransaction"&&fail){fail=false;throw new Error("Storage write rejected");}set(key,value);});
+ await click(app,"Confirm");expect(text(app)).toContain("Storage write rejected");expect(display(app).state.totalWorkTime).toBe(0);
+ await click(app,"Confirm");expect(display(app).state.totalWorkTime).toBe(25);expect(loadProductivity().manualEntries).toHaveLength(1);
+ expect(app.root.findAllByProps({"aria-label":"Manual accounting preview"})).toHaveLength(0);
 });
 
 test.each(["45m", "90m", "1h", "1h 30m", "2h 15m"])("Work form accepts existing duration syntax %s", async duration => {
@@ -193,7 +214,7 @@ test("Resume Work notification uses wallet corrections confirmed while already o
   expect(display(app).savedBreakMinutes).toBe(30);
   await act(async () => display(app).onResumeWork());
   expect(text(app)).toContain("30m break time saved for later");
-  expect(display(app).state).toMatchObject({ mode: "working", savedBreakMinutes: 0, totalWorkTime: 0, totalBreakTime: 0 });
+  expect(display(app).state).toMatchObject({ mode: "working", savedBreakMinutes: 0, totalWorkTime: 90, totalBreakTime: 0 });
 });
 
 test.each(["Work / wallet reset", "Break / wallet reset", "Work / Reset Session", "Break / Reset Session"])("pre-boundary %s edit/delete previews and rendered wallet remain zero", async scenario => {

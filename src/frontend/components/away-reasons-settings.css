@@ -1,0 +1,8 @@
+.away-reasons-settings form { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-block: .4rem; }
+.away-reasons-settings input { flex: 1 1 8rem; min-width: 0; }
+.away-reasons-settings button { font-size: .75rem; }
+.away-reasons-settings button:disabled { opacity: .5; cursor: default; }
+.reason-delete { border:1px solid var(--dialog-border); border-radius:.4rem; padding:.5rem; font-size:.75rem; }
+.reason-delete button { margin-inline-end:.4rem; }
+.unsaved-navigation { position:fixed; inset:0; z-index:200; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:.75rem; padding:1.5rem; background:var(--dialog-panel,#fff); color:var(--dialog-text,#111827); }
+.unsaved-navigation p { flex-basis:100%; text-align:center; }

@@ -18,6 +18,9 @@ import { walletSandboxActive } from "./accounting-storage.ts";
 import { startTaskClock, sampleTaskDuty, migrateTaskClocks, validateTaskClocks, type TaskDuty } from "./task-elapsed.ts";
 
 export interface ProductivityStore {
+  notion?: import("./notion-sync.ts").NotionSettings;
+  awayReasons?: import("./away-reasons.ts").AwayReason[];
+  breakReasons?: import("./away-reasons.ts").AwayReason[];
   weekStartsOn?: WeekStart;
   checkInRepair?: CheckInRepair;
   walletReset?: import("./wallet-reset.ts").WalletReset;

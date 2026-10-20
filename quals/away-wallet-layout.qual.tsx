@@ -64,8 +64,8 @@ test("overlay is transient, theme aware, keyboard visible and excluded from edit
   const css=readFileSync("src/frontend/components/away-reason.css","utf8");
   expect(css).toContain("position: fixed"); expect(css).toContain("::backdrop { background: transparent");
   expect(css).toContain(":focus-visible"); expect(css).toContain("--jeqqi-panel");
-  const editor=readFileSync("src/frontend/components/DevLayout.tsx","utf8");
-  expect(editor).toContain('clone.querySelectorAll("[data-transient-ui]").forEach(node => node.remove())');
+  const editor=readFileSync("src/frontend/utils/freeform-dom.ts","utf8");
+  expect(editor).not.toContain("cloneNode");expect(editor).toContain("boxOf(t.element)");
   const forecast=readFileSync("src/frontend/components/economy-notices.css","utf8");
   expect(forecast).toContain("grid-template-rows: repeat(4, 1rem)"); expect(forecast).toContain("height: 4.15rem");
   expect(forecast).toContain("white-space: nowrap"); expect(forecast).not.toMatch(/overflow\s*:\s*(?:auto|scroll)/);

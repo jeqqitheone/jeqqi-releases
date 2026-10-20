@@ -1,4 +1,6 @@
-﻿/** @jsxImportSource react */
+import { LayoutGraphic } from "./LayoutGraphic.tsx";
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 import type { NotificationTypes } from "../../shared/types.ts";
 
@@ -11,7 +13,7 @@ const Icon = ({
   title: string;
   className?: string;
 }) => (
-  <svg
+  <LayoutGraphic layoutId="icon-svg-4f08fb"><svg
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
@@ -23,10 +25,10 @@ const Icon = ({
     strokeLinejoin="round"
     aria-label={title}
     className={`w-5 h-5 translate-y-[0.25px] ${className}`}
-  >
+   data-layout-id={layoutEditingBuild ? "icon-svg-4f08fb" : undefined}>
     <title>{title}</title>
     {children}
-  </svg>
+  </svg></LayoutGraphic>
 );
 
 export const getAsset = (type: NotificationTypes): JSX.Element | null => {

@@ -21,8 +21,14 @@ import { breakBudget } from "../src/frontend/utils/timer-policy.ts";
 import { behaviorDate } from "../src/frontend/utils/behavior-days.ts";
 import * as TimerActions from "../src/frontend/utils/timer-actions.ts";
 import { productivity, timer, T0 } from "./fixtures.ts";
+import { configureSalah,loadSalah,salahDefaults,saveSalah } from "../src/frontend/utils/salah.ts";
+import { prayerDay,prayerDefaults } from "../src/frontend/utils/prayer-times.ts";
+import { recordBehaviorBoundary } from "../src/frontend/utils/behavior-session.ts";
+vi.mock("@tauri-apps/plugin-notification",()=>({isPermissionGranted:async()=>false,sendNotification:vi.fn(),requestPermission:async()=>"denied"}));
+vi.mock("@tauri-apps/api/window",()=>({getCurrentWindow:()=>({requestUserAttention:async()=>{}}),UserAttentionType:{Informational:2}}));
 
 const bridge = vi.hoisted(() => ({ element: null as unknown, clips: [] as string[], calls: [] as Array<{ command: string; args?: Record<string, unknown> }> }));
+vi.mock("react-dom",()=>({createPortal:(element:React.ReactNode)=>element}));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { bridge.element = element; } }) }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(async (command: string, args?: Record<string, unknown>) => {
   bridge.calls.push({ command, args });
@@ -67,6 +73,25 @@ async function mount(page: "main" | "settings" = "main") {
   await act(async () => { r = create(entries.get(page)!); });
 }
 const text = () => JSON.stringify(r!.toJSON());
+test.each([false,true])("complete App freezes Work and restores the same session with Focus mode %s",async focused=>{
+ localStorage.setItem("focus_mode_enabled",String(focused));
+ const settings={...prayerDefaults(),enabled:true},prayer=prayerDay(settings,"2026-10-01")[2],start=prayer.at-10*60000;
+ vi.setSystemTime(start);
+ const state=timer({mode:"working",workStartTime:start,runStartedAt:start,sessionId:"salah-session",sessionStartedAt:start});
+ saveProductivity(recordBehaviorBoundary(productivity(),state,"start",start));await saveState(state);
+ saveSalah(configureSalah(salahDefaults(),settings,start));await mount();
+ expect(r!.root.findByType(TimerDisplay).props.state.mode).toBe("working");
+ await act(async()=>{vi.setSystemTime(prayer.at-1000);vi.advanceTimersByTime(1000);});
+ expect(r!.root.findAllByType(TimerDisplay)).toHaveLength(0);
+ expect(loadSalah().active!.frozen.totalWorkTime).toBe(10);
+ await act(async()=>{vi.setSystemTime(prayer.at+20*60000-1000);vi.advanceTimersByTime(1000);});
+ expect(loadSalah().active).not.toBeNull();
+ await act(async()=>{r!.root.findAllByType("button").find(node=>node.props.children==="I've prayed")!.props.onClick();});
+ const restored=r!.root.findByType(TimerDisplay).props.state;
+ expect(restored).toMatchObject({mode:"working",sessionId:"salah-session",totalWorkTime:10,sessionStartedAt:start});
+ await act(async()=>{vi.setSystemTime(prayer.at+30*60000);r!.root.findByType(TimerDisplay).props.onOffDuty();});
+ expect(r!.root.findByType(TimerDisplay).props.state.totalWorkTime).toBe(20);
+});
 const button = (label: string) => r!.root.findAllByType("button").find(node => [node.props.children].flat().join("") === label || node.props["aria-label"] === label)!;
 async function click(label: string) { await act(async () => button(label).props.onClick({ preventDefault: vi.fn(), stopPropagation: vi.fn() })); }
 async function tick(ms = 1000) { await act(async () => vi.advanceTimersByTimeAsync(ms)); }

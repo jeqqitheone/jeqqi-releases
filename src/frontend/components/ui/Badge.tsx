@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 type BadgeColor = "green" | "blue" | "gray" | "red" | "yellow" | "purple";
 
@@ -37,14 +38,14 @@ export function Badge({
     return (
       <span
         className={`inline-block w-2 h-2 rounded-full ${dotColorClasses[color]} ${className}`}
-      />
+       data-layout-id={layoutEditingBuild ? "badge-span-ead0e4" : undefined}/>
     );
   }
 
   return (
     <span
       className={`inline-block px-2 py-0.5 text-xs font-medium rounded ${labelColorClasses[color]} ${className}`}
-    >
+     data-layout-id={layoutEditingBuild ? "badge-span-e24299" : undefined}>
       {children}
     </span>
   );

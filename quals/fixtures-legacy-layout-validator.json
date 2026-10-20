@@ -1,0 +1,5 @@
+{
+  "binary": "jeqqi-dev.exe",
+  "sha256": "d7dfd9c7ad578013c474c607eeab505b929aacf70cca8210fb6a6d9188eabe80",
+  "validator": "function _(e){n(typeof e==`object`&&!!e);let t=e;n(t.version===1&&Object.keys(t).sort().join()===`desktop,narrow,version,wide`);for(let e of[`narrow`,`desktop`,`wide`]){n(t[e]!==null&&typeof t[e]==`object`&&!Array.isArray(t[e]));for(let[r,i]of Object.entries(t[e]))n(/^[a-z][a-z0-9-]{0,63}$/.test(r)&&typeof i==`object`&&!!i),n(Object.keys(i).sort().join()===`dx,dy,height,width`),n([i.dx,i.dy].every(e=>Number.isFinite(e)&&Math.abs(e)<=16384)),n([i.width,i.height].every(e=>e===null||Number.isFinite(e)&&e>=8&&e<=16384))}}"
+}

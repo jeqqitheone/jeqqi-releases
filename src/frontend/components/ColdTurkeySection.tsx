@@ -1,3 +1,5 @@
+import { useDevFeatures } from "../utils/dev-presentation.ts";
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
 /** @jsxImportSource react */
 import { useEffect, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
@@ -15,6 +17,9 @@ import { initialTimerState } from "../utils/local-startup.ts";
 import { assertLocal } from "../utils/local-records.ts";
 import { loadSchoolStore, type SchoolInput } from "../utils/school-youtube.ts";
 import { coldTurkeyDetection } from "../utils/cold-turkey-detection.ts";
+import { UnsavedNavigation } from "./UnsavedNavigation.tsx";
+import { getPreferences } from "../utils/settings-api.ts";
+import { coldTurkeySettings } from "../utils/cold-turkey-policy.ts";
 
 // TODO: human review of specification-provided English and new Latin copy throughout this feature.
 const ERRORS: Record<string, string> = {
@@ -35,22 +40,23 @@ function Receipt({ status }: { status: ColdTurkeyStatus }) {
     start: status.result.success ? "Start succeeded" : "Could not start block",
     stop: status.result.success ? "Stop succeeded" : "Could not stop block",
   }[status.lastCommand ?? "stop"];
-  return <div className="cold-turkey-receipt" aria-live="polite">
-    <div>Desired: {{ BLOCK: "Blocked", ALLOW: "Allowed", DISABLED: "Disabled" }[status.desired]}</div>
-    <div>Reason: {status.reason}</div>
-    <div>Last command: {status.lastCommand === null ? "—" : outcome}{status.result?.mock && " · Simulated"}</div>
-    <div>Last sync: {status.syncedAt === null ? "—" : new Date(status.syncedAt).toLocaleTimeString()}</div>
-    {status.result?.error && <p role="alert">{ERRORS[status.result.error] ?? "Cold Turkey setup needs attention"}</p>}
+  return <div className="cold-turkey-receipt" aria-live="polite" data-layout-id={layoutEditingBuild ? "receipt-cold-turkey-rece-405397" : undefined}>
+    <div data-layout-id={layoutEditingBuild ? "receipt-desired-a1aeb7" : undefined}>Desired: {{ BLOCK: "Blocked", ALLOW: "Allowed", DISABLED: "Disabled" }[status.desired]}</div>
+    <div data-layout-id={layoutEditingBuild ? "receipt-reason-31610e" : undefined}>Reason: {status.reason}</div>
+    <div data-layout-id={layoutEditingBuild ? "receipt-last-command-c533eb" : undefined}>Last command: {status.lastCommand === null ? "—" : outcome}{status.result?.mock && " · Simulated"}</div>
+    <div data-layout-id={layoutEditingBuild ? "receipt-last-sync-09938d" : undefined}>Last sync: {status.syncedAt === null ? "—" : new Date(status.syncedAt).toLocaleTimeString()}</div>
+    {status.result?.error && <p role="alert" data-layout-id={layoutEditingBuild ? "receipt-p-e9b716" : undefined}>{ERRORS[status.result.error] ?? "Cold Turkey setup needs attention"}</p>}
   </div>;
 }
 
 function DevMode({ control, disabled, onChange }: {
   control: ColdTurkeyDevControl; disabled: boolean; onChange: (enabled: boolean) => Promise<void>;
 }) {
-  return control.dev && <div className="cold-turkey-dev" data-real={control.realEnabled}>
-    <p>{control.realEnabled ? "Dev mode: REAL Cold Turkey control is enabled for this session." : "Dev mode: Cold Turkey commands are simulated."}</p>
-    {control.canEnableReal && <label><input type="checkbox" aria-label="Allow real Cold Turkey control for this Dev session" checked={control.realEnabled} disabled={disabled}
-      onChange={event => { void onChange(event.target.checked); }} /><span>Allow real Cold Turkey control for this Dev session</span></label>}
+  const devVisible=useDevFeatures();
+  return devVisible && control.dev && <div className="cold-turkey-dev" data-real={control.realEnabled} data-layout-id={layoutEditingBuild ? "dev-mode-cold-turkey-dev-e435b3" : undefined}>
+    <p data-layout-id={layoutEditingBuild ? "dev-mode-p-24d4e8" : undefined}>{control.realEnabled ? "Dev mode: REAL Cold Turkey control is enabled for this session." : "Dev mode: Cold Turkey commands are simulated."}</p>
+    {control.canEnableReal && <label data-layout-id={layoutEditingBuild ? "dev-mode-label-8e2fe4" : undefined}><input type="checkbox" aria-label="Allow real Cold Turkey control for this Dev session" checked={control.realEnabled} disabled={disabled}
+      onChange={event => { void onChange(event.target.checked); }}  data-layout-id={layoutEditingBuild ? "dev-mode-allow-real-cold-504c4f" : undefined}/><span data-layout-id={layoutEditingBuild ? "dev-mode-allow-real-cold-468074" : undefined}>Allow real Cold Turkey control for this Dev session</span></label>}
   </div>;
 }
 
@@ -140,51 +146,52 @@ export function ColdTurkeySection() {
   });
 
   return <>
-    <section id="cold-turkey" className="bg-white">
-      <h2>Cold Turkey Integration</h2>
+    <UnsavedNavigation dirty={open&&JSON.stringify(draft)!==JSON.stringify(runtime.settings)} onSave={async()=>{assertLocal(!busy&&!testStarted&&tested.start&&tested.stop);await finish();assertLocal(JSON.stringify(coldTurkeySettings(await getPreferences()))===JSON.stringify({...draft,enabled:true}));}} onDiscard={()=>{assertLocal(!busy&&!testStarted);close();}}/>
+    <section id="cold-turkey" className="bg-white" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-section-23f408" : undefined}>
+      <h2 data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-inte-c8bcda" : undefined}>Cold Turkey Integration</h2>
       {!open && <DevMode control={runtime.devControl} disabled={busy} onChange={enableReal} />}
-      {!runtime.settings.enabled && <p>Use a Cold Turkey block based on your J.E.Q.Q.I. work/rest state.</p>}
-      {runtime.settings.enabled && <><p>Status: {attention || runtime.status.result?.success === false ? "Needs attention" : "Connected"}</p>
-        <p className="cold-turkey-name" title={runtime.settings.blockName}>Block: {runtime.settings.blockName}</p></>}
+      {!runtime.settings.enabled && <p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-use-a-cold-turke-84d95d" : undefined}>Use a Cold Turkey block based on your J.E.Q.Q.I. work/rest state.</p>}
+      {runtime.settings.enabled && <><p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-status-4e4f14" : undefined}>Status: {attention || runtime.status.result?.success === false ? "Needs attention" : "Connected"}</p>
+        <p className="cold-turkey-name" title={runtime.settings.blockName} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-name-66ef18" : undefined}>Block: {runtime.settings.blockName}</p></>}
       {(runtime.settings.enabled || runtime.status.lastCommand !== null) && <Receipt status={runtime.status} />}
-      {attention && <p role="alert">{ERRORS[attention] ?? "Cold Turkey setup needs attention"}</p>}
-      <div className="cold-turkey-actions">
-        <button type="button" disabled={busy} onClick={configure}>{runtime.settings.enabled ? "Configure" : "Set Up Cold Turkey"}</button>
+      {attention && <p role="alert" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-p-b2e951" : undefined}>{ERRORS[attention] ?? "Cold Turkey setup needs attention"}</p>}
+      <div className="cold-turkey-actions" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-acti-149e41" : undefined}>
+        <button type="button" disabled={busy} onClick={configure} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-button-82c3b2" : undefined}>{runtime.settings.enabled ? "Configure" : "Set Up Cold Turkey"}</button>
         {runtime.settings.enabled && <>
-          <button type="button" disabled={busy} onClick={configure}>Test</button>
-          <button type="button" disabled={busy} onClick={() => { void runtime.retry(); }}>Retry</button>
-          <button type="button" disabled={busy} onClick={() => { void disconnect(); }}>Disconnect</button>
+          <button type="button" disabled={busy} onClick={configure} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-test-02aa34" : undefined}>Test</button>
+          <button type="button" disabled={busy} onClick={() => { void runtime.retry(); }} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-retry-1eb749" : undefined}>Retry</button>
+          <button type="button" disabled={busy} onClick={() => { void disconnect(); }} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-disconnect-e95d0b" : undefined}>Disconnect</button>
         </>}
       </div>
       {/* TODO: owner-provided School panel visibility wording. */}
-      <label className="school-panel-visibility"><input type="checkbox" checked={personalization.schoolPanelVisible !== false} onChange={event => savePersonalization({ ...personalization, schoolPanelVisible: event.target.checked })} />Show School YouTube panel on main screen</label>
+      <label className="school-panel-visibility" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-school-panel-vis-22ecec" : undefined}><input type="checkbox" checked={personalization.schoolPanelVisible !== false} onChange={event => savePersonalization({ ...personalization, schoolPanelVisible: event.target.checked })}  data-layout-id={layoutEditingBuild ? "cold-turkey-sec-input-7ad9b0" : undefined}/>Show School YouTube panel on main screen</label>
       <SchoolYoutubeSettings runtime={school} generalName={runtime.settings.blockName} now={runtime.observedAt ?? Date.now()} />
     </section>
-    {open && <WorkspaceOverlay title="Cold Turkey Integration" onClose={close} closeDisabled={busy || testStarted}>
-      <div className="cold-turkey-wizard" aria-busy={busy}>
-        <h3>{step + 1}. {STEPS[step]}</h3>
-        <p>{detection.title}</p>
-        {detection.detail && <p role="alert">{detection.detail}</p>}
+    {open && <WorkspaceOverlay layoutId={layoutEditingBuild ? "cold-turkey-sec-workspace-overla-ff7d02" : undefined} title="Cold Turkey Integration" onClose={close} closeDisabled={busy || testStarted}>
+      <div className="cold-turkey-wizard" aria-busy={busy} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-wiza-4e6b30" : undefined}>
+        <h3 data-layout-id={layoutEditingBuild ? "cold-turkey-sec-e0613b" : undefined}>{step + 1}. {STEPS[step]}</h3>
+        <p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-p-74604a" : undefined}>{detection.title}</p>
+        {detection.detail && <p role="alert" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-p-567902" : undefined}>{detection.detail}</p>}
         <DevMode control={runtime.devControl} disabled={busy || testStarted} onChange={enableReal} />
-        {info?.uiRunning && <p role="alert">Cold Turkey must be exited from the system tray before J.E.Q.Q.I. can control the selected block.</p>}
-        <button type="button" disabled={busy} onClick={() => { void action(detect); }}>Check Again</button>
-        {step === 1 && <><ol><li>Configure your block in Cold Turkey.</li><li>Make sure the block is unlocked.</li><li>Close the Cold Turkey window.</li><li>Right-click its tray icon and choose Exit.</li><li>Return to J.E.Q.Q.I. and test the integration.</li></ol>
-          <p>Choose a continuous block without schedules, automatic starts, breaks, or computer shutdown.</p></>}
-        {step >= 2 && <label>Cold Turkey block name<input aria-label="Cold Turkey block name" aria-invalid={!validBlockName(draft.blockName)} maxLength={120} value={draft.blockName} disabled={busy || testStarted} onChange={event => {
+        {info?.uiRunning && <p role="alert" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-must-3b78be" : undefined}>Cold Turkey must be exited from the system tray before J.E.Q.Q.I. can control the selected block.</p>}
+        <button type="button" disabled={busy} onClick={() => { void action(detect); }} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-check-again-798864" : undefined}>Check Again</button>
+        {step === 1 && <><ol data-layout-id={layoutEditingBuild ? "cold-turkey-sec-ol-83a543" : undefined}><li data-layout-id={layoutEditingBuild ? "cold-turkey-sec-configure-your-b-dc5497" : undefined}>Configure your block in Cold Turkey.</li><li data-layout-id={layoutEditingBuild ? "cold-turkey-sec-make-sure-the-bl-335514" : undefined}>Make sure the block is unlocked.</li><li data-layout-id={layoutEditingBuild ? "cold-turkey-sec-close-the-cold-t-fcb22b" : undefined}>Close the Cold Turkey window.</li><li data-layout-id={layoutEditingBuild ? "cold-turkey-sec-right-click-its-3d6f8d" : undefined}>Right-click its tray icon and choose Exit.</li><li data-layout-id={layoutEditingBuild ? "cold-turkey-sec-return-to-j-e-q-e4b1a4" : undefined}>Return to J.E.Q.Q.I. and test the integration.</li></ol>
+          <p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-choose-a-continu-8862c1" : undefined}>Choose a continuous block without schedules, automatic starts, breaks, or computer shutdown.</p></>}
+        {step >= 2 && <label data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-bloc-30dc50" : undefined}>Cold Turkey block name<input aria-label="Cold Turkey block name" aria-invalid={!validBlockName(draft.blockName)} maxLength={120} value={draft.blockName} disabled={busy || testStarted} onChange={event => {
           setDraft(previous => ({ ...previous, blockName: event.target.value })); setTested({ start: false, stop: false });
-        }} /></label>}
-        {step >= 2 && !validBlockName(draft.blockName) && <p>Enter the exact name (1–120 characters), without leading or trailing spaces, quotes, backslashes, or control characters.</p>}
-        {step >= 2 && collision && <p role="alert">Require the School YouTube block name to be different from the general Cold Turkey integration block name.</p>}
-        {step === 2 && <p>Create an unlocked block with this name in Cold Turkey first.<br />J.E.Q.Q.I. controls when the block runs; Cold Turkey controls what it blocks.</p>}
-        {step >= 3 && <><div className="cold-turkey-actions"><button type="button" disabled={busy || !canCommand} onClick={() => { void command("start"); }}>Start Test Block</button>
-          <button type="button" disabled={busy || !canCommand} onClick={() => { void command("stop"); }}>Stop Test Block</button></div>
-          <p>Only the process result is reported; external block status is unknown. Verify the block yourself. After Start, a successful Stop is required before closing.</p><Receipt status={runtime.status} /></>}
-        {step >= 4 && <div className="cold-turkey-options">{OPTIONS.map(([key, label]) => <label key={key}><input type="checkbox" disabled={busy} checked={draft[key]} onChange={event => setDraft(previous => ({ ...previous, [key]: event.target.checked }))} />{label}</label>)}</div>}
-        {attention && <p role="alert">{ERRORS[attention] ?? "Cold Turkey setup needs attention"}</p>}
-        <div className="cold-turkey-actions">
-          <button type="button" disabled={busy || testStarted || step === 0} onClick={() => setStep(value => value - 1)}>Back</button>
-          <button type="button" disabled={busy || testStarted || step === 5 || (step === 0 && !(info?.dev && !realDev || info?.executable && !info.uiRunning && !info.error)) || (step === 2 && !validBlockName(draft.blockName)) || (step >= 3 && !(tested.start && tested.stop))} onClick={() => setStep(value => value + 1)}>Continue</button>
-          <button type="button" disabled={busy || testStarted || step !== 5 || !canCommand || !tested.start || !tested.stop} onClick={() => { void finish(); }}>Finish Setup</button>
+        }}  data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-bloc-ddefdd" : undefined}/></label>}
+        {step >= 2 && !validBlockName(draft.blockName) && <p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-enter-the-exact-54695a" : undefined}>Enter the exact name (1–120 characters), without leading or trailing spaces, quotes, backslashes, or control characters.</p>}
+        {step >= 2 && collision && <p role="alert" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-require-the-scho-2cdcee" : undefined}>Require the School YouTube block name to be different from the general Cold Turkey integration block name.</p>}
+        {step === 2 && <p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-create-an-unlock-86dfbb" : undefined}>Create an unlocked block with this name in Cold Turkey first.<br />J.E.Q.Q.I. controls when the block runs; Cold Turkey controls what it blocks.</p>}
+        {step >= 3 && <><div className="cold-turkey-actions" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-acti-c6bd4d" : undefined}><button type="button" disabled={busy || !canCommand} onClick={() => { void command("start"); }} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-start-test-block-607364" : undefined}>Start Test Block</button>
+          <button type="button" disabled={busy || !canCommand} onClick={() => { void command("stop"); }} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-stop-test-block-421b59" : undefined}>Stop Test Block</button></div>
+          <p data-layout-id={layoutEditingBuild ? "cold-turkey-sec-only-the-process-7df5a0" : undefined}>Only the process result is reported; external block status is unknown. Verify the block yourself. After Start, a successful Stop is required before closing.</p><Receipt status={runtime.status} /></>}
+        {step >= 4 && <div className="cold-turkey-options" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-opti-4357e4" : undefined}>{OPTIONS.map(([key, label]) => <label key={key} data-layout-context={layoutEditingBuild ? key : undefined} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-label-30b049" : undefined}><input type="checkbox" disabled={busy} checked={draft[key]} onChange={event => setDraft(previous => ({ ...previous, [key]: event.target.checked }))}  data-layout-id={layoutEditingBuild ? "cold-turkey-sec-input-f2730e" : undefined}/>{label}</label>)}</div>}
+        {attention && <p role="alert" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-p-b2e951" : undefined}>{ERRORS[attention] ?? "Cold Turkey setup needs attention"}</p>}
+        <div className="cold-turkey-actions" data-layout-id={layoutEditingBuild ? "cold-turkey-sec-cold-turkey-acti-a81e61" : undefined}>
+          <button type="button" disabled={busy || testStarted || step === 0} onClick={() => setStep(value => value - 1)} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-back-7f6d60" : undefined}>Back</button>
+          <button type="button" disabled={busy || testStarted || step === 5 || (step === 0 && !(info?.dev && !realDev || info?.executable && !info.uiRunning && !info.error)) || (step === 2 && !validBlockName(draft.blockName)) || (step >= 3 && !(tested.start && tested.stop))} onClick={() => setStep(value => value + 1)} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-continue-36b333" : undefined}>Continue</button>
+          <button type="button" disabled={busy || testStarted || step !== 5 || !canCommand || !tested.start || !tested.stop} onClick={() => { void finish(); }} data-layout-id={layoutEditingBuild ? "cold-turkey-sec-finish-setup-35acb2" : undefined}>Finish Setup</button>
         </div>
       </div>
     </WorkspaceOverlay>}

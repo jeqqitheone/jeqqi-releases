@@ -91,3 +91,24 @@ test("all active desktop icons are wired to permanent assets with the required r
   expect(dev.productName).toBe("J.E.Q.Q.I. Dev");
   expect(dev.bundle.icon).toBeUndefined();
 });
+
+test("derived Windows frames fill a normal icon canvas while retaining transparent corners", () => {
+  const ico = readFileSync("src-tauri/icons/icon.ico");
+  const frames = Array.from({ length: ico.readUInt16LE(4) }, (_, index) => {
+    const entry = 6 + index * 16, offset = ico.readUInt32LE(entry + 12), size = ico.readUInt32LE(entry + 8);
+    return rgba(ico.subarray(offset, offset + size));
+  });
+  expect(frames.map(frame => frame.width)).toEqual([16, 24, 32, 48, 64, 256]);
+  const images = [...frames, rgba(readFileSync("src-tauri/icons/128x128.png"))];
+  for (const image of images) {
+    const visible: number[] = [];
+    for (let x = 0; x < image.width; x++) {
+      const occupied = Array.from({ length: image.height }, (_, y) => image.pixel(x, y)[3]).some(alpha => alpha >= 128);
+      occupied && visible.push(x);
+    }
+    expect((visible.at(-1)! - visible[0] + 1) / image.width).toBeGreaterThanOrEqual(.9);
+    expect(Math.abs((visible[0] + visible.at(-1)!) / 2 - (image.width - 1) / 2)).toBeLessThanOrEqual(.5);
+    expect(image.pixel(0, 0)[3]).toBe(0);
+    expect(image.pixel(image.width - 1, image.height - 1)[3]).toBe(0);
+  }
+});

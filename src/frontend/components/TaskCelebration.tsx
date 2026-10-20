@@ -1,3 +1,4 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
 /** @jsxImportSource react */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -84,13 +85,13 @@ export function PresentationToast({ summary, onClose, presentation }: { summary:
   const visual = presentation?.visual === undefined ? gif : presentation.visual;
   const kind = presentation?.kind ?? "allTasksComplete";
   const compact: Partial<Record<ToastEvent, string>> = { streakLogged: " streak-toast" };
-  return <div className={`notification task-celebration${compact[kind] ?? ""}`} data-kind={kind} data-media={visual !== null} role="status" aria-live="polite">
-    {visual !== null && <img className="task-celebration-gif" src={visual} alt="" />}
-    <div className="task-celebration-copy">
-      <strong>{presentation?.heading ?? "All tasks complete"}</strong>
-      <p>{presentation?.text ?? "You’re incredible. You did really well, all on your own."}</p>
-      <p className="task-celebration-summary">{summary}</p>
+  return <div className={`notification task-celebration${compact[kind] ?? ""}`} data-kind={kind} data-media={visual !== null} role="status" aria-live="polite" data-layout-id={layoutEditingBuild ? "presentation-to-div-2b53c4" : undefined}>
+    {visual !== null && <img className="task-celebration-gif" src={visual} alt=""  data-layout-id={layoutEditingBuild ? "presentation-to-task-celebration-4907a0" : undefined}/>}
+    <div className="task-celebration-copy" data-layout-id={layoutEditingBuild ? "presentation-to-task-celebration-aaac52" : undefined}>
+      <strong data-layout-id={layoutEditingBuild ? "presentation-to-strong-cb4af1" : undefined}>{presentation?.heading ?? "All tasks complete"}</strong>
+      <p data-layout-id={layoutEditingBuild ? "presentation-to-p-7f9238" : undefined}>{presentation?.text ?? "You’re incredible. You did really well, all on your own."}</p>
+      <p className="task-celebration-summary" data-layout-id={layoutEditingBuild ? "presentation-to-task-celebration-db644e" : undefined}>{summary}</p>
     </div>
-    <button type="button" className="task-celebration-close" aria-label="Close" onClick={onClose}>×</button>
+    <button type="button" className="task-celebration-close" aria-label="Close" onClick={onClose} data-layout-id={layoutEditingBuild ? "presentation-to-close-c458d4" : undefined}>×</button>
   </div>;
 }

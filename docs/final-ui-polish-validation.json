@@ -1,0 +1,126 @@
+{
+  "phase": "Qualified feature boundary before version-preparation commit",
+  "applicationVersion": "0.1.10",
+  "targetVersion": "0.1.11",
+  "javascript": {
+    "quals": 2117,
+    "files": 133,
+    "failures": 0
+  },
+  "rust": {
+    "quals": 28,
+    "failures": 0
+  },
+  "typecheck": "passed",
+  "vite": {
+    "dev": "passed",
+    "production": "passed"
+  },
+  "cargo": {
+    "lockedDebug": "passed",
+    "lockedReleaseWindows": "passed"
+  },
+  "audits": {
+    "npmAllVulnerabilities": 0,
+    "npmProductionVulnerabilities": 0,
+    "rustVulnerabilities": 0,
+    "rustls": "0.23.46",
+    "approvedRustlsPatch": true,
+    "notices": [
+      {
+        "Kind": "unmaintained",
+        "Package": "proc-macro-error",
+        "Version": "1.0.4",
+        "Id": "RUSTSEC-2024-0370",
+        "Title": "proc-macro-error is unmaintained"
+      },
+      {
+        "Kind": "unmaintained",
+        "Package": "zbus_names",
+        "Version": "4.3.4",
+        "Id": "RUSTSEC-2026-0371",
+        "Title": "`zbus_names` is unmaintained"
+      },
+      {
+        "Kind": "unmaintained",
+        "Package": "zvariant",
+        "Version": "5.15.0",
+        "Id": "RUSTSEC-2026-0370",
+        "Title": "`zvariant` is unmaintained"
+      },
+      {
+        "Kind": "unmaintained",
+        "Package": "zvariant_derive",
+        "Version": "5.15.0",
+        "Id": "RUSTSEC-2026-0372",
+        "Title": "`zvariant_derive` is unmaintained"
+      },
+      {
+        "Kind": "unsound",
+        "Package": "glib",
+        "Version": "0.18.5",
+        "Id": "RUSTSEC-2024-0429",
+        "Title": "Unsoundness in `Iterator` and `DoubleEndedIterator` impls for `glib::VariantStrIter`"
+      }
+    ],
+    "verifierRustVulnerabilities": 0
+  },
+  "rendered": [
+    {
+      "name": "final-polish-source-fresh",
+      "groups": 304,
+      "sha256": "f23d01866a37a7ec5acb3753b2823f4843722cbe4f8db0802ad3a881d2e6d498"
+    },
+    {
+      "name": "final-polish-built-fresh",
+      "groups": 304,
+      "sha256": "f23d01866a37a7ec5acb3753b2823f4843722cbe4f8db0802ad3a881d2e6d498"
+    },
+    {
+      "name": "final-polish-production-fresh",
+      "groups": 96,
+      "sha256": "1bcdd45fda150ed3212b5baeebc6dac83d157a2655063e0bc024b740feac4310"
+    },
+    {
+      "name": "freeform-built",
+      "groups": 48,
+      "sha256": "355f01c4ba5388fb0a67924dadad25cf6384862c5b111599d412dbd9725e2c22"
+    },
+    {
+      "name": "conditional-built",
+      "groups": 25,
+      "sha256": "9ba189da92482eb5554a4a4f20800d6e7404a2b2f26da259accfd59b4cb88042"
+    },
+    {
+      "name": "startup-recovery-built",
+      "groups": 10,
+      "sha256": "eeffde89fd4a4b48937ad384b258eb1e8c37ab0325d0b4084e8fc81e92cd3d81"
+    },
+    {
+      "name": "element-layout-production",
+      "groups": 2,
+      "sha256": "18a24695436517e66325acdc81a3d83234ce7a798cd71232d0dfe0a13796ca05"
+    },
+    {
+      "name": "final-polish-dashboard-built-fresh",
+      "groups": 20,
+      "sha256": "94e736f3c0e848740c3284615037ca9e263d682ce0230962db272bd8aecec7bd"
+    }
+  ],
+  "renderedGroups": 809,
+  "geometryParityCombinations": 48,
+  "cornerPixels": {
+    "corners": 576,
+    "failures": 0
+  },
+  "existingCommentsPreserved": true,
+  "productionDataReadOrModified": false,
+  "signing": {
+    "template": "scripts/owner-local-build.ps1.template",
+    "generator": "scripts/prepare-owner-build.mts",
+    "signatureVerifier": "tools/verify-local-signature",
+    "newSignedArtifactsGenerated": false,
+    "privateSigningKeyAccessed": false
+  },
+  "scope": "Four UI refinements, owner-local build verification tooling and explicitly approved rustls patch; all earlier approved uncommitted feature work retained."
+}

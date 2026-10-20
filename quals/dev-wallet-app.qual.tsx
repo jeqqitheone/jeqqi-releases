@@ -1,3 +1,4 @@
+import { devPresentation } from "../src/frontend/utils/dev-presentation.ts";
 import React, { type ComponentProps } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -21,8 +22,10 @@ vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => true, invoke: vi.fn(asyn
 }) }));
 vi.mock("../src/frontend/components/DevLayout.tsx", () => ({ DevLayout: () => null }));
 vi.mock("react-dom", () => ({ createPortal: (element: React.ReactNode) => element }));
+vi.mock("../src/frontend/components/WorkspaceOverlay.tsx",()=>({WorkspaceOverlay:({children}:{children:React.ReactNode})=>children}));
 let r: ReactTestRenderer | undefined;
 beforeEach(async () => {
+  devPresentation.initialize(()=>{},localStorage);devPresentation.tests(true);
   vi.stubGlobal("__JEQQI_DEV_WALLET__", true);
   vi.stubGlobal("window", { setTimeout, location: { search: "", href: "http://qual.invalid/" } });
   vi.stubGlobal("document", { getElementById: () => ({}), documentElement: { classList: { toggle: vi.fn() } } });
@@ -40,6 +43,7 @@ afterEach(() => {
 async function mount() {
   await act(async () => { r = create(captured.element as React.ReactElement); });
   // Resolving the lazy module is part of the actual App render, rather than a standalone control harness.
+  await act(async () => { await import("../src/frontend/components/DevSalahGate.tsx"); });
   await act(async () => { await import("../src/frontend/components/DevWalletTest.tsx"); });
 }
 const display = () => r!.root.findByType(TimerDisplay).props as ComponentProps<typeof TimerDisplay>;

@@ -1,3 +1,4 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { revealTutorialTarget, tutorialPlacement, tutorialWidth, TUTORIAL_STEPS } from "../utils/tutorial.ts";
@@ -48,13 +49,13 @@ export function SpotlightTutorial({ index, onBack, onNext, onExit, targetOverrid
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
   }, [onExit]);
-  return createPortal(<div className="tutorial-overlay">
-    <svg className="tutorial-dim" width="100%" height="100%" aria-hidden="true"><defs><mask id="tutorial-hole"><rect width="100%" height="100%" fill="white"/><rect x={geometry.left} y={geometry.top} width={geometry.width} height={geometry.height} rx="7" fill="black"/></mask></defs><rect width="100%" height="100%" mask="url(#tutorial-hole)"/></svg>
-    <div className="tutorial-spotlight" data-target={step.id} style={{ left: geometry.left, top: geometry.top, width: geometry.width, height: geometry.height }} aria-hidden="true" />
-    <div ref={dialog} className="tutorial-popover" data-side={geometry.side} style={{ left: geometry.popLeft, top: geometry.popTop, width: geometry.popWidth }} role="dialog" aria-modal={true} aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
-      <div className="tutorial-progress" aria-live="polite">{index + 1} of {TUTORIAL_STEPS.length}</div>
-      <h2 id="tutorial-title">{step.title}</h2><p id="tutorial-description">{step.text}</p>
-      <div className="tutorial-navigation"><button type="button" onClick={onBack} disabled={index === 0}>Back</button><button type="button" onClick={onNext}>{index === TUTORIAL_STEPS.length - 1 ? "Exit" : "Next"}</button><button type="button" onClick={onExit}>Skip / Exit</button></div>
+  return createPortal(<div className="tutorial-overlay" data-layout-id={layoutEditingBuild ? "spotlight-tutor-tutorial-overlay-6cfa6f" : undefined}>
+    <svg className="tutorial-dim" width="100%" height="100%" aria-hidden="true" data-layout-id={layoutEditingBuild ? "spotlight-tutor-tutorial-dim-eb05d1" : undefined}><defs><mask id="tutorial-hole"><rect width="100%" height="100%" fill="white"/><rect x={geometry.left} y={geometry.top} width={geometry.width} height={geometry.height} rx="7" fill="black"/></mask></defs><rect width="100%" height="100%" mask="url(#tutorial-hole)"/></svg>
+    <div className="tutorial-spotlight" data-target={step.id} style={{ left: geometry.left, top: geometry.top, width: geometry.width, height: geometry.height }} aria-hidden="true"  data-layout-id={layoutEditingBuild ? "spotlight-tutor-tutorial-spotlig-11988d" : undefined}/>
+    <div ref={dialog} className="tutorial-popover" data-side={geometry.side} style={{ left: geometry.popLeft, top: geometry.popTop, width: geometry.popWidth }} role="dialog" aria-modal={true} aria-labelledby="tutorial-title" aria-describedby="tutorial-description" data-layout-id={layoutEditingBuild ? "spotlight-tutor-tutorial-popover-55e437" : undefined}>
+      <div className="tutorial-progress" aria-live="polite" data-layout-id={layoutEditingBuild ? "spotlight-tutor-tutorial-progres-49ff90" : undefined}>{index + 1} of {TUTORIAL_STEPS.length}</div>
+      <h2 id="tutorial-title" data-layout-id={layoutEditingBuild ? "spotlight-tutor-h2-60c67d" : undefined}>{step.title}</h2><p id="tutorial-description" data-layout-id={layoutEditingBuild ? "spotlight-tutor-p-e46b71" : undefined}>{step.text}</p>
+      <div className="tutorial-navigation" data-layout-id={layoutEditingBuild ? "spotlight-tutor-tutorial-navigat-13319f" : undefined}><button type="button" onClick={onBack} disabled={index === 0} data-layout-id={layoutEditingBuild ? "spotlight-tutor-back-8d859d" : undefined}>Back</button><button type="button" onClick={onNext} data-layout-id={layoutEditingBuild ? "spotlight-tutor-button-7c9f63" : undefined}>{index === TUTORIAL_STEPS.length - 1 ? "Exit" : "Next"}</button><button type="button" onClick={onExit} data-layout-id={layoutEditingBuild ? "spotlight-tutor-skip-exit-99f762" : undefined}>Skip / Exit</button></div>
     </div>
   </div>, document.body);
 }

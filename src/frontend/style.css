@@ -145,7 +145,7 @@ body:has(:is(.main-screen, .settings-screen)), #root:has(:is(.main-screen, .sett
 .wallet-clear-button { padding: 0.15rem 0.4rem; border: 1px solid #fca5a5; border-radius: 0.3rem; background: #fef2f2; color: #991b1b; font-size: 0.75rem; line-height: 1.25; font-weight: 600; }
 .wallet-clear-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .wallet-clear-button:focus-visible { outline: 2px solid #991b1b; outline-offset: 2px; }
-.workspace-overlay { position: fixed; z-index: 100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; background: var(--dialog-backdrop); }
+.workspace-overlay { position: fixed; z-index: 200; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; background: var(--dialog-backdrop); }
 .overlay-panel { display: flex; flex-direction: column; width: min(42rem, 100%); max-height: calc(100dvh - 2rem); min-width: 0; border-radius: 0.75rem; background: var(--dialog-panel); box-shadow: 0 12px 40px #0004; }
 .overlay-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; border-bottom: 1px solid #d1d5db; flex: none; }
 .overlay-header h2 { font-size: 1.1rem; font-weight: 600; }
@@ -222,7 +222,7 @@ summary:focus-visible, .task-list-window:focus-visible, .workspace-content:focus
   .header-brand { grid-column: 1; grid-row: 1; }
   .header-extras { grid-column: 2; grid-row: 1; margin: 0; justify-content: center; align-items: center; gap: 0.35rem; }
   .header-extras > [aria-live] { font-size: 0.75rem; gap: 0.3rem; }
-  .header-extras .getting-started { flex: none; font-size: 0.7rem; }
+  .header-extras .getting-started { flex: none; }
   .header-controls { grid-column: 3; grid-row: 1; gap: 0.35rem; }
   .main-focus-control { align-self: center; margin: 0; display: flex; gap: .35rem; }
   .main-error { grid-area: error; }
@@ -819,7 +819,7 @@ html[data-jeqqi-theme="true"] body[class], html[data-jeqqi-theme="true"] .main-l
 .task-complete:disabled { opacity: 0.5; cursor: default; }
 .thirdtimer-dark .task-complete { color: #ffffff; background: #374151; border-color: #9ca3af; }
 
-.header-action { appearance: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: 0.35rem; background: transparent; font-family: inherit; line-height: 1.25; text-decoration: none; cursor: pointer; }
+.header-action { appearance: none; display: inline-flex; align-items: center; justify-content: center; padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: 0.35rem; background: transparent; font-family: inherit; font-size: .875rem; line-height: 1.25; text-decoration: none; cursor: pointer; }
 .header-action:hover { background: #f3f4f6; border-color: #d1d5db; }
 .header-action[aria-pressed="true"] { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
 .header-action:focus-visible, .check-in-fire:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
@@ -918,4 +918,18 @@ html[data-jeqqi-theme="true"] :is(.main-header, .main-focus-control) .header-act
   .main-layout .active-task-panel { grid-area: active; height: auto; min-height: max-content; max-height: none; overflow: visible; }
   .main-layout .task-browser { grid-area: browser; min-height: 28rem; }
   .main-layout[data-focus-mode="true"] .context-column { display: flex; flex-direction: column; grid-area: browser; }
+}
+
+.main-header.main-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: .75rem; row-gap: .15rem; }
+.main-header .header-brand { grid-column: 1; grid-row: 1 / 3; justify-content: start; min-width: 0; }
+.main-header .header-controls { grid-column: 2; grid-row: 1; margin: 0; }
+.main-header .header-extras { grid-column: 2; grid-row: 2; margin: 0; justify-content: end; align-items: center; gap: .3rem; }
+.main-header .header-extras .check-in-control { font-size: .75rem; gap: .3rem; }
+.main-header .header-extras .getting-started { flex: none; margin: 0; }
+.main-header .header-action { font-size: .875rem; }
+.task-select { display: inline-flex; align-items: center; justify-content: center; flex: none; color: inherit; }
+@media (max-width: 699px) {
+  .main-header .header-brand h1 { font-size: 1.5rem; }
+  .main-header .header-brand { gap: .3rem; }
+  .main-header .header-extras { flex-direction: column; align-items: end; }
 }

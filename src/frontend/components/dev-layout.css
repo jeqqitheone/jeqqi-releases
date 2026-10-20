@@ -7,6 +7,7 @@
 .dev-layout :is(button, select, textarea, input):focus-visible { outline: 2px solid var(--layout-accent); outline-offset: 2px; }
 .dev-layout-outline { position: fixed; z-index: 110; outline: 1px dashed var(--layout-accent); outline-offset: -1px; pointer-events: none; box-sizing: border-box; background: transparent !important; }
 .dev-layout-outline[data-layout-selected="true"] { z-index: 115; outline: 2px solid var(--layout-accent); }
+.dev-layout-outline:has(.dev-layout-drag:hover) { outline-style:solid; outline-width:2px; }
 .dev-layout-drag, .dev-layout-resize { position: absolute; pointer-events: auto; touch-action: none; background: var(--layout-panel); color: var(--layout-text); border: 1px solid var(--layout-accent); border-radius: .2rem; padding: .15rem .3rem; font-size: .7rem; }
 .dev-layout-drag { top: 0; left: 0; cursor: grab; max-width: 100%; }
 .dev-layout-outline[data-region="task-workspace"] > .dev-layout-drag { left: auto; right: 0; }
@@ -17,9 +18,101 @@
 .dev-layout-guide[data-axis="y"] { left: 0; width: 100vw; border-top-width: 1px; }
 
 .dev-layout-entry { display: inline-flex; margin-inline-start: .4rem; font-size: .7rem; }
+.main-header > .dev-layout-entry { grid-column:1 / -1; justify-self:end; }
 .dev-layout-entry > button { padding: .15rem .35rem; border: 1px dashed var(--layout-accent); border-radius: .25rem; }
 .dev-layout-toolbar-heading { display: flex; align-items: center; gap: .35rem; }
 .dev-layout-toolbar-heading strong { flex: 1; }
 .dev-layout-toolbar-body:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
 .dev-layout-toolbar-drag { cursor: move; touch-action: none; }
 .cold-turkey-dev > .dev-layout { grid-column: 1 / -1; min-width: 0; }
+.layout-inspector { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; width:100%; padding:.4rem; border:1px solid var(--layout-accent); }
+.layout-inspector label { min-width:0; flex-wrap:wrap; }
+.layout-inspector input[type="number"] { width:5rem; }
+.layout-inspector input[type="range"] { width:7rem; }
+.layout-inspector input,.layout-inspector select { max-width:100%; background:var(--layout-panel); color:var(--layout-text); }
+.layout-recovery { font-size:.75rem; border-inline-start:3px solid var(--layout-accent); padding:.3rem; }
+.dev-layout-drag:disabled,.dev-layout-resize:disabled { opacity:.45; cursor:default; }
+.dev-layout-resize[data-edge="n"] { top:0; bottom:auto; left:50%; right:auto; cursor:ns-resize; }
+.dev-layout-resize[data-edge="ne"] { top:0; bottom:auto; right:0; cursor:nesw-resize; }
+.dev-layout-resize[data-edge="e"] { top:50%; bottom:auto; right:0; cursor:ew-resize; }
+.dev-layout-resize[data-edge="se"] { bottom:0; right:0; cursor:nwse-resize; }
+.dev-layout-resize[data-edge="s"] { bottom:0; left:50%; right:auto; cursor:ns-resize; }
+.dev-layout-resize[data-edge="sw"] { bottom:0; left:0; right:auto; cursor:nesw-resize; }
+.dev-layout-resize[data-edge="w"] { top:50%; bottom:auto; left:0; right:auto; cursor:ew-resize; }
+.dev-layout-resize[data-edge="nw"] { top:0; bottom:auto; left:0; right:auto; cursor:nwse-resize; }
+.task-list-window[style*="gap"] > .task-period-group { display:flex; flex-direction:column; gap:inherit; }
+.dev-layout-resize { min-width:1.5rem; min-height:1.5rem; }
+.dev-layout-tools :is(button,select) { min-height:1.5rem; }
+.dev-layout-tools { z-index:2147483645; }
+.dev-layout-guide { z-index:2147483600; }
+.dev-layout-recovery { position:fixed; inset:auto; left:.5rem; bottom:.5rem; z-index:2147483645; display:flex; flex-wrap:wrap; width:max-content; height:auto; max-width:calc(100vw - 1rem); max-height:none; overflow:visible; margin:0; box-sizing:border-box; gap:.3rem; padding:.25rem; border:1px solid var(--layout-accent); border-radius:.3rem; background:var(--layout-panel); color:var(--layout-text); font-size:.7rem; }
+.dev-layout-recovery button { padding:.2rem .3rem; }
+
+.layout-notices { position:relative; align-self:center; }
+.layout-notices > summary { cursor:pointer; }
+.layout-notices > output { position:fixed; left:.5rem; bottom:3rem; width:min(32rem,calc(100vw - 1rem)); max-height:50dvh; overflow:auto; box-sizing:border-box; border:1px solid var(--layout-accent); background:var(--layout-panel); color:var(--layout-text); }
+.dev-layout-outline > .dev-layout-drag { inset:0; width:100%; height:100%; display:flex; align-items:start; justify-content:start; background:transparent !important; border:0; border-radius:0; text-align:start; }
+.dev-layout-outline[data-level="element"] > .dev-layout-drag { font-size:0; color:transparent; padding:0; }
+.dev-layout-outline .dev-layout-resize { width:.75rem; height:.75rem; min-width:.75rem; min-height:.75rem; padding:0; font-size:0; z-index:1; }
+.dev-layout-dimensions { pointer-events:none; }
+.dev-layout-drag:disabled,.dev-layout-resize:disabled { pointer-events:none; }
+.dev-layout-handles { position:fixed; inset:0; pointer-events:none; z-index:2147483601; overflow:hidden; }
+.dev-layout-handles .dev-layout-resize { position:fixed; pointer-events:auto; width:.75rem; height:.75rem; min-width:.75rem; min-height:.75rem; padding:0; font-size:0; }
+.dev-layout-handles .dev-layout-resize:disabled { pointer-events:none; }
+@container salah (min-width:500px) { .salah-time .salah-name { flex-wrap:nowrap; } }
+
+
+.freeform-overlay { position:fixed; inset:0; width:100vw; height:100dvh; margin:0; padding:0; border:0; background:transparent; overflow:visible; pointer-events:none; color:var(--layout-text); }
+.freeform-overlay::backdrop,[data-layout-id][popover]::backdrop { background:transparent; pointer-events:none; }
+.freeform-overlay :is(aside,button,input,select,textarea,summary) { pointer-events:auto; }
+.freeform-tools { inset:auto 50% 8px auto; transform:translateX(50%); width:min(500px,calc(100vw - 16px)); max-height:26dvh; margin:0; font-size:12px; }
+.freeform-toolbar { display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-block:4px; }
+.freeform-toolbar label { display:flex; gap:3px; align-items:center; }
+.freeform-toolbar input[type=number] { width:4.5rem; }
+.freeform-tools textarea { width:100%; }
+.freeform-tools output { display:block; }
+.freeform-hierarchy,.freeform-inspector { position:fixed; top:calc(40dvh + 8px); bottom:8px; width:240px; overflow:auto; padding:6px; border:1px solid var(--layout-accent); border-radius:6px; background:var(--layout-panel); color:var(--layout-text); font-size:12px; pointer-events:auto; }
+.freeform-hierarchy { left:8px; }
+.freeform-inspector { right:8px; width:280px; }
+.freeform-hierarchy > input,.freeform-hierarchy > select { width:100%; }
+.freeform-hierarchy [role=tree] { display:flex; flex-direction:column; }
+.freeform-hierarchy [role=treeitem] { border:0; background:transparent; color:inherit; white-space:nowrap; text-align:left; overflow:hidden; text-overflow:ellipsis; padding-block:3px; flex:none; }
+.freeform-hierarchy [role=treeitem][aria-selected=true] { background:var(--layout-accent); color:var(--layout-panel); }
+.freeform-inspector .layout-inspector { padding:3px; gap:5px; }
+.freeform-inspector input[type=number] { width:100%; min-width:0; }
+.freeform-inspector button { padding:3px 5px; border:1px solid var(--layout-accent); border-radius:3px; background:var(--layout-panel); color:inherit; }
+.freeform-overlay .dev-layout-outline { z-index:1; pointer-events:none; }
+.freeform-overlay .dev-layout-drag { pointer-events:none; }
+.freeform-overlay .dev-layout-handles { z-index:2; overflow:visible; }
+.freeform-overlay .dev-layout-resize { position:fixed; width:12px; height:12px; min-width:12px; min-height:12px; padding:0; transform:translate(-50%,-50%); inset:auto; pointer-events:auto; }
+.freeform-font-handle { position:fixed; width:20px; height:20px; border:1px solid var(--layout-accent); background:var(--layout-panel); color:var(--layout-text); border-radius:50%; transform:translate(-50%,-50%); cursor:nwse-resize; pointer-events:auto; }
+.freeform-overlay aside { z-index:5; }
+.freeform-overlay .dev-layout-guide { z-index:1; }
+[data-layout-placeholder] { visibility:hidden !important; pointer-events:none !important; }
+
+.freeform-overlay .freeform-move-grip { pointer-events: auto; position: absolute; inset: auto; left: 14px; top: -19px; width: 24px; height: 16px; padding: 0; min-width: 0; border-radius: 3px; background: #38bdf8 !important; cursor: move; touch-action: none; }
+
+:where([data-layout-canvas-popover]) { background-color: transparent; color: inherit; padding: 0; border: 0; }
+
+.freeform-overlay :is(aside,aside *) { pointer-events:auto; }
+.freeform-overlay aside { overscroll-behavior:contain; scrollbar-gutter:stable; overflow-x:hidden; overflow-y:auto; box-sizing:border-box; }
+.freeform-inspector,.freeform-hierarchy { top:8px; bottom:calc(27dvh + 16px); width:min(300px,calc(100vw - 16px)); }
+.freeform-sticky { position:sticky; top:-6px; margin-top:-6px; padding:6px 0; background:var(--layout-panel); z-index:10; }
+.freeform-inspector .layout-inspector { display:block; border:0; }
+.layout-section { padding:4px 0; border-bottom:1px solid var(--layout-accent); }
+.layout-section > summary { padding:4px 0; cursor:pointer; font-weight:600; }
+.layout-section-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:4px 0; }
+.freeform-inspector .freeform-sticky > strong { flex-basis:100%; overflow-wrap:anywhere; }
+.freeform-overlay :is(input,select,textarea) { color:var(--layout-text); background:var(--layout-panel); }
+@media(max-width:600px) { .freeform-inspector,.freeform-hierarchy { width:min(300px,calc(100vw - 16px)); } }
+
+.freeform-overlay aside { scroll-padding-block:100px 12px; }
+
+.dev-toolbar-grip { display:inline-flex; cursor:grab; touch-action:none; }
+.dev-toolbar-grip button { touch-action:none; cursor:grab; }
+.dev-toolbar-menu { position:relative; }
+.dev-toolbar-menu > summary { cursor:pointer; padding-inline:.3rem; }
+.dev-toolbar-menu > div { position:absolute; top:100%; left:0; display:grid; width:max-content; max-width:calc(100vw - 1rem); padding:.3rem; border:1px solid var(--layout-accent); background:var(--layout-panel); }
+.dev-toolbar-menu button { text-align:left; }
+.dev-presentation-switch button { white-space:nowrap; }
+.freeform-tools { position:fixed; }

@@ -1,3 +1,4 @@
+import { devPresentation } from "../src/frontend/utils/dev-presentation.ts";
 import { activateRewards } from "../src/frontend/utils/rewards.ts";
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
@@ -16,9 +17,13 @@ import { T0, productivity, timer } from "./fixtures.ts";
 
 const native = vi.hoisted(() => ({ tauri: true, permission: { dev: true, canEnableReal: true, realEnabled: false, runtimeId: "qual" } }));
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => native.tauri, invoke: vi.fn(async () => native.permission) }));
+vi.mock("react-dom",()=>({createPortal:(element:React.ReactNode)=>element}));
+vi.mock("../src/frontend/components/WorkspaceOverlay.tsx",()=>({WorkspaceOverlay:({children}:{children:React.ReactNode})=>children}));
 let r: ReactTestRenderer | undefined;
 beforeEach(async () => {
+  devPresentation.initialize(()=>{},localStorage);devPresentation.tests(true);
   vi.stubGlobal("__JEQQI_DEV_WALLET__", true);
+  vi.stubGlobal("document",{body:{}});
   native.tauri = true;
   native.permission = { dev: true, canEnableReal: true, realEnabled: false, runtimeId: "qual" };
   await saveState(timer({ mode: "off_duty", savedBreakMinutes: 120 }));

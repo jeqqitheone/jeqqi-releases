@@ -56,6 +56,14 @@ test("browser adapter cannot invoke real Cold Turkey, even when permission is re
   expect(await coldTurkeyAdapter()("Qual Block", "start")).toMatchObject({ success: true, mock: true, exitCode: null });
   expect(invoke).not.toHaveBeenCalled();
 });
+test.each(["allowPositiveBreak","blockAway","blockPause","allowOffDuty","unrestrictedWeekends"] as const)("%s commits through setup and survives restart/backup",async key=>{
+ await mount();await nameStep();await click("Start Test Block");await click("Stop Test Block");await next();
+ const keys=["allowPositiveBreak","blockAway","blockPause","allowOffDuty","unrestrictedWeekends"],expected=!DEFAULT_COLD_TURKEY[key];
+ await act(async()=>r.root.findByProps({className:"cold-turkey-options"}).findAllByType("input")[keys.indexOf(key)].props.onChange({target:{checked:expected}}));await next();await click("Finish Setup");
+ expect(coldTurkeySettings(JSON.parse(localStorage.getItem("jeqqi.preferences")!))[key]).toBe(expected);
+ const backup=createFullBackup(timer());act(()=>r.unmount());localStorage.clear();restoreFullBackup(JSON.stringify(backup));await mount();await click("Configure");await next();await next();await next();await next();
+ expect(r.root.findByProps({className:"cold-turkey-options"}).findAllByType("input")[keys.indexOf(key)].props.checked).toBe(expected);expect(invoke).not.toHaveBeenCalled();
+});
 test("compact Dev permission row keeps its notice, explicit opt-in and School controls below", async () => {
   vi.mocked(isTauri).mockReturnValue(true); nativeMock();
   await mount();

@@ -14,6 +14,8 @@ import { createFullBackup, restoreFullBackup } from "../src/frontend/utils/data-
 import { loadProductivity, saveProductivity } from "../src/frontend/utils/productivity.ts";
 import { saveState } from "../src/frontend/utils/state-persistence.ts";
 import { T0, MINUTE, productivity, timer } from "./fixtures.ts";
+import { getNotificationPreferences } from "../src/frontend/utils/notification-service.ts";
+import { getLocalProfile,saveLocalProfile } from "../src/frontend/utils/local-profile.ts";
 import type { BehaviorDay } from "../src/shared/types.ts";
 
 const ratioType = (BreakFractionSettings as unknown as { type: React.ComponentType }).type;
@@ -21,6 +23,7 @@ const ratioType = (BreakFractionSettings as unknown as { type: React.ComponentTy
 const capture = vi.hoisted(() => ({ element: null as unknown }));
 const account = vi.hoisted(() => ({ user: null as null | { id: string; email: string },
   request: vi.fn(async () => ({ success: true })), change: vi.fn(async () => ({ success: true })), logout: vi.fn() }));
+vi.mock("react-dom",()=>({createPortal:(element:React.ReactNode)=>element}));
 vi.mock("react-dom/client", () => ({ createRoot: () => ({ render: (element: unknown) => { capture.element = element; } }) }));
 vi.mock("../src/frontend/utils/auth.ts", () => ({ getAuthUser: () => account.user,
   getOnlineAuthStatus: async () => ({ emailConfigured: true }), requestMagicLink: account.request,
@@ -60,6 +63,34 @@ const text = (renderer: ReactTestRenderer) => renderer.root.findAll(node => type
   .flatMap(node => node.children.filter(child => typeof child === "string")).join(" ");
 const button = (renderer: ReactTestRenderer, label: string) => renderer.root.findAllByType("button").find(node => node.props.children === label || node.props["aria-label"] === label)!;
 const click = async (renderer: ReactTestRenderer, label: string) => { await act(async () => { button(renderer, label).props.onClick(); }); };
+
+test.each([null,{subject:"synthetic-google",email:"synthetic@example.invalid",name:"Synthetic"}])("a display-name draft preserves a newer Google binding %j",async google=>{
+ const original=getLocalProfile();saveLocalProfile({...original,google:{subject:"earlier",email:"earlier@example.invalid",name:"Earlier"}});
+ const settings=await mount("settings");await act(async()=>settings.root.findByProps({placeholder:"Display name"}).props.onChange("Nomen novum"));
+ saveLocalProfile({...getLocalProfile(),google});await click(settings,"Save local profile");
+ expect(getLocalProfile()).toEqual({...original,displayName:"Nomen novum",google});
+});
+
+test.each(["focusCheckpoint","goalReached","breakThreshold","breakDebt","deadlineApproaching","deadlineCrossed"] as const)("notification preference %s survives UI commit, remount and backup restart",async(kind)=>{
+ const settings=await mount("settings"),kinds=["focusCheckpoint","goalReached","breakThreshold","breakDebt","deadlineApproaching","deadlineCrossed"],index=kinds.indexOf(kind);
+ await act(async()=>settings.root.findByProps({className:"notification-types"}).findAllByType("input")[index].props.onChange({currentTarget:{checked:false}}));expect(getNotificationPreferences()[kind]).toBe(false);
+ const backup=createFullBackup();act(()=>settings.unmount());localStorage.clear();restoreFullBackup(JSON.stringify(backup));const next=await mount("settings");expect(next.root.findByProps({className:"notification-types"}).findAllByType("input")[index].props.checked).toBe(false);
+});
+test("notification enable/threshold and local profile name survive real commits and restart/backup",async()=>{
+ const settings=await mount("settings");await act(async()=>settings.root.findByProps({id:"notifications-enabled"}).props.onChange());
+ await act(async()=>settings.root.findByProps({placeholder:"8"}).props.onChange("3.5"));
+ await act(async()=>settings.root.findByProps({placeholder:"Display name"}).props.onChange("Nomen"));await click(settings,"Save local profile");expect(getLocalProfile().displayName).toBe("Nomen");
+ const backup=createFullBackup();act(()=>settings.unmount());localStorage.clear();restoreFullBackup(JSON.stringify(backup));const next=await mount("settings");expect(next.root.findByProps({id:"notifications-enabled"}).props.checked).toBe(true);expect(next.root.findByProps({placeholder:"8"}).props.value).toBe("3.5");expect(next.root.findByProps({placeholder:"Display name"}).props.value).toBe("Nomen");
+});
+
+test("saving Focus Mode YAML preserves unrelated preferences and remount reads the committed configuration",async()=>{
+ localStorage.setItem("jeqqi.preferences",JSON.stringify({break_debt_grace_seconds:"91",auto_off_duty:"false",focus_mode_config:"sections:\n  header: true\n"}));
+ const settings=await mount("settings"),yaml="sections:\n  header: false\n  stats: true\n";
+ const focus=settings.root.findByProps({className:"settings-focus bg-white"});
+ await act(async()=>focus.findByType("textarea").props.onInput({target:{value:yaml}}));await act(async()=>focus.findAllByType("button").find(node=>node.props.children==="Save")!.props.onClick());
+ expect(JSON.parse(localStorage.getItem("jeqqi.preferences")!)).toMatchObject({break_debt_grace_seconds:"91",auto_off_duty:"false",focus_mode_config:yaml});
+ act(()=>settings.unmount());const next=await mount("settings");expect(next.root.findByProps({className:"settings-focus bg-white"}).findByType("textarea").props.value).toBe(yaml);
+});
 
 test("one working login remains in the header, with no footer account UI", async () => {
   const app = await mount("main");
@@ -139,12 +170,12 @@ test("Settings preserves natural-height cards in the intended information order"
   const settings = await mount("settings");
   const workspace = settings.root.findByProps({ className: "settings-workspace" });
   const grid = (settings.toJSON() as ReactTestRendererJSON).children!.find(child => typeof child !== "string" && child.props.className === "settings-workspace") as ReactTestRendererJSON;
-  expect(grid.children).toHaveLength(8);
+  expect(grid.children).toHaveLength(9);
   expect(grid.children!.map(child => (child as ReactTestRendererJSON).props.id ?? (child as ReactTestRendererJSON).props.className)).toEqual([
-    "settings-timer bg-white", "notifications", expect.stringContaining("settings-personalization"), "settings-integrations bg-white", "data-management", "local-profile", "updates", "settings-advanced bg-white",
+    "settings-timer bg-white", "notifications", "prayer-settings", expect.stringContaining("settings-personalization"), "settings-integrations bg-white", "data-management", "local-profile", "updates", "settings-focus bg-white",
   ]);
   const rendered = JSON.stringify(grid);
-  for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data & Backup", "Local Profile", "Advanced", "Focus Mode"]) expect(rendered).toContain(heading);
+  for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data & Backup", "Local Profile", "Focus Mode"]) expect(rendered).toContain(heading);
   expect(workspace.findAllByProps({ id: "updates" })).toHaveLength(1);
   expect(workspace.findAllByProps({ id: "data-management" })).toHaveLength(1);
 });
@@ -159,17 +190,17 @@ test("Notification types keep six enclosing checkbox labels inside the compact t
   expect(notifications.findByProps({ className: "notification-controls" }).findByProps({ placeholder: "8" })).toBeDefined();
 });
 
-test("Advanced starts collapsed with YAML and Profile ID, while display name remains primary", async () => {
+test("Focus Mode retains YAML and Profile ID without a generic Advanced section", async () => {
   const settings = await mount("settings");
-  const advanced = settings.root.findByProps({ className: "settings-advanced bg-white" });
-  expect(advanced.type).toBe("details");
+  const advanced = settings.root.findByProps({ className: "settings-focus bg-white" });
+  expect(advanced.type).toBe("section");
   expect(advanced.props.open).not.toBe(true);
-  expect(advanced.findByType("summary").props.children).toBe("Advanced");
+  expect(advanced.findAllByType("summary").some(node=>node.props.children==="Advanced")).toBe(false);
   expect(advanced.findAllByType("textarea")).toHaveLength(1);
-  expect(advanced.findAllByType("p").some(p => p.children.includes("Profile ID: "))).toBe(true);
+  expect(advanced.findAllByType("p").some(p => p.children.includes("Profile ID: "))).toBe(false);
   const profile = settings.root.findAllByType("section").find(section => section.findAllByType("h2").some(h => h.children.includes("Local Profile")))!;
   expect(profile.findByProps({ placeholder: "Display name" })).toBeDefined();
-  expect(profile.findAllByType("p").some(p => p.children.includes("Profile ID: "))).toBe(false);
+  expect(profile.findAllByType("p").some(p => p.children.includes("Profile ID: "))).toBe(true);
   const before = createFullBackup();
   await click(settings, "Save local profile");
   expect(settings.root.findAllByProps({ className: "notification-lane" })[0].findByType(AppNotification).props.message).toBe("Saved locally");
@@ -224,7 +255,7 @@ test("transient notification retains its three-second timeout plus closing anima
   act(() => { vi.advanceTimersByTime(300); }); expect(close).toHaveBeenCalledOnce();
 });
 
-test("Main ratio settles original credit and preserves the visible run when the revised ratio is persisted", async () => {
+test("Main ratio settles original credit and preserves cumulative session Work when the revised ratio is persisted", async () => {
   const original = timer({ mode: "working", workStartTime: T0 - 3 * MINUTE, sessionStartedAt: T0 - 3 * MINUTE,
     totalWorkTime: 12, savedBreakMinutes: -2 });
   await saveState(original);
@@ -235,7 +266,7 @@ test("Main ratio settles original credit and preserves the visible run when the 
   expect(after.productivity.tasks[0].actualFocusMinutes).toBe(before.productivity.tasks[0].actualFocusMinutes + 3);
   expect(after.productivity.sessionHistory).toEqual(before.productivity.sessionHistory);
   expect(app.root.findByType(ratioType).props.currentBreakFraction).toBe(1 / 5);
-  expect(app.root.findByType(TimerDisplay).props.currentSessionTime).toBe(3 * 60);
+  expect(app.root.findByType(TimerDisplay).props.currentSessionTime).toBe(15 * 60);
 });
 
 test("active estimate editing remains available while task creation is collapsed", async () => {

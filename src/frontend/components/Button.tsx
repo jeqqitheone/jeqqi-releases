@@ -1,8 +1,9 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 interface ButtonProps {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick: React.MouseEventHandler<HTMLButtonElement>;
   variant?:
     | "primary"
     | "secondary"
@@ -13,6 +14,7 @@ interface ButtonProps {
     | "neutral";
   size?: "sm" | "md" | "lg";
   className?: string;
+  layoutId?: string;
   type?: "button" | "submit" | "reset";
   title?: string;
   disabled?: boolean;
@@ -24,6 +26,7 @@ export function Button({
   variant = "primary",
   size = "md",
   className = "",
+  layoutId,
   type = "button",
   title,
   disabled = false,
@@ -55,7 +58,7 @@ export function Button({
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       title={title}
       disabled={disabled}
-    >
+     data-layout-id={layoutEditingBuild ? layoutId ?? "button-button-1a0fcf" : undefined}>
       {children}
     </button>
   );

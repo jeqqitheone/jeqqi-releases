@@ -78,10 +78,10 @@ test("focus and estimate progress use committed accounting, not ticking live tim
 test("preferences persist separately, leave task content unchanged and recover unknown options visibly", () => {
   const store = seed(); localStorage.setItem("thirdtimer_productivity_v1", JSON.stringify(store)); const before = createFullBackup();
   const p = prefs(["effort-high", "estimate-short"]); p.filters.categories = ["School"];
-  saveBrowser(p); expect(loadBrowser()).toEqual({ preferences: p, warning: null }); expect(createFullBackup()).toEqual(before);
+  saveBrowser(p); expect(loadBrowser()).toEqual({ preferences: p, warning: null }); expect(createFullBackup()).toEqual({...before,localStorage:{...before.localStorage,"jeqqi.taskBrowser":JSON.stringify(p)}});
   localStorage.setItem("jeqqi.taskBrowser", JSON.stringify({ ...p, sort: ["unknown"] }));
   expect(loadBrowser().preferences).toEqual(browserDefaults()); expect(loadBrowser().warning).toContain("reset");
-  expect(createFullBackup()).toEqual(before);
+  expect(()=>createFullBackup()).toThrow();expect(JSON.parse(localStorage.getItem("thirdtimer_productivity_v1")!)).toEqual(store);
 });
 
 const renderers: ReactTestRenderer[] = [];

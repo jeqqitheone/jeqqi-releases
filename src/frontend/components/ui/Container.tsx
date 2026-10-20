@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 interface ContainerProps {
   children: React.ReactNode;
@@ -13,7 +14,7 @@ const sizeClasses = {
 
 export function Container({ children, size = "md", className = "" }: ContainerProps) {
   return (
-    <div className={`${sizeClasses[size]} ${className}`}>
+    <div className={`${sizeClasses[size]} ${className}`} data-layout-id={layoutEditingBuild ? "container-div-8f4c7d" : undefined}>
       {children}
     </div>
   );

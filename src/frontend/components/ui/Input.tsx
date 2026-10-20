@@ -1,4 +1,5 @@
-﻿/** @jsxImportSource react */
+﻿import { layoutEditingBuild } from "../../utils/layout-tags.ts";
+/** @jsxImportSource react */
 
 interface InputProps {
   type?: "text" | "password" | "number";
@@ -11,6 +12,7 @@ interface InputProps {
   step?: string;
   list?: string;
   className?: string;
+  layoutId?: string;
   disabled?: boolean;
 }
 
@@ -30,6 +32,7 @@ export function Input({
   step,
   list,
   className = "",
+  layoutId,
   disabled,
 }: InputProps) {
   const baseClasses =
@@ -47,7 +50,7 @@ export function Input({
       step={step}
       list={list}
       disabled={disabled}
-    />
+     data-layout-id={layoutEditingBuild ? layoutId ?? "input-input-ef755e" : undefined}/>
   );
 }
 

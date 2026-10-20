@@ -3,12 +3,14 @@ import type { ProductivityStore } from "./productivity.ts";
 import { assertLocal } from "./local-records.ts";
 import { behaviorDate } from "./behavior-days.ts";
 import { rewardBalance } from "./rewards.ts";
+import { correctedBreak,refundedBreak,validateWorkCorrection,type WorkCorrection } from "./work-correction-data.ts";
+import { validateTimer } from "./accounting-validation.ts";
 
 // Manual quantities live only in this ledger; they never become timed segments or Behavior events.
 export type ManualData = { date: string; note: string } & (
-  | { kind: "work"; minutes: number; ratio: number; taskId: string | null; taskTitle: string | null }
+  | { kind: "work"; minutes: number; ratio: number; taskId: string | null; taskTitle: string | null; correction?:WorkCorrection }
   | { kind: "break"; minutes: number }
-  | { kind: "wallet_adjustment"; delta: number }
+  | { kind: "wallet_adjustment"; delta: number;correctionFor?:string;breakRun?:number }
   | { kind: "wallet_reset"; balanceBefore: number }
 );
 export type ManualEntry = ManualData & {
@@ -37,8 +39,8 @@ const text = (value: unknown): value is string => typeof value === "string";
 const identity = (value: unknown): value is string => text(value) && value.length > 0;
 const stamp = (value: unknown): value is string => text(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
 const fields = {
-  work: ["minutes", "ratio", "taskId", "taskTitle"], break: ["minutes"],
-  wallet_adjustment: ["delta"], wallet_reset: ["balanceBefore"],
+  work: ["minutes", "ratio", "taskId", "taskTitle", "correction"], break: ["minutes"],
+  wallet_adjustment: ["delta","correctionFor","breakRun"], wallet_reset: ["balanceBefore"],
 } as const;
 const metadata = ["id", "source", "version", "createdAt", "updatedAt", "revision", "operationIds", "deleted", "walletBoundary"];
 
@@ -58,10 +60,12 @@ export function validateManualData(value: unknown, entry = false): asserts value
         (work.taskId === null && work.taskTitle === null || identity(work.taskId) && text(work.taskTitle));
     },
     break: () => positive((data as Extract<ManualData, { kind: "break" }>).minutes),
-    wallet_adjustment: () => finite((data as Extract<ManualData, { kind: "wallet_adjustment" }>).delta),
+    wallet_adjustment: () => {const adjustment=data as Extract<ManualData,{kind:"wallet_adjustment"}>;return finite(adjustment.delta)&&(adjustment.correctionFor===undefined&&adjustment.breakRun===undefined||identity(adjustment.correctionFor)&&finite(adjustment.breakRun));},
     wallet_reset: () => finite((data as Extract<ManualData, { kind: "wallet_reset" }>).balanceBefore),
   };
   assertLocal(checks[data.kind]());
+  data.kind==="work"&&data.correction!==undefined&&validateWorkCorrection(data.correction,data.minutes);
+  data.kind==="work"&&data.correction?.breakBefore!==undefined&&(validateTimer(data.correction.breakBefore),assertLocal(data.correction.breakBefore.mode==="breaking"));
 }
 
 export function validateManualEntries(value: unknown): asserts value is ManualEntry[] {
@@ -71,6 +75,7 @@ export function validateManualEntries(value: unknown): asserts value is ManualEn
     const entry = item as ManualEntry;
     assertLocal(identity(entry.id) && entry.source === "manual" && entry.version === 1);
     assertLocal(stamp(entry.createdAt) && stamp(entry.updatedAt) && entry.updatedAt >= entry.createdAt);
+    assertLocal(entry.kind!=="work"||entry.correction===undefined||entry.correction.slices.every(slice=>slice.end<=Date.parse(entry.createdAt)));
     assertLocal(Number.isSafeInteger(entry.revision) && entry.revision >= 0 && typeof entry.deleted === "boolean");
     assertLocal(!entry.deleted || entry.revision > 0);
     assertLocal(Array.isArray(entry.operationIds) && entry.operationIds.every(identity) && entry.operationIds.length === entry.revision + 1);
@@ -79,6 +84,8 @@ export function validateManualEntries(value: unknown): asserts value is ManualEn
       !Array.isArray(boundary) && Object.keys(boundary).every(key => ["nativeBalance", "rewardBalance", "expiredCredit"].includes(key)) && finite(boundary.nativeBalance) && (boundary.rewardBalance === undefined || finite(boundary.rewardBalance)) && (boundary.expiredCredit === undefined || finite(boundary.expiredCredit) && boundary.expiredCredit >= 0));
   });
   assertLocal(new Set(value.map(entry => entry.id)).size === value.length);
+  const ranges=value.filter(entry=>!entry.deleted&&entry.kind==="work").flatMap(entry=>entry.kind==="work"?entry.correction?.slices??[]:[]).sort((a,b)=>a.start-b.start);
+  assertLocal(ranges.every((slice,i)=>i===0||slice.start>=ranges[i-1].end));
   const operations = value.flatMap(entry => entry.operationIds);
   assertLocal(new Set(operations).size === operations.length);
   assertLocal(Object.values(manualTotals({ manualEntries: value })).every(finite));
@@ -96,7 +103,7 @@ export function validateManualStore(store: Pick<ProductivityStore, "manualEntrie
 
 export function manualWalletDelta(data: ManualData): number {
   const deltas: Record<ManualData["kind"], () => number> = {
-    work: () => { const work = data as Extract<ManualData, { kind: "work" }>; return work.minutes / work.ratio; },
+    work: () => { const work = data as Extract<ManualData, { kind: "work" }>; return work.minutes / work.ratio+refundedBreak(work.correction); },
     break: () => -(data as Extract<ManualData, { kind: "break" }>).minutes,
     wallet_adjustment: () => (data as Extract<ManualData, { kind: "wallet_adjustment" }>).delta,
     wallet_reset: () => -(data as Extract<ManualData, { kind: "wallet_reset" }>).balanceBefore,
@@ -148,8 +155,15 @@ export function manualTotals(store: Pick<ProductivityStore, "manualEntries">, fr
   return {
     focusMinutes: work.reduce((sum, entry) => sum + entry.minutes, 0),
     earnedBreakMinutes: work.reduce((sum, entry) => sum + entry.minutes / entry.ratio, 0),
-    breakMinutes: entries.filter((entry): entry is ManualEntry & Extract<ManualData, { kind: "break" }> => entry.kind === "break").reduce((sum, entry) => sum + entry.minutes, 0),
+    breakMinutes: entries.filter((entry): entry is ManualEntry & Extract<ManualData, { kind: "break" }> => entry.kind === "break").reduce((sum, entry) => sum + entry.minutes, 0)-work.reduce((sum,entry)=>sum+correctedBreak(entry.correction),0),
   };
+}
+
+export const workCorrectionEntries=(store:Pick<ProductivityStore,"manualEntries">)=>manualWork(store).filter(entry=>entry.correction!==undefined);
+export const reclassifiedSlices=(store:Pick<ProductivityStore,"manualEntries">)=>workCorrectionEntries(store).filter(entry=>entry.correction!.treatment==="reclassify").flatMap(entry=>entry.correction!.slices);
+export function manualSessionTotals(store:Pick<ProductivityStore,"manualEntries">,startedAt:number|null) {
+ const entries=workCorrectionEntries(store).filter(entry=>startedAt!==null&&entry.correction!.sessionStartedAt===startedAt);
+ return {work:entries.reduce((sum,entry)=>sum+entry.minutes,0),rest:-entries.reduce((sum,entry)=>sum+correctedBreak(entry.correction),0)};
 }
 
 export function applyManualCommand(store: ProductivityStore, command: ManualCommand, at = Date.now(), nativeBalance?: number): ProductivityStore {

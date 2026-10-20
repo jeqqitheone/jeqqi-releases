@@ -1,0 +1,1123 @@
+{
+  "version": 3,
+  "sourceSites": 1708,
+  "sourceIds": 1691,
+  "files": 83,
+  "catalog": [
+    {
+      "id": "header",
+      "name": "Header",
+      "selector": ".main-header",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 320,
+        "height": 80
+      }
+    },
+    {
+      "id": "left-workspace",
+      "name": "Left workspace",
+      "selector": ".working-column",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 280
+      }
+    },
+    {
+      "id": "right-workspace",
+      "name": "Right workspace",
+      "selector": ".context-column",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "settings-workspace",
+      "name": "Settings",
+      "selector": ".settings-workspace",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 320,
+        "height": 240
+      }
+    },
+    {
+      "id": "branding",
+      "name": "J.E.Q.Q.I. branding",
+      "selector": ".main-header .header-brand",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 170,
+        "height": 48
+      }
+    },
+    {
+      "id": "salah-bar",
+      "name": "Salah bar",
+      "selector": ".salah-bar",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 90
+      }
+    },
+    {
+      "id": "calendar-widget",
+      "name": "Calendar and reminders",
+      "selector": ".calendar-widget",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 100
+      }
+    },
+    {
+      "id": "account-controls",
+      "name": "Account controls",
+      "selector": ".main-header .header-controls",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 230,
+        "height": 36
+      }
+    },
+    {
+      "id": "streak",
+      "name": "Check-in streak",
+      "selector": ".check-in-control",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 100
+      }
+    },
+    {
+      "id": "getting-started",
+      "name": "Getting Started",
+      "selector": ".getting-started",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 30
+      }
+    },
+    {
+      "id": "main-navigation",
+      "name": "Navigation",
+      "selector": ".productivity-nav",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 280,
+        "height": 36
+      }
+    },
+    {
+      "id": "task-controls",
+      "name": "Task controls",
+      "selector": ".task-browser-controls",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 60
+      }
+    },
+    {
+      "id": "period-filters",
+      "name": "Period filters",
+      "selector": ".task-periods",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 36
+      }
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "selector": "[data-workspace-view='history']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 180
+      }
+    },
+    {
+      "id": "task-history",
+      "name": "Task History",
+      "selector": "[data-workspace-view='taskHistory']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 180
+      }
+    },
+    {
+      "id": "timeline",
+      "name": "Timeline",
+      "selector": "[data-workspace-view='timeline']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 180
+      }
+    },
+    {
+      "id": "settings-prayer",
+      "name": "Prayer / Salah",
+      "selector": ".prayer-settings",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 240
+      }
+    },
+    {
+      "id": "settings-integrations",
+      "name": "Integrations",
+      "selector": ".settings-integrations",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 180
+      }
+    },
+    {
+      "id": "prayer-location",
+      "name": "Location",
+      "selector": ".prayer-location-settings",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 180
+      }
+    },
+    {
+      "id": "prayer-calculation",
+      "name": "Calculation",
+      "selector": ".prayer-calculation-settings",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 130
+      }
+    },
+    {
+      "id": "prayer-times",
+      "name": "Today's Prayer Times",
+      "selector": ".prayer-preview",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 60
+      }
+    },
+    {
+      "id": "prayer-mode",
+      "name": "Salah Mode",
+      "selector": ".prayer-mode-settings",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 200
+      }
+    },
+    {
+      "id": "prayer-reminders",
+      "name": "Reminders",
+      "selector": ".prayer-reminder-settings",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 120
+      }
+    },
+    {
+      "id": "prayer-testing",
+      "name": "Testing",
+      "selector": ".prayer-testing",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 80
+      }
+    },
+    {
+      "id": "settings-away-reasons",
+      "name": "Away Reasons",
+      "selector": ".settings-timer [data-layout-id='settings-page-details-b799dc']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 36
+      }
+    },
+    {
+      "id": "settings-break-reasons",
+      "name": "Break Reasons",
+      "selector": ".settings-timer [data-layout-id='settings-page-details-146afd']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 36
+      }
+    },
+    {
+      "id": "settings-google",
+      "name": "Google",
+      "selector": ".google-connection",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 100
+      }
+    },
+    {
+      "id": "settings-notion",
+      "name": "Notion",
+      "selector": ".notion-connection",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 120
+      }
+    },
+    {
+      "id": "timer-session",
+      "name": "Timer / Session",
+      "selector": ".timer-card",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 120
+      }
+    },
+    {
+      "id": "break-wallet",
+      "name": "Break Wallet",
+      "selector": ".break-wallet",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 168,
+        "height": 208
+      }
+    },
+    {
+      "id": "active-task",
+      "name": "Active Task",
+      "selector": ".active-task-panel",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "work-break-ratio",
+      "name": "Work:Break ratio",
+      "selector": ".ratio-card",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 48
+      }
+    },
+    {
+      "id": "session-stats",
+      "name": "Session Stats",
+      "selector": ".stats-pair > [data-layout-context='Session Stats']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 100
+      }
+    },
+    {
+      "id": "lifetime-stats",
+      "name": "Lifetime Stats",
+      "selector": ".stats-pair > [data-layout-context='Lifetime Stats']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 100
+      }
+    },
+    {
+      "id": "task-workspace",
+      "name": "Task workspace",
+      "selector": ".task-browser",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 260,
+        "height": 180
+      }
+    },
+    {
+      "id": "school-youtube",
+      "name": "School YouTube panel",
+      "selector": ".school-youtube-access",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 32
+      }
+    },
+    {
+      "id": "focus-status",
+      "name": "Focus Mode",
+      "selector": ".focus-mode-status",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 70
+      }
+    },
+    {
+      "id": "analytics-analysis",
+      "name": "Analyze My Data",
+      "selector": ".data-analysis-panel",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 80
+      }
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "selector": "[aria-label='Dashboard overview']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "analytics-glance",
+      "name": "At-a-glance",
+      "selector": ".analytics-section[aria-label='At-a-glance']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 100
+      }
+    },
+    {
+      "id": "analytics-work",
+      "name": "Work patterns",
+      "selector": ".analytics-section[aria-label='Work patterns']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 100
+      }
+    },
+    {
+      "id": "analytics-break",
+      "name": "Break & Wallet",
+      "selector": ".analytics-section[aria-label='Break & Wallet']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 100
+      }
+    },
+    {
+      "id": "analytics-tasks",
+      "name": "Task performance",
+      "selector": ".analytics-section[aria-label='Task performance']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 100
+      }
+    },
+    {
+      "id": "settings-timer",
+      "name": "Timer & Session",
+      "selector": ".settings-timer",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "settings-notifications",
+      "name": "Notifications",
+      "selector": "#notifications",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "settings-personalization",
+      "name": "Personalization",
+      "selector": ".settings-personalization",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "settings-updates",
+      "name": "Updates",
+      "selector": "#updates",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "settings-data",
+      "name": "Data Management",
+      "selector": "#data-management",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "settings-profile",
+      "name": "Local Profile",
+      "selector": "#local-profile",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 100
+      }
+    },
+    {
+      "id": "settings-focus",
+      "name": "Focus Mode",
+      "selector": ".settings-focus",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 300,
+        "height": 180
+      }
+    },
+    {
+      "id": "settings-cold-turkey",
+      "name": "Cold Turkey Integration",
+      "selector": "#cold-turkey",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "focus-control",
+      "name": "Focus",
+      "selector": ".main-focus-control",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 64,
+        "height": 28
+      }
+    },
+    {
+      "id": "login-control",
+      "name": "Log in",
+      "selector": ".header-controls > div",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 64,
+        "height": 28
+      }
+    },
+    {
+      "id": "settings-control",
+      "name": "Settings gear",
+      "selector": ".header-settings",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "id": "header-utilities",
+      "name": "Header utilities",
+      "selector": ".header-extras",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 100
+      }
+    },
+    {
+      "id": "timer-readout",
+      "name": "Main timer",
+      "selector": ".timer-readout",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 120,
+        "height": 80
+      }
+    },
+    {
+      "id": "timer-actions",
+      "name": "Action buttons row",
+      "selector": ".timer-actions",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 80
+      }
+    },
+    {
+      "id": "timer-value",
+      "name": "Primary timer value",
+      "selector": ".timer-value",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 48
+      }
+    },
+    {
+      "id": "timer-mode",
+      "name": "Current mode label",
+      "selector": ".timer-mode",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 80,
+        "height": 26
+      }
+    },
+    {
+      "id": "working-on",
+      "name": "Working-on row",
+      "selector": ".timer-actions label:has(select)",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 120,
+        "height": 48
+      }
+    },
+    {
+      "id": "session-actions",
+      "name": "Session action buttons",
+      "selector": ".session-controls",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 36
+      }
+    },
+    {
+      "id": "wallet-title",
+      "name": "Wallet title",
+      "selector": ".wallet-heading",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 140,
+        "height": 24
+      }
+    },
+    {
+      "id": "wallet-balance",
+      "name": "Wallet balance",
+      "selector": ".wallet-value",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 120,
+        "height": 40
+      }
+    },
+    {
+      "id": "wallet-state",
+      "name": "Wallet state",
+      "selector": ".wallet-state",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 80,
+        "height": 20
+      }
+    },
+    {
+      "id": "wallet-actions",
+      "name": "Wallet forecast and actions",
+      "selector": ".reset-session-control",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 140,
+        "height": 100
+      }
+    },
+    {
+      "id": "wallet-forecast",
+      "name": "Debt forecast",
+      "selector": ".debt-forecast",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 120,
+        "height": 66
+      }
+    },
+    {
+      "id": "wallet-buttons",
+      "name": "Wallet action buttons",
+      "selector": ".wallet-reset-row",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 28
+      }
+    },
+    {
+      "id": "active-identity",
+      "name": "Task identity",
+      "selector": ".active-task-identity",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 64
+      }
+    },
+    {
+      "id": "active-progress",
+      "name": "Focused and elapsed",
+      "selector": ".active-task-progress",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 70
+      }
+    },
+    {
+      "id": "active-actions",
+      "name": "Estimate buttons",
+      "selector": ".active-task-actions",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 36
+      }
+    },
+    {
+      "id": "active-deadlines",
+      "name": "Due / projected / margin",
+      "selector": ".active-task-schedule",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 64
+      }
+    },
+    {
+      "id": "active-title",
+      "name": "Task title and status",
+      "selector": ".active-task-title-row",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 180,
+        "height": 32
+      }
+    },
+    {
+      "id": "active-badges",
+      "name": "Task category and effort",
+      "selector": ".active-task-identity > .task-summary",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 140,
+        "height": 24
+      }
+    },
+    {
+      "id": "calendar-date",
+      "name": "Date display",
+      "selector": ".calendar-date-tile",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 80,
+        "height": 55
+      }
+    },
+    {
+      "id": "calendar-hijri",
+      "name": "Hijri date",
+      "selector": ".calendar-widget > .calendar-hijri",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 80,
+        "height": 24
+      }
+    },
+    {
+      "id": "streak-action",
+      "name": "Check-in action",
+      "selector": ".check-in-fire",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 36,
+        "height": 36
+      }
+    },
+    {
+      "id": "streak-current",
+      "name": "Current streak",
+      "selector": ".streak-current",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 80,
+        "height": 24
+      }
+    },
+    {
+      "id": "streak-longest",
+      "name": "Longest streak",
+      "selector": ".streak-longest",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 80,
+        "height": 20
+      }
+    },
+    {
+      "id": "task-list",
+      "name": "Task list presentation",
+      "selector": ".task-list-window",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 220,
+        "height": 120
+      }
+    },
+    {
+      "id": "dashboard-today",
+      "name": "Today card",
+      "selector": "[data-layout-id='dashboard-view-card-130754']",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 240,
+        "height": 120
+      }
+    },
+    {
+      "id": "dashboard-values",
+      "name": "Dashboard values",
+      "selector": "[aria-label='Dashboard overview'] .metric-grid",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 220,
+        "height": 100
+      }
+    },
+    {
+      "id": "dashboard-focus",
+      "name": "Focus today card",
+      "selector": "[aria-label='Dashboard overview'] .metric[data-layout-context=\"Focus today\"]",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 60
+      }
+    },
+    {
+      "id": "dashboard-intervals",
+      "name": "Focus intervals card",
+      "selector": "[aria-label='Dashboard overview'] .metric[data-layout-context=\"Focus intervals today\"]",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 60
+      }
+    },
+    {
+      "id": "dashboard-wallet",
+      "name": "Break balance card",
+      "selector": "[aria-label='Dashboard overview'] .metric[data-layout-context=\"Break balance\"]",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 60
+      }
+    },
+    {
+      "id": "dashboard-completed",
+      "name": "Completed today card",
+      "selector": "[aria-label='Dashboard overview'] .metric[data-layout-context=\"Completed today\"]",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 60
+      }
+    },
+    {
+      "id": "dashboard-days",
+      "name": "Active days card",
+      "selector": "[aria-label='Dashboard overview'] .metric[data-layout-context=\"Active days\"]",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 100,
+        "height": 60
+      }
+    },
+    {
+      "id": "history-heading",
+      "name": "History heading",
+      "selector": "[data-workspace-view='history'] .text-lg",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 160,
+        "height": 28
+      }
+    },
+    {
+      "id": "timeline-heading",
+      "name": "Timeline heading",
+      "selector": "[data-workspace-view='timeline'] .text-lg",
+      "operations": "freeform-contract",
+      "persistence": "screen + breakpoint; same Dev layout key",
+      "legacyMinimum": {
+        "width": 160,
+        "height": 28
+      }
+    }
+  ],
+  "limitations": [
+    "Native operating-system select menus are not DOM elements; their select controls are editable.",
+    "SVG paths/masks are edited through their whole icon or HTML owner. The decorative tutorial dimming mask is not an independent canvas object.",
+    "CSS pseudo-elements belong to their real owning element.",
+    "The enforced Salah overlay and editor/recovery controls are intentionally excluded from customization.",
+    "Closed, hidden and conditional UI appears in the hierarchy when rendered.",
+    "Stable task/subtask/reminder/date instances are supported; remaining repeated records use source templates.",
+    "Valid CSS/browser rendering precision and size limits apply. Overlap, offscreen placement and intentional clipping are user-controlled.",
+    "Camera and editing-session state are session-scoped; saved element geometry persists in localStorage.",
+    "Native executable startup and pointer interactions remain unverified because the executable was not launched. Source and optimized frontend were exercised in installed Edge with synthetic native IPC."
+  ],
+  "runtime": [
+    {
+      "screen": "Dashboard",
+      "targets": 235
+    },
+    {
+      "screen": "Analytics",
+      "targets": 499
+    },
+    {
+      "screen": "Tasks",
+      "targets": 273
+    },
+    {
+      "screen": "History",
+      "targets": 219
+    },
+    {
+      "screen": "Task history",
+      "targets": 218
+    },
+    {
+      "screen": "Timeline",
+      "targets": 220
+    }
+  ],
+  "renderedChecks": [
+    "Title follows real pointer across the header",
+    "Title typography changes independently",
+    "Title text bounds resize independently",
+    "Title font responds to direct visual scaling handle",
+    "Typography inspector reflects real defaults and changes weight and wrapping",
+    "Focus moves from left to right",
+    "Streak card moves away from its original slot",
+    "Calendar moves outside its original header region",
+    "Current streak typography is independent of its card",
+    "Only Asr time is enlarged",
+    "Salah bar resizes by pointer without changing child typography",
+    "Break Wallet moves independently of Timer",
+    "Individual timer button width and height follow pointer resize",
+    "Explicit Save Layout stores the edited canvas",
+    "Previous explicit checkpoints restore earlier canvas state through the UI",
+    "Fresh browser process with the same synthetic profile retains every changed element",
+    "Restore Default Layout removes overrides and real elements return to coded flow",
+    "Normal timer controls work after editing and default restoration",
+    "Logo scales independently with optional aspect lock",
+    "SVG icon moves and scales independently through its real HTML frame",
+    "Individual Elements selects the icon frame with its compatible legacy identity",
+    "Fire glyph moves and scales independently of its card",
+    "All eight handles accept real pointer resizing",
+    "Alt-click cycles between nested real elements",
+    "Numeric coordinates accept actual keyboard typing of a negative value",
+    "Fit selected reaches distant negative coordinates and very large dimensions",
+    "Wheel zoom and Space-drag pan work on the expanded canvas",
+    "Window resize preserves overrides and the selected window class",
+    "Reset restores original CSS after non-unit scaling",
+    "Shift multi-selection and Group move both real components together",
+    "Multi-selection alignment applies to both selected objects",
+    "Copy/paste restores saved canvas properties",
+    "Keyboard nudge, Undo and Redo restore canvas geometry",
+    "Bring forward and Send backward change real overlap hit order",
+    "Send backward places a customized widget behind an untouched panel",
+    "Numeric layer ordering includes untouched overlapping panels",
+    "Bring forward restores the widget above the untouched panel",
+    "Customized elements continue to follow live theme variables",
+    "Dashboard, Analytics, Tasks, History, Task history and Timeline expose real element hierarchy",
+    "Task instance layout changes preserve the second task and domain records",
+    "Template edits affect repeated tasks and instance edits retain their own visible positions",
+    "Scale container and contents scales real child presentation",
+    "Settings Salah panel uses the same freeform dimensions",
+    "A real adjustment dialog title moves within the editor while keeping dialog ownership",
+    "Tutorial text is independently selectable and movable",
+    "Salah acknowledgement lock stays above customization and blocks editor shortcuts"
+  ],
+  "freeform-contract": {
+    "position": "Independent finite world X/Y; native top-layer painting preserves DOM/React ownership.",
+    "dimensions": "Independent positive finite width/height; eight pointer handles use the CSS 1/64 pixel precision floor; no viewport or parent clamps.",
+    "scale": "Independent positive X/Y scale; optional aspect lock; container-only resize or explicit contents scaling.",
+    "typography": "Positive finite font size; direct font handle; weight, alignment, wrapping, independent bounds.",
+    "graphics": "Real HTML frames retain original SVG source identities; whole-icon and image dimensions, scale, rotation and optional aspect lock.",
+    "layers": "Customized objects and measured coded component boundaries share the top layer. Baseline boundaries remain responsive and are not persisted as pixel overrides.",
+    "interaction": [
+      "direct pointer selection",
+      "Alt-click cycling",
+      "hierarchy",
+      "eight resize handles",
+      "font handle",
+      "Shift multi-selection",
+      "Group/Ungroup",
+      "arrow nudge",
+      "Undo/Redo",
+      "copy/paste",
+      "alignment",
+      "layers",
+      "grid/neighbor snapping",
+      "Space/middle pan",
+      "wheel/numeric zoom",
+      "fit selected/all"
+    ],
+    "persistence": "Dev-only; local/signed-in profile namespace, screen, narrow/desktop/wide breakpoint, and independent prayer-header visible/hidden variants. Settings and Focus remain shared. Automatic working saves; explicit checkpoints; full Dev backup and portable variant export/import.",
+    "recovery": [
+      "guarded raw startup archive",
+      "per-region migration/repair",
+      "preserve portable canvas layouts without revision marker",
+      "Reset Selected Element",
+      "Reset current panel",
+      "Reset current screen",
+      "Restore Default Layout",
+      "Restore Last Saved Layout",
+      "Restore Last Known Good Layout",
+      "Ctrl+Shift+L",
+      "Ctrl+Shift+0"
+    ]
+  },
+  "conditional-layout": {
+    "selector": "PrayerSettings.showTimes; legacy default is settings.enabled only when showTimes is absent",
+    "enforcement": "Salah scheduling and acknowledgement lock never read layout preview state",
+    "variants": [
+      "visible",
+      "hidden"
+    ],
+    "mainRecordPrefixes": [
+      "sv--",
+      "sh--"
+    ],
+    "sharedScreens": [
+      "settings",
+      "focus"
+    ],
+    "breakpoints": {
+      "narrow": "width < 960 or height < 700",
+      "desktop": "width 960..1599 and height >= 700",
+      "wide": "width >= 1600 and height >= 700"
+    },
+    "windowSelection": "Actual dimensions on startup/reload/resize; editor breakpoint preview retained across variant switches and cleared on Done. No OS-maximized flag is used."
+  }
+}

@@ -1,0 +1,466 @@
+[
+  {
+    "file": "docs/element-layout-changed-files.json",
+    "kind": "added"
+  },
+  {
+    "file": "docs/element-layout-coverage.json",
+    "kind": "added"
+  },
+  {
+    "file": "docs/element-layout-preservation.json",
+    "kind": "added"
+  },
+  {
+    "file": "docs/element-layout-progress.md",
+    "kind": "added"
+  },
+  {
+    "file": "docs/element-layout-source-inventory.json",
+    "kind": "added"
+  },
+  {
+    "file": "docs/element-layout-validation.json",
+    "kind": "added"
+  },
+  {
+    "file": "package-lock.json",
+    "kind": "modified"
+  },
+  {
+    "file": "package.json",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/combined-refinement.qual.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/element-inventory.qual.ts",
+    "kind": "added"
+  },
+  {
+    "file": "quals/element-layout.qual.ts",
+    "kind": "added"
+  },
+  {
+    "file": "quals/fixtures-dev-layout-before-restoration.json",
+    "kind": "added"
+  },
+  {
+    "file": "quals/header-polish.qual.tsx",
+    "kind": "renamed"
+  },
+  {
+    "file": "quals/header-theme.qual.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/layered-layout-ui.qual.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/layered-layout.qual.ts",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/layout-editor-ui.qual.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/layout-restoration.qual.tsx",
+    "kind": "added"
+  },
+  {
+    "file": "quals/salah-refinement.qual.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "quals/wallet-stability.qual.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "scripts/qual-layout-production.mts",
+    "kind": "added"
+  },
+  {
+    "file": "scripts/qual-layout-rendered.mts",
+    "kind": "added"
+  },
+  {
+    "file": "src/frontend/admin.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/AccountControl.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ActionButtons.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/AdhanTest.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/AnalysisChat.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/AnalyticsDetails.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/BehaviorScorePanel.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/BrandLogo.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/BreakAnalyticsPanel.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/BreakFractionSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/BreakGraceSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/BreakReasonMetrics.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/Button.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/CalendarSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/CalendarWidget.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/Card.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/CheckInControl.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ColdTurkeySection.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ConfigurableReasonEditor.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DailyPaletteSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DataAnalysisReport.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevCheckInTests.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevDailyPaletteTest.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevFeatureTests.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevIntegrations.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevLayout.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevSalah.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevSalahSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevWalletResetTest.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/DevWalletTest.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/EconomyNotices.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ExpectedEffortSelector.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/GoogleConnection.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/HeadlineStats.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/HelpText.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/HistoryView.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/Icons.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/LayoutInspector.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/LifetimeWorkCorrection.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/Link.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/LocationSearch.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/LoginForm.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ManualAccounting.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ManualLocation.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/Notification.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/NotionConnection.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/OnboardingTip.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/OrderControls.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/PersonalizationSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/PrayerMute.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/PrayerSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ProductivityHub.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ProductivitySettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/RewardSummary.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SalahBar.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SalahPreview.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SchoolYoutubeAccess.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SchoolYoutubeReceipt.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SchoolYoutubeSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SessionStats.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SettingMinutes.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SettingSaved.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SettingsLink.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SpotlightTutorial.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/StatsGrid.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SubtaskRow.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/SystemIdleSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/TaskBrowserControls.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/TaskCelebration.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/TaskElapsed.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/TimerDisplay.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/UnsavedNavigation.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/UpdatesSection.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/WalletResetHelp.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/WalletResetSettings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/WorkspaceOverlay.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/branding.css",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/dev-layout.css",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/header-utilities.css",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/salah.css",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ui/Badge.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ui/Container.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ui/Input.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ui/Label.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ui/Table.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/components/ui/Tabs.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/favicon.http.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/index.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/settings.tsx",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/utils/dev-layout.ts",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/utils/layout-dom.ts",
+    "kind": "modified"
+  },
+  {
+    "file": "src/frontend/utils/layout-elements.ts",
+    "kind": "added"
+  },
+  {
+    "file": "src/frontend/utils/layout-recovery.ts",
+    "kind": "added"
+  },
+  {
+    "file": "src/frontend/utils/layout-tags.ts",
+    "kind": "added"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "commentsPreserved": true,
+  "commentFailures": [],
+  "agentsUnchanged": true,
+  "backendSharedNativeUnchanged": true,
+  "mechanical": {
+    "checked": 76,
+    "exceptions": [
+      "src/frontend/index.tsx",
+      "src/frontend/components/HelpText.tsx",
+      "src/frontend/components/Button.tsx",
+      "src/frontend/components/Card.tsx",
+      "src/frontend/components/WalletResetHelp.tsx",
+      "src/frontend/components/WorkspaceOverlay.tsx",
+      "src/frontend/components/ui/Input.tsx"
+    ],
+    "failures": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "source": "https://www.islamicfinder.org/world/united-states/4769125/leesburg-prayer-times/",
+  "retrievedOn": "2026-10-15",
+  "sourcePageDate": "2026-09-24",
+  "location": "Leesburg, Virginia, United States",
+  "timezone": "America/New_York",
+  "method": "ISNA, Fajr 15 degrees, Isha 15 degrees",
+  "asr": "Hanbali, Maliki, Shafi",
+  "prayers": ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"],
+  "rows": [
+    {"date": "2026-09-01", "reference": [322,792,1011,1184,1259], "local": [322,791,1009,1181,1257]},
+    {"date": "2026-09-15", "reference": [337,787,998,1162,1235], "local": [337,786,996,1158,1233]},
+    {"date": "2026-09-24", "reference": [346,784,988,1147,1219], "local": [346,783,986,1144,1217]}
+  ],
+  "units": "Local minutes after midnight, displayed minute precision",
+  "interpretation": "Fajr matches; local Dhuhr is 1 minute earlier, Asr and Isha 2 minutes earlier, Maghrib 3-4 minutes earlier. Rounding can explain minute-scale differences, but cannot by itself explain all observed differences. IslamicFinder safety adjustments, coordinates, or algorithm differences have not been independently established. This is an observed comparison, not exact timetable parity or an official API integration."
+}
