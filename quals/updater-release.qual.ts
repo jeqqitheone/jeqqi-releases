@@ -90,7 +90,7 @@ test.each([{ url: "http://example.com/app.exe" }, { url: "https://user:secret@ex
 test("production has a valid public key and authoritative endpoint, and Dev disables artifact signing", () => {
   const production = JSON.parse(readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"));
   const dev = JSON.parse(readFileSync(new URL("../src-tauri/tauri.dev.conf.json", import.meta.url), "utf8"));
-  expect(production.version).toBe("0.1.12");
+  expect(production.version).toBe("0.1.13");
   expect(production.bundle.createUpdaterArtifacts).toBe(true);
   expect(production.plugins.updater).toEqual({ pubkey: expect.any(String), endpoints: ["https://github.com/jeqqitheone/jeqqi-releases/releases/latest/download/latest.json"], requireSignedVersion: true, windows: { installMode: "passive" } });
   const key = production.plugins.updater.pubkey;
@@ -113,17 +113,17 @@ test("permissions expose only the chosen updater, idle, resource close, Cold Tur
 });
 
 test("the documented manifest CLI runs in Node, reads the production version and refuses overwrite", () => {
-  const input = artifacts("0.1.12");
+  const input = artifacts("0.1.13");
   const directory = mkdtempSync(join(tmpdir(), "jeqqi-updater-cli-qual-")); directories.add(directory);
-  const installer = join(directory, "J.E.Q.Q.I._0.1.12_x64-setup.exe");
+  const installer = join(directory, "J.E.Q.Q.I._0.1.13_x64-setup.exe");
   writeFileSync(installer, readFileSync(input.artifactPath));
   writeFileSync(`${installer}.sig`, input.signature);
   const output = join(directory, "latest.json");
-  const args = [fileURLToPath(new URL("../scripts/updater-manifest.mts", import.meta.url)), "https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.12", installer, output];
+  const args = [fileURLToPath(new URL("../scripts/updater-manifest.mts", import.meta.url)), "https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.13", installer, output];
   const result = spawnSync(process.execPath, args, { encoding: "utf8" });
   expect(result.status, result.stderr).toBe(0);
   const first = readFileSync(output, "utf8");
-  expect(JSON.parse(first)).toMatchObject({ version: "0.1.12", platforms: { "windows-x86_64": { url: "https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.12/J.E.Q.Q.I._0.1.12_x64-setup.exe", signature: input.signature } } });
+  expect(JSON.parse(first)).toMatchObject({ version: "0.1.13", platforms: { "windows-x86_64": { url: "https://github.com/jeqqitheone/jeqqi-releases/releases/download/v0.1.13/J.E.Q.Q.I._0.1.13_x64-setup.exe", signature: input.signature } } });
   expect(spawnSync(process.execPath, args, { encoding: "utf8" }).status).not.toBe(0);
   expect(readFileSync(output, "utf8")).toBe(first);
 });
