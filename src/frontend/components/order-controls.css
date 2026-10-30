@@ -4,8 +4,17 @@
 .order-controls button:disabled { opacity: .4; cursor: default; }
 .task-row > .order-controls { flex-direction: column; }
 .order-handle:active { cursor:grabbing; }
+.order-handle { touch-action:none; user-select:none; }
 .order-handle[data-dragging="true"] { cursor:grabbing; }
 .order-preview { position:fixed; inset-block-start:0; inset-inline-start:0; max-width:18rem; padding:.4rem .65rem; border:1px solid var(--dialog-accent,#7c3aed); border-radius:.35rem; background:var(--dialog-panel,#fff); color:var(--dialog-text,#111827); font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
 [data-order-drop="before"] { box-shadow:inset 0 3px var(--dialog-accent,#7c3aed); }
 [data-order-drop="after"] { box-shadow:inset 0 -3px var(--dialog-accent,#7c3aed); }
 .order-controls:has(.order-handle:disabled) { opacity:.65; }
+
+.order-controls button { min-inline-size:1.6rem; min-block-size:1.6rem; }
+.order-controls button:not(:disabled) { cursor:pointer; }
+.order-controls button:not(:disabled):hover { background:color-mix(in srgb,var(--dialog-accent,#7c3aed) 18%,transparent); }
+.order-controls button:focus-visible { outline:2px solid var(--dialog-accent,#7c3aed); outline-offset:2px; }
+.order-controls .order-handle[data-dragging="true"] { cursor:grabbing; }
+.task-order-history { margin-top:.5rem; }
+.task-order-history ul { max-height:12rem; overflow:auto; }

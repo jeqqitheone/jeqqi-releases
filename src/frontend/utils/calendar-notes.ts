@@ -34,7 +34,7 @@ export const calendarToday=(timezone:string,at:number):string=>{
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{calendar:"gregory",timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(at).map(part=>[part.type,part.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 };
-export function formatCalendarDate(date:string,calendar:"gregory"|"islamic-umalqura"="gregory",options:Intl.DateTimeFormatOptions={day:"numeric",month:"long",year:"numeric"}):string {
+export function formatCalendarDate(date:string,calendar:"gregory"|"islamic-umalqura"|"islamic-civil"|"islamic-tbla"="gregory",options:Intl.DateTimeFormatOptions={day:"numeric",month:"long",year:"numeric"}):string {
   const formatter=new Intl.DateTimeFormat("en-US",{...options,calendar,timeZone:"UTC"});
   assertLocal(formatter.resolvedOptions().calendar===calendar);return formatter.format(civilDate(date));
 }

@@ -48,11 +48,11 @@ assert.ok(!Object.hasOwn(production.app.windows[0], "dataDirectory"));
 
 // Ignore inherited config/artifact overrides so both commands always select the isolated identity and output directory.
 const environment = Object.fromEntries(Object.entries(process.env)
-  .filter(([key]) => !["TAURI_CONFIG", "CARGO_TARGET_DIR"].includes(key.toUpperCase())));
+  .filter(([key]) => !["TAURI_CONFIG", "CARGO_TARGET_DIR", "JEQQI_DEV_WALLET"].includes(key.toUpperCase())));
 const result = spawnSync("cargo", ["tauri", action, "--config", configPath, "--", "--locked"], {
   cwd: root,
   stdio: "inherit",
-  env: { ...environment, CARGO_TARGET_DIR: resolve(root, "src-tauri/target/isolated-dev") },
+  env: { ...environment, JEQQI_DEV_WALLET:"1", CARGO_TARGET_DIR: resolve(root, "src-tauri/target/isolated-dev") },
 });
 assert.ifError(result.error);
 assert.notEqual(result.status, null, "Tauri ended without an exit status.");

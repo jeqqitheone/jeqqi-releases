@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import {calendarColorVariables} from "../utils/calendar-colors.ts";
 import { effectiveTheme, effectiveMotion, foreground, headerThemeVariables, loadPersonalization, subscribePersonalization, themeVariables } from "../utils/personalization.ts";
 
 export function usePersonalization() {
@@ -26,7 +27,7 @@ export function usePersonalizationAppearance() {
       root.setAttribute?.("data-jeqqi-timer", state.timerSize);
       root.setAttribute?.("data-jeqqi-motion", effectiveMotion(state.motion, preference?.matches ?? false));
       root.style?.setProperty("color-scheme", theme.enabled ? foreground(theme.colors.panel) === "#ffffff" ? "dark" : "light" : "");
-      Object.entries({ ...themeVariables(theme.colors), ...headerThemeVariables(theme.colors) }).forEach(([key, value]) => root.style?.setProperty(key, value));
+      Object.entries({ ...themeVariables(theme.colors), ...headerThemeVariables(theme.colors), ...calendarColorVariables(theme.colors) }).forEach(([key, value]) => root.style?.setProperty(key, value));
     };
     apply(); preference?.addEventListener?.("change", apply);
     return () => preference?.removeEventListener?.("change", apply);

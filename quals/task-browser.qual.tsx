@@ -192,7 +192,8 @@ test("invalid preference ranges and enums fail loudly; clearing completion selec
 test("Sort contains rules and controls without technical paragraphs or unavailable activity UI", async () => {
   const r = mount(); await act(async () => r.root.findByProps({ "aria-label": "Sort" }).props.onClick());
   const panel = r.root.findByProps({ "aria-label": "Task sorting" });
-  expect(panel.findAllByType("p")).toHaveLength(0);
+  expect(panel.findAllByProps({className:"task-order-history"})).toHaveLength(1);
+  expect(panel.findByProps({className:"task-order-history"}).props.open).not.toBe(true);
   expect(panel.findAllByProps({ "aria-label": "Recent activity" })).toHaveLength(0);
   expect(JSON.stringify(r.toJSON())).not.toContain("The task model has no reliable edit timestamps.");
   expect(panel.findByProps({ "aria-label": "Sort rule 1" }).props.value).toBe("newest");

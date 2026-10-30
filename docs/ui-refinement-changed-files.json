@@ -1,0 +1,114 @@
+[
+  {
+    "file": "docs/ui-refinement-copy.json",
+    "sha256": "53765b1aa3cd8e11c3d2c5e0232a1b5dae6f0f4c9456e1d1339461243a8ba84d"
+  },
+  {
+    "file": "docs/ui-refinement-report.md",
+    "sha256": "327d6b494ecd253b75e5f58e23a0ec348efd685a96614970841cc8d929955075"
+  },
+  {
+    "file": "docs/ui-refinement-validation.json",
+    "sha256": "146fb0261b6a56d2490c9853820e10e5ff658d37a3c4ba19413b02ed9a1e186a"
+  },
+  {
+    "file": "quals/debt-recovery-ui.qual.tsx",
+    "sha256": "b5d0206ffd70a865b5952cbaf3ec237b317c041f3421aaae2691dd8adb97cf49"
+  },
+  {
+    "file": "quals/prayer-alerts.qual.tsx",
+    "sha256": "b5c2d258cc48f2fb20a0688f59980f5433877a806292d39b9958a093f5db04e2"
+  },
+  {
+    "file": "quals/prayer-notification.qual.ts",
+    "sha256": "6dcbc3a4453d07df2dae0b1d67b057043c9876e4cd9e4e0320bbb47020e388e9"
+  },
+  {
+    "file": "quals/recovery-presentation.qual.tsx",
+    "sha256": "0199d6b36898e6746146c6a55f329b9eeea811a84f6ce70aba122638f7697de1"
+  },
+  {
+    "file": "scripts/qual-debt-recovery-rendered.mts",
+    "sha256": "4a71c03fc703495a89f3dc0d70e152966534e88b6d86f56e18ffd71f61785824"
+  },
+  {
+    "file": "scripts/qual-prayer-alerts-rendered.mts",
+    "sha256": "c1287102a6d3e064e6cdb44bd907776dd64dae3e7249051191302175eac2fa6c"
+  },
+  {
+    "file": "scripts/qual-toast-presentation.mts",
+    "sha256": "4457de4d114d4646d02e97ddd829364a7b241ae201548a29943254b8067e6922"
+  },
+  {
+    "file": "scripts/qual-ui-refinement-native.mts",
+    "sha256": "3750153e5b18c7a7e47f2517be11f121b3dd59cf90367c40671320620936a721"
+  },
+  {
+    "file": "scripts/refresh-element-inventory.mts",
+    "sha256": "935490c625a898c06d0d9ce516f0ebce1cedef73b550ad470b834cfec613f587"
+  },
+  {
+    "file": "scripts/start-ui-refinement-native.mts",
+    "sha256": "5c23f5c763c933d447c401fc13d5e2920d723a0394946d202d82ddbc41b5bb8f"
+  },
+  {
+    "file": "scripts/verify-ui-refinement.mts",
+    "sha256": "dd97cda2c8d7391e30852c68f5c69885402ca67681d2b28631f5929cdd483c15"
+  },
+  {
+    "file": "src/frontend/components/DebtOverview.tsx",
+    "sha256": "1787423ea20e728ca525baa34edd7d1ddceff5287ffb40613f59b8c134999cb9"
+  },
+  {
+    "file": "src/frontend/components/PrayerNotificationTest.tsx",
+    "sha256": "8cc377625e5a5f8f54046c15898ec79d43322be8df3b3240d0b8a010dad054a5"
+  },
+  {
+    "file": "src/frontend/components/RecoveryExplanation.tsx",
+    "sha256": "8de84edfe5b0a4a2cc540f6ad11ba5a9da69a715dd2e6756d085a28365e31840"
+  },
+  {
+    "file": "src/frontend/components/RecoverySettings.tsx",
+    "sha256": "b0517e508aabf29063a9603323c267c2b4eb73d13f521f665e60127ea1f892e1"
+  },
+  {
+    "file": "src/frontend/components/debt-recovery.css",
+    "sha256": "559c708b1d0efb3ec6d8e7d5eb09d61a76d5e6188468c1a857d1c86bdebcaf13"
+  },
+  {
+    "file": "src/frontend/hooks/useNavigationClearance.ts",
+    "sha256": "8840207816e2e9271f882e30b7df3c49d947da15097c18271fa9a19ebc19da2a"
+  },
+  {
+    "file": "src/frontend/hooks/useRecoverySnapshot.ts",
+    "sha256": "8c83b82d76e1fc91f45fb6df37f8a71bf3b675ece80b37d5b7fb4a3703523cf4"
+  },
+  {
+    "file": "src/frontend/utils/prayer-alerts.ts",
+    "sha256": "469dc61ed61efdd3b732a5990be625525cab4ff0a0be1acc5a0deb9e62073643"
+  },
+  {
+    "file": "src/frontend/utils/recovery-presentation.ts",
+    "sha256": "998f075a8eee0137b1c3a5daca942cf4f6662885e992f12a81b48a1ddb6ac92e"
+  },
+  {
+    "file": "docs/element-layout-source-inventory.json",
+    "sha256": "4973c75c5c468f761ce21c1ed3c729841971f5deca2e2e9d9efb1f75cb622e31"
+  },
+  {
+    "file": "quals/element-inventory.qual.ts",
+    "sha256": "640e8785f78f5e801e24cd77b3f13385178998cf68518b2b715d930fc9f1dcd6"
+  },
+  {
+    "file": "scripts/qual-dashboard-rendered.mts",
+    "sha256": "fba415db09ae5d6358be03183a3c3d4726c7e4842e81a40685cd6ffe50c93359"
+  },
+  {
+    "file": "src/frontend/components/ProductivityHub.tsx",
+    "sha256": "c5917630529a3e8df686e55cd2dd98061678c7008f955534220d994621c85d22"
+  },
+  {
+    "file": "src/frontend/components/continuation-layout.css",
+    "sha256": "40f8a7256e0cdcf4b0d279af3a5bb34c0fe655022f47e15526b4ea52d03e12eb"
+  }
+]

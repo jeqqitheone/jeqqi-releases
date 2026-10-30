@@ -10,7 +10,7 @@ export const PRAYER_METHODS = {
   Dubai:"Dubai",MoonsightingCommittee:"Moonsighting Committee",Kuwait:"Kuwait",Qatar:"Qatar",Singapore:"Singapore",Tehran:"Tehran",Turkey:"Turkey",
 } as const;
 export interface PrayerSettings {
-  showTimes?: boolean; adhanEnabled?: boolean; adhanVolume?: number; mutedPrayers?: Record<SalahName,boolean>;
+  showTimes?: boolean; notificationsEnabled?: boolean; adhanEnabled?: boolean; adhanVolume?: number; mutedPrayers?: Record<SalahName,boolean>;
   enabled: boolean; location: string; latitude: number; longitude: number; timezone: string;
   method: keyof typeof PRAYER_METHODS; madhab: "Shafi" | "Hanafi"; highLatitude: "MiddleOfTheNight" | "SeventhOfTheNight" | "TwilightAngle";
   adjustments: Record<SalahName, number>; minimumMinutes: number; interventionMinutes: number; advanceMinutes: number[];
@@ -20,6 +20,7 @@ export const prayerDefaults = (): PrayerSettings => ({ enabled:false,location:"L
 export function validatePrayerSettings(value: PrayerSettings): void {
   assertLocal(value.mutedPrayers===undefined||value.mutedPrayers!==null&&typeof value.mutedPrayers==="object"&&Object.keys(value.mutedPrayers).length===SALAHS.length&&SALAHS.every(name=>typeof value.mutedPrayers![name]==="boolean"));
   assertLocal(value.showTimes===undefined||typeof value.showTimes==="boolean");
+  assertLocal(value.notificationsEnabled===undefined||typeof value.notificationsEnabled==="boolean");
   assertLocal(value.adhanEnabled===undefined||typeof value.adhanEnabled==="boolean");
   assertLocal(value.adhanVolume===undefined||Number.isFinite(value.adhanVolume)&&value.adhanVolume>=0&&value.adhanVolume<=100);
   assertLocal(value !== null && typeof value === "object" && typeof value.enabled === "boolean" && typeof value.location === "string" && value.location.trim().length > 0);

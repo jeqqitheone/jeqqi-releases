@@ -68,6 +68,7 @@ pub fn setup(app:&tauri::App) -> Result<(),Box<dyn std::error::Error>> {
     let handle=app.handle().clone();
     std::thread::spawn(move||loop{
         std::thread::sleep(std::time::Duration::from_secs(1));
+        match handle.emit_to("main","jeqqi-prayer-clock",salah_guard::wall_now()) {Ok(())=>(),Err(error)=>eprintln!("PrayerClockDelivery: {error}")}
         match handle.state::<Guard>().active.load(Ordering::SeqCst) {true=>schedule_screens(&handle),false=>()}
     });
     Ok(())

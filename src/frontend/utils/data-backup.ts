@@ -14,13 +14,18 @@ import { TUTORIAL_PREFERENCE } from "./tutorial.ts";
 import { PERSONALIZATION_KEY, validatePersonalization } from "./personalization.ts";
 import { SALAH_KEY, validateSalah, loadSalah } from "./salah.ts";
 import { CALENDAR_KEY,validateCalendar } from "./calendar-notes.ts";
+import {ISLAMIC_CALENDAR_KEY,validateIslamicCalendar} from "./islamic-calendar.ts";
 import { layoutEditingBuild } from "./layout-tags.ts";
 import { isDevLayoutKey,validateLayoutBackup } from "./conditional-layout.ts";
 import { BROWSER_KEY,validateBrowser } from "./task-browser.ts";
 
+import {CANVAS_KEY,validateCanvasSettings} from "./canvas-settings.ts";
+
 export const BACKUP_KEYS = [
+  CANVAS_KEY,
   BROWSER_KEY,
   CALENDAR_KEY,
+  ISLAMIC_CALENDAR_KEY,
   SALAH_KEY,
   TUTORIAL_PREFERENCE,
   PERSONALIZATION_KEY,
@@ -56,8 +61,10 @@ function validateSetting(key: string, value: string | null): void {
   assertLocal(value === null || text(value));
   if (value === null) return;
   const validators: Record<string, (raw: string) => void> = {
+    [CANVAS_KEY]: raw => validateCanvasSettings(JSON.parse(raw)),
     [BROWSER_KEY]: raw => validateBrowser(JSON.parse(raw)),
     [CALENDAR_KEY]: raw => validateCalendar(JSON.parse(raw)),
+    [ISLAMIC_CALENDAR_KEY]: raw => validateIslamicCalendar(JSON.parse(raw)),
     [SALAH_KEY]: raw => validateSalah(JSON.parse(raw)),
     [TUTORIAL_PREFERENCE]: raw => { const preference = JSON.parse(raw); assertLocal(object(preference) && preference.version === 1 && ["completed", "skipped"].includes(preference.status as string) && date(preference.recordedAt)); },
     [PERSONALIZATION_KEY]: raw => validatePersonalization(JSON.parse(raw)),
@@ -104,6 +111,8 @@ function validateBackup(value: unknown): asserts value is Data {
     assertLocal(school.pending?.patch.blockName === undefined || school.pending.patch.blockName !== general.blockName);
   }
 }
+
+export function inspectFullBackup(value:unknown):FullBackup {validateBackup(value);assertLocal(value.version===1&&object(value.productivity)&&object(value.localStorage)&&Object.hasOwn(value,"timerState"));return value as unknown as FullBackup;}
 
 export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
   recoverAccounting();

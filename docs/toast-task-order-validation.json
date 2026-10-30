@@ -1,0 +1,136 @@
+{
+  "date": "2026-10-29",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "uncommitted": true,
+  "qualifications": {
+    "javascript": 2286,
+    "files": 153,
+    "rust": 64,
+    "service": 7,
+    "firestore": 12,
+    "rendered": {
+      "devDashboard": 20,
+      "productionDashboard": 19,
+      "conditionalEditor": 25,
+      "salahThemes": 17,
+      "prayerMedia": 16,
+      "productionExclusion": 2
+    },
+    "renderedTotal": 99,
+    "typecheck": true,
+    "lockedWindowsRelease": true,
+    "productionViteBuild": true
+  },
+  "security": {
+    "npm": 0,
+    "cloudNpm": 0,
+    "cargoVulnerabilities": 0,
+    "existingCargoWarnings": {
+      "unmaintained": [
+        {
+          "name": "proc-macro-error",
+          "version": "1.0.4",
+          "advisory": "RUSTSEC-2024-0370"
+        },
+        {
+          "name": "zbus_names",
+          "version": "4.3.4",
+          "advisory": "RUSTSEC-2026-0371"
+        },
+        {
+          "name": "zvariant",
+          "version": "5.15.0",
+          "advisory": "RUSTSEC-2026-0370"
+        },
+        {
+          "name": "zvariant_derive",
+          "version": "5.15.0",
+          "advisory": "RUSTSEC-2026-0372"
+        }
+      ],
+      "unsound": [
+        {
+          "name": "glib",
+          "version": "0.18.5",
+          "advisory": "RUSTSEC-2024-0429"
+        }
+      ],
+      "yanked": [
+        {
+          "name": "yoke-derive",
+          "version": "0.8.3"
+        }
+      ]
+    }
+  },
+  "language": {
+    "files": 702,
+    "changedFiles": 184,
+    "violations": 0,
+    "intentionalQuotations": 15,
+    "corrections": 40,
+    "originalAgentsPrefixPreserved": true
+  },
+  "native": {
+    "identity": "com.jeqqi.desktop.dev",
+    "product": "J.E.Q.Q.I. Toast Dev",
+    "initialDevInstallerExitCode": 0,
+    "scheduledPrayer": "Asr",
+    "scheduledAt": "2026-10-29T15:02:00-04:00",
+    "scheduledAudioCalls": 1,
+    "audioPromiseResolved": true,
+    "volume": 0.35,
+    "scheduledHistoryMatch": 1,
+    "workUninterrupted": true,
+    "noSalahOverlay": true,
+    "noSalahHistory": true,
+    "remainedMinimized": true,
+    "silentTest": true,
+    "notificationCenterBefore": 5,
+    "notificationCenterAfter": 8,
+    "visibleBannerVerified": false,
+    "physicalSpeakerAudibilityVerified": false,
+    "shellEligibilityAtDelivery": 2,
+    "automaticSortPointerDrop": true,
+    "manualLowerHalfPointerDrop": true,
+    "nativeUpArrow": true,
+    "nativeDownArrow": true,
+    "nativeKeyboardReordering": true,
+    "todayFilterAndNavigation": true,
+    "exactOrderAndArchivesAfterProcessRestart": true,
+    "noTaskAccountingEdits": true,
+    "stableTaskIds": true,
+    "outerDashboardScrollbar": false,
+    "profile": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\qualification-profiles\\toast-native-1793299599154",
+    "evidence": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\toast-native-1793299599154"
+  },
+  "production": {
+    "executableAndShortcutHashesUnchanged": true,
+    "profileNeverUsedByHarness": true,
+    "identityUpdaterAndSigningConfigurationUnchanged": true,
+    "versionUnchanged": true,
+    "committed": false,
+    "published": false,
+    "productionInstalled": false
+  },
+  "artifacts": {
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-toast-order-20261029T191749Z.exe",
+    "executableSha256": "22A1E2BBD06B5FB1AEFA9DF538D8EDA2E211F63A94F7A5A90309EB99F1655A4C",
+    "installer": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\toast-english-20261029-095759\\jeqqi-toast-dev-0.1.12-20261029T191749Z-setup.exe",
+    "installerSha256": "F2083E047D926C3111283A2B8E8D1310B0A8AD42F9A1C1669A457F3AA22251E9",
+    "installed": "C:\\Users\\jabib\\AppData\\Local\\J.E.Q.Q.I. Toast Dev\\jeqqi-toast-dev.exe",
+    "installedSha256": "1AA449E6D5A01A2DE7DC9B4E7C3D36ED14BD7A0CC54D850776187DA617925977",
+    "verification": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\toast-english-20261029-095759\\payload-verification-20261029T191749Z.json"
+  },
+  "limitations": [
+    "The original standalone missing-banner cause cannot be assigned conclusively. Installed Dev delivers genuine notifications into Windows history; Windows reported busy and a visible banner was not confirmed.",
+    "Physical speaker audibility was not captured. Actual native WebView media play resolved once.",
+    "A complete native lock-on, every-theme, dual-monitor and physical sleep/wake matrix was not performed. Browser and deterministic native qualifications cover these logic paths."
+  ],
+  "qualificationHarnessNotes": [
+    "The first exact-byte Dev installer comparison encountered the official Tauri UNK-to-NSS marker transformation; only that exact transformation is accepted.",
+    "A synthetic-only cleanup wrote null for an absent Salah record. The exact absence was restored, and strict preservation checks passed afterward.",
+    "A stale element-inventory line map was regenerated; concurrent-run timeouts were rerun with two workers. The final full suite has zero failures."
+  ]
+}

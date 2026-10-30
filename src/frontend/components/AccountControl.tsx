@@ -1,10 +1,13 @@
 ﻿import { layoutEditingBuild } from "../utils/layout-tags.ts";
 /** @jsxImportSource react */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { StudioKareUser } from "../../shared/auth-types.ts";
 import { logout, requestEmailChange } from "../utils/auth.ts";
-import { LoginForm } from "./LoginForm.tsx";
+import {isTauri} from "@tauri-apps/api/core";
+import {LoginForm} from "./LoginForm.tsx";
+import {AccountDialog} from "./AccountCloud.tsx";
+import {LOCAL_PROFILE_KEY} from "../utils/local-profile.ts";
 import { Input } from "./ui/index.ts";
 
 interface AccountControlProps {
@@ -12,6 +15,8 @@ interface AccountControlProps {
 }
 
 export const AccountControl = function AccountControl({ authUser }: AccountControlProps) {
+  const [googleName,setGoogleName]=useState<string|null>(()=>JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY)??"null")?.google?.name??null);
+  useEffect(()=>{const refresh=()=>setGoogleName(JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY)??"null")?.google?.name??null);isTauri()&&(addEventListener("jeqqi-account",refresh),addEventListener("storage",refresh));return()=>{isTauri()&&(removeEventListener("jeqqi-account",refresh),removeEventListener("storage",refresh));};},[]);
   const [showLogin, setShowLogin] = useState(false);
   const [showChangeEmail, setShowChangeEmail] = useState(false);
   const [changeEmailValue, setChangeEmailValue] = useState("");
@@ -82,14 +87,14 @@ export const AccountControl = function AccountControl({ authUser }: AccountContr
           )}
         </div>
       ) : showLogin ? (
-        <LoginForm onClose={() => setShowLogin(false)} />
+        isTauri()?<><AccountDialog onClose={() => setShowLogin(false)} /><button data-layout-id={layoutEditingBuild ? "accountcontrol-button-b86aaa69" : undefined} className="header-action" onClick={()=>setShowLogin(true)}>{googleName??"Log in"}</button></>:<LoginForm onClose={()=>setShowLogin(false)}/>
       ) : (
         <button
           type="button"
           onClick={() => setShowLogin(true)}
           className="header-action text-gray-400"
          data-layout-id={layoutEditingBuild ? "account-control-header-action-15cb7a" : undefined}>
-          Log in
+          {googleName??"Log in"}
         </button>
       )}
     </div>

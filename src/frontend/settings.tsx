@@ -7,6 +7,7 @@ import "./components/settings-layout.css";
 import { weekStartsOn } from "./utils/calendar.ts";
 import { CalendarSettings } from "./components/CalendarSettings.tsx";
 import { WalletResetSettings } from "./components/WalletResetSettings.tsx";
+import { RecoverySettings } from "./components/RecoverySettings.tsx";
 import "./components/task-surfaces.css";
 import "./components/ui-refinements.css";
 import { createRoot } from "react-dom/client";
@@ -27,9 +28,9 @@ import {
 import { getPreferences, setPreferences } from "./utils/settings-api.ts";
 import { AwayReasonsSettings } from "./components/AwayReasonsSettings.tsx";
 import { ConfigurableReasonEditor } from "./components/ConfigurableReasonEditor.tsx";
-import { GoogleConnection } from "./components/GoogleConnection.tsx";
-import { NotionConnection } from "./components/NotionConnection.tsx";
-import { unconfiguredProviders } from "./utils/integrations.ts";
+import { AccountCloud } from "./components/AccountCloud.tsx";
+import {ConnectionsSettings} from "./components/ConnectionsSettings.tsx";
+import {IslamicCalendarSettings} from "./components/IslamicCalendar.tsx";
 import { PrayerSettings } from "./components/PrayerSettings.tsx";
 import { SalahGate } from "./components/SalahGate.tsx";
 import { setFocusModeConfig } from "./utils/passphrase.ts";
@@ -445,6 +446,7 @@ function SettingsPage() {
             <BreakGraceSettings />
             <CalendarSettings onChange={setCalendarWeekStart} />
             <WalletResetSettings weekStart={calendarWeekStart} />
+            <RecoverySettings />
             <TimerFocusSettings />
             <details data-layout-id={layoutEditingBuild ? "settings-page-details-b799dc" : undefined}><summary data-layout-id={layoutEditingBuild ? "settings-page-manage-away-reas-167412" : undefined}>Manage Away Reasons</summary><AwayReasonsSettings /></details>
             <details data-layout-id={layoutEditingBuild ? "settings-page-details-146afd" : undefined}><summary data-layout-id={layoutEditingBuild ? "settings-page-manage-break-rea-f26767" : undefined}>Manage Break Reasons</summary><ConfigurableReasonEditor type="break" /></details>
@@ -453,7 +455,7 @@ function SettingsPage() {
           <PrayerSettings />
           <PersonalizationSettings />
           {/* TODO: human review of the specification-provided Integrations heading. */}
-          <section className="settings-integrations bg-white" data-layout-id={layoutEditingBuild ? "settings-page-settings-integra-839b58" : undefined}><h2 className="text-lg font-semibold" data-layout-id={layoutEditingBuild ? "settings-page-integrations-84140e" : undefined}>Integrations</h2><GoogleConnection provider={unconfiguredProviders.google}/><NotionConnection provider={unconfiguredProviders.notion}/><ColdTurkeySection /></section>
+          <section className="settings-integrations bg-white" data-layout-id={layoutEditingBuild ? "settings-page-settings-integra-839b58" : undefined}><h2 className="text-lg font-semibold" data-layout-id={layoutEditingBuild ? "settings-page-integrations-84140e" : undefined}>Integrations</h2><AccountCloud/><ConnectionsSettings/><IslamicCalendarSettings/><ColdTurkeySection /></section>
           <DataManagementSection />
           <LocalProfileSection onSaved={() => setNotification(value => value + 1)} />
           <UpdatesSection />

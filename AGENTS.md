@@ -315,3 +315,21 @@ or by making an API request for it.
 
 
 
+
+### Language and Localization — Mandatory
+
+All developer-authored user-facing text, documentation, comments, diagnostics, test descriptions and scripts must use clear English by default.
+
+Never generate Latin-language prose or filler placeholders.
+
+Preserve intentional Arabic, Islamic terminology, original quotations, API identifiers and machine-readable data.
+
+Before completing any feature, audit newly added and modified text for accidental foreign-language content.
+
+Correct any violations before declaring the task complete.
+
+This requirement applies to every future change, not only the current notification task.
+
+This owner-authorized section supersedes Rule 13's Latin-first requirement and any conflicting language-review instructions above. Rule 0 does not prohibit this explicitly requested addition. Preserve other existing guidance and human-written comments except confirmed unintended Latin prose that the owner has explicitly authorized correcting.
+
+Run `npm run quals:language` before completing every task. The production build and full JavaScript qualification commands must run this gate as well. The full-repository scan includes all newly added and modified prose and reports changed-file coverage. Review uncertain findings in context; do not rewrite identifiers, intentional quotations or stored data to satisfy a word list.

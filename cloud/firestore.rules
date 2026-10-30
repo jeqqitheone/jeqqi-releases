@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+    function digest(value) { return value is string && value.matches('^[a-f0-9]{64}$'); }
+    match /users/{uid}/sync/main {
+      allow read: if owner(uid);
+      function validHead() {
+        return request.resource.data.keys().hasOnly(['snapshot','revision','version'])
+          && request.resource.data.version is int && request.resource.data.version == 1 && digest(request.resource.data.snapshot)
+          && request.resource.data.revision is int && request.resource.data.revision > 0 && request.resource.data.revision <= 9007199254740991
+          && exists(/databases/$(database)/documents/users/$(uid)/backups/$(request.resource.data.snapshot));
+      }
+      allow create: if owner(uid) && validHead() && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validHead() && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+    match /users/{uid}/backups/{snapshot} {
+      allow read: if owner(uid);
+      function uploadedBoundaries() {
+        let data = request.resource.data;
+        let first = /databases/$(database)/documents/users/$(uid)/backups/$(snapshot)/chunks/0;
+        let last = /databases/$(database)/documents/users/$(uid)/backups/$(snapshot)/chunks/$(string(data.parts - 1));
+        return exists(first) && exists(last)
+          && get(first).data.payload.size() == (data.parts == 1 ? data.bytes : 350000)
+          && get(last).data.payload.size() == data.bytes - (data.parts - 1) * 350000;
+      }
+      allow create: if owner(uid) && digest(snapshot)
+        && request.resource.data.keys().hasOnly(['sha256','bytes','parts','version'])
+        && request.resource.data.sha256 == snapshot
+        && request.resource.data.version is int && request.resource.data.version == 1
+        && request.resource.data.bytes is int && request.resource.data.bytes > 0 && request.resource.data.bytes <= 16000000
+        && request.resource.data.parts is int && request.resource.data.parts > 0 && request.resource.data.parts <= 46
+        && request.resource.data.bytes > (request.resource.data.parts - 1) * 350000
+        && request.resource.data.bytes <= request.resource.data.parts * 350000
+        && uploadedBoundaries();
+      allow update, delete: if false;
+      match /chunks/{part} {
+        allow read: if owner(uid);
+        allow create: if owner(uid) && digest(snapshot)
+          && !exists(/databases/$(database)/documents/users/$(uid)/backups/$(snapshot))
+          && request.resource.data.keys().hasOnly(['payload','sha256','snapshot','index'])
+          && request.resource.data.payload is bytes && request.resource.data.payload.size() > 0 && request.resource.data.payload.size() <= 350000
+          && digest(request.resource.data.sha256) && request.resource.data.snapshot == snapshot
+          && request.resource.data.index is int && request.resource.data.index >= 0 && request.resource.data.index < 46
+          && part == string(request.resource.data.index);
+        allow update, delete: if false;
+      }
+    }
+    match /{path=**} { allow read, write: if false; }
+  }
+}

@@ -21,11 +21,11 @@ function mount(store = productivity()) {
   renderers.add(app); click(app, "Dashboard"); click(app, "Analytics"); return app;
 }
 
-test("historical metrics occupy the existing Analytics workspace without showing the live wallet", () => {
+test("historical metrics occupy the existing Analytics workspace alongside a separate live Debt Overview", () => {
   const app = mount(fixture());
   expect(app.root.findAllByProps({ "data-workspace-view": "dashboard" })).toHaveLength(1);
-  for (const label of ["Break Overview", "Break earned", "Break taken", "Break utilization", "Break overrun", "Net Break balance change", "Debt",
-    "Debt episodes", "Deepest debt", "Total time below zero", "Average debt depth", "Median episode depth", "Total debt repaid",
+  for (const label of ["Break Overview", "Break earned", "Break taken", "Break utilization", "Break overrun", "Net Work/Break activity", "Debt",
+    "Debt episodes", "Deepest debt", "Total time below zero", "Average debt depth", "Total debt repaid",
     "Average repayment duration", "Longest repayment duration", "Debt episodes fully repaid", "Unresolved episodes", "Patterns"])
     expect(text(app)).toContain(label);
   for (const phrase of ["Current Break Balance", "Current Break balance", "Break earned at ratio", "-99", "Renovatio", "Tempus", "Debitum"])
@@ -44,7 +44,7 @@ test("legacy Work without ratio or balance metadata does not display invented ze
     { id: "old-stop", type: "focus_stopped", timestamp: new Date(T0 - 30 * MINUTE).toISOString() },
   ] }));
   const metric = app.root.findAll(node => node.props["data-metric"] === "Break earned")[0];
-  expect(metric.findByType("strong").children[0]).toBe("Unavailable");
+  expect(metric.findByType("strong").children[0]).toBe("Not recorded");
   expect(metric.findByType("strong").findByProps({ role: "tooltip" }).children.join("")).toBe("Some older records don't contain enough detail to calculate this accurately.");
   expect(text(app)).toContain("Activity totals are incomplete; utilization is unavailable.");
 });
@@ -63,7 +63,7 @@ test("corrections are labelled separately and never called Work repayment", () =
     kind: "wallet_adjustment", delta: 10, date: "2026-10-01", note: "" } }, T0 + 15 * MINUTE);
   const app = mount(corrected);
   expect(text(app)).toContain("Resolved by adjustment"); expect(text(app)).toContain("Manual correction");
-  const group = app.root.findByProps({ "aria-label": "Debt" });
+  const group = app.root.findByProps({ "aria-label": "Historical borrowing" });
   const repayment = group.findAll(node => node.props["data-metric"] === "Debt episodes fully repaid")[0];
   expect(repayment.findByType("strong").children).toEqual(["0"]);
 });

@@ -26,7 +26,7 @@ export const targetOverride=(t:CanvasTarget,layout:Layout,bp:Breakpoint)=>layout
 export const poseFromBox=(r:Rect,depth:number,frame:{width:number;height:number},space:"canvas"|"template"="canvas"):CanvasPose=>({...r,scaleX:1,scaleY:1,layer:depth,originX:r.x,originY:r.y,basisWidth:Math.max(1/64,r.width),basisHeight:Math.max(1/64,r.height),frameWidth:frame.width,frameHeight:frame.height,space});
 interface StyleValue {value:string;priority:string;applied?:string;appliedPriority?:string}
 const longhands:Record<string,string[]>={inset:["top","right","bottom","left"],padding:["padding-top","padding-right","padding-bottom","padding-left"],margin:["margin-top","margin-right","margin-bottom","margin-left"],border:["top","right","bottom","left"].flatMap(side=>["width","style","color"].map(part=>`border-${side}-${part}`))};
-interface PaintRecord {styles:Map<string,StyleValue>;popover:string|null;canvasPopover:string|null;placeholder:HTMLElement|null}
+interface PaintRecord {styles:Map<string,StyleValue>;popover:string|null;canvasPopover:string|null;placeholder:HTMLElement|null;surface?:boolean}
 
 // Promotion changes painting, not React/DOM ownership. Empty hidden slots reserve the coded layout.
 export class CanvasPainter {
@@ -40,8 +40,9 @@ export class CanvasPainter {
   const r=this.record(e),probe=this.probe??=document.createElement("span").style;probe.cssText="";probe.setProperty(key,value,"important");
   (longhands[key]??[key]).forEach(name=>{const old=r.styles.get(name)??{value:e.style.getPropertyValue(name),priority:e.style.getPropertyPriority(name)};r.styles.set(name,old);e.style.setProperty(name,probe.getPropertyValue(name),"important");old.applied=e.style.getPropertyValue(name);old.appliedPriority=e.style.getPropertyPriority(name);});
  }
- restore(){
+ restore(preserveSurfaces=false){
   for(const [e,r] of this.records){
+   if(preserveSurfaces&&r.surface&&e.isConnected)continue;
    e.matches(":popover-open")&&e.hidePopover();
    r.popover===null?e.removeAttribute("popover"):e.setAttribute("popover",r.popover);
    r.canvasPopover===null?e.removeAttribute("data-layout-canvas-popover"):e.setAttribute("data-layout-canvas-popover",r.canvasPopover);
@@ -58,7 +59,7 @@ export class CanvasPainter {
   Object.entries(values).forEach(([key,value])=>slot.style.setProperty(key,value,"important"));e.after(slot);record.placeholder=slot;
  }
  paint(targets:CanvasTarget[],layout:Layout,bp:Breakpoint,view:CanvasView,editing:boolean,ui:HTMLElement|null){
-  const focused=document.activeElement as HTMLElement|null;this.restore();
+  const focused=document.activeElement as HTMLElement|null;this.restore(true);
   const connected=targets.filter(t=>t.element.isConnected),visible=connected.filter(t=>t.element.checkVisibility({visibilityProperty:true}));
   this.originalBoxes=new Map(connected.map(t=>[t.element,boxOf(t.element)]));
   const active=visible.flatMap(t=>{const override=targetOverride(t,layout,bp);return override?[{t,override,base:this.baseline(t.element)}]:[];});
@@ -78,6 +79,7 @@ export class CanvasPainter {
   };
   active.filter(a=>!moved.some(m=>m.t===a.t)).forEach(({t,override})=>plainStyles(t.element,override));
   const promotedDialog=new Set<HTMLElement>();
+  const raiseTools=editing||portalRoots.length===0||portalRoots.some(e=>!e.matches(":popover-open"));
   const promote=(e:HTMLElement)=>{e.setAttribute("data-layout-canvas-popover","");e.setAttribute("popover","manual");e.matches(":popover-open")||e.showPopover();};
   for(const {t,override,base,canvas} of entries){
    const dialog=t.element.closest<HTMLElement>(".workspace-overlay,.tutorial-overlay,.tutorial-popover,.task-browser-popover");
@@ -95,10 +97,10 @@ export class CanvasPainter {
    promote(e);
   }
   portalRoots.filter(e=>!promotedDialog.has(e)).forEach(e=>this.promoteSurface(e,boxOf(e)));
-  ui&&(this.record(ui),promote(ui));
+  ui&&(this.record(ui).surface=!editing,raiseTools&&(ui.matches(":popover-open")&&ui.hidePopover(),promote(ui)));
   focused?.isConnected&&focused!==document.body&&focused.focus({preventScroll:true});
  }
- private promoteSurface(e:HTMLElement,r:Rect){this.record(e);Object.entries({position:"fixed",inset:"auto",left:`${r.x}px`,top:`${r.y}px`,width:`${r.width}px`,height:`${r.height}px`,margin:"0",display:getComputedStyle(e).display}).forEach(([key,value])=>this.style(e,key,value));e.setAttribute("data-layout-canvas-popover","");e.setAttribute("popover","manual");e.matches(":popover-open")||e.showPopover();}
+ private promoteSurface(e:HTMLElement,r:Rect){const viewport=e.matches(".workspace-overlay"),box=viewport?{x:0,y:0,width:innerWidth,height:innerHeight}:r;this.record(e).surface=true;Object.entries({position:"fixed",inset:"auto",left:`${box.x}px`,top:`${box.y}px`,width:`${box.width}px`,height:`${box.height}px`,margin:"0",display:getComputedStyle(e).display,...(viewport?{"max-width":"none","max-height":"none","box-sizing":"border-box",border:"0",overflow:"visible"}:{})}).forEach(([key,value])=>this.style(e,key,value));e.setAttribute("data-layout-canvas-popover","");e.setAttribute("popover","manual");e.matches(":popover-open")||e.showPopover();}
  capture(t:CanvasTarget,view:CanvasView,layout:Layout,bp:Breakpoint,template:boolean):Override {
   assertLocal(t.promotable);const style=getComputedStyle(t.element),alignment=style.textAlign,wrap=style.whiteSpace==="nowrap"?"nowrap":style.whiteSpace==="pre-wrap"?"pre-wrap":"wrap",old=targetOverride(t,layout,bp)??{dx:0,dy:0,width:null,height:null},r=boxOf(t.element),point={x:(r.x-view.x)/view.zoom,y:(r.y-view.y)/view.zoom};
   const canvas=old.canvas??poseFromBox({...point,width:r.width/view.zoom,height:r.height/view.zoom},t.depth,{width:innerWidth,height:innerHeight},template?"template":"canvas");

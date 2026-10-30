@@ -1,0 +1,77 @@
+[
+  {
+    "file": "docs/calendar-integrations-progress.md",
+    "sha256": "fc0963bb6f5cc1be7c1da0f61fee1fac0b5655e08ce403c82aed6a833bed999b",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/calendar-integrations-validation.json",
+    "sha256": "7787c44294e7cf7a68ed49539be878df16c1f31151dd7aa270c3f7d53d9538e4",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/calendar-integrations-validation.json",
+    "sha256": "11cd5c658306225bed5d9a6497a8cf35c2e396b7c256bf76a8efb3b994ffa279",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/calendar-integrations-validation.json",
+    "sha256": "bfe4d49d6932f408a72341354cb47f592aa3dc983a8bbb4ec144460312b1765d",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/calendar-refinement-validation.json",
+    "sha256": "85a78f72027acd9b1eb800ec62024f57dafa7ce7d0226f500f0dac153a1f9e96",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/calendar-refinement-validation.json",
+    "sha256": "454014b6854633b4446d02cd6349eaff0bca9c5640b8035f2afacd388d37676d",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/integrations-independent-validation.json",
+    "sha256": "23d1dfb555895b1f93aba22b70e799172f55c671e60dce105ab49ad5f7454bfc",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/conditional-layout-progress.md",
+    "sha256": "363d3aee3fc664c9f63b359b0a23501f67643ed257e33c4706e982d82bc60ef3",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/personal-ui-cleanup.md",
+    "sha256": "33b5235cf026ed3623e6aad8432b9862b3b147cb5faf7c241c40d4c4cf887359",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/personal-ui-cleanup.md",
+    "sha256": "3d9d8015e1d22904d282f63b3bac34b71b107e88e562f234c52deb719a5ef969",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/personal-ui-cleanup.md",
+    "sha256": "8fa5fff473e9dd3a05ea917033d20c0d07b285c9bacd17915d44a27b803872db",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "docs/school-youtube-access.md",
+    "sha256": "53a7cb6f88e02cfe7e9ccf515e786f9a7bab4d981ffc17150284df02afd84659",
+    "reason": "Original quotation in a historical qualification receipt or a documented before/after translation table; retained as evidence, not current application prose."
+  },
+  {
+    "file": "quals/app-error-boundary.qual.tsx",
+    "sha256": "84e0bdaf8749c3010751347a71c2057ba0df2af1116db220403e8dae48d5009d",
+    "reason": "Exact negative qualification input asserting that the former unintended prose is absent from the interface."
+  },
+  {
+    "file": "quals/school-youtube-language.qual.tsx",
+    "sha256": "5a546fc01e63da735ce48cb61aef9894c39437e0fa411689053bceb38f1b0089",
+    "reason": "Exact negative qualification input asserting that the former unintended prose is absent from the interface."
+  },
+  {
+    "file": "quals/usability-ui.qual.tsx",
+    "sha256": "d38cf0fface58c8599c67b71b4f94e635c252ebbffba50f788d685e4779371a9",
+    "reason": "Exact negative qualification input asserting that the former unintended prose is absent from the interface."
+  }
+]

@@ -55,13 +55,13 @@ html:has(.main-screen), body:has(.main-screen), #root:has(.main-screen) { overfl
   .main-layout .active-task-panel { min-height:max-content; max-height:none; overflow:visible; }
 }
 
-.main-screen { --dashboard-gap:.5rem; --dashboard-pad:clamp(.65rem,1vw,1rem); --utility-tile-size:clamp(7rem,8.5vw,10rem); --utility-tile-height:clamp(7rem,7.5vw,9rem); --salah-height:clamp(5rem,5.8vw,7rem); }
+.main-screen { --dashboard-gap:.5rem; --focus-row-height:1.25rem; --dashboard-pad:clamp(.65rem,1vw,1rem); --utility-tile-size:clamp(7rem,8.5vw,10rem); --utility-tile-height:clamp(7rem,7.5vw,9rem); --salah-height:clamp(5rem,5.8vw,7rem); }
 .main-screen .main-header.main-header { gap:.4rem .75rem; grid-template-rows:2rem auto; align-items:start; margin-bottom:.5rem; }
 .main-screen .main-header.main-header .header-brand { grid-row:1 / 3; align-self:start; justify-content:start; padding-top:.5rem; gap:.6rem; }
 .main-screen .brand-logo { width:clamp(2.75rem,3.2vw,3.75rem); height:clamp(2.75rem,3.2vw,3.75rem); flex:0 0 clamp(2.75rem,3.2vw,3.75rem); }
 .main-screen .brand-wordmark h1 { font-size:clamp(1.5rem,2.3vw,2.75rem); line-height:1.1; white-space:nowrap; }
 .main-screen .brand-wordmark p { font-size:clamp(.6rem,.7vw,.75rem); line-height:1.3; }
-.main-screen .main-focus-control { grid-area:focus; justify-self:start; align-self:end; justify-content:start; min-height:1.25rem; }
+.main-screen .main-focus-control { grid-area:focus; justify-self:start; align-self:end; justify-content:start; min-height:var(--focus-row-height); }
 .main-screen .main-header.main-header .header-controls { grid-row:1; align-self:start; justify-self:end; width:fit-content; max-width:100%; margin:0; flex-wrap:nowrap; gap:.5rem; z-index:1; }
 .main-screen .main-header.main-header .header-extras { --utility-tile-size:inherit; grid-row:1 / 3; grid-template-rows:2rem auto; margin:0; gap:.4rem .5rem; min-height:0; align-self:start; }
 .main-screen .main-header.main-header .header-extras :is(.check-in-control,.calendar-widget) { block-size:var(--utility-tile-height); }
@@ -132,13 +132,13 @@ html:has(.main-screen), body:has(.main-screen), #root:has(.main-screen) { overfl
   .main-screen .main-header.main-header { grid-template-columns:clamp(13rem,15vw,17.5rem) minmax(0,1fr) auto; grid-template-rows:2rem calc(var(--salah-height) - 2rem); row-gap:0; margin-bottom:.875rem; }
   .main-screen .main-header.main-header .header-controls, .main-screen .main-header.main-header .header-extras { grid-column:3; }
   .main-screen .main-header.main-header .salah-bar { grid-column:2; grid-row:1 / 3; min-height:var(--salah-height); display:grid; align-content:center; }
-  .main-screen .main-layout { grid-template-columns:minmax(0,9fr) minmax(0,11fr); grid-template-rows:auto auto max-content minmax(0,1fr); grid-template-areas:"debt debt" "focus browser" "active browser" "working browser"; }
+  .main-screen .main-layout { grid-template-columns:minmax(0,9fr) minmax(0,11fr); grid-template-rows:auto auto max-content minmax(0,1fr); grid-template-areas:"debt debt" "focus ." "active browser" "working browser"; }
   .main-screen .main-layout > .working-column { gap:var(--dashboard-gap); }
   .main-screen .main-layout > .working-column > .timer-card { flex:1 0 auto; min-height:15rem; grid-template-rows:minmax(min-content,1fr) auto; }
-  .main-screen .main-layout .productivity-nav { padding-inline-end:calc(2 * var(--utility-tile-size) + 1rem); min-height:calc(var(--utility-tile-height) - var(--salah-height) + 2.4rem - 2 * var(--dashboard-gap)); align-content:end; }
+  .main-screen .main-layout .productivity-nav { padding-inline-end:calc(2 * var(--utility-tile-size) + 1rem); padding-block-start:0; min-height:var(--navigation-clearance,0px); align-content:start; }
   .main-screen:has(.main-layout[data-focus-mode="false"]) .main-header.main-header:not(:has(.salah-bar)) { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:2rem 2rem; }
   .main-screen .main-header.main-header:not(:has(.salah-bar)) :is(.header-controls,.header-extras) { grid-column:2; }
-  .main-screen:not(:has(.salah-bar)) .productivity-nav { min-height:calc(var(--utility-tile-height) - 1.6rem - 2 * var(--dashboard-gap)); align-content:end; }
+  .main-screen:not(:has(.salah-bar)) .productivity-nav { min-height:var(--navigation-clearance,0px); align-content:start; }
   .main-screen:has(.main-layout[data-focus-mode="true"]) .main-header.main-header { grid-template-rows:2rem auto; }
   .main-screen .main-layout .active-task-panel { max-height:none; min-height:max-content; overflow:visible; }
   .main-screen .task-browser { overflow:visible; min-height:0; }

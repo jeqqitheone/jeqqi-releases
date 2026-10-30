@@ -7,6 +7,7 @@ import { breakBalanceAt } from "./behavior-session.ts";
 import { behaviorDate } from "./behavior-days.ts";
 import { breakBudget,runStartAt } from "./timer-policy.ts";
 import { sliceMinutes,validateWorkCorrection,type WorkCorrection,type WorkSlice } from "./work-correction-data.ts";
+import {claimRecovery,renewRecovery} from "./debt-recovery.ts";
 
 type Work=Extract<ManualData,{kind:"work"}>;
 const time=(event:ProductivityEvent)=>Date.parse(event.timestamp);
@@ -57,6 +58,7 @@ export function applyTimeAdjustment(store:ProductivityStore,state:TimerState,com
  return replay?{store,state}:applyAdjustment(store,state,command,at);
 }
 function applyAdjustment(store:ProductivityStore,state:TimerState,command:ManualCommand,at:number) {
+ store=state.mode==="working"?claimRecovery(store,at):store;
  const previous=store.manualEntries?.find(entry=>entry.id===command.entryId);
  assertLocal(command.action!=="edit"||previous?.kind!=="work"||!(previous.correction?.slices.length));
  assertLocal(command.action==="add"||previous?.kind!=="wallet_adjustment"||previous.correctionFor===undefined);
@@ -80,7 +82,7 @@ function applyAdjustment(store:ProductivityStore,state:TimerState,command:Manual
  const audit=updated?.kind==="work"&&updated.correction!==undefined&&(updated.correction.sessionStartedAt!==null||updated.correction.slices.length>0)?appendProductivityEvent(compensated,"session_time_corrected",at,{source:"manual-correction",reason:"user-adjustment",correctionId:updated.id,operationId:command.id,kind:"work",minutes:delta,taskId:updated.taskId,scope:updated.correction.sessionStartedAt===null?"historical":"session",treatment:updated.correction.treatment,walletDelta:balance-manualWalletBalance(store,breakBalanceAt(state,at)),revision:updated.revision}):compensated;
  const graceBefore=freshState??(undo&&runStartAt(state)===runStartAt(undo)?undo:base.state);
  const nextState=state.mode==="breaking"?{...corrected,...breakBudget(corrected.savedBreakMinutes,balance,manualWalletBalance(compensated,0),at,state.breakDebtGraceSeconds,graceBefore)}:corrected;
- return {store:state.mode==="breaking"?reopenSession(audit,nextState,at):audit,state:nextState};
+ return {store:state.mode==="breaking"?reopenSession(audit,nextState,at):state.mode==="working"?renewRecovery(audit,at,nextState):audit,state:nextState};
 }
 
 export function canReverseWork(store:Pick<ProductivityStore,"manualEntries">,id:string):boolean {

@@ -60,7 +60,7 @@ test("restoration preserves original branding, utilities and Salah bar while all
  expect(utility).toContain("font-size:1.9rem");
  expect(utility).toContain(".calendar-tile-weekday { font-size:.6rem; }");
  expect(utility).toContain("grid-template-rows:auto minmax(0,1fr) auto");
- const hashes={branding:"b16fc31e19f13c2570909baef4fd044fd4b38732995238d64482fc526c01fdbb","header-utilities":"8eb3bd8dc7d2657eba19edf4623b6ebaff66d320ee5d5ad0b72fd62a8ba3800d"};
+ const hashes={branding:"b16fc31e19f13c2570909baef4fd044fd4b38732995238d64482fc526c01fdbb","header-utilities":"dd7f43eb76c60b03cf41d554d23fee0ec2d5f86e66ab9d3a7df7dad53635bc3a"};
  for(const [name,hash] of Object.entries(hashes))expect(createHash("sha256").update(readFileSync(`src/frontend/components/${name}.css`)).digest("hex")).toBe(hash);
  const salah=css("salah").replaceAll("\r\n","\n");
  expect(createHash("sha256").update(salah.slice(salah.indexOf(".salah-bar {"))).digest("hex")).toBe("7670c9f3b141fae9f6fd7ebdbce308f426884f642a5efbb89e4c843bcfe03751");

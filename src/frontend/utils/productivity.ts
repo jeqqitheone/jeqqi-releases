@@ -15,6 +15,7 @@ import { validateCorrections, correctedSegments, correctionCuts, type SessionCor
 import { validateSchoolTask } from "./school-youtube.ts";
 import { activateRewards, beginRewardWork, forfeitContinuity, validateEconomy } from "./rewards.ts";
 import { walletSandboxActive } from "./accounting-storage.ts";
+import {claimRecovery} from "./debt-recovery.ts";
 import { startTaskClock, sampleTaskDuty, migrateTaskClocks, validateTaskClocks, type TaskDuty } from "./task-elapsed.ts";
 
 export interface ProductivityStore {
@@ -283,13 +284,15 @@ export function commitFocus(store: ProductivityStore, endedAt: number): Producti
   if (store.openTaskStartedAt == null || endedAt <= store.openTaskStartedAt) {
     return { ...store, openTaskStartedAt: null };
   }
+  const startedAt=store.openTaskStartedAt;
+  store=claimRecovery(store,endedAt);
   const segment: TaskFocusSegment = {
     taskId: store.activeTaskId,
     ...(store.economy?.open && !walletSandboxActive() ? { earning: store.economy.open } : {}),
-    startedAt: new Date(store.openTaskStartedAt).toISOString(),
+    startedAt: new Date(startedAt).toISOString(),
     endedAt: new Date(endedAt).toISOString(),
   };
-  const minutes = (endedAt - store.openTaskStartedAt) / 60000;
+  const minutes = (endedAt - startedAt) / 60000;
   return {
     ...store,
     segments: [...store.segments, segment],
@@ -301,7 +304,7 @@ export function commitFocus(store: ProductivityStore, endedAt: number): Producti
   };
 }
 
-export function beginFocus(store: ProductivityStore, startedAt: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction">): ProductivityStore {
+export function beginFocus(store: ProductivityStore, startedAt: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction"> & Partial<Pick<TimerState,"savedBreakMinutes"|"workStartTime">>): ProductivityStore {
   const continued = store.openTaskStartedAt === startedAt && store.economy?.open?.taskId === store.activeTaskId;
   const opened = { ...(continued ? store : beginRewardWork(store, startedAt, state)), openTaskStartedAt: startedAt };
   const sampled = store.taskDuty && startedAt < store.taskDuty.through ? opened : sampleTaskDuty(opened, "working", startedAt);

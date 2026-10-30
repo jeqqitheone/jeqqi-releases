@@ -1,13 +1,25 @@
+mod oauth_broker;
 mod idle;
 mod cold_turkey;
 mod updater;
 mod salah_guard;
 mod salah_windows;
+mod prayer_notifications;
 mod qualification_profile;
+mod credential_vault;
+mod connections;
+mod google_account;
+mod cloud_backups;
 use tauri::Manager;
+
+fn setup_tls() {
+  static READY: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+  READY.get_or_init(|| rustls::crypto::ring::default_provider().install_default().expect("TLS crypto provider must be configured once before application startup"));
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  setup_tls();
   let mut context=tauri::generate_context!();
   qualification_profile::apply(&mut context,std::env::args().collect()).expect("Invalid qualification profile arguments");
   tauri::Builder::default()
@@ -23,7 +35,8 @@ pub fn run() {
         if salah_windows::protected(window.app_handle()) { api.prevent_close(); }
       }
     })
-    .invoke_handler(tauri::generate_handler![idle::system_idle, updater::updater_info, updater::updater_check, cold_turkey::cold_turkey_info, cold_turkey::cold_turkey_request, cold_turkey::cold_turkey_dev_control, salah_windows::salah_guard_get, salah_windows::salah_guard_begin, salah_windows::salah_guard_request_ack, salah_windows::salah_guard_complete, salah_windows::salah_guard_quit, salah_windows::salah_guard_dev])
+    .invoke_handler(tauri::generate_handler![prayer_notifications::prayer_notification_status, idle::system_idle, updater::updater_info, updater::updater_check, cold_turkey::cold_turkey_info, cold_turkey::cold_turkey_request, cold_turkey::cold_turkey_dev_control, salah_windows::salah_guard_get, salah_windows::salah_guard_begin, salah_windows::salah_guard_request_ack, salah_windows::salah_guard_complete, salah_windows::salah_guard_quit, salah_windows::salah_guard_dev, oauth_broker::connections_oauth,
+            connections::connections_status, connections::connections_configure, connections::connections_connect_token, connections::connections_disconnect, connections::canvas_read, connections::notion_read, google_account::google_identity, google_account::google_connect, cloud_backups::cloud_backups])
     .setup(|app| {
       updater::setup(app)?;
       salah_windows::setup(app)?;

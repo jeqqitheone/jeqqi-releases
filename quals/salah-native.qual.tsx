@@ -61,6 +61,8 @@ test("a newly crossed prayer boundary invokes native persistence once and sends 
  const settings=salahDefaults();settings.settings.enabled=true;settings.settings.adhanEnabled=false;const prayer=prayerDay(settings.settings,prayerDate(settings.settings,T0))[3];settings.configuredAt=prayer.at-60000;
  vi.setSystemTime(prayer.at-1000);saveSalah(settings);persistAccounting(productivity(),timer({mode:"off_duty"}));
  await mount(<SalahGate><div>ordinary</div></SalahGate>);await act(async()=>vi.advanceTimersByTime(1000));
- expect(loadSalah().active!.occurrence.key).toBe(prayer.key);expect(native.invoke.mock.calls.filter(([name])=>name==="salah_guard_begin")).toHaveLength(1);expect(native.notify).toHaveBeenCalledOnce();
- await act(async()=>vi.advanceTimersByTime(5000));expect(native.notify).toHaveBeenCalledOnce();expect(native.invoke.mock.calls.filter(([name])=>name==="salah_guard_begin")).toHaveLength(1);
+ expect(loadSalah().active!.occurrence.key).toBe(prayer.key);expect(native.invoke.mock.calls.filter(([name])=>name==="salah_guard_begin")).toHaveLength(1);expect(native.invoke.mock.calls.filter(([name])=>name==="plugin:notification|notify")).toHaveLength(1);
+ await act(async()=>vi.advanceTimersByTime(5000));expect(native.invoke.mock.calls.filter(([name])=>name==="plugin:notification|notify")).toHaveLength(1);expect(native.invoke.mock.calls.filter(([name])=>name==="salah_guard_begin")).toHaveLength(1);
 });
+
+test("the companion reports native read failures in English without changing Salah or accounting",async()=>{const before=createFullBackup();vi.spyOn(native.transport,"invoke").mockRejectedValue(new Error("Synthetic read failure"));const companion=await mount(<SalahCompanion/>);expect(JSON.stringify(companion.toJSON())).toContain("Unable to read Salah status.");expect(createFullBackup()).toEqual(before);});

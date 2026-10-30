@@ -5,7 +5,7 @@ import { ProductivityHub } from "../src/frontend/components/ProductivityHub.tsx"
 import { OrderControls } from "../src/frontend/components/OrderControls.tsx";
 import { SubtaskRow } from "../src/frontend/components/SubtaskRow.tsx";
 import { TaskBrowserControls } from "../src/frontend/components/TaskBrowserControls.tsx";
-import { browserDefaults, saveBrowser } from "../src/frontend/utils/task-browser.ts";
+import { browserDefaults, saveBrowser,loadBrowser } from "../src/frontend/utils/task-browser.ts";
 import { loadProductivity,saveProductivity } from "../src/frontend/utils/productivity.ts";
 import { productivity, timer } from "./fixtures.ts";
 import { createFullBackup,restoreFullBackup } from "../src/frontend/utils/data-backup.ts";
@@ -13,10 +13,10 @@ import { readFileSync } from "node:fs";
 
 let r: ReactTestRenderer;
 afterEach(() => act(() => r?.unmount()));
-function mount(manual = true, dated=false) {
+function mount(manual = true, dated=false,date?:string|null) {
   saveBrowser({ ...browserDefaults(), sort: [manual ? "manual" : "newest"] });
   const store = productivity();
-  store.tasks = ["a", "b", "c"].map(id => ({ ...store.tasks[0], id, title: id,dueDate:dated?(id==="b"?"2026-10-08":"2026-10-01"):null }));
+  store.tasks = ["a", "b", "c"].map(id => ({ ...store.tasks[0], id, title: id,dueDate:date===undefined?dated?(id==="b"?"2026-10-08":"2026-10-01"):null:date }));
   store.activeTaskId = "a";
   store.tasks[0].subtasks = ["x", "y", "z"].map((id, order) => ({ id, title: id, order, completed: id === "z" }));
   saveProductivity(store);
@@ -37,7 +37,7 @@ function drag(source: string, target: { props: Record<string, any> }) {
   act(() => target.props.onDrop(event));
 }
 
-test("task drag and keyboard controls persist order and automatic sorting disables every handle", () => {
+test("task drag and keyboard controls persist order and automatic sorting retains enabled reorder handles", () => {
   mount();
   drag("c", row("a")); expect(ids()).toEqual(["c", "a", "b"]);
   act(()=>r.unmount());
@@ -49,7 +49,7 @@ test("task drag and keyboard controls persist order and automatic sorting disabl
   const controls = () => r.root.findByType(TaskBrowserControls);
   act(() => controls().props.onChange({ ...browserDefaults(), sort: ["az"] }));
   expect(ids()).toEqual(["a", "b", "c"]);
-  expect(order("a").findByProps({ className: "order-handle" }).props).toMatchObject({ disabled: true, draggable: false });
+  expect(order("a").findByProps({ className: "order-handle" }).props).toMatchObject({ disabled: false, draggable: true });
   act(() => controls().props.onChange({ ...browserDefaults(), sort: ["manual"] }));
   expect(ids()).toEqual(["a", "c", "b"]);
   act(()=>r.unmount());
@@ -121,4 +121,23 @@ test("All permits ordering inside each semantic group and rejects cross-period d
  const event={dataTransfer,preventDefault:vi.fn(),stopPropagation:vi.fn()};
  act(()=>row("b").props.onDragOver(event));expect(event.preventDefault).not.toHaveBeenCalled();act(()=>row("b").props.onDrop(event));expect(ids()).toEqual(["c","a","b"]);
  expect(loadProductivity().tasks.map(task=>task.dueDate)).toEqual(["2026-10-01","2026-10-08","2026-10-01"]);
+});
+test.each([
+ ["All","2026-10-01"],["Today","2026-10-01"],["This Week","2026-10-02"],["Next Week","2026-10-06"],["This Month","2026-10-17"],["Next Month","2026-11-08"],["This Year","2026-12-20"],["Later","2027-02-01"],["No Due Date",null],
+] as const)("automatic-sort arrows switch to Manual and preserve tasks in %s",(period,date)=>{
+ mount(false,false,date);const before=loadProductivity();
+ act(()=>r.root.findAllByType("button").find(node=>node.props.children===period)!.props.onClick());
+ expect(order("a").findByProps({"aria-label":"Move down"}).props.disabled).toBe(false);
+ act(()=>order("a").findByProps({"aria-label":"Move down"}).props.onClick());
+ expect(ids()).toEqual(["b","a","c"]);expect(loadBrowser().preferences.sort).toEqual(["manual"]);expect(loadBrowser().preferences.manualOrders).toHaveLength(1);
+ const after=loadProductivity();expect(after.tasks.map(({manualOrder,...task})=>task)).toEqual(before.tasks);expect({...after,tasks:[]}).toEqual({...before,tasks:[]});
+});
+test("native-style automatic drag preserves the visible baseline and archives the prior manual order",()=>{
+ mount(false);act(()=>r.root.findByType(TaskBrowserControls).props.onChange({...browserDefaults(),sort:["za"]}));expect(ids()).toEqual(["c","b","a"]);
+ drag("a",row("c"));expect(ids()).toEqual(["a","c","b"]);expect(loadBrowser().preferences.sort).toEqual(["manual"]);expect(loadBrowser().preferences.manualOrders?.[0].ids).toEqual(["a","b","c"]);
+});
+test("Alt-arrow keyboard reordering works from automatic sort and has explained group boundaries",()=>{
+ mount(false);const handle=order("a").findByProps({className:"order-handle"});
+ act(()=>handle.props.onKeyDown({altKey:true,key:"ArrowDown",preventDefault:vi.fn(),stopPropagation:vi.fn()}));
+ expect(ids()).toEqual(["b","a","c"]);expect(order("b").findByProps({"aria-label":"Move up"}).props).toMatchObject({disabled:true,title:"Already at the start of this group"});
 });

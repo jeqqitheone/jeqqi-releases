@@ -21,7 +21,7 @@ const change=(label:string,value:string|boolean)=>act(()=>r.root.findAll(node=>t
 function reload(element:React.ReactElement) {act(()=>r.unmount());const backup=createFullBackup();localStorage.clear();restoreFullBackup(JSON.stringify(backup));mount(element);}
 test.each([
  ["Calculation method","MuslimWorldLeague","method"], ["Asr calculation","Hanafi","madhab"], ["High-latitude rule","SeventhOfTheNight","highLatitude"],
- ["Show prayer times in header",true,"showTimes"], ["Enable Salah lock",true,"enabled"], ["Play adhan when Salah Mode begins",false,"adhanEnabled"], ["Adhan volume","41","adhanVolume"],
+ ["Show Salah times in header",true,"showTimes"], ["Enforce Salah pause",true,"enabled"], ["Play Adhan",false,"adhanEnabled"], ["Adhan volume","41","adhanVolume"],
 ] as const)("Prayer setting %s commits to storage, remounts and survives a serialized restart/backup",(label,value,key)=>{
  mount(<PrayerSettings/>);change(label,value);const expected=key==="adhanVolume"?41:value;expect(loadSalah().settings[key]).toBe(expected);reload(<PrayerSettings/>);expect(loadSalah().settings[key]).toBe(expected);
  const field=r.root.findAll(node=>typeof node.type==="string"&&node.props["aria-label"]===label)[0];expect(field.props[typeof value==="boolean"?"checked":"value"]).toBe(expected);

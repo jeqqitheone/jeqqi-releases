@@ -40,7 +40,7 @@ The Dev editor's `catalog` in `DevLayout.tsx` is the region inventory. It now in
 | Asr / Madhab | immediate select; affects Asr | S | qualified | preserved |
 | High-latitude rule | immediate select | S | qualified | preserved |
 | Minimum Salah pause | valid Enter/blur, whole 15–120 | S | qualified | preserved |
-| Fenestra intervention | valid Enter/blur, whole 1–120 | S | qualified | preserved |
+| Prayer detection window | valid Enter/blur, whole 1–120 | S | qualified | preserved |
 | Show prayer times in header | immediate toggle, independent of lock | S | qualified | preserved |
 | Salah Mode lock | immediate toggle; active lock immutable through Settings | S | qualified | preserved with lock journal |
 | Adhan enabled | immediate toggle; default ON through legacy/default resolution | S | qualified | preserved |

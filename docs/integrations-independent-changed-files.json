@@ -1,0 +1,657 @@
+{
+  "scope": "All current accumulated uncommitted tracked/untracked source and documentation; excludes this manifest to avoid a self-hash cycle.",
+  "thisRunFiles": [
+    "src/frontend/utils/cloud-sync.ts",
+    "src/frontend/utils/native-connections.ts",
+    "src/frontend/utils/integrations.ts",
+    "src/frontend/utils/notion-sync.ts",
+    "src/frontend/utils/canvas-sync.ts",
+    "src/frontend/hooks/useNotionSync.ts",
+    "src/frontend/hooks/useCanvasSync.ts",
+    "src/frontend/components/NotionConnection.tsx",
+    "src/frontend/components/AccountCloud.tsx",
+    "src/frontend/components/connections.css",
+    "src/frontend/components/SalahGate.tsx",
+    "src/frontend/components/SalahCompanion.tsx",
+    "src-tauri/src/connections.rs",
+    "quals/cloud-independent.qual.ts",
+    "quals/notion-lifecycle.qual.ts",
+    "quals/sync-offline.qual.tsx",
+    "quals/canvas-live.qual.ts",
+    "quals/salah-native.qual.tsx",
+    "scripts/qual-calendar-connections-rendered.mts",
+    "docs/element-layout-source-inventory.json",
+    "docs/integrations-notion-candidates.json",
+    "docs/integrations-manual-setup-next-phase.md",
+    "docs/integrations-independent-report.md",
+    "docs/integrations-independent-validation.json",
+    "docs/integrations-independent-changed-files.json"
+  ],
+  "files": [
+    {
+      "path": "cloud/.gitignore",
+      "sha256": "f63168a07bf16bf2901ae132c395a2b99a45db1dbb594e5d535a8d3b7908d00f",
+      "bytes": 20
+    },
+    {
+      "path": "cloud/core.mts",
+      "sha256": "73bba9b3959f78ea938bc4063ed9e24631493cd077f94b38fa8e830c5b6b7aa5",
+      "bytes": 8442
+    },
+    {
+      "path": "cloud/core.qual.mts",
+      "sha256": "ab430a4f19e0d96cdbfaa04747e0479b6d626cc801aa46b7a6749fab25e5dfa3",
+      "bytes": 6643
+    },
+    {
+      "path": "cloud/firebase-security.qual.mjs",
+      "sha256": "984230e4650ad4d3a739e52d24d9091a42e9c6fee81e6a67d82198c575e69fa8",
+      "bytes": 8867
+    },
+    {
+      "path": "cloud/firebase.json",
+      "sha256": "356acb7f91837a014dad678b82545235306f43889ab93ebb89cda4ac78005de9",
+      "bytes": 168
+    },
+    {
+      "path": "cloud/firestore.rules",
+      "sha256": "b9d8416afb7cf79cdcb1938bd48726e861617e43c52d57acd481e34d4ce6e95f",
+      "bytes": 3397
+    },
+    {
+      "path": "cloud/package-lock.json",
+      "sha256": "7721bd9aea4ab598665ae999e08d421197133de1efdcc56f29517b8c67c9f840",
+      "bytes": 116898
+    },
+    {
+      "path": "cloud/package.json",
+      "sha256": "1453d787efcc7120d8b40e5ee66ff6cbc5f2001d64e89977b4cf29ebef4c71de",
+      "bytes": 496
+    },
+    {
+      "path": "cloud/qual-rules.mts",
+      "sha256": "f8efd0829794be57763d057c1e3d9ce1b7aa28a4ed574b5f8f592a58264fb8a8",
+      "bytes": 3200
+    },
+    {
+      "path": "cloud/rules.qual.mjs",
+      "sha256": "17dd06e0b74f19f17794a00a30056b3406cd049920c8ee94dd93318f1512923b",
+      "bytes": 3356
+    },
+    {
+      "path": "cloud/server.mts",
+      "sha256": "821d0e4399d50bd2de74f83815e94078da2984774ca45da97cbd3aa69a410447",
+      "bytes": 4418
+    },
+    {
+      "path": "cloud/tsconfig.json",
+      "sha256": "7e62e1ff5e1a8af3a5914358f93b513ad4d6aaaf67b1cb4f326d0bef1287e6f7",
+      "bytes": 217
+    },
+    {
+      "path": "docs/calendar-integrations-branches.md",
+      "sha256": "0f6405f574b375cb6dc8c41845aa73e67c728cf532744d8923ffbafd4bc6fa91",
+      "bytes": 5131
+    },
+    {
+      "path": "docs/calendar-integrations-changed-files.json",
+      "sha256": "8cc57a45f93f1b8b91420c10a7cd29c43fb0f50a4644a91b39bda6970cdfe70f",
+      "bytes": 14765
+    },
+    {
+      "path": "docs/calendar-integrations-progress.md",
+      "sha256": "5ac417e31d242ce086466481130d258edca20554d01c9723b8b9f0e868f39e1b",
+      "bytes": 17530
+    },
+    {
+      "path": "docs/calendar-integrations-setup.md",
+      "sha256": "d3c5b5c4265b65467d97d2a47d463efff507b6512b97f6895a8a64a09a78f1eb",
+      "bytes": 16550
+    },
+    {
+      "path": "docs/calendar-integrations-validation.json",
+      "sha256": "8d3e44174bf15f5b0d8da4043a1e8de856a8b08f38633e70298fe71168839b14",
+      "bytes": 4458
+    },
+    {
+      "path": "docs/calendar-native-completion-changed-files.json",
+      "sha256": "d226ac770c06101dfd44fc441892b4183c3511a1e37873849cdf9522eea1ce75",
+      "bytes": 3522
+    },
+    {
+      "path": "docs/calendar-native-completion-report.md",
+      "sha256": "f3b1463a54b775bbe08a0748907208790038a633b75a49d09ecd4080482f400c",
+      "bytes": 9947
+    },
+    {
+      "path": "docs/calendar-native-completion-validation.json",
+      "sha256": "a2000e86a2cf3d59122bb84ab4747bf2da95e16fd608c8d9fcc652bbdf65c1d2",
+      "bytes": 34344
+    },
+    {
+      "path": "docs/calendar-refinement-changed-files.json",
+      "sha256": "fb2d6119008c8481b81e046e03fb66ffc2dd0fcb1a5ab7bbc7376b80b31871f8",
+      "bytes": 2576
+    },
+    {
+      "path": "docs/calendar-refinement-report.md",
+      "sha256": "c7b464c2f1cac991ff9387f08f498d9173568aee4805f0e90af3be96495625e3",
+      "bytes": 11257
+    },
+    {
+      "path": "docs/calendar-refinement-validation.json",
+      "sha256": "04d4d2342cff055f6eea169d484f95c412d864ebcbc3663ab0a94a5442d47f97",
+      "bytes": 2927
+    },
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "sha256": "cc56649f3cdfea50e06e3cb91f71dc0e5ee6b5102d90f2635471799d2715d640",
+      "bytes": 1244591
+    },
+    {
+      "path": "docs/firebase-first-test-backup.md",
+      "sha256": "dbaafc297c0ff998de8c31a654a6dd4ab844c8c7436e583958c9008e5ce55ab4",
+      "bytes": 11950
+    },
+    {
+      "path": "docs/firebase-rules-deployment.md",
+      "sha256": "9ffc28b8fd9953ffd243bb66b8fe36cf8b0309775dc911beab40d72e876cbdc0",
+      "bytes": 4835
+    },
+    {
+      "path": "docs/firebase-security-changed-files.json",
+      "sha256": "7c5769e4dcef1aa7b1c77476321592e0b9426f6366664586d9252b5c287ce970",
+      "bytes": 4369
+    },
+    {
+      "path": "docs/firebase-security-review.md",
+      "sha256": "fd52db31bab17d0b622e9d024e47fe72701609f9a7fe399b0496166dd5388973",
+      "bytes": 24899
+    },
+    {
+      "path": "docs/firebase-security-validation.json",
+      "sha256": "a771759f1adf51c5a92fd8fb251b3be9a41b8f26144f32166e75d2faf93d2d40",
+      "bytes": 11695
+    },
+    {
+      "path": "docs/integration-autonomy-changed-files.json",
+      "sha256": "99d3eae3e027c22945fb276ecd105cc916811290a2e8d7955162cfef2c2b03a2",
+      "bytes": 1978
+    },
+    {
+      "path": "docs/integration-autonomy-report.md",
+      "sha256": "14de3cfca05aa5cc6844d9c499eb58f1a174efc89ac29b6a0d63ea9c6cfee140",
+      "bytes": 14550
+    },
+    {
+      "path": "docs/integration-autonomy-validation.json",
+      "sha256": "6f1a38dc952e7bd7cb6eaa971570b9deab06bbc867edf27df380059cbe66805f",
+      "bytes": 8727
+    },
+    {
+      "path": "docs/integrations-independent-report.md",
+      "sha256": "d091b12ef015c82f95924011050687126cc151c882fc05546e5c5065a3ccd00d",
+      "bytes": 15899
+    },
+    {
+      "path": "docs/integrations-independent-validation.json",
+      "sha256": "e2da65171d7d16cba6130f78bc5ebcb7357da0c4bc0b968106006dd0107b42dc",
+      "bytes": 9048
+    },
+    {
+      "path": "docs/integrations-manual-setup-next-phase.md",
+      "sha256": "56fe825ef8b4f18218a96a36da5d2bebe22aac78462e03569ecf11517cb2cc92",
+      "bytes": 7086
+    },
+    {
+      "path": "docs/integrations-notion-candidates.json",
+      "sha256": "f95732ac00e706d15a85459a23bd95d9da72fb2e08ac3715710cf4735dc705ba",
+      "bytes": 2215
+    },
+    {
+      "path": "quals/assignment-source.qual.tsx",
+      "sha256": "9d992b5af894a53c562311f29d949d46eacd84db49cbb26cc92370cae73f8a2e",
+      "bytes": 1199
+    },
+    {
+      "path": "quals/calendar-colors.qual.ts",
+      "sha256": "14de043c58039fe1af8366299de69998c0326acfbb06c8f5e55a542ee356ce48",
+      "bytes": 2885
+    },
+    {
+      "path": "quals/calendar-refinement.qual.ts",
+      "sha256": "a2a6c726da9baabe2632ec0091b096a8fc3f3f90b055153ddf278e0d22af4e21",
+      "bytes": 3053
+    },
+    {
+      "path": "quals/calendar-widget.qual.tsx",
+      "sha256": "c00cad9ef35ad953418a7c62cd5b4d0d19c14f2c41c4f7e7fdf11d6a26794d79",
+      "bytes": 14426
+    },
+    {
+      "path": "quals/canvas-live.qual.ts",
+      "sha256": "8d2e154171c35a8f88d2bbdc537540d80d2d9e8a18e785c6e73ad4ff78790336",
+      "bytes": 3097
+    },
+    {
+      "path": "quals/cloud-independent.qual.ts",
+      "sha256": "63c52f94eb6aa22d4a4bdea291b2c0cd2538e35527d5dbbec0ae53c67e6b4191",
+      "bytes": 5943
+    },
+    {
+      "path": "quals/connection-controls.qual.tsx",
+      "sha256": "256d08db572a37b7028bfaee995f223f3bbfdfa590443ccbb78c080c8cdc342e",
+      "bytes": 5698
+    },
+    {
+      "path": "quals/element-inventory.qual.ts",
+      "sha256": "431aed4dfa84f1561210a87ac3cfa28c59d8b29afc0d1b06bce67fed17680889",
+      "bytes": 2315
+    },
+    {
+      "path": "quals/firebase-recovery.qual.ts",
+      "sha256": "0622cb5ffef726bed081b9ccef4e22cce8e57bd377fe6b8a36061b72d77dbb79",
+      "bytes": 5926
+    },
+    {
+      "path": "quals/header-theme.qual.tsx",
+      "sha256": "0413842970c24a53cb89b0f4a7b590f98528f81b6350a3109b3ed110c5807543",
+      "bytes": 6789
+    },
+    {
+      "path": "quals/islamic-calendar.qual.ts",
+      "sha256": "77ac4a6f0a9c77bdb1ce75a3bdb541b7735cb0b57b3b91be06c8ab1760004bf0",
+      "bytes": 3626
+    },
+    {
+      "path": "quals/layout-restoration.qual.tsx",
+      "sha256": "98618fcc2f8031e461225c6cc6abf16736d0745b0f8e1dba1ca3a3852e58e30d",
+      "bytes": 4338
+    },
+    {
+      "path": "quals/live-connection-models.qual.ts",
+      "sha256": "eb699c633b1b4f9978e157fb41fd5b500bb32701e10c1afa08664bbc665533a7",
+      "bytes": 11828
+    },
+    {
+      "path": "quals/notion-lifecycle.qual.ts",
+      "sha256": "f6cfbe2846f958c2091eed0276c6e1fe6c224ba06a2e3cdb65227aa3321cfb35",
+      "bytes": 2490
+    },
+    {
+      "path": "quals/personal-ui.qual.tsx",
+      "sha256": "ae65d550484287e077ebf08ac7bc2258b239d0689e5af3c392c5d050d68a48c2",
+      "bytes": 51105
+    },
+    {
+      "path": "quals/profile-isolation.qual.ts",
+      "sha256": "9d1d02e87bf937bd781c797d779e5dce70191b2816b8c68d78813cee898b2ffc",
+      "bytes": 5947
+    },
+    {
+      "path": "quals/salah-native.qual.tsx",
+      "sha256": "ffc5bd28f283993404414d1bc7c3bcb6bab2fbcd1ade3f436a36fc38b1b9f700",
+      "bytes": 7872
+    },
+    {
+      "path": "quals/sync-offline.qual.tsx",
+      "sha256": "b0379d4cd2ab8466b18dc4a2aa4c20544b2fdeabdab42dae9873e989c1122153",
+      "bytes": 4734
+    },
+    {
+      "path": "quals/updater-release.qual.ts",
+      "sha256": "79264c28fca024bec0c45cd03d597f04692cc16d14dc1c7dd0f36e505b5866c1",
+      "bytes": 11782
+    },
+    {
+      "path": "scripts/calendar-native-session.mts",
+      "sha256": "ffb68c6efcb1bd13afbc1b07cf32d7df81081b2265ad6ffaf4368978ef5f97f9",
+      "bytes": 2417
+    },
+    {
+      "path": "scripts/measure-calendar-native.mts",
+      "sha256": "a608cd675a7e879e35eeaab451241c15b96a46535a47c5a8bff69d98de72f7f3",
+      "bytes": 2534
+    },
+    {
+      "path": "scripts/prepare-calendar-native.mts",
+      "sha256": "27f7685467a9b7a86299aa0460d80b21dddebb1853fe990b29b611f3873516ed",
+      "bytes": 1395
+    },
+    {
+      "path": "scripts/qual-calendar-connections-rendered.mts",
+      "sha256": "ffe6dcf09340553213bac34f8cd3401a6e6c81e3f13c9086be4da644d64a31cb",
+      "bytes": 14496
+    },
+    {
+      "path": "scripts/qual-calendar-geometry-before.mts",
+      "sha256": "8c61d3874c5df6224e1ed661e51e4eb506daa3fdca535a3b89fe7f2b72c83e7e",
+      "bytes": 14322
+    },
+    {
+      "path": "scripts/qual-conditional-rendered.mts",
+      "sha256": "64686044660d36c81d37d809c36fc1bde956dd918336541fcff54903a95bed6f",
+      "bytes": 21360
+    },
+    {
+      "path": "scripts/qual-freeform-rendered.mts",
+      "sha256": "b2c7266a88110d38d038ec48cee5349fd54daef49040e9c2e86266c958d30e93",
+      "bytes": 32772
+    },
+    {
+      "path": "scripts/qual-layout-production.mts",
+      "sha256": "6f32482aedf352f48865cb939403c4f37c4b2809e28ead215dbf75032aa3f739",
+      "bytes": 5693
+    },
+    {
+      "path": "scripts/qual-layout-startup.mts",
+      "sha256": "11cbc0cee0c9d485e5ca37be1a16850d3fe1e74e3345b3a3a18c86388650d3bb",
+      "bytes": 9066
+    },
+    {
+      "path": "scripts/refresh-element-inventory.mts",
+      "sha256": "dc252c0c2da5f5d79f5f576384903c7a1c145bf5417b681cb1a1f2e19c990792",
+      "bytes": 3759
+    },
+    {
+      "path": "scripts/tauri-isolated.mts",
+      "sha256": "a4589acb05d828e2a077489bce4a2ea620751678bdaeac28ee2eb50a47392035",
+      "bytes": 3227
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "sha256": "88def51bb35498f81f68059d22ab4cca58242b4f8401a6a5eb8254c7e7cc41b3",
+      "bytes": 131456
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "sha256": "fc5c6e15e7365861b550323cc8659d225e1d1f235d76225f96b843ff2ab9e11e",
+      "bytes": 1523
+    },
+    {
+      "path": "src-tauri/build.rs",
+      "sha256": "3f66a55dd05917db8db4bae0716cd725f3569508c28fcdc8eb6e412d8fecf0d8",
+      "bytes": 638
+    },
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "sha256": "33055b10e2ee1b5438f0ac7a148f42e139222617f028371bd22771d050057ca9",
+      "bytes": 1013
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/canvas_read.toml",
+      "sha256": "042c82d29c7c633cd405a4edc83336c6dfa0a8c8d6bd1ae306a5724950e1ade0",
+      "bytes": 366
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/cloud_backups.toml",
+      "sha256": "b8b8b9aa67992828243aea91d0a5a66afb26398898c8c9d2b279c308c30f0b26",
+      "bytes": 378
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_configure.toml",
+      "sha256": "f2c7da2c2ea79d609945e5bd6485f86395175bb3cf359eeffae9978247b5adef",
+      "bytes": 426
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_connect_token.toml",
+      "sha256": "467a88bad7b6ae682fa34423b0784306fda4610421bd27ec73d3c41b32f4d074",
+      "bytes": 450
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_disconnect.toml",
+      "sha256": "ecfd6bc2ab8de360840902f2ca7b03778b5790be6d0bf205fe087e620b0cdc21",
+      "bytes": 432
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_oauth.toml",
+      "sha256": "e1338b797d6c683c7d3e3118d33bec85838ccadce28801ac1670a8bdeda45f92",
+      "bytes": 402
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_status.toml",
+      "sha256": "e799d130aac61b0fa0b9ff6b29dbd00ae2d966aa454f6ff6399624a1bdda94ce",
+      "bytes": 408
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/google_connect.toml",
+      "sha256": "280ce0a7497d781699c33def6c7204e50eb055b53299651675bbb1cbc7aef84b",
+      "bytes": 384
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/google_identity.toml",
+      "sha256": "0391555d080734fc01e55fff6dc54ac020b7aef1279966fb8138ddb92bab3838",
+      "bytes": 390
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/notion_read.toml",
+      "sha256": "ef89d371fa00e0c5855b857ec74f3d4085516c0466224f1a0d849085568a116e",
+      "bytes": 366
+    },
+    {
+      "path": "src-tauri/src/cloud_backups.rs",
+      "sha256": "2e43780aed73848a2347bd6c3737779367334c4c662b9628bfa29b71def88936",
+      "bytes": 13166
+    },
+    {
+      "path": "src-tauri/src/connections.rs",
+      "sha256": "a80c84f38bb1a9e7d98c06ca573e4cb4f201f8d168f1588255a7492fa8cace49",
+      "bytes": 17497
+    },
+    {
+      "path": "src-tauri/src/credential_vault.rs",
+      "sha256": "918e509d22271fde3f02e6cd1dbde7109838fe2fe1a915f5c0a0734c1b74b693",
+      "bytes": 3562
+    },
+    {
+      "path": "src-tauri/src/google_account.rs",
+      "sha256": "2f45fc5c059f9de0ed883ed4e482640dbc9a2de07855d3eb066c61b4e3805dd5",
+      "bytes": 15973
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "sha256": "06c64e51ac1d096b806db7d431086123a425ba1fd71765fb8d5e1effe631215b",
+      "bytes": 2651
+    },
+    {
+      "path": "src-tauri/src/oauth_broker.rs",
+      "sha256": "5251d0aa0f8d3c096656f03d36f0d2c0fa64f780a32c9cbe2fe1da8ef7bb5477",
+      "bytes": 4295
+    },
+    {
+      "path": "src/frontend/components/AccountCloud.tsx",
+      "sha256": "9aee2609df02d63543542c65d0209a4d8c176543e94dfc1fd0629871d7464a4b",
+      "bytes": 10430
+    },
+    {
+      "path": "src/frontend/components/AccountControl.tsx",
+      "sha256": "a5df2f65b50d5b7ad089cdcbf9f3e1d73bba657d43b82fa2ce389cd47e477b14",
+      "bytes": 5840
+    },
+    {
+      "path": "src/frontend/components/AssignmentSource.tsx",
+      "sha256": "4cca16d2852d8dcaf8a023114387bbad55fd9cc989ebb7c1c99406e791c4231b",
+      "bytes": 2394
+    },
+    {
+      "path": "src/frontend/components/CalendarSection.tsx",
+      "sha256": "bc788304b30bc92e0be56964ed3068f5a8831690cb4074a51186b28badfa7823",
+      "bytes": 1029
+    },
+    {
+      "path": "src/frontend/components/CalendarWidget.tsx",
+      "sha256": "e26ea70d88663016bfb366e44e0bf82586b8f873f44128990e6c4b680b3ab76e",
+      "bytes": 13687
+    },
+    {
+      "path": "src/frontend/components/CanvasConnection.tsx",
+      "sha256": "7643e0c5fd653aa37ad9a6520579180c7b4766ad76fa0d93fe20d9ba8a514e5b",
+      "bytes": 5646
+    },
+    {
+      "path": "src/frontend/components/ConnectionsSettings.tsx",
+      "sha256": "1fec278bb676c7a618a68a8e698f1fbab2ca5f8e8ffeb7b8e9752215c05a64cc",
+      "bytes": 9298
+    },
+    {
+      "path": "src/frontend/components/IslamicCalendar.tsx",
+      "sha256": "fd4f6774e34e551351979e43a00d54b8aeebc195ede70599be097603678319b0",
+      "bytes": 11715
+    },
+    {
+      "path": "src/frontend/components/NotionConnection.tsx",
+      "sha256": "99292c5e1c8c5c6e9f14f2fe73a8201f6b4ac0d003e9aac446d8be49bde76ad0",
+      "bytes": 10751
+    },
+    {
+      "path": "src/frontend/components/ProductivityHub.tsx",
+      "sha256": "10707df77c98d865df177ec85128441ae8093b1faf98cc8cb93c5e445eb4aea3",
+      "bytes": 69863
+    },
+    {
+      "path": "src/frontend/components/SalahCompanion.tsx",
+      "sha256": "c5668df96cd8b069b52731193864253519863f19db94c4ba7a8d45e2c566e32a",
+      "bytes": 1864
+    },
+    {
+      "path": "src/frontend/components/SalahGate.tsx",
+      "sha256": "12bb0272513cbae78faf8cd9dce0e2ca0485cda4edce8a8d2af0c62327fbc2d5",
+      "bytes": 10119
+    },
+    {
+      "path": "src/frontend/components/WorkspaceOverlay.tsx",
+      "sha256": "33f4d78613461d0fcd3b2ac859bd80170764efcad354dde15eebd94742b2c4fe",
+      "bytes": 2575
+    },
+    {
+      "path": "src/frontend/components/connections.css",
+      "sha256": "1b7c864e38b65c5a18217e619384d2d60443987a5c6d2273bd186c3d84888da6",
+      "bytes": 1374
+    },
+    {
+      "path": "src/frontend/components/header-utilities.css",
+      "sha256": "dd7f43eb76c60b03cf41d554d23fee0ec2d5f86e66ab9d3a7df7dad53635bc3a",
+      "bytes": 4028
+    },
+    {
+      "path": "src/frontend/components/islamic-calendar.css",
+      "sha256": "93ceab1ad41aee579de3dd4860820e2d72e97364300ce444d3cdc0cb4fd3ac93",
+      "bytes": 13251
+    },
+    {
+      "path": "src/frontend/components/ui-refinements.css",
+      "sha256": "2c78f6d693a07fbdd53c3b434faf6d21b449b5bd4a05cf4c4c1a2b050cb88d4a",
+      "bytes": 5327
+    },
+    {
+      "path": "src/frontend/hooks/useCanvasSync.ts",
+      "sha256": "363e230474ddf10b6a91f22dd6b000f86addafce025e231567f7a90805113b20",
+      "bytes": 1708
+    },
+    {
+      "path": "src/frontend/hooks/useCloudBackup.ts",
+      "sha256": "7cb946f434847382053ac1ccb381ddf4b3d5b99e253eab0e100cfe1474d054ac",
+      "bytes": 925
+    },
+    {
+      "path": "src/frontend/hooks/useIslamicCalendar.ts",
+      "sha256": "ef0e7425fa8efc73d3d4bf2140441387b107b35fff05d3da9ae508ad9a83eaa1",
+      "bytes": 1780
+    },
+    {
+      "path": "src/frontend/hooks/useNotionSync.ts",
+      "sha256": "e5c611ea8101f7b3884e59cb4de672d5f11c7c322703d0f397242586106b02a0",
+      "bytes": 2279
+    },
+    {
+      "path": "src/frontend/hooks/usePersonalization.ts",
+      "sha256": "404503f2304d8d17ab4c413e58150b8e612d53412e5c298537ce41733c3f26e8",
+      "bytes": 2167
+    },
+    {
+      "path": "src/frontend/index.tsx",
+      "sha256": "19abb8f03d3124913d3fbd1c12e1ebe3b2eea552017eb72cee8c7df9ea08222b",
+      "bytes": 36950
+    },
+    {
+      "path": "src/frontend/settings.tsx",
+      "sha256": "3061c41583685567642046d74c7eed1b399e495cc4604d0c509693c2b8fc57b8",
+      "bytes": 29312
+    },
+    {
+      "path": "src/frontend/utils/accounting-validation.ts",
+      "sha256": "a6b8de983acc413670fa352e30255d7ebd72aefe2d7049fb0336ae8617c49354",
+      "bytes": 9675
+    },
+    {
+      "path": "src/frontend/utils/calendar-colors.ts",
+      "sha256": "86809a56ba593a1065cdaaafd9c18d6c5fbfe095f3269fc72d8a4156f62f006e",
+      "bytes": 1270
+    },
+    {
+      "path": "src/frontend/utils/calendar-notes.ts",
+      "sha256": "3631ebb69ec1139f1d787986b557e5e67dd386770680ba2e8e5119ef78ccb949",
+      "bytes": 3749
+    },
+    {
+      "path": "src/frontend/utils/canvas-records.ts",
+      "sha256": "cf1712cef4fc919b0fbd1aade8e061e3b48aa12abe6af9d89241a81f8c3b1ae0",
+      "bytes": 2358
+    },
+    {
+      "path": "src/frontend/utils/canvas-settings.ts",
+      "sha256": "9063716df2327faacd005627c4ae346446bffa8e4b3a3becdb248cc86c66c41e",
+      "bytes": 1263
+    },
+    {
+      "path": "src/frontend/utils/canvas-sync.ts",
+      "sha256": "9a9c1846ab5d19c73446ad5a0db1cf48a51731ff63eb89fd15cb8f4956c8c890",
+      "bytes": 6146
+    },
+    {
+      "path": "src/frontend/utils/cloud-layouts.ts",
+      "sha256": "7e84bb8aef2a23e73db5c19965f8e15e2afb516950c5efb022fb6777584ec807",
+      "bytes": 1278
+    },
+    {
+      "path": "src/frontend/utils/cloud-sync.ts",
+      "sha256": "b80c227849d6c8d4d415023e72ebace2f97dc0ac59343b23b40ee500435d0fcb",
+      "bytes": 9506
+    },
+    {
+      "path": "src/frontend/utils/data-backup.ts",
+      "sha256": "9271aa32f8237b133ea14dfae06def466afd9e48e23c228cd9d522594446615b",
+      "bytes": 10479
+    },
+    {
+      "path": "src/frontend/utils/freeform-dom.ts",
+      "sha256": "9dfc2b799cade0efa50023e1aefa53887387b2b88935b04148b6c37e1fcae183",
+      "bytes": 14838
+    },
+    {
+      "path": "src/frontend/utils/integrations.ts",
+      "sha256": "4d4fffafb370af904456ddb59488336307aee57d1572b2064a0f32c0af531ee7",
+      "bytes": 3513
+    },
+    {
+      "path": "src/frontend/utils/islamic-calendar.ts",
+      "sha256": "fd21109f0497a56a409bc88a9cb5169686ae0241c2f8b718838b929bdfa58c6a",
+      "bytes": 12978
+    },
+    {
+      "path": "src/frontend/utils/native-connections.ts",
+      "sha256": "23cbc9042638506e147655c4fd10961630eb9276616418e9ae3e0824e40c7c93",
+      "bytes": 6719
+    },
+    {
+      "path": "src/frontend/utils/notion-sync.ts",
+      "sha256": "9db78cbfe61b7d26847ae49072782fa4bc89e1cd9dcbe5bae07bb713b3a9473f",
+      "bytes": 14093
+    },
+    {
+      "path": "src/shared/types.ts",
+      "sha256": "bcc63bf35b9821007b76bbcc84d45480d591ecc116a2a6afbcb73483c63d91c0",
+      "bytes": 7547
+    }
+  ]
+}

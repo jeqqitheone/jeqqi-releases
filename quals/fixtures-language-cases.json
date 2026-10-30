@@ -1,0 +1,60 @@
+[
+  {
+    "name": "confirmed callback prose",
+    "source": "const body = 'Auctoritas recepta est. Ad J.E.Q.Q.I. redire potes.';",
+    "flagged": true
+  },
+  {
+    "name": "confirmed PowerShell prose",
+    "source": "throw 'Regulae post probationem mutatae sunt';",
+    "flagged": true
+  },
+  {
+    "name": "configuration prose",
+    "source": "const error = 'Configuratio post recognitionem mutata est';",
+    "flagged": true
+  },
+  {
+    "name": "filler prose",
+    "source": "const text = 'Lorem ipsum';",
+    "flagged": true
+  },
+  {
+    "name": "ordinary English",
+    "source": "const text = 'Configuration and notification status are available.';",
+    "flagged": false
+  },
+  {
+    "name": "programming identifiers",
+    "source": "const nuntios = 1; const configuratio = nuntios;",
+    "flagged": false
+  },
+  {
+    "name": "URLs and paths",
+    "source": "const url='https://example.com/probatio'; const path='./probatio/file.json';",
+    "flagged": false
+  },
+  {
+    "name": "API and schema identifiers",
+    "source": "const record={id:'probatio',key:'configuratio'};",
+    "flagged": false
+  },
+  {
+    "name": "JSX and comment prose",
+    "file": "Example.tsx",
+    "source": "// humana recognitio nuntii\nexport const element=<button>Oratio</button>;",
+    "flagged": true
+  },
+  {
+    "name": "Rust comment prose",
+    "file": "example.rs",
+    "source": "// humana recognitio nuntii\nfn main() {}",
+    "flagged": true
+  },
+  {
+    "name": "PowerShell here-string prose",
+    "file": "example.ps1",
+    "source": "$message = @'\nRegulae post probationem mutatae sunt\n'@",
+    "flagged": true
+  }
+]

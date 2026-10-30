@@ -54,18 +54,19 @@ test("production commands continue using the base configuration", () => {
   const scripts = json("package.json").scripts;
   expect(scripts["tauri:dev"]).toBe("cargo tauri dev");
   expect(scripts["tauri:build"]).toBe("cargo tauri build");
-  expect(scripts.build).toBe("vite build --config vite.config.mts");
+  expect(scripts.build).toBe("npm run quals:language && vite build --config vite.config.mts");
 });
 
 test.each(["dev", "build"])("isolated %s uses the Dev config and a separate artifact directory", async action => {
   expect(json("package.json").scripts[`tauri:${action}:isolated`]).toBe(`node scripts/tauri-isolated.mts ${action}`);
   vi.stubEnv("TAURI_CONFIG", JSON.stringify({ identifier: production.identifier }));
   vi.stubEnv("CARGO_TARGET_DIR", resolve(root, "src-tauri/target"));
+  vi.stubEnv("JEQQI_DEV_WALLET", "0");
   process.argv = ["node", "tauri-isolated.mts", action];
   await import("../scripts/tauri-isolated.mts");
   expect(spawnSync).toHaveBeenCalledExactlyOnceWith("cargo", ["tauri", action, "--config",
     resolve(root, "src-tauri/tauri.dev.conf.json"), "--", "--locked"], {
-    cwd: root, stdio: "inherit", env: expect.objectContaining({ CARGO_TARGET_DIR: resolve(root, "src-tauri/target/isolated-dev") }),
+    cwd: root, stdio: "inherit", env: expect.objectContaining({ JEQQI_DEV_WALLET:"1", CARGO_TARGET_DIR: resolve(root, "src-tauri/target/isolated-dev") }),
   });
   expect(vi.mocked(spawnSync).mock.calls[0][2]!.env).not.toHaveProperty("TAURI_CONFIG");
 });

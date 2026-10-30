@@ -1,0 +1,52 @@
+{
+  "primaryControls": [
+    {
+      "key": "momentumEnabled",
+      "label": "Focus Momentum",
+      "description": "The longer you stay focused, the faster you repay debt."
+    },
+    {
+      "key": "milestonesEnabled",
+      "label": "Repayment Milestones",
+      "description": "Earn stronger repayment bonuses as you pay off your debt."
+    },
+    {
+      "label": "Maximum Repayment Multiplier",
+      "description": "Limits how quickly additional bonuses can help repay debt."
+    }
+  ],
+  "tooltips": {
+    "About Focus Momentum": "During tracked Work with debt, the bonus rate rises after 25, 50 and 75 continuous Work minutes. It applies to new Work only. Break, Away and Pause earn no bonus and reset the continuous streak; Salah freezes it instead. Extra credit reduces existing debt only, stops at zero, and shares your daily bonus limit.",
+    "About Repayment Milestones": "With debt and tracked Work, stronger rates begin after genuine Work repays 25%, 50% and 75% of the original eligible debt. Borrowing more does not raise that amount or reset progress. Manual adjustments and other rewards cannot earn Work milestones. Break, Away, Pause and Salah earn no bonus. Daily limits and the combined maximum still apply.",
+    "About Maximum Repayment Multiplier": "Focus Momentum and Repayment Milestones multiply together, but their combined rate cannot exceed this limit, up to 1.50×. At 1.50×, 2 minutes of normal credit can repay up to 3 minutes of debt when enough debt and daily bonus allowance remain. Extra credit never becomes spendable Break. Break, Away, Pause and Salah earn none.",
+    "About the daily extra repayment limit": "This limits extra debt repaid from tracked Work each local day. It also shares the existing 30-minute daily special-reward limit with completion and streak bonuses. Reaching a limit stops extra recovery credit, while normal Work repayment continues. Corrections do not refill used recovery allowance. Break, Away, Pause and Salah earn no extra credit.",
+    "About Current Break Debt": "Your current negative Break Wallet balance. This uses the actual wallet, even when older debt history is missing.",
+    "About Estimated eligible Work": "An estimate of future focused Work at your current ratio and recovery settings, including daily limits. It assumes no new borrowing or adjustments and does not predict completion bonuses or future pauses.",
+    "About Debt repaid today": "Recorded credit applied to debt today, including normal Work and earned bonuses. Missing older balance records are not guessed. Direct adjustments and resets are not earned repayments.",
+    "About Current recovery multiplier": "The combined extra-repayment rate for eligible Work, limited by your settings, remaining eligible debt and daily allowance. OFF features still allow normal Work repayment. With no debt this is Not applicable.",
+    "About Next recovery milestone": "Genuine Work repayments toward the original eligible debt determine progress. Borrowing more cannot raise that amount. Other rewards and adjustments do not earn Work milestones."
+  },
+  "howDebtRecoveryWorks": [
+    "Focused Work earns Break credit at your selected Work:Break ratio.",
+    "When Break Debt exists, that credit repays debt first.",
+    "Focus Momentum increases the rate as continuous eligible Work reaches its milestones. Only future Work earns the stronger rate.",
+    "Repayment Milestones increase the rate as genuine Work repays the original eligible debt.",
+    "The two rates multiply together, with a maximum of 1.50× and daily limits.",
+    "Extra debt-only credit stops when the debt is repaid. It cannot become spendable Break credit.",
+    "Borrowing more does not increase the original eligible amount or reset progress. Adjustments and other rewards may reduce how much debt is still eligible without earning Work milestones.",
+    "Break, Away and Pause earn no extra credit and reset continuous Momentum. Salah earns none, freezes earned Momentum, and resumes it after the interruption."
+  ],
+  "examples": [
+    "Example: at 1/3, 6 minutes of Work normally repays 2 minutes of debt. If a 1.20× rate applies throughout, it repays 2.4 minutes: 2 normal plus 0.4 extra. This assumes enough outstanding debt and daily bonus allowance."
+  ],
+  "liveValues": {
+    "ratio": "Current TimerState.breakFraction, displayed as 1 / denominator",
+    "momentum": "The existing recovery rate selector, with milestones excluded when showing the Momentum component",
+    "nextMilestone": "The next unearned 25/50/75 percent threshold against original eligible principal; no new eligibility from borrowing",
+    "extraToday": "Current projected recovery parts for the local date, plus the ledger reversals for that earning date",
+    "currentDebt": "Actual canonical wallet balance, clamped only to show negative debt magnitude",
+    "unknownHistory": "Unavailable",
+    "doesNotApply": "Not applicable",
+    "zero": "A supported calculated zero remains numeric zero"
+  }
+}

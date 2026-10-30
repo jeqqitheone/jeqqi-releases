@@ -1,0 +1,425 @@
+{
+  "selfHashOmitted": true,
+  "files": [
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "status": "M",
+      "sha256": "12DBFE381A9389FF23BC0E6AD957D322E7C4A8D5EC72F5A321EA1189E1A48D58"
+    },
+    {
+      "path": "quals/element-inventory.qual.ts",
+      "status": "M",
+      "sha256": "9CF9259D05906E14CD32EFB3314434EE133EB4B6374A45A6B0EA79D7AF7E6589"
+    },
+    {
+      "path": "quals/personal-ui.qual.tsx",
+      "status": "M",
+      "sha256": "AE65D550484287E077EBF08AC7BC2258B239D0689E5AF3C392C5D050D68A48C2"
+    },
+    {
+      "path": "quals/profile-isolation.qual.ts",
+      "status": "M",
+      "sha256": "9D1D02E87BF937BD781C797D779E5DCE70191B2816B8C68D78813CEE898B2FFC"
+    },
+    {
+      "path": "quals/updater-release.qual.ts",
+      "status": "M",
+      "sha256": "79264C28FCA024BEC0C45CD03D597F04692CC16D14DC1C7DD0F36E505B5866C1"
+    },
+    {
+      "path": "scripts/qual-conditional-rendered.mts",
+      "status": "M",
+      "sha256": "64686044660D36C81D37D809C36FC1BDE956DD918336541FCFF54903A95BED6F"
+    },
+    {
+      "path": "scripts/qual-freeform-rendered.mts",
+      "status": "M",
+      "sha256": "B2C7266A88110D38D038EC48CEE5349FD54DAEF49040E9C2E86266C958D30E93"
+    },
+    {
+      "path": "scripts/qual-layout-production.mts",
+      "status": "M",
+      "sha256": "6F32482AEDF352F48865CB939403C4F37C4B2809E28EAD215DBF75032AA3F739"
+    },
+    {
+      "path": "scripts/qual-layout-startup.mts",
+      "status": "M",
+      "sha256": "11CBC0CEE0C9D485E5CA37BE1A16850D3FE1E74E3345B3A3A18C86388650D3BB"
+    },
+    {
+      "path": "scripts/tauri-isolated.mts",
+      "status": "M",
+      "sha256": "A4589ACB05D828E2A077489BCE4A2EA620751678BDAEAC28EE2EB50A47392035"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "status": "M",
+      "sha256": "BF8AB4DF70D088A747105068BE4BEDF7C916E3FA4ECBD429A99398F752AD1038"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "status": "M",
+      "sha256": "E43C66ACD12EDEDC468AD8935081C0A338C3A858FA6CBFB4B106C59161FC9A98"
+    },
+    {
+      "path": "src-tauri/build.rs",
+      "status": "M",
+      "sha256": "3F66A55DD05917DB8DB4BAE0716CD725F3569508C28FCDC8EB6E412D8FECF0D8"
+    },
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "status": "M",
+      "sha256": "33055B10E2EE1B5438F0AC7A148F42E139222617F028371BD22771D050057CA9"
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "status": "M",
+      "sha256": "09A20FB13FA43F02A47513256E617AE26989A27597D8069FFA025DDA8F814AC3"
+    },
+    {
+      "path": "src/frontend/components/AccountControl.tsx",
+      "status": "M",
+      "sha256": "A5DF2F65B50D5B7AD089CDCBF9F3E1D73BBA657D43B82FA2CE389CD47E477B14"
+    },
+    {
+      "path": "src/frontend/components/CalendarWidget.tsx",
+      "status": "M",
+      "sha256": "A038E6012CE9104484D0B053E284BC3A741480B92978C56362BBA8D8DF73782E"
+    },
+    {
+      "path": "src/frontend/components/NotionConnection.tsx",
+      "status": "M",
+      "sha256": "5D98A958278FA052470BE08CE001DCE6DF4D735D80F4839FC3D4E96CA9FEC35D"
+    },
+    {
+      "path": "src/frontend/components/ProductivityHub.tsx",
+      "status": "M",
+      "sha256": "10707DF77C98D865DF177EC85128441AE8093B1FAF98CC8CB93C5E445EB4AEA3"
+    },
+    {
+      "path": "src/frontend/components/ui-refinements.css",
+      "status": "M",
+      "sha256": "2C78F6D693A07FBDD53C3B434FAF6D21B449B5BD4A05CF4C4C1A2B050CB88D4A"
+    },
+    {
+      "path": "src/frontend/hooks/useNotionSync.ts",
+      "status": "M",
+      "sha256": "E43DBD9890B990C92DF3F8447B220570C9DCEE5BC5DBA6484EBCDFE4EC806AA1"
+    },
+    {
+      "path": "src/frontend/index.tsx",
+      "status": "M",
+      "sha256": "19ABB8F03D3124913D3FBD1C12E1EBE3B2EEA552017EB72CEE8C7DF9EA08222B"
+    },
+    {
+      "path": "src/frontend/settings.tsx",
+      "status": "M",
+      "sha256": "3061C41583685567642046D74C7EED1B399E495CC4604D0C509693C2B8FC57B8"
+    },
+    {
+      "path": "src/frontend/utils/accounting-validation.ts",
+      "status": "M",
+      "sha256": "A6B8DE983ACC413670FA352E30255D7EBD72AEFE2D7049FB0336AE8617C49354"
+    },
+    {
+      "path": "src/frontend/utils/calendar-notes.ts",
+      "status": "M",
+      "sha256": "3631EBB69EC1139F1D787986B557E5E67DD386770680BA2E8E5119EF78CCB949"
+    },
+    {
+      "path": "src/frontend/utils/data-backup.ts",
+      "status": "M",
+      "sha256": "9271AA32F8237B133EA14DFAE06DEF466AFD9E48E23C228CD9D522594446615B"
+    },
+    {
+      "path": "src/frontend/utils/integrations.ts",
+      "status": "M",
+      "sha256": "84779C6FA92D0C1E689505704037877C7CD6C455EEA02EE1436DF80541DAD2F7"
+    },
+    {
+      "path": "src/frontend/utils/notion-sync.ts",
+      "status": "M",
+      "sha256": "5A470E49B59E10F48064619FFD69834FAAE0D4371B6E72C629606BAB7AF4E98F"
+    },
+    {
+      "path": "src/shared/types.ts",
+      "status": "M",
+      "sha256": "BCC63BF35B9821007B76BBCC84D45480D591ECC116A2A6AFBCB73483C63D91C0"
+    },
+    {
+      "path": "cloud/.gitignore",
+      "status": "??",
+      "sha256": "F63168A07BF16BF2901AE132C395A2B99A45DB1DBB594E5D535A8D3B7908D00F"
+    },
+    {
+      "path": "cloud/core.mts",
+      "status": "??",
+      "sha256": "73BBA9B3959F78EA938BC4063ED9E24631493CD077F94B38FA8E830C5B6B7AA5"
+    },
+    {
+      "path": "cloud/core.qual.mts",
+      "status": "??",
+      "sha256": "AB430A4F19E0D96CDBFAA04747E0479B6D626CC801AA46B7A6749FAB25E5DFA3"
+    },
+    {
+      "path": "cloud/firebase.json",
+      "status": "??",
+      "sha256": "356ACB7F91837A014DAD678B82545235306F43889AB93EBB89CDA4AC78005DE9"
+    },
+    {
+      "path": "cloud/firestore.rules",
+      "status": "??",
+      "sha256": "7A609EB9EBE9BF038FF0C0154AAF92BF0FDFE614DFD1C89C95EDD5B526AC1F90"
+    },
+    {
+      "path": "cloud/package-lock.json",
+      "status": "??",
+      "sha256": "7721BD9AEA4AB598665AE999E08D421197133DE1EFDCC56F29517B8C67C9F840"
+    },
+    {
+      "path": "cloud/package.json",
+      "status": "??",
+      "sha256": "1453D787EFCC7120D8B40E5EE66FF6CBC5F2001D64E89977B4CF29EBEF4C71DE"
+    },
+    {
+      "path": "cloud/qual-rules.mts",
+      "status": "??",
+      "sha256": "DDD051A508C2E386F273E8B9AFD1C5022007CA791A8BABBE720EC2565EB5BAF3"
+    },
+    {
+      "path": "cloud/rules.qual.mjs",
+      "status": "??",
+      "sha256": "659FA3E5256E1E52F3D2D2638A61F50ED7884662B0146E9E682F0A705C7EEFA0"
+    },
+    {
+      "path": "cloud/server.mts",
+      "status": "??",
+      "sha256": "821D0E4399D50BD2DE74F83815E94078DA2984774CA45DA97CBD3AA69A410447"
+    },
+    {
+      "path": "cloud/tsconfig.json",
+      "status": "??",
+      "sha256": "7E62E1FF5E1A8AF3A5914358F93B513AD4D6AAAF67B1CB4F326D0BEF1287E6F7"
+    },
+    {
+      "path": "docs/calendar-integrations-branches.md",
+      "status": "??",
+      "sha256": "0F6405F574B375CB6DC8C41845AA73E67C728CF532744D8923FFBAFD4BC6FA91"
+    },
+    {
+      "path": "docs/calendar-integrations-changed-files.json",
+      "status": "??",
+      "sha256": null
+    },
+    {
+      "path": "docs/calendar-integrations-progress.md",
+      "status": "??",
+      "sha256": "8ED34B516F74D4CEE55CC907D1D81982403D34D0D11D9B330DE7BBA2DF7F9CE0"
+    },
+    {
+      "path": "docs/calendar-integrations-setup.md",
+      "status": "??",
+      "sha256": "AA558F32AEFBB2ED161BD5E15F7C12769C8FA4728B84E2191C17973977F5BA2E"
+    },
+    {
+      "path": "docs/calendar-integrations-validation.json",
+      "status": "??",
+      "sha256": "8D3E44174BF15F5B0D8DA4043A1E8DE856A8B08F38633E70298FE71168839B14"
+    },
+    {
+      "path": "quals/assignment-source.qual.tsx",
+      "status": "??",
+      "sha256": "9D992B5AF894A53C562311F29D949D46EACD84DB49CBB26CC92370CAE73F8A2E"
+    },
+    {
+      "path": "quals/canvas-live.qual.ts",
+      "status": "??",
+      "sha256": "F775B5A08F52C4D846375842BF017D172EBC7428102152197CA4A133AF671938"
+    },
+    {
+      "path": "quals/connection-controls.qual.tsx",
+      "status": "??",
+      "sha256": "87F15671D3A62984A983D5EC64C764EFF86F7CDF201E24C219C1496BDC90D987"
+    },
+    {
+      "path": "quals/islamic-calendar.qual.ts",
+      "status": "??",
+      "sha256": "77AC4A6F0A9C77BDB1CE75A3BDB541B7735CB0B57B3B91BE06C8AB1760004BF0"
+    },
+    {
+      "path": "quals/live-connection-models.qual.ts",
+      "status": "??",
+      "sha256": "EB699C633B1B4F9978E157FB41FD5B500BB32701E10C1AFA08664BBC665533A7"
+    },
+    {
+      "path": "scripts/qual-calendar-connections-rendered.mts",
+      "status": "??",
+      "sha256": "0C6E96453DC1F3566BF75F94CC68F09FAAB6F8A30C8D4925E23CD4A3BB2FDF62"
+    },
+    {
+      "path": "scripts/refresh-element-inventory.mts",
+      "status": "??",
+      "sha256": "18ECDE20D5F22A92D1308188442550C9FD32710E1ADCE18AD761A4BE4F65B98B"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/canvas_read.toml",
+      "status": "??",
+      "sha256": "042C82D29C7C633CD405A4EDC83336C6DFA0A8C8D6BD1AE306A5724950E1ADE0"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/cloud_backups.toml",
+      "status": "??",
+      "sha256": "B8B8B9AA67992828243AEA91D0A5A66AFB26398898C8C9D2B279C308C30F0B26"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_configure.toml",
+      "status": "??",
+      "sha256": "F2C7DA2C2EA79D609945E5BD6485F86395175BB3CF359EEFFAE9978247B5ADEF"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_connect_token.toml",
+      "status": "??",
+      "sha256": "467A88BAD7B6AE682FA34423B0784306FDA4610421BD27EC73D3C41B32F4D074"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_disconnect.toml",
+      "status": "??",
+      "sha256": "ECFD6BC2AB8DE360840902F2CA7B03778B5790BE6D0BF205FE087E620B0CDC21"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_oauth.toml",
+      "status": "??",
+      "sha256": "E1338B797D6C683C7D3E3118D33BEC85838CCADCE28801AC1670A8BDEDA45F92"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/connections_status.toml",
+      "status": "??",
+      "sha256": "E799D130AAC61B0FA0B9FF6B29DBD00AE2D966AA454F6FF6399624A1BDDA94CE"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/google_connect.toml",
+      "status": "??",
+      "sha256": "280CE0A7497D781699C33DEF6C7204E50EB055B53299651675BBB1CBC7AEF84B"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/google_identity.toml",
+      "status": "??",
+      "sha256": "0391555D080734FC01E55FFF6DC54AC020B7AEF1279966FB8138DDB92BAB3838"
+    },
+    {
+      "path": "src-tauri/permissions/autogenerated/notion_read.toml",
+      "status": "??",
+      "sha256": "EF89D371FA00E0C5855B857EC74F3D4085516C0466224F1A0D849085568A116E"
+    },
+    {
+      "path": "src-tauri/src/cloud_backups.rs",
+      "status": "??",
+      "sha256": "7CC6A211D238490401888B9E33A139C5B138113F48B025F12A1700B9783CD6EB"
+    },
+    {
+      "path": "src-tauri/src/connections.rs",
+      "status": "??",
+      "sha256": "73C131C58A9341737577C7A74F345A0850EDCD760B89B11B618D708F21101A0D"
+    },
+    {
+      "path": "src-tauri/src/credential_vault.rs",
+      "status": "??",
+      "sha256": "918E509D22271FDE3F02E6CD1DBDE7109838FE2FE1A915F5C0A0734C1B74B693"
+    },
+    {
+      "path": "src-tauri/src/google_account.rs",
+      "status": "??",
+      "sha256": "06D8B9A6658DFDADFCD48C67E6E5B749DDD6DB9A8643CEBE63C5BF1C66784494"
+    },
+    {
+      "path": "src-tauri/src/oauth_broker.rs",
+      "status": "??",
+      "sha256": "5251D0AA0F8D3C096656F03D36F0D2C0FA64F780A32C9CBE2FE1DA8EF7BB5477"
+    },
+    {
+      "path": "src/frontend/components/AccountCloud.tsx",
+      "status": "??",
+      "sha256": "7E58712FBC147262F9C48DDFFDB877D980C8D2C8894AC7B6B544152696884194"
+    },
+    {
+      "path": "src/frontend/components/AssignmentSource.tsx",
+      "status": "??",
+      "sha256": "4CCA16D2852D8DCAF8A023114387BBAD55FD9CC989EBB7C1C99406E791C4231B"
+    },
+    {
+      "path": "src/frontend/components/CanvasConnection.tsx",
+      "status": "??",
+      "sha256": "7643E0C5FD653AA37AD9A6520579180C7B4766AD76FA0D93FE20D9BA8A514E5B"
+    },
+    {
+      "path": "src/frontend/components/ConnectionsSettings.tsx",
+      "status": "??",
+      "sha256": "15A395729AAADA0B82775F181D2F89B4F0A261F79FE5673DFD7D50A66088279D"
+    },
+    {
+      "path": "src/frontend/components/IslamicCalendar.tsx",
+      "status": "??",
+      "sha256": "C111F102A62A6985BBFD7EE2F12A7564755BD344ACDE08659B88C2F047C3F9A1"
+    },
+    {
+      "path": "src/frontend/components/connections.css",
+      "status": "??",
+      "sha256": "3F6A0F15B39B60628FF74C9066D49F6F51D630C98EDEEB7B1DD25A4C123EA6A0"
+    },
+    {
+      "path": "src/frontend/components/islamic-calendar.css",
+      "status": "??",
+      "sha256": "0B5040E77EBD36D1BA94B131164F345AAA9E370958617B54366DB6E8E5B8B64B"
+    },
+    {
+      "path": "src/frontend/hooks/useCanvasSync.ts",
+      "status": "??",
+      "sha256": "E0FB904585E2C0B0245F21F93B30471B89D38BAEDB12C78C6A47F48D4945DAF1"
+    },
+    {
+      "path": "src/frontend/hooks/useCloudBackup.ts",
+      "status": "??",
+      "sha256": "7CB946F434847382053AC1CCB381DDF4B3D5B99E253EAB0E100CFE1474D054AC"
+    },
+    {
+      "path": "src/frontend/hooks/useIslamicCalendar.ts",
+      "status": "??",
+      "sha256": "61BC7DEF9A1740FF94E96B95292C18931568E5489139FA47F67FC20D00D951E9"
+    },
+    {
+      "path": "src/frontend/utils/canvas-records.ts",
+      "status": "??",
+      "sha256": "CF1712CEF4FC919B0FBD1AADE8E061E3B48AA12ABE6AF9D89241A81F8C3B1AE0"
+    },
+    {
+      "path": "src/frontend/utils/canvas-settings.ts",
+      "status": "??",
+      "sha256": "9063716DF2327FAACD005627C4AE346446BFFA8E4B3A3BECDB248CC86C66C41E"
+    },
+    {
+      "path": "src/frontend/utils/canvas-sync.ts",
+      "status": "??",
+      "sha256": "B53B0F8F9E98A19F949840A1655BFB84029881094952DE1E0F9FA6A87BC5FB4B"
+    },
+    {
+      "path": "src/frontend/utils/cloud-layouts.ts",
+      "status": "??",
+      "sha256": "7E84BB8AEF2A23E73DB5C19965F8E15E2AFB516950C5EFB022FB6777584EC807"
+    },
+    {
+      "path": "src/frontend/utils/cloud-sync.ts",
+      "status": "??",
+      "sha256": "A82659AA28091B65798939C13F6F7D6EBB5876ECC34FABCB7CB8D8C35550FE14"
+    },
+    {
+      "path": "src/frontend/utils/islamic-calendar.ts",
+      "status": "??",
+      "sha256": "2602D74DD5FB786B5A2572D6E142F5B0801884655D04ACE57E116F7BAB0AE1B1"
+    },
+    {
+      "path": "src/frontend/utils/native-connections.ts",
+      "status": "??",
+      "sha256": "6964FFBB0D2592F2A13FE1141D65C947FE44BD95E9F299F0F9281116C64CE9C0"
+    }
+  ]
+}

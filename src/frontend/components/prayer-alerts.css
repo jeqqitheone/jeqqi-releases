@@ -1,0 +1,5 @@
+﻿.prayer-alert-status { position:fixed; inset-inline-start:1rem; bottom:1rem; z-index:450; max-width:min(34rem,calc(100vw - 2rem)); padding:.65rem .85rem; border:1px solid var(--dialog-border,currentColor); border-radius:.5rem; background:var(--dialog-panel,#fff); color:var(--dialog-text,#111827); font-size:.875rem; line-height:1.4; pointer-events:none; overflow-wrap:anywhere; }
+.prayer-basic-toggle label { min-height:2rem; }
+.prayer-notification-test { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; margin-top:.65rem; }
+.prayer-notification-test label { display:flex; align-items:center; gap:.4rem; }
+.prayer-notification-test p { flex-basis:100%; margin:0; }

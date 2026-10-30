@@ -5,7 +5,7 @@ use std::{env, fs, path::Path};
 // TODO: human review of command-line assertion text. Verification never reads a private key.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().skip(1).collect();
-    assert_eq!(args.len(), 4, "Configuratio, fasciculus, signatura, versio requiruntur");
+    assert_eq!(args.len(), 4, "Configuration, artifact, signature and version are required");
     let config: serde_json::Value = serde_json::from_slice(&fs::read(&args[0])?)?;
     assert_eq!(config["identifier"], "com.jeqqi.desktop");
     assert_eq!(config["version"], args[3]);

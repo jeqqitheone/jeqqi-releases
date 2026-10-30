@@ -13,7 +13,7 @@ beforeEach(()=>{vi.stubGlobal("window",new EventTarget());vi.stubGlobal("documen
 afterEach(()=>act(()=>r?.unmount()));
 test("normal Salah controls remain outside Advanced and technical controls remain available inside",()=>{
  act(()=>{r=create(<PrayerSettings/>);});const advanced=r.root.findByProps({className:"prayer-advanced"});expect(advanced.props.open).not.toBe(true);
- for(const label of ["Show prayer times in header","Enable Salah lock","Calculation method","Asr calculation","Minimum Salah pause","Mute Fajr athan"]){const field=r.root.findAll(node=>typeof node.type==="string"&&node.props["aria-label"]===label)[0];expect(field).toBeDefined();expect(advanced.findAll(node=>node===field)).toHaveLength(0);}
+ for(const label of ["Show Salah times in header","Enforce Salah pause","Calculation method","Asr calculation","Minimum Salah pause","Mute Fajr athan"]){const field=r.root.findAll(node=>typeof node.type==="string"&&node.props["aria-label"]===label)[0];expect(field).toBeDefined();expect(advanced.findAll(node=>node===field)).toHaveLength(0);}
  expect(advanced.findByProps({"aria-label":"Prayer detection window"})).toBeDefined();expect(advanced.findByProps({"aria-label":"High-latitude rule"})).toBeDefined();expect(advanced.findByProps({"aria-label":"Coordinates form"})).toBeDefined();
  expect(r.root.findByProps({className:"prayer-lock-duration"}).findByType("strong").children).toEqual(["Lock duration:"]);
 });

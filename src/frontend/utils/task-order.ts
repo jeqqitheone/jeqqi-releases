@@ -1,6 +1,6 @@
 import { assertLocal } from "./local-records.ts";
 import { type ProductivityStore } from "./productivity.ts";
-import { browserDefaults, queryTasks } from "./task-browser.ts";
+import { browserDefaults, queryTasks,type BrowserPreferences } from "./task-browser.ts";
 
 const identity = (ids: string[]) => assertLocal(new Set(ids).size === ids.length);
 const permutation = (before: string[], after: string[]) => {
@@ -47,4 +47,18 @@ export function reorderVisibleTasks(store: ProductivityStore, ids: string[], at:
   let index = 0;
   // Hidden and other-period tasks keep their slots when a filtered group is rearranged.
   return reorderTasks(store, all.map(task => ids.includes(task.id) ? ids[index++] : task.id), at);
+}
+
+const manualIds=(store:ProductivityStore,at:number)=>{const defaults=browserDefaults();return queryTasks(store,{...defaults,filters:{...defaults.filters,completion:["open","completed"]},sort:["manual"]},at).map(task=>task.id);};
+export function manualTransition(store:ProductivityStore,preferences:BrowserPreferences,visible:string[],ordered:string[],at:number) {
+  identity(visible);identity(ordered);assertLocal(Number.isFinite(at)&&ordered.every(id=>visible.includes(id)));
+  const promoted=preferences.sort.length!==1||preferences.sort[0]!=="manual";
+  const manualOrders=promoted?[...preferences.manualOrders??[],{at,ids:manualIds(store,at)}]:preferences.manualOrders;
+  const baseline=promoted?reorderVisibleTasks(store,visible,at):store;
+  return {store:reorderVisibleTasks(baseline,ordered,at),preferences:{...preferences,sort:["manual"] as BrowserPreferences["sort"],...(manualOrders===undefined?{}:{manualOrders})},promoted};
+}
+export function restoreManualOrder(store:ProductivityStore,preferences:BrowserPreferences,index:number,at:number) {
+  const saved=preferences.manualOrders?.[index];assertLocal(saved!==undefined&&Number.isFinite(at));
+  const current=manualIds(store,at),ids=[...saved.ids.filter(id=>current.includes(id)),...current.filter(id=>!saved.ids.includes(id))];
+  return {store:reorderTasks(store,ids,at),preferences:{...preferences,sort:["manual"] as BrowserPreferences["sort"],manualOrders:[...preferences.manualOrders??[],{at,ids:current}]}};
 }

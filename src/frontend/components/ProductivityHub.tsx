@@ -1,11 +1,13 @@
+import {AssignmentSource} from "./AssignmentSource.tsx";
 import { TaskPages } from "./TaskPages.tsx";
 import { LayoutGraphic } from "./LayoutGraphic.tsx";
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import { weekStartsOn } from "../utils/calendar.ts";
 import { SubtaskList } from "./SubtaskList.tsx";
 import {renameSubtask} from "../utils/subtasks.ts";
-import { moveBefore, moveBy, reorderSubtasks, reorderVisibleTasks } from "../utils/task-order.ts";
+import { moveBefore, moveBy, reorderSubtasks, manualTransition, restoreManualOrder } from "../utils/task-order.ts";
 import { OrderControls, orderDragOver, orderDrop,clearOrderHint } from "./OrderControls.tsx";
+import {orderTarget} from "../utils/order-pointer.ts";
 import { BreakReasonMetrics } from "./BreakReasonMetrics.tsx";
 import { TaskElapsed } from "./TaskElapsed.tsx";
 import { CARRYOVER_PRESETS, RESET_PRESETS } from "../utils/wallet-reset.ts";
@@ -48,6 +50,8 @@ import {
 
 import { prepareBreakHistory, summarizeBreakHistory } from "../utils/break-analytics.ts";
 import { BreakAnalyticsPanel } from "./BreakAnalyticsPanel.tsx";
+import { DebtOverview } from "./DebtOverview.tsx";
+import {useNavigationClearance} from "../hooks/useNavigationClearance.ts";
 import { manualTotals, manualWork } from "../utils/manual-accounting.ts";
 import { SchoolYoutubeAccess, SchoolTaskYoutube } from "./SchoolYoutubeAccess.tsx";
 import type { SchoolYoutubeRuntime } from "../hooks/useSchoolYoutube.ts";
@@ -118,6 +122,7 @@ function updateStore(setStore: ProductivityHubProps["setStore"], update: (store:
 }
 
 export function ProductivityHub({ store, setStore, timerState, breakBalance, historyVersion = 0, schoolYoutube, showSchoolPanel = true, onAllTasksCompleted, onCompletionAccounting }: ProductivityHubProps) {
+  const navigation=useRef<HTMLElement>(null);useNavigationClearance(navigation);
   const [view, setView] = useState<View>("tasks");
   const [now, setNow] = useState(Date.now());
 
@@ -152,7 +157,7 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance, his
 
   return (
     <TasksView store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} schoolYoutube={schoolYoutube} showSchoolPanel={showSchoolPanel} now={now} activeTask={activeTask} activeActual={activeActual} view={view} onAllTasksCompleted={onAllTasksCompleted} onCompletionAccounting={onCompletionAccounting}
-      navigation={<nav className="productivity-nav" aria-label="Workspace views" data-layout-id={layoutEditingBuild ? "productivity-hu-workspace-views-3a6371" : undefined}>
+      navigation={<nav ref={navigation} className="productivity-nav" aria-label="Workspace views" data-layout-id={layoutEditingBuild ? "productivity-hu-workspace-views-3a6371" : undefined}>
         {([
           ["tasks", "Tasks"],
           ["dashboard", "Dashboard"],
@@ -164,7 +169,7 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance, his
         ))}
       </nav>}
     >
-      {view === "dashboard" && <div data-workspace-view="dashboard" data-layout-id={layoutEditingBuild ? "productivity-hu-div-e4867c" : undefined}><DashboardWorkspace store={store} breakBalance={breakBalance} now={now} /></div>}
+      {view === "dashboard" && <div data-workspace-view="dashboard" data-layout-id={layoutEditingBuild ? "productivity-hu-div-e4867c" : undefined}><DashboardWorkspace store={store} timerState={timerState} breakBalance={breakBalance} now={now} /></div>}
       {view === "history" && <div data-workspace-view="history" data-layout-id={layoutEditingBuild ? "productivity-hu-div-90af49" : undefined}><HistoryView refreshKey={historyVersion + (store.manualEntries ?? []).reduce((sum, entry) => sum + entry.revision + 1, 0)} /><Card layoutId={layoutEditingBuild ? "productivity-hu-card-bd2ee2" : undefined}><ManualHistory store={store} /><LifetimeCorrectionHistory store={store} /><RewardHistory store={store} /></Card></div>}
       {view === "taskHistory" && <div data-workspace-view="taskHistory" data-layout-id={layoutEditingBuild ? "productivity-hu-div-3f5847" : undefined}><TaskHistoryView store={store} setStore={setStore} now={now} /></div>}
       {view === "timeline" && <div data-workspace-view="timeline" data-layout-id={layoutEditingBuild ? "productivity-hu-div-6194dd" : undefined}><LocalTimelineView store={store} /></div>}
@@ -176,7 +181,7 @@ function LocalTimelineView({ store }: { store: ProductivityStore }) {
   const events = [...store.timelineEvents].sort((left, right) => Date.parse(right.timestamp) - Date.parse(left.timestamp));
   const labels: Record<string, string> = {
     // TODO: human review of the specification-provided Salah label and Latin ordering labels.
-    salah_started: "Salah", salah_completed: "Salah", tasks_reordered:"Opera ordinata", subtasks_reordered:"Subopera ordinata",
+    salah_started: "Salah", salah_completed: "Salah", tasks_reordered:"Tasks reordered", subtasks_reordered:"Subtasks reordered",
     focus_started: "Started focus",
     focus_stopped: "Stopped focus",
     break_started: "Started break",
@@ -221,7 +226,11 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
   const [estimateError, setEstimateError] = useState("");
   const [period,setPeriod] = useState<TaskPeriod>("All");
   const [browser, setBrowser] = useState(loadBrowser);
-  const changeBrowser = (preferences: BrowserPreferences) => { saveBrowser(preferences); setBrowser({ preferences, warning: null }); };
+  const [browserRevision,setBrowserRevision]=useState(0),[orderNotice,setOrderNotice]=useState<string|null>(null);
+  const orderFeedback=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  useEffect(()=>()=>clearTimeout(orderFeedback.current),[]);
+  const commitBrowser=(preferences:BrowserPreferences)=>{saveBrowser(preferences);setBrowser({preferences,warning:null});};
+  const changeBrowser = (preferences: BrowserPreferences) => { commitBrowser(preferences);setBrowserRevision(value=>value+1); };
   const [subtaskDrafts, setSubtaskDrafts] = useState<Record<string, string>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completedId, setCompletedId] = useState<string | null>(null);
@@ -266,7 +275,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
       const captured = completing ? captureTaskCompletion(committed,task.id,at,timerState,actualFocusMinutes(committed,task.id,at)) : committed;
       const updated = { ...captured, tasks: captured.tasks.map(item => item.id === task.id ? { ...item, status: completing ? "completed" as const : "open" as const, completedAt: completing ? new Date(at).toISOString() : null } : item) };
       const recorded = appendProductivityEvent(updated, completing ? "task_completed" : "task_reopened", at, { taskId: task.id });
-      const rewarded = completing ? grantReward(recorded, task.id, at, manualWalletBalance(previous, breakBalanceAt(timerState, at))) : recorded;
+      const rewarded = completing ? grantReward(recorded, task.id, at, manualWalletBalance(recorded, breakBalanceAt(timerState, at))) : recorded;
       return completing && previous.activeTaskId === task.id ? switchTask(rewarded, null, at, timerState.mode === "working", timerState) : rewarded;
     };
     const predicted = transition(store);
@@ -315,6 +324,12 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
 
   const weekStart = weekStartsOn(store);
   const groups = useMemo(()=>periodGroups(visibleTasks,period,now,weekStart),[visibleTasks,period,calendarDay,weekStart]);
+  const orderTasks=(ordered:string[])=>{
+    const at=Date.now(),visible=groups.flatMap(group=>group.tasks.map(task=>task.id)),transition=(previous:ProductivityStore)=>manualTransition(previous,browser.preferences,visible,ordered,at),next=transition(store);
+    commitBrowser(next.preferences);updateStore(setStore,previous=>transition(previous).store);
+    next.promoted&&(setOrderNotice("Manual sort active. Previous order saved."),clearTimeout(orderFeedback.current),orderFeedback.current=setTimeout(()=>setOrderNotice(null),5000));
+  };
+  const restoreOrder=(index:number)=>{const at=Date.now(),next=restoreManualOrder(store,browser.preferences,index,at);changeBrowser(next.preferences);updateStore(setStore,previous=>restoreManualOrder(previous,browser.preferences,index,at).store);};
   const displayedCount = groups.reduce((n,group)=>n+group.tasks.length,0);
 
   return (
@@ -345,7 +360,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
       <section className="task-management" data-workspace-view="tasks" aria-label="Tasks" hidden={view !== "tasks"} data-layout-id={layoutEditingBuild ? "tasks-view-tasks-a55dcc" : undefined}>
         <div className="tasks-toolbar" data-layout-id={layoutEditingBuild ? "tasks-view-tasks-toolbar-7b2828" : undefined}>
           <h2 data-layout-id={layoutEditingBuild ? "tasks-view-tasks-9e4a74" : undefined}>Tasks ({displayedCount})</h2>
-          <TaskBrowserControls preferences={browser.preferences} warning={browser.warning} onChange={changeBrowser} />
+          <TaskBrowserControls preferences={browser.preferences} warning={browser.warning??orderNotice} onChange={changeBrowser} onRestoreOrder={restoreOrder} />
           {/* TODO: human review of the English task-creation and Cancel labels. */}
           <details className="task-create" open={creating} onToggle={event => setCreating(event.currentTarget.open)} data-layout-id={layoutEditingBuild ? "tasks-view-task-create-a94999" : undefined}>
             <summary data-layout-id={layoutEditingBuild ? "tasks-view-add-task-c34aed" : undefined}>+ Add Task</summary>
@@ -371,19 +386,18 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
         </div>}
 
         {displayedCount === 0 && <p className="text-sm text-gray-500" data-layout-id={layoutEditingBuild ? "tasks-view-no-tasks-match-t-31f97f" : undefined}>No tasks match these filters.</p>}
-        <TaskPages resetKey={JSON.stringify([period,browser.preferences])}>
+        <TaskPages resetKey={JSON.stringify([period,browserRevision])}>
           {groups.map(group=><section className="task-period-group" key={group.period} data-period={group.period} data-layout-id={layoutEditingBuild ? "tasks-view-task-period-grou-2e0bf1" : undefined}>
           {period === "All" && <h3 className="task-period-heading" data-layout-id={layoutEditingBuild ? "tasks-view-task-period-head-d38302" : undefined}>{group.period} ({group.tasks.length})</h3>}
           {group.tasks.map((task, index) => {
             const actual = actualFocusMinutes(store, task.id, now);
             const schedule = taskSchedule(task, actual, timerState, breakBalance, now);
-            const manual = browser.preferences.sort.length === 1 && browser.preferences.sort[0] === "manual";
             const list = `tasks:${group.period}`;
             const ids = group.tasks.map(item => item.id);
-            const orderTasks = (ordered: string[]) => updateStore(setStore, previous => reorderVisibleTasks(previous, ordered, Date.now()));
+            const place=(source:string,after:boolean)=>orderTasks(moveBefore(ids,source,after?ids[index+1]??null:task.id));
             return (
-              <div data-layout-instance={layoutEditingBuild ? task.id : undefined} key={task.id} className={`task-row ${store.activeTaskId === task.id ? "task-active" : ""} ${task.status === "completed" ? "task-completed" : ""}`} onDragLeave={clearOrderHint} onDragOver={event => manual && orderDragOver(event,list)} onDrop={event => manual && orderDrop(event, list, (source,after) => orderTasks(moveBefore(ids, source, after?ids[index+1]??null:task.id)))} data-layout-id={layoutEditingBuild ? "tasks-view-div-53fe2e" : undefined}>
-                <OrderControls id={task.id} label={task.title} list={list} disabled={!manual} first={index === 0} last={index === group.tasks.length - 1} onMove={delta => orderTasks(moveBy(ids, task.id, delta))} />
+              <div ref={orderTarget(list,place)} data-layout-instance={layoutEditingBuild ? task.id : undefined} key={task.id} className={`task-row ${store.activeTaskId === task.id ? "task-active" : ""} ${task.status === "completed" ? "task-completed" : ""}`} onDragLeave={clearOrderHint} onDragOver={event => orderDragOver(event,list)} onDrop={event => orderDrop(event,list,place)} data-layout-id={layoutEditingBuild ? "tasks-view-div-53fe2e" : undefined}>
+                <OrderControls id={task.id} label={task.title} list={list} first={index === 0} last={index === group.tasks.length - 1} onMove={delta => orderTasks(moveBy(ids, task.id, delta))} />
                 {/* TODO: human review of the specification-provided Active task label. */}
                 <button type="button" className="task-select" onClick={() => select(task.id)} disabled={task.status === "completed"} aria-label={`Select ${task.title}`} data-layout-id={layoutEditingBuild ? "tasks-view-task-select-438eec" : undefined}>{store.activeTaskId === task.id ? <LayoutGraphic layoutId="tasks-view-active-task-bc2204"><svg viewBox="0 0 20 20" width="16" height="16" role="img" aria-label="Active task" fill="none" stroke="currentColor" strokeWidth="1.8" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-bc2204" : undefined}><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2" fill="currentColor" /></svg></LayoutGraphic> : ""}</button>
                 <div className="flex-1 min-w-0" data-layout-id={layoutEditingBuild ? "tasks-view-flex-1-be5928" : undefined}>
@@ -394,7 +408,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
                     <span className="task-compact-metrics" data-layout-id={layoutEditingBuild ? "tasks-view-task-compact-met-ad17fb" : undefined}><span className="task-focus-summary" data-layout-id={layoutEditingBuild ? "tasks-view-task-focus-summa-8ccf13" : undefined}>Focused {durationText(actual)}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}</span><TaskElapsed store={store} task={task} now={now}/><span className="task-due-summary" data-layout-id={layoutEditingBuild ? "tasks-view-task-due-summary-1c7275" : undefined}>{task.dueDate !== null && task.dueTime && <span className="task-due-time" data-layout-id={layoutEditingBuild ? "tasks-view-task-due-time-2fc505" : undefined}>{formatTaskTime(task.dueTime)}</span>}<span className="task-due-date" data-layout-id={layoutEditingBuild ? "tasks-view-task-due-date-28162d" : undefined}>{task.dueDate === null ? "No due date" : formatTaskDate(task.dueDate, true)}</span></span></span>
                   </summary>
                   <div className="task-detail-content" role="region" aria-label={`Task details: ${task.title}`} tabIndex={0} data-layout-id={layoutEditingBuild ? "tasks-view-task-detail-cont-37cbfd" : undefined}>
-                  <TaskProgress task={task} actual={actual} schedule={schedule} /><TaskElapsed store={store} task={task} now={now} details/>
+                  <AssignmentSource task={task}/><TaskProgress task={task} actual={actual} schedule={schedule} /><TaskElapsed store={store} task={task} now={now} details/>
                   <DeadlineStatus task={task} schedule={schedule} />
                   <button type="button" className="quick-adjust" onClick={() => { setEditingId(task.id); setEditEstimate(task.estimateMinutes === null ? "" : formatDuration(task.estimateMinutes)); }} data-layout-id={layoutEditingBuild ? "tasks-view-quick-adjust-84c3f6" : undefined}>Edit estimate</button>
                   {editingId === task.id && <div className="task-estimate-editor" data-layout-id={layoutEditingBuild ? "tasks-view-task-estimate-ed-0dd5f2" : undefined}><Input value={editEstimate} onChange={setEditEstimate} placeholder="1h 30m"  layoutId={layoutEditingBuild ? "tasks-view-input-f34feb" : undefined}/><Button type="button" size="sm" onClick={() => saveEstimate(task)} layoutId={layoutEditingBuild ? "tasks-view-save-estimate-1274b9" : undefined}>Save estimate</Button><div data-layout-id={layoutEditingBuild ? "tasks-view-div-86c081" : undefined}>{parseDurationInput(editEstimate).error ?? formatDuration(parseDurationInput(editEstimate).minutes ?? 0)}</div></div>}
@@ -462,11 +476,11 @@ function DeadlineStatus({ task, schedule, compact = false }: { task: TaskRecord;
   </div>;
 }
 
-function DashboardWorkspace({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
+function DashboardWorkspace({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState:TimerState; breakBalance: number; now: number }) {
   const [section, setSection] = useState<"overview" | "analytics">("overview");
   return <><nav className="dashboard-sections" aria-label="Dashboard sections" data-layout-id={layoutEditingBuild ? "dashboard-works-dashboard-sectio-e3fa96" : undefined}>
     {(["overview", "analytics"] as const).map(id => <button key={id} type="button" className="quick-adjust" aria-pressed={section === id} onClick={() => setSection(id)} data-layout-context={layoutEditingBuild ? id : undefined} data-layout-id={layoutEditingBuild ? "dashboard-works-quick-adjust-bb0689" : undefined}>{id === "overview" ? "Overview" : "Analytics"}</button>)}
-  </nav>{section === "overview" ? <section aria-label="Dashboard overview" data-layout-id={layoutEditingBuild ? "dashboard-works-dashboard-overvi-e55dd8" : undefined}><DashboardView store={store} breakBalance={breakBalance} now={now} /></section> : <AnalyticsView store={store} now={now} />}</>;
+  </nav>{section === "overview" ? <section aria-label="Dashboard overview" data-layout-id={layoutEditingBuild ? "dashboard-works-dashboard-overvi-e55dd8" : undefined}><DashboardView store={store} breakBalance={breakBalance} now={now} /></section> : <AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} />}</>;
 }
 
 function DashboardView({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
@@ -483,12 +497,12 @@ function DashboardView({ store, breakBalance, now }: { store: ProductivityStore;
 
 // TODO: human review of manual accounting labels and the timed-segment chart explanation.
 function useAnalyticsSummary(store: ProductivityStore, start: number | null, now: number) {
-  const history = useMemo(() => prepareBreakHistory(store), [store.timelineEvents, store.sessionHistory, store.timerEvents, store.manualEntries, store.manualWalletCleared, store.sessionCorrections]);
+  const history = useMemo(() => prepareBreakHistory(store), [store.timelineEvents, store.sessionHistory, store.timerEvents, store.manualEntries, store.manualWalletCleared, store.sessionCorrections, store.economy, store.walletReset]);
   const minute = Math.floor(now / 60000);
   const debt = useMemo(() => summarizeBreakHistory(history, start, Math.max(now, Date.now())), [history, start, minute]);
   return useMemo(() => buildAnalyticsSummary(store, start, Math.max(now, Date.now()), debt), [store, start, minute, debt]);
 }
-function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }) {
+function AnalyticsView({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState:TimerState; breakBalance:number; now: number }) {
   const [range, setRange] = useState<Range>("7d");
   const start = rangeStart(range, new Date(now));
   const segments = focusSegmentsInRange(store, start, now);
@@ -499,6 +513,7 @@ function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }
   const byCategory = new Map(summary.tasks.reduce((groups, row) => groups.set(row.category, (groups.get(row.category) ?? 0) + row.minutes), new Map<string, number>()));
   const hours = Array.from({ length: 24 }, (_, hour) => segments.filter((segment) => new Date(segment.startedAt).getHours() === hour).reduce((sum, segment) => sum + (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000, 0));
   return <Card className="analytics-workspace" layoutId={layoutEditingBuild ? "analytics-view-analytics-worksp-b7f43c" : undefined}><CardHeader layoutId={layoutEditingBuild ? "analytics-view-analytics-237019" : undefined}>Analytics</CardHeader>
+    <DebtOverview store={store} state={timerState} balance={breakBalance} now={now}/>
     <nav className="analytics-ranges flex flex-wrap gap-1 mb-4" aria-label="Analytics time range" data-layout-id={layoutEditingBuild ? "analytics-view-analytics-time-r-89b126" : undefined}>{(["today", "7d", "30d", "month", "year", "all"] as Range[]).map(item => <button type="button" key={item} aria-pressed={range === item} className={`quick-adjust ${range === item ? "quick-adjust-selected" : ""}`} onClick={() => setRange(item)} data-layout-context={layoutEditingBuild ? item : undefined} data-layout-id={layoutEditingBuild ? "analytics-view-button-2ef6b4" : undefined}>{{ today: "Today", "7d": "7d", "30d": "30d", month: "Month", year: "Year", all: "All" }[item]}</button>)}</nav>
     <section className="analytics-section" aria-label="At-a-glance" data-layout-id={layoutEditingBuild ? "analytics-view-at-a-glance-9ab7ec" : undefined}><h3 data-layout-id={layoutEditingBuild ? "analytics-view-at-a-glance-cccffa" : undefined}>At-a-glance</h3><div className="analytics-metrics" data-layout-id={layoutEditingBuild ? "analytics-view-analytics-metric-f488a9" : undefined}>
       <Metric label="Total focus" value={durationText(total)} /><Metric label="Focus intervals" value={String(segments.length)} /><Metric label="Average interval" value={durationText(summary.focus.averageMinutes)} /><Metric label="Longest interval" value={durationText(Math.max(0, ...segments.map(segment => (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000)))} />
@@ -507,7 +522,7 @@ function AnalyticsView({ store, now }: { store: ProductivityStore; now: number }
       <BehaviorScorePanel days={store.behaviorDays ?? []} />
       <h4 data-layout-id={layoutEditingBuild ? "analytics-view-time-of-day-719d26" : undefined}>Time of day <InfoHelp label="Time of day" text="Shows when your timed focused Work happened during the selected period."  layoutId={layoutEditingBuild ? "analytics-view-info-help-355987" : undefined}/></h4><div className="hour-bars" data-layout-id={layoutEditingBuild ? "analytics-view-hour-bars-93874d" : undefined}>{hours.map((minutes, hour) => <div key={hour} className="hour-bar" aria-label={hourLabel(hour)} title={`${hourLabel(hour)} ${durationText(minutes)}`} data-layout-context={layoutEditingBuild ? hour : undefined} data-layout-id={layoutEditingBuild ? "analytics-view-hour-bar-1fe2b8" : undefined}><div style={{ height: `${Math.min(100, minutes / Math.max(1, ...hours) * 100)}%` }}  data-layout-id={layoutEditingBuild ? "analytics-view-div-02cd84" : undefined}/><span data-layout-id={layoutEditingBuild ? "analytics-view-span-4b62ae" : undefined}>{hourLabel(hour)}</span></div>)}</div>
     </section>
-    <section className="analytics-section" aria-label="Break & Wallet" data-layout-id={layoutEditingBuild ? "analytics-view-break-wallet-55b1a1" : undefined}><h3 data-layout-id={layoutEditingBuild ? "analytics-view-break-amp-wallet-8077bc" : undefined}>Break &amp; Wallet</h3><div className="analytics-metrics" data-layout-id={layoutEditingBuild ? "analytics-view-analytics-metric-954823" : undefined}><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /></div><BreakAnalyticsPanel data={summary.debt} /><BreakReasonMetrics reasons={summary.breakReasons}/></section>
+    <section className="analytics-section" aria-label="Break & Wallet" data-layout-id={layoutEditingBuild ? "analytics-view-break-wallet-55b1a1" : undefined}><h3 data-layout-id={layoutEditingBuild ? "analytics-view-break-amp-wallet-8077bc" : undefined}>Break &amp; Wallet</h3><div className="analytics-metrics" data-layout-id={layoutEditingBuild ? "analytics-view-analytics-metric-954823" : undefined}><Metric label="Manual focus" value={durationText(summary.manual.focusMinutes)} /><Metric label="Manual Break" value={durationText(summary.manual.breakMinutes)} /></div><AnalyticsDetails id="wallet-history" label="Break and debt history"><BreakAnalyticsPanel data={summary.debt} /></AnalyticsDetails><BreakReasonMetrics reasons={summary.breakReasons}/></section>
     <RewardAnalytics store={store} from={start} to={now} />
     <section className="analytics-section" aria-label="Task performance" data-layout-id={layoutEditingBuild ? "analytics-view-task-performance-93036c" : undefined}><h3 data-layout-id={layoutEditingBuild ? "analytics-view-task-performance-39f98f" : undefined}>Task performance</h3><div className="analytics-metrics" data-layout-id={layoutEditingBuild ? "analytics-view-analytics-metric-651163" : undefined}><Metric label="Tasks completed" value={String(store.tasks.filter(task => task.status === "completed" && task.completedAt && Date.parse(task.completedAt) <= now && (start === null || Date.parse(task.completedAt) >= start)).length)} /><Metric label="Over estimate" value={String(summary.estimates.completedOverEstimate)} /><Metric label="Under estimate" value={String(summary.estimates.completedUnderEstimate)} /></div>
       <div className="analytics-metrics" data-task-turnaround data-layout-id={layoutEditingBuild ? "analytics-view-analytics-metric-58fc7a" : undefined}><Metric label="Average task active-duty turnaround" value={turnaround.average===null ? "Unavailable":durationText(turnaround.average)}/><Metric label="Focused / Elapsed share" value={turnaround.focusedShare===null ? "Unavailable":`${Math.round(turnaround.focusedShare*100)}%`}/><Metric label="Elapsed vs Estimate" value={turnaround.elapsedEstimate===null ? "Unavailable":`${turnaround.elapsedEstimate.toFixed(2)}×`}/></div><p className="text-xs" data-layout-id={layoutEditingBuild ? "analytics-view-elapsed-coverage-b3e3e5" : undefined}>Elapsed coverage: {turnaround.known}/{turnaround.completed} <InfoHelp label="Elapsed" text="How much active-duty time passed between first genuinely starting this task and completing it, excluding Off Duty." layoutId={layoutEditingBuild ? "analytics-view-info-help-e20a53" : undefined}/></p>

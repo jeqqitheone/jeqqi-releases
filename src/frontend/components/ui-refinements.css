@@ -6,7 +6,7 @@ html[data-jeqqi-theme="true"] body {
 }
 html body [data-info-help] { display: inline-flex; align-items: center; vertical-align: middle; flex: none; width: max-content; line-height: 1; }
 html body [data-info-help] > button {
-  display: inline-grid; place-items: center; box-sizing: border-box; flex: none; vertical-align: middle; width: 1.15rem; height: 1.15rem; padding: 0; margin-inline: .15rem;
+  display: inline-grid; place-items: center; box-sizing: border-box; flex: none; vertical-align: middle; width: 1.15rem; height: 1.15rem; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; margin-inline: .15rem;
   border: 1px solid var(--refine-border) !important; border-radius: 50%; font-size: .9rem; line-height: 1; cursor: help;
   background: var(--refine-surface) !important; color: var(--refine-text) !important;
 }

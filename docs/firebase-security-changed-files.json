@@ -1,0 +1,127 @@
+[
+  {
+    "path": "docs/element-layout-source-inventory.json",
+    "sha256": "3b6c1010aeb15046ce8c969bfddda01f0d527de9b3dabcd5be6fba40c6a1aa04",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "quals/element-inventory.qual.ts",
+    "sha256": "431aed4dfa84f1561210a87ac3cfa28c59d8b29afc0d1b06bce67fed17680889",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src-tauri/Cargo.lock",
+    "sha256": "88def51bb35498f81f68059d22ab4cca58242b4f8401a6a5eb8254c7e7cc41b3",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src-tauri/Cargo.toml",
+    "sha256": "fc5c6e15e7365861b550323cc8659d225e1d1f235d76225f96b843ff2ab9e11e",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src-tauri/src/lib.rs",
+    "sha256": "06c64e51ac1d096b806db7d431086123a425ba1fd71765fb8d5e1effe631215b",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "cloud/firebase-security.qual.mjs",
+    "sha256": "984230e4650ad4d3a739e52d24d9091a42e9c6fee81e6a67d82198c575e69fa8",
+    "existedAtTaskStart": false
+  },
+  {
+    "path": "cloud/firestore.rules",
+    "sha256": "b9d8416afb7cf79cdcb1938bd48726e861617e43c52d57acd481e34d4ce6e95f",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "cloud/qual-rules.mts",
+    "sha256": "f8efd0829794be57763d057c1e3d9ce1b7aa28a4ed574b5f8f592a58264fb8a8",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "cloud/rules.qual.mjs",
+    "sha256": "17dd06e0b74f19f17794a00a30056b3406cd049920c8ee94dd93318f1512923b",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "docs/calendar-integrations-setup.md",
+    "sha256": "d3c5b5c4265b65467d97d2a47d463efff507b6512b97f6895a8a64a09a78f1eb",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "docs/firebase-first-test-backup.md",
+    "sha256": "dbaafc297c0ff998de8c31a654a6dd4ab844c8c7436e583958c9008e5ce55ab4",
+    "existedAtTaskStart": false
+  },
+  {
+    "path": "docs/firebase-rules-deployment.md",
+    "sha256": "9ffc28b8fd9953ffd243bb66b8fe36cf8b0309775dc911beab40d72e876cbdc0",
+    "existedAtTaskStart": false
+  },
+  {
+    "path": "docs/firebase-security-review.md",
+    "sha256": "fd52db31bab17d0b622e9d024e47fe72701609f9a7fe399b0496166dd5388973",
+    "existedAtTaskStart": false
+  },
+  {
+    "path": "docs/firebase-security-validation.json",
+    "sha256": "a771759f1adf51c5a92fd8fb251b3be9a41b8f26144f32166e75d2faf93d2d40",
+    "existedAtTaskStart": false
+  },
+  {
+    "path": "quals/connection-controls.qual.tsx",
+    "sha256": "256d08db572a37b7028bfaee995f223f3bbfdfa590443ccbb78c080c8cdc342e",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "quals/firebase-recovery.qual.ts",
+    "sha256": "0622cb5ffef726bed081b9ccef4e22cce8e57bd377fe6b8a36061b72d77dbb79",
+    "existedAtTaskStart": false
+  },
+  {
+    "path": "scripts/calendar-native-session.mts",
+    "sha256": "ffb68c6efcb1bd13afbc1b07cf32d7df81081b2265ad6ffaf4368978ef5f97f9",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src-tauri/src/cloud_backups.rs",
+    "sha256": "2e43780aed73848a2347bd6c3737779367334c4c662b9628bfa29b71def88936",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src-tauri/src/connections.rs",
+    "sha256": "c38e994133980788b6535bac0745c509bac8afd88eafe43cb2938b6551aac10f",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src-tauri/src/google_account.rs",
+    "sha256": "2f45fc5c059f9de0ed883ed4e482640dbc9a2de07855d3eb066c61b4e3805dd5",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src/frontend/components/ConnectionsSettings.tsx",
+    "sha256": "1fec278bb676c7a618a68a8e698f1fbab2ca5f8e8ffeb7b8e9752215c05a64cc",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src/frontend/utils/cloud-sync.ts",
+    "sha256": "dc3c5b913e582fcd3090752b656e7bb82181185150885d13774e4f0abfad7e6c",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "src/frontend/utils/native-connections.ts",
+    "sha256": "20478db11b901b0d5e8601ae7563e8ca2748ff16389192cea6a1cb1e1e4f8d0e",
+    "existedAtTaskStart": true
+  },
+  {
+    "path": "docs/integration-autonomy-report.md",
+    "existedAtTaskStart": false,
+    "sha256": "14de3cfca05aa5cc6844d9c499eb58f1a174efc89ac29b6a0d63ea9c6cfee140"
+  },
+  {
+    "path": "docs/integration-autonomy-validation.json",
+    "existedAtTaskStart": false,
+    "sha256": "6f1a38dc952e7bd7cb6eaa971570b9deab06bbc867edf27df380059cbe66805f"
+  }
+]

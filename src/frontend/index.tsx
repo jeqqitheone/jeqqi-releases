@@ -30,6 +30,7 @@ import { ProductivityHub } from "./components/ProductivityHub.tsx";
 import { CheckInControl } from "./components/CheckInControl.tsx";
 import { checkInForSession, appendProductivityEvent, beginFocus, loadProductivity, saveProductivity, switchTask, type ProductivityStore } from "./utils/productivity.ts";
 import { breakBalanceAt, recordBehaviorBoundary, recordWalletEmpty } from "./utils/behavior-session.ts";
+import {projectRecovery,renewRecovery,recoveryOutlook} from "./utils/debt-recovery.ts";
 import { updateBehaviorDays } from "./utils/behavior-days.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { saveState } from "./utils/state-persistence.ts";
@@ -61,7 +62,9 @@ import { useColdTurkey } from "./hooks/useColdTurkey.ts";
 import { useSchoolYoutube } from "./hooks/useSchoolYoutube.ts";
 import { SchoolYoutubeAccess } from "./components/SchoolYoutubeAccess.tsx";
 import { useNotionSync } from "./hooks/useNotionSync.ts";
-import { unconfiguredProviders } from "./utils/integrations.ts";
+import {nativeNotion} from "./utils/native-connections.ts";
+import {useCanvasSync} from "./hooks/useCanvasSync.ts";
+import {useCloudBackup} from "./hooks/useCloudBackup.ts";
 import { SalahGate, useSalahRuntime } from "./components/SalahGate.tsx";
 import { SalahBar } from "./components/SalahBar.tsx";
 import "./components/continuation-layout.css";
@@ -119,7 +122,9 @@ function App() {
     dispatchProductivity(update);
   }, []);
   useTaskDuty(state.mode,isLoading,setProductivity);
-  useNotionSync(unconfiguredProviders.notion,productivity.notion,setProductivity);
+  useNotionSync(nativeNotion,productivity.notion,setProductivity);
+  useCanvasSync(setProductivity);
+  useCloudBackup();
   useSalahRuntime({state,store:productivity,loading:isLoading});
   const [clock, setClock] = useState(Date.now());
   const [pauseReasonOpen, setPauseReasonOpen] = useState(false);
@@ -333,7 +338,7 @@ function App() {
     const clearedFocus = state.mode === "working" ? recordBehaviorBoundary(endedFocus, cleared, "start", now) : endedFocus;
     const endedBreak = state.mode === "breaking" ? appendProductivityEvent(clearedFocus, "break_ended", breakEndAt(state, now), { balanceAtEnd: breakBalanceAt(state, now) }) : clearedFocus;
     const restarted = state.mode === "breaking" ? appendProductivityEvent(endedBreak, "break_started", now, { balanceAtStart: 0, ratio: 1 / state.breakFraction, ...breakMetadata(cleared) }) : endedBreak;
-    const next = clearManualWallet(restarted);
+    const next = renewRecovery(clearManualWallet(restarted),now,cleared);
     logEvent("session_reset", { totalWorkTime: cleared.totalWorkTime, totalBreakTime: cleared.totalBreakTime, activeMode: state.mode, breakFraction: state.breakFraction });
     saveProductivity(next);
     setProductivity(loadProductivity());
@@ -343,8 +348,9 @@ function App() {
   }, [state, productivity]);
 
   const nativeBreakBalance = breakBalanceAt(state, clock);
-  const walletBalance = useCallback((balance: number) => manualWalletBalance(productivity, balance), [productivity]);
-  const currentBreakBalance = walletBalance(nativeBreakBalance);
+  const walletBalance = useCallback((balance: number) => manualWalletBalance(projectRecovery(productivity,state,Date.now()), balance), [productivity,state]);
+  const currentBreakBalance = manualWalletBalance(projectRecovery(productivity,state,clock),nativeBreakBalance);
+  const recoveryForecast = useMemo(()=>recoveryOutlook(productivity,state,currentBreakBalance,clock),[productivity.economy,productivity.timelineEvents,productivity.sessionCorrections,state,currentBreakBalance,clock]);
   const runMinutes = useCallback((at: number) => state.mode==="working"?timerStats(state,at).workTime:runningMinutes(productivity, state, at), [productivity, state]);
   const coldTurkey = useColdTurkey(() => ({ state, breakBalance: currentBreakBalance, loading: isLoading }));
   const schoolYoutube = useSchoolYoutube({ task: productivity.tasks.find(task => task.id === productivity.activeTaskId) ?? null,
@@ -430,8 +436,9 @@ function App() {
     const previous = previousBalanceRef.current;
     if (previous != null && ((previous < 0 && currentBreakBalance >= 0) || (previous >= 0 && currentBreakBalance < 0))) {
       const projection = previousProjectionRef.current;
+      const payoff=projectRecovery(productivity,state,clock).economy?.recovery?.claims.flatMap(row=>row.parts).find(part=>part.to>=projection.at&&part.to<=clock&&part.walletBefore<0&&part.walletAfter>=-1e-9);
       const crossingTime = currentBreakBalance < 0 && projection.state.mode === "breaking" ? Math.max(breakZeroAt(projection.state), breakGraceEndAt(projection.state)) :
-        projection.at + Math.abs(previous) / projection.state.breakFraction * 60000;
+        payoff===undefined?projection.at + Math.abs(previous) / projection.state.breakFraction * 60000:payoff.to;
       previous >= 0 && currentBreakBalance < 0 && state.mode === "breaking" && setDebtNotice(clock);
       const type = currentBreakBalance < 0 ? "debt_began" : "debt_repaid";
       setProductivity((store) => {
@@ -515,7 +522,7 @@ function App() {
         onBeforeStartSession={archiveFrozenSession}
         onTaskChange={handleTaskChange}
         onboarding={onboarding}
-        walletControls={<div className="reset-session-control text-center space-y-2" data-layout-id={layoutEditingBuild ? "app-reset-session-co-481675" : undefined}><DebtForecast balance={currentBreakBalance} fraction={state.breakFraction} />
+        walletControls={<div className="reset-session-control text-center space-y-2" data-layout-id={layoutEditingBuild ? "app-reset-session-co-481675" : undefined}><DebtForecast balance={currentBreakBalance} fraction={state.breakFraction} focusedMinutes={recoveryForecast.focusedMinutes} recovery={recoveryForecast.enabled} />
         {(onboarding.isTipVisible("seen_reset_session") || focusMode.isVisible("resetSession")) && (
           <>
             <div className="wallet-reset-row" data-layout-id={layoutEditingBuild ? "app-wallet-reset-row-fb6234" : undefined}><button type="button" className="wallet-clear-button" aria-label="Clear Break Wallet" title="Clear Break Wallet" disabled={!TimerActions.canResetWallet(clock)} onClick={() => setConfirmWalletClear(true)} data-layout-id={layoutEditingBuild ? "app-clear-break-wall-aba626" : undefined}>

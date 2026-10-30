@@ -1,0 +1,70 @@
+{
+  "comparison": "preceding uncommitted integration batch manifest",
+  "selfHashOmitted": true,
+  "files": [
+    {
+      "path": "docs/calendar-refinement-changed-files.json",
+      "sha256": null
+    },
+    {
+      "path": "docs/calendar-refinement-report.md",
+      "sha256": "C7B464C2F1CAC991FF9387F08F498D9173568AEE4805F0E90AF3BE96495625E3"
+    },
+    {
+      "path": "docs/calendar-refinement-validation.json",
+      "sha256": "04D4D2342CFF055F6EEA169D484F95C412D864EBCBC3663AB0A94A5442D47F97"
+    },
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "sha256": "16F0C0561B95FC7F42731165C0F9CAC61ECBCE668727253E4606995E43DEE567"
+    },
+    {
+      "path": "quals/calendar-refinement.qual.ts",
+      "sha256": "A2A6C726DA9BAABE2632EC0091B096A8FC3F3F90B055153DDF278E0D22AF4E21"
+    },
+    {
+      "path": "quals/calendar-widget.qual.tsx",
+      "sha256": "B414B8782579813EC9C93BD2B7E01C02EA60624ACA32B4CB8E1499EB21A67C5B"
+    },
+    {
+      "path": "quals/element-inventory.qual.ts",
+      "sha256": "422EB1958970344A08C5E3C75160C574C3E568FF314C1DC69B7668DAC21C3A63"
+    },
+    {
+      "path": "scripts/qual-calendar-connections-rendered.mts",
+      "sha256": "8750250E18B617EC9C3901659F248495ACE646A0DD3E28A456BDF0B7CA38EBC4"
+    },
+    {
+      "path": "scripts/refresh-element-inventory.mts",
+      "sha256": "DC252C0C2DA5F5D79F5F576384903C7A1C145BF5417B681CB1A1F2E19C990792"
+    },
+    {
+      "path": "src/frontend/components/CalendarSection.tsx",
+      "sha256": "BC788304B30BC92E0BE56964ED3068F5A8831690CB4074A51186B28BADFA7823"
+    },
+    {
+      "path": "src/frontend/components/CalendarWidget.tsx",
+      "sha256": "46D1737431395657044FBC48EBD87216D9FE0DA02B02F0C7B178A6C4BAB03C93"
+    },
+    {
+      "path": "src/frontend/components/IslamicCalendar.tsx",
+      "sha256": "8C6251E59BE572BEBA9D5AB3E801DF005FFF5A68EA1FFE4981CF8B0CC775CE56"
+    },
+    {
+      "path": "src/frontend/components/WorkspaceOverlay.tsx",
+      "sha256": "33F4D78613461D0FCD3B2AC859BD80170764EFCAD354DDE15EEBD94742B2C4FE"
+    },
+    {
+      "path": "src/frontend/components/islamic-calendar.css",
+      "sha256": "45C1ED743B043035962D7B1D1D3B14A3995057657CEB5B2E715ED3ACC2C3DF5F"
+    },
+    {
+      "path": "src/frontend/hooks/useIslamicCalendar.ts",
+      "sha256": "EF0E7425FA8EFC73D3D4BF2140441387B107B35FFF05D3DA9AE508AD9A83EAA1"
+    },
+    {
+      "path": "src/frontend/utils/islamic-calendar.ts",
+      "sha256": "FEAC6ECBE0531999BF88E581B119979C26A661FF5E8B79BBF464BEBFBAE254C6"
+    }
+  ]
+}

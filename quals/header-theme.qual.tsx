@@ -23,7 +23,7 @@ test("live accent/panel changes update header colors through the existing theme 
   await act(async () => savePersonalization(state));
   expect(set).toHaveBeenCalledWith("--jeqqi-panel", "#ffffff");
   expect(set).toHaveBeenCalledWith("--jeqqi-accent", "#123456");
-  expect(set).toHaveBeenLastCalledWith("--jeqqi-header-success-ring", headerThemeVariables(state.theme.colors)["--jeqqi-header-success-ring"]);
+  expect(set.mock.calls.filter(([name])=>name==="--jeqqi-header-success-ring").at(-1)).toEqual(["--jeqqi-header-success-ring", headerThemeVariables(state.theme.colors)["--jeqqi-header-success-ring"]]);
   expect(set).toHaveBeenCalledWith("--jeqqi-header-panel-ring", "#123456");
 });
 

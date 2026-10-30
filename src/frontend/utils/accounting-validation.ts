@@ -2,6 +2,7 @@ import { validateCheckInRepair } from "./check-in-repair.ts";
 import { validateAwayReasons } from "./away-reasons.ts";
 import { validateReasons } from "./reasons.ts";
 import { validateNotionState } from "./notion-sync.ts";
+import {validateCanvasLink} from "./canvas-records.ts";
 import { weekStartsOn } from "./calendar.ts";
 import { validateTaskClocks } from "./task-elapsed.ts";
 import { validateWalletReset } from "./wallet-reset.ts";
@@ -50,6 +51,8 @@ export function validateTimer(value: unknown): asserts value is Data {
 
 function validateTask(value: unknown): void {
   assertLocal(object(value));
+  value.canvas!==undefined&&validateCanvasLink(value.canvas as import("./canvas-records.ts").CanvasLink);
+  assertLocal([value.notes,value.priority].every(item=>item===undefined||item===null||typeof item==="string"));
   validateSchoolTask(value);
   assertLocal(text(value.id) && text(value.title) && ["open", "completed"].includes(value.status as string));
   assertLocal(nonnegative(value.actualFocusMinutes) && nullable(value.estimateMinutes, nonnegative) && date(value.createdAt));

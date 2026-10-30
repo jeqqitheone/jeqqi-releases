@@ -1,19 +1,19 @@
 import type { AnalysisReport } from "./data-analysis.ts";
 import { assertLocal } from "./local-records.ts";
 
-export interface GoogleIdentity { subject: string; email: string; name: string }
+export interface GoogleIdentity { subject: string; email: string; name: string; photoUrl?:string }
 // Implementations live in a native/host boundary. No credential crosses these interfaces.
 export interface GoogleProvider {
   identity(): Promise<GoogleIdentity | null>;
   connect(): Promise<GoogleIdentity>;
   disconnect(): Promise<void>;
 }
-export type PropertyType = "title" | "date" | "select" | "status" | "checkbox" | "number" | "text";
-export interface NotionSchema { databaseId: string; properties: Array<{ id: string; name: string; type: PropertyType }> }
-export interface NotionItem { pageId: string; editedAt: string; values: Record<string, string | number | boolean | null> }
+export type PropertyType = "title" | "date" | "select" | "status" | "checkbox" | "number" | "text" | "url" | "relation";
+export interface NotionSchema { databaseId: string; properties: Array<{ id: string; name: string; type: PropertyType; options?:string[] }> }
+export interface NotionItem { archived?:boolean; pageId: string; editedAt: string; values: Record<string, string | number | boolean | null> }
 export interface NotionProvider {
   schema(): Promise<NotionSchema>;
-  read(): Promise<NotionItem[]>;
+  read(since?:string): Promise<NotionItem[]>;
   disconnect(): Promise<void>;
 }
 export interface AnalysisSnapshot {
@@ -32,7 +32,8 @@ export const unconfiguredProviders: IntegrationProviders = Object.freeze({ googl
 
 export function googleIdentity(value: GoogleIdentity): GoogleIdentity {
   assertLocal(typeof value.subject === "string" && value.subject.length > 0 && typeof value.email === "string" && value.email.length <= 320 && value.email.includes("@") && typeof value.name === "string");
-  return { subject: value.subject, email: value.email, name: value.name };
+  const photo=typeof value.photoUrl==="string"&&/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(value.photoUrl)&&value.photoUrl.length<=350000?value.photoUrl:undefined;
+  return { subject: value.subject, email: value.email, name: value.name,...(photo===undefined?{}:{photoUrl:photo}) };
 }
 export const analysisSnapshot = (report: AnalysisReport): AnalysisSnapshot => structuredClone({
   version: 1, generatedAt: report.generatedAt, range: report.range, period: report.period, comparable: report.comparable,

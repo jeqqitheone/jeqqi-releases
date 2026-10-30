@@ -624,7 +624,7 @@ test("active screens and scored-day breakdowns contain no known Latin or public 
   for (const label of ["Tasks", "Dashboard", "Analytics", "History", "Task history", "Timeline"]) { await click(app, label); rendered += text(app); }
   for (const phrase of ["Versio nova", "Notae emissionis", "Renovationes", "Computatio", "Copia integra", "Exporta", "Restitue", "Restitutio", "Aestimatio", "puncta contra", "Scala heuristica",
     "Dies aestimati", "dies historicus", "dies hodiernus", "Sine debito", "debiti reliqui", "segmenta Focus", "Work continuum",
-    "Limen inertiae", "Windows actiones", "applicatione Windows", "Praeferentia", "Studio Kare", "nbbaier", "Cloud Sync", "saved to the server", "A Third Time Timer"]) expect(rendered).not.toContain(phrase);
+    "Limen inertiae", "Windows actiones", "applicatione Windows", "Praeferentia", "Studio Kare", "nbbaier", "saved to the server", "A Third Time Timer"]) expect(rendered).not.toContain(phrase);
   expect(rendered).toContain("Scored days"); expect(rendered).toContain("points vs. the previous 10 days");
 });
 

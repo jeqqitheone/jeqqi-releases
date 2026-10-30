@@ -6,6 +6,7 @@ import { manualWalletBalance } from "./manual-accounting.ts";
 import { breakBalanceAt } from "./behavior-session.ts";
 import { settleSession, reopenSession } from "./session-corrections.ts";
 import { breakBudget } from "./timer-policy.ts";
+import {projectRecovery} from "./debt-recovery.ts";
 
 export const RESET_PRESETS = { never: "Never", daily: "Daily", weekly: "Weekly", biweekly: "Every 2 Weeks", monthly: "Monthly", custom: "Custom" } as const;
 export type ResetPreset = keyof typeof RESET_PRESETS;
@@ -92,7 +93,7 @@ export function applyWalletReset(store:ProductivityStore,state:TimerState,at:num
   const boundary=+new Date(policy.nextReset),runStart=state.mode==="working"?state.workStartTime:state.mode==="breaking"?state.breakStartTime:observedSince;
   const mutations=[...(store.manualEntries??[]).map(e=>Date.parse(e.updatedAt)),...(store.economy?.grants??[]).map(e=>e.at),...(store.economy?.reversals??[]).map(e=>e.at),...(store.sessionCorrections??[]).map(e=>e.at),...store.timelineEvents.filter(e=>["balanceMinutes","balanceAtStart","balanceAtEnd"].some(key=>typeof e.metadata?.[key]==="number")).map(e=>Date.parse(e.timestamp))];
   const observed=at===boundary||observedSince!==undefined&&observedSince<=boundary&&at-observedSince<=2000&&runStart!=null&&runStart<=boundary&&mutations.every(t=>t<=boundary);
-  const resetAt=observed?boundary:at,next=resetBoundary(policy.schedule,at),before=Math.max(0,manualWalletBalance(store,breakBalanceAt(state,resetAt)));
+  const resetAt=observed?boundary:at,next=resetBoundary(policy.schedule,at),before=Math.max(0,manualWalletBalance(projectRecovery(store,state,resetAt),breakBalanceAt(state,resetAt)));
   const carryover=policy.carryover??carryoverPolicy("balanced"),preview=carryoverPreview(before,observed?carryover:carryoverPolicy("off"));
   const progress={...policy,carryover,lastResetAt:resetAt,lastBoundary:policy.nextReset,nextReset:next===null?null:resetStamp(next)};
   if(before===0)return {store:{...store,walletReset:progress},state};

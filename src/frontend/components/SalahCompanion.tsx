@@ -25,5 +25,5 @@ export function SalahCompanion() {
  },[]);
  const lock=view?.record?.salah.active;
  // TODO: human review of Latin companion-loading diagnostic copy.
- return <>{lock&&<SalahOverlay lock={lock} now={now} closeBlocked={view!.closeBlocked} nativeError={error} onAcknowledge={()=>void nativeSalahAcknowledge().catch(()=>setError(true))}/>}<Suspense fallback={null}>{DevControls&&view?.dev&&view.record?.simulated&&<DevControls onError={()=>setError(true)}/>}</Suspense>{error&&!lock&&<p role="alert">Status Salah legi non potuit.</p>}</>;
+ return <>{lock&&<SalahOverlay lock={lock} now={now} closeBlocked={view!.closeBlocked} nativeError={error} onAcknowledge={()=>void nativeSalahAcknowledge().catch(()=>setError(true))}/>}<Suspense fallback={null}>{DevControls&&view?.dev&&view.record?.simulated&&<DevControls onError={()=>setError(true)}/>}</Suspense>{error&&!lock&&<p role="alert">Unable to read Salah status.</p>}</>;
 }

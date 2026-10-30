@@ -1,0 +1,266 @@
+{
+  "recordedAt": "2026-10-25T20:16:20.026464+00:00",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "productionExecutableSha256": "3d2c19a585ed779162d915aab597c45a61cc3823701b7595b4b1b99f8bdfdfaa",
+  "productionProfileAccessed": false,
+  "rules": {
+    "status": "passed",
+    "rulesSha256": "b9d8416afb7cf79cdcb1938bd48726e861617e43c52d57acd481e34d4ce6e95f",
+    "project": "demo-jeqqi-cloud",
+    "host": "127.0.0.1:8188",
+    "emulatorSha256": "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c",
+    "node": "v24.22.1",
+    "completedAt": "2026-10-25T19:53:38.872Z",
+    "qualifications": [
+      "rules.qual.mjs",
+      "firebase-security.qual.mjs"
+    ]
+  },
+  "quals": {
+    "javascript": {
+      "passed": 2176,
+      "files": 143
+    },
+    "rust": 60,
+    "service": 7,
+    "firestore": 12,
+    "focusedRecovery": 6
+  },
+  "checks": {
+    "frontendTypecheck": true,
+    "serviceTypecheck": true,
+    "productionBuild": true,
+    "productionExclusionMainAndSettings": true,
+    "isolatedDevBuild": true,
+    "nativeFinalBuildSmoke": true
+  },
+  "audits": {
+    "mainNpm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "serviceNpm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "cargoVulnerabilities": 0,
+    "cargoAdvisoryDatabase": {
+      "advisory-count": 1352,
+      "last-commit": "21d909e4c8bd4e14c7aea58bf980c881a0053ab1",
+      "last-updated": "2026-10-24T10:30:13+02:00"
+    },
+    "cargoWarnings": [
+      {
+        "kind": "unmaintained",
+        "package": "proc-macro-error",
+        "version": "1.0.4"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zbus_names",
+        "version": "4.3.4"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant",
+        "version": "5.15.0"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant_derive",
+        "version": "5.15.0"
+      },
+      {
+        "kind": "unsound",
+        "package": "glib",
+        "version": "0.18.5"
+      },
+      {
+        "kind": "yanked",
+        "package": "yoke-derive",
+        "version": "0.8.3"
+      }
+    ],
+    "cargoFinalAuditLog": "src-tauri/target/integration-autonomy-cargo-audit-patched-full.json"
+  },
+  "syntheticRoundTrip": {
+    "completedAt": "2026-10-25T19:54:19.708Z",
+    "profile": "synthetic-cloud-1792957618608",
+    "profileRoot": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\qualification-profiles\\synthetic-cloud-1792957618608",
+    "project": "jeqqi-c81e4",
+    "snapshotId": "506f7dd964a5e3149dc2534fc1f251b5f369ab1c52f3466ca9a503e286b4cf94",
+    "bytes": 456331,
+    "parts": 2,
+    "chunkHashes": [
+      {
+        "index": 0,
+        "bytes": 350000,
+        "sha256": "8c4a3af92ee2c2f1b0d328f1cffe770516dca9f836734a26d40f026f0994c0e9"
+      },
+      {
+        "index": 1,
+        "bytes": 106331,
+        "sha256": "ca9b9ac6b46a083b9a0e2dcf8ece4d57559778352b325cd89a499793cf5872a0"
+      }
+    ],
+    "nativeUploadPassed": true,
+    "nativeDownloadIntegrityPassed": true,
+    "exactBytesRestored": true,
+    "persistedAfterReload": true,
+    "supportedTaskClockMigrationOnly": true,
+    "clockMigrationIdempotent": true,
+    "settingsExactExceptOneTimerSaveRevision": true,
+    "timerRevisionBefore": 1,
+    "timerRevisionAfter": 2,
+    "layoutsExact": true,
+    "rollbackRetained": true,
+    "rollbackSha256": "07275358f2498dc91c029da4fbc3b3c6a5cbaa4a7209e7ccaf56905c306446ec",
+    "existingDevStorageUnchanged": true,
+    "existingBackupsUnchanged": true,
+    "onlyOneNewBackup": true,
+    "syncPointerUnchanged": true,
+    "cloudConsent": false,
+    "backupCount": 1,
+    "automaticBackup": false,
+    "synchronizationEnabled": false,
+    "realProductivityUploaded": false,
+    "productionDataAccessed": false,
+    "canvasConnected": false,
+    "notionConnected": false,
+    "oauthBackendConfigured": false,
+    "rollbackRecoveryQualified": true,
+    "disposableClosedNormally": true
+  },
+  "finalNative": {
+    "verifiedAt": "2026-10-25T20:11:44.246Z",
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-integrations-20261025-1792959098173.exe",
+    "sha256": "79cb0bb8694d597edf177ddf2bd953d55467d7c5cb07a28b23921c5a72a24bd3",
+    "dev": true,
+    "version": "0.1.12",
+    "persistedGoogleIdentityMatched": true,
+    "refreshAndFirebaseBindingPassed": true,
+    "syntheticDownloadExact": true,
+    "backupCount": 1,
+    "syncHeadAbsent": true,
+    "recordChecks": [
+      {
+        "key": "thirdtimer_productivity_v1",
+        "unchanged": true
+      },
+      {
+        "key": "thirdtimer_local_profile_v1",
+        "unchanged": true
+      },
+      {
+        "key": "jeqqi.salah",
+        "unchanged": true
+      },
+      {
+        "key": "jeqqi.calendar.v1",
+        "unchanged": true
+      },
+      {
+        "key": "jeqqi.personalization.v1",
+        "unchanged": true
+      },
+      {
+        "key": "jeqqi.cloud.v1",
+        "unchanged": true
+      }
+    ],
+    "storageUnchangedDuringReads": true,
+    "cloudConsent": false,
+    "automaticBackup": false,
+    "synchronizationEnabled": false,
+    "canvasConnected": false,
+    "notionConnected": false,
+    "oauthBackendConfigured": false,
+    "settingsVersionVisible": true,
+    "applicationErrors": []
+  },
+  "liveDenial": {
+    "verifiedAt": "2026-10-25T20:15:05.851Z",
+    "firebaseUidSha256": "62be5f9b4fbea3c60bed011c0da0ffca4cada5829408a03d563e1e4a5341a36a",
+    "existingSyntheticManifestReadUnauthenticated": 403,
+    "existingSyntheticChunkReadUnauthenticated": 403,
+    "syncReadUnauthenticated": 403,
+    "nativeAccountMismatchRejected": "CloudAccountChanged",
+    "liveSecondAccountFirestoreAccess": "not-performed-no-second-authorized-login",
+    "cloudConsent": false,
+    "realDataUploaded": false
+  },
+  "credentialAudit": {
+    "mode": "storage",
+    "protectedDevCredentialsPresent": 2,
+    "publicConfigHasOnlyPublicFields": true,
+    "filesScanned": 50,
+    "bytesScanned": 890614,
+    "localStorageCheckedInMemory": true,
+    "credentialMatchesOrTokenPatterns": [],
+    "secretValuesPrintedOrWritten": false,
+    "productionProfileAccessed": false
+  },
+  "devExecutable": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-integrations-20261025-1792959098173.exe",
+    "sha256": "79cb0bb8694d597edf177ddf2bd953d55467d7c5cb07a28b23921c5a72a24bd3",
+    "version": "0.1.12",
+    "identity": "com.jeqqi.desktop.dev",
+    "bundled": false,
+    "signed": false,
+    "installed": false
+  },
+  "notion": {
+    "schemaCandidatesInspected": 2,
+    "desktopAuthenticated": false,
+    "sourceRecordsModified": false
+  },
+  "canvas": {
+    "desktopAuthenticated": false,
+    "institutionalTokenPermissionConfirmed": false,
+    "sourceRecordsModified": false
+  },
+  "confidentialOAuthServiceDeployed": false,
+  "liveSecondAccountQualified": false,
+  "realDataBackupConsent": false,
+  "automaticBackup": false,
+  "synchronizationEnabled": false,
+  "existingCloudBackupsDeletedOrOverwritten": false,
+  "logDirectory": "src-tauri/target",
+  "logs": [
+    "integration-autonomy-js-final.log",
+    "integration-autonomy-recovery-final.log",
+    "integration-autonomy-rust.log",
+    "integration-autonomy-service.log",
+    "integration-autonomy-firestore.log",
+    "integration-autonomy-typecheck.log",
+    "integration-autonomy-cloud-types.log",
+    "integration-autonomy-build.log",
+    "integration-autonomy-production-exclusion.log",
+    "integration-autonomy-dev-build.log",
+    "integration-autonomy-rust-patched.log",
+    "integration-autonomy-dev-build-patched.log",
+    "integration-autonomy-tokio-patch.log"
+  ],
+  "evidenceDirectory": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\synthetic-cloud-1792957618608",
+  "remainingExternalBlockers": [
+    "Canvas institutional approval plus locally supplied token or registered OAuth client/backend",
+    "Native Notion read-only credential, intended database choice and authenticated REST property discovery",
+    "Owner-completed second Google login for live cross-account Firestore acceptance"
+  ],
+  "securityPatch": {
+    "package": "tokio",
+    "from": "1.53.1",
+    "to": "1.53.3",
+    "advisory": "RUSTSEC-2026-0386",
+    "runtimeSourceLogicChanged": false
+  }
+}

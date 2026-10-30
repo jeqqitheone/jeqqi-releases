@@ -1,0 +1,131 @@
+{
+  "completedAt": "2026-10-30T09:57:03.173Z",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "identity": "com.jeqqi.desktop.dev",
+  "uncommitted": true,
+  "defaults": {
+    "momentum": false,
+    "milestones": false,
+    "momentumThresholdMinutes": [
+      25,
+      50,
+      75
+    ],
+    "momentumRates": [
+      1.1,
+      1.2,
+      1.25
+    ],
+    "milestonePercent": [
+      25,
+      50,
+      75
+    ],
+    "milestoneRates": [
+      1.05,
+      1.1,
+      1.2
+    ],
+    "combinedMaximum": 1.5,
+    "recoveryDailyCapMinutes": 15,
+    "sharedSpecialDailyCapMinutes": 30,
+    "debtSizeScaling": false
+  },
+  "qualifications": {
+    "javascript": 2321,
+    "javascriptFiles": 157,
+    "currentDebtFocused": 35,
+    "fullRestoreEquality": true,
+    "rust": 64,
+    "service": 7,
+    "firestore": 12,
+    "typecheck": true,
+    "lockedReleaseCheck": true,
+    "productionBuild": true,
+    "isolatedDevExecutableBuild": true,
+    "rendered": {
+      "debtThemesAndSettings": 21,
+      "devDashboard": 20,
+      "productionDashboard": 19,
+      "conditionalEditor": 25,
+      "productionExclusion": 2,
+      "total": 87
+    }
+  },
+  "security": {
+    "npm": 0,
+    "cloudNpm": 0,
+    "cargoVulnerabilities": 0,
+    "existingCargoWarnings": {
+      "unmaintained": [
+        {
+          "name": "proc-macro-error",
+          "version": "1.0.4",
+          "advisory": "RUSTSEC-2024-0370"
+        },
+        {
+          "name": "zbus_names",
+          "version": "4.3.4",
+          "advisory": "RUSTSEC-2026-0371"
+        },
+        {
+          "name": "zvariant",
+          "version": "5.15.0",
+          "advisory": "RUSTSEC-2026-0370"
+        },
+        {
+          "name": "zvariant_derive",
+          "version": "5.15.0",
+          "advisory": "RUSTSEC-2026-0372"
+        }
+      ],
+      "unsound": [
+        {
+          "name": "glib",
+          "version": "0.18.5",
+          "advisory": "RUSTSEC-2024-0429"
+        }
+      ],
+      "yanked": [
+        {
+          "name": "yoke-derive",
+          "version": "0.8.3",
+          "advisory": null
+        }
+      ]
+    }
+  },
+  "artifact": {
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-debt-recovery-20261030T095258Z.exe",
+    "sha256": "2C7E64913DE2590BC83D9044193E5E60D06D861F00AE8446E98E85A0EFB08D35",
+    "source": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev.exe",
+    "version": "0.1.12",
+    "product": "J.E.Q.Q.I. Dev",
+    "builtWith": "cargo tauri build --no-bundle --config src-tauri/tauri.dev.conf.json -- --locked",
+    "identity": "com.jeqqi.desktop.dev",
+    "launched": false
+  },
+  "boundary": {
+    "beforeFilesVerified": 696,
+    "preservedCommentBlocksOrLines": 62,
+    "productionUnchanged": true,
+    "ownerProfilesReadOrWritten": false,
+    "identitiesAndVersionUnchanged": true,
+    "featureFiles": 32
+  },
+  "limitations": [
+    "No owner profile was inspected to attribute a specific historical zero; diagnoses use source and synthetic reproductions.",
+    "Historical missing ratio, balance, start and revision provenance is not reconstructed. Old Salah effective/native snapshots may remain ambiguous.",
+    "Rendered checks use real browser rendering with mocked native IPC; the new executable was not launched into an owner profile.",
+    "An overnight suspension invalidated one intermediate JavaScript run; a clean repeat passed all 2321 quals.",
+    "Optional NSIS packaging failed with socket-permission error; the requested executable-only isolated build completed successfully."
+  ],
+  "evidenceDirectory": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\debt-recovery-20261029-191805",
+  "language": {
+    "files": 718,
+    "changedFiles": 210,
+    "violations": 0,
+    "intentionalQuotedExamples": 15
+  }
+}

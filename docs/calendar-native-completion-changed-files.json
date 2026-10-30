@@ -1,0 +1,94 @@
+{
+  "comparison": "preceding calendar-refinement manifest layered over integration manifest",
+  "selfHashOmitted": true,
+  "files": [
+    {
+      "path": "docs/calendar-native-completion-changed-files.json",
+      "sha256": null
+    },
+    {
+      "path": "docs/calendar-native-completion-report.md",
+      "sha256": "F3B1463A54B775BBE08A0748907208790038A633B75A49D09ECD4080482F400C"
+    },
+    {
+      "path": "docs/calendar-native-completion-validation.json",
+      "sha256": "A2000E86A2CF3D59122BB84AB4747BF2DA95E16FD608C8D9FCC652BBDF65C1D2"
+    },
+    {
+      "path": "docs/element-layout-source-inventory.json",
+      "sha256": "53622931176EBD8B1271A8033355D37B3737BD16F820A00B37F299369441EC36"
+    },
+    {
+      "path": "quals/calendar-colors.qual.ts",
+      "sha256": "14DE043C58039FE1AF8366299DE69998C0326ACFBB06C8F5E55A542EE356CE48"
+    },
+    {
+      "path": "quals/calendar-widget.qual.tsx",
+      "sha256": "C00CAD9EF35AD953418A7C62CD5B4D0D19C14F2C41C4F7E7FDF11D6A26794D79"
+    },
+    {
+      "path": "quals/element-inventory.qual.ts",
+      "sha256": "BEF393A13236507461D43245477FF67209F4865241B3FD2EE465A7F5ED92E0AD"
+    },
+    {
+      "path": "quals/header-theme.qual.tsx",
+      "sha256": "0413842970C24A53CB89B0F4A7B590F98528F81B6350A3109B3ED110C5807543"
+    },
+    {
+      "path": "quals/layout-restoration.qual.tsx",
+      "sha256": "98618FCC2F8031E461225C6CC6ABF16736D0745B0F8E1DBA1CA3A3852E58E30D"
+    },
+    {
+      "path": "scripts/calendar-native-session.mts",
+      "sha256": "6E922744EBD092AC651825AF1AF76F1248461F01A5E08CD3A46DE77A2A472599"
+    },
+    {
+      "path": "scripts/measure-calendar-native.mts",
+      "sha256": "A608CD675A7E879E35EEAAB451241C15B96A46535A47C5A8BFF69D98DE72F7F3"
+    },
+    {
+      "path": "scripts/prepare-calendar-native.mts",
+      "sha256": "27F7685467A9B7A86299AA0460D80B21DDDEBB1853FE990B29B611F3873516ED"
+    },
+    {
+      "path": "scripts/qual-calendar-connections-rendered.mts",
+      "sha256": "D0E403177E5E8B571D06D1302A98A6ED6B79B4C21FA1A68E2C88AE56EB9EFE09"
+    },
+    {
+      "path": "scripts/qual-calendar-geometry-before.mts",
+      "sha256": "8C61D3874C5DF6224E1ED661E51E4EB506DAA3FDCA535A3B89FE7F2B72C83E7E"
+    },
+    {
+      "path": "src/frontend/components/CalendarWidget.tsx",
+      "sha256": "E26EA70D88663016BFB366E44E0BF82586B8F873F44128990E6C4B680B3AB76E"
+    },
+    {
+      "path": "src/frontend/components/IslamicCalendar.tsx",
+      "sha256": "FD4F6774E34E551351979E43A00D54B8AEEBC195EDE70599BE097603678319B0"
+    },
+    {
+      "path": "src/frontend/components/header-utilities.css",
+      "sha256": "DD7F43EB76C60B03CF41D554D23FEE0EC2D5F86E66AB9D3A7DF7DAD53635BC3A"
+    },
+    {
+      "path": "src/frontend/components/islamic-calendar.css",
+      "sha256": "93CEAB1AD41AEE579DE3DD4860820E2D72E97364300CE444D3CDC0CB4FD3AC93"
+    },
+    {
+      "path": "src/frontend/hooks/usePersonalization.ts",
+      "sha256": "404503F2304D8D17AB4C413E58150B8E612D53412E5C298537CE41733C3F26E8"
+    },
+    {
+      "path": "src/frontend/utils/calendar-colors.ts",
+      "sha256": "86809A56BA593A1065CDAAAFD9C18D6C5FBFE095F3269FC72D8A4156F62F006E"
+    },
+    {
+      "path": "src/frontend/utils/freeform-dom.ts",
+      "sha256": "9DFC2B799CADE0EFA50023E1AEFA53887387B2B88935B04148B6C37E1FCAE183"
+    },
+    {
+      "path": "src/frontend/utils/islamic-calendar.ts",
+      "sha256": "FD21109F0497A56A409BC88A9CB5169686AE0241C2F8B718838B929BDFA58C6A"
+    }
+  ]
+}

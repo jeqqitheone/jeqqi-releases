@@ -1,0 +1,1177 @@
+{
+  "date": "2026-10-22",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "productionExecutableSha256": "3D2C19A585ED779162D915AAB597C45A61CC3823701B7595B4B1B99F8BDFDFAA",
+  "productionProfileAccessed": false,
+  "nativeSession": {
+    "pid": 26972,
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-calendar-20261022-scroll-verified.exe",
+    "label": "calendar-native-1792671137092",
+    "output": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\calendar-native\\calendar-native-1792671137092",
+    "port": 53661
+  },
+  "artifact": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-calendar-20261022-scroll-verified.exe",
+    "sha256": "8288C565EC29DD59CC105C13DB494831A81EB940009E427C403674E39341DF4E",
+    "buildExitCode": 0,
+    "signed": false,
+    "bundled": false
+  },
+  "quals": {
+    "javascript": 2169,
+    "javascriptFiles": 142,
+    "rust": 50,
+    "service": 7,
+    "firestore": 3,
+    "frontendTypecheck": "passed",
+    "serviceTypecheck": "passed",
+    "rustDebugCheck": "passed",
+    "rustReleaseCheck": "passed",
+    "productionBuild": "passed",
+    "releaseValidation": "passed",
+    "diffCheck": "passed"
+  },
+  "rendered": {
+    "freeform": {
+      "passed": 48,
+      "evidence": "src-tauri/target/freeform-built/results.json"
+    },
+    "conditional": {
+      "passed": 25,
+      "evidence": "src-tauri/target/conditional-built/results.json"
+    },
+    "startup": {
+      "passed": 10,
+      "evidence": "src-tauri/target/startup-recovery-built/results.json"
+    },
+    "productionExclusion": {
+      "passed": 2,
+      "evidence": "src-tauri/target/element-layout-production/results.json"
+    },
+    "calendarDev": {
+      "passed": 42,
+      "evidence": "src-tauri/target/calendar-connections-rendered-dev/results.json"
+    },
+    "calendarProduction": {
+      "passed": 56,
+      "evidence": "src-tauri/target/calendar-connections-rendered-production/results.json"
+    }
+  },
+  "audits": {
+    "npm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "service": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "cargo": {
+      "vulnerabilities": {
+        "found": false,
+        "count": 0,
+        "list": []
+      },
+      "warnings": {
+        "unmaintained": [
+          {
+            "package": "proc-macro-error",
+            "version": "1.0.4",
+            "advisory": "RUSTSEC-2024-0370"
+          },
+          {
+            "package": "zbus_names",
+            "version": "4.3.4",
+            "advisory": "RUSTSEC-2026-0371"
+          },
+          {
+            "package": "zvariant",
+            "version": "5.15.0",
+            "advisory": "RUSTSEC-2026-0370"
+          },
+          {
+            "package": "zvariant_derive",
+            "version": "5.15.0",
+            "advisory": "RUSTSEC-2026-0372"
+          }
+        ],
+        "unsound": [
+          {
+            "package": "glib",
+            "version": "0.18.5",
+            "advisory": "RUSTSEC-2024-0429"
+          }
+        ],
+        "yanked": [
+          {
+            "package": "yoke-derive",
+            "version": "0.8.3",
+            "advisory": null
+          }
+        ]
+      }
+    }
+  },
+  "wordingAudit": {
+    "exitCode": 1,
+    "preExistingFindings": [
+      "src/frontend/components/SalahCompanion.tsx:28",
+      "src/frontend/components/SalahGate.tsx:47"
+    ],
+    "calendarFindings": 0
+  },
+  "native": {
+    "inputs": "Windows Computer Use",
+    "measurement": "read-only actual WebView2 CDP",
+    "fullRangeDragVerified": true,
+    "reminderEditSaveVerified": true,
+    "navigationVerified": true,
+    "boundaryColorsVerified": true,
+    "theme": "Purple Night",
+    "partialDragLimitation": "Some initial partial-range injected drags did not move; cause unestablished. Complete endpoint traversals passed.",
+    "physicalTouchpadVerified": false,
+    "measurements": {
+      "verified-dashboard": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": null,
+        "noteCount": 12,
+        "openSections": [],
+        "body": null,
+        "colors": []
+      },
+      "verified-december-grid": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "December 2026Jumada al-Thani – Rajab 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2026-12-10",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          },
+          {
+            "date": "2026-12-22",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-12-23",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-12-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2027-01-08",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          }
+        ]
+      },
+      "verified-december": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "December 2026Jumada al-Thani – Rajab 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 365.4676208496094
+        },
+        "colors": [
+          {
+            "date": "2026-12-10",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          },
+          {
+            "date": "2026-12-22",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-12-23",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-12-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2027-01-08",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          }
+        ]
+      },
+      "verified-drag-watch": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 374.1007385253906
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-events-bottom": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates"
+        ],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1899,
+          "scrollTop": 1454.67626953125
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-events": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates"
+        ],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1899,
+          "scrollTop": 702.1582641601562
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-expanded-bottom": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 3460,
+          "scrollTop": 3058.2734375
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-expanded-top": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 3460,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-full-drag": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 702.1582641601562
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-maximized-bottom": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 2879.13671875
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-maximized-full-drag": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 2879.13671875
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-maximized-top": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-november": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "November 2026Jumada al-Ula – Jumada al-Thani 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 365.4676208496094
+        },
+        "colors": [
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-11-23",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-11-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-11-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-previous": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "January 2027Rajab – Shaban 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2027-01-08",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          },
+          {
+            "date": "2027-01-21",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2027-01-22",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2027-01-23",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-ramadan": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "February 2027Shaban – Ramadan 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2027-02-08",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          },
+          {
+            "date": "2027-02-20",
+            "tone": "informational",
+            "background": "rgb(68, 63, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#443f62"
+          },
+          {
+            "date": "2027-02-21",
+            "tone": "informational",
+            "background": "rgb(68, 63, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#443f62"
+          },
+          {
+            "date": "2027-02-22",
+            "tone": "informational",
+            "background": "rgb(68, 63, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#443f62"
+          },
+          {
+            "date": "2027-02-28",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          },
+          {
+            "date": "2027-03-02",
+            "tone": "informational",
+            "background": "rgb(68, 63, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#443f62"
+          },
+          {
+            "date": "2027-03-04",
+            "tone": "informational",
+            "background": "rgb(68, 63, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#443f62"
+          },
+          {
+            "date": "2027-03-06",
+            "tone": "informational",
+            "background": "rgb(68, 63, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#443f62"
+          },
+          {
+            "date": "2027-03-08",
+            "tone": "boundary",
+            "background": "rgb(78, 59, 98)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#4e3b62"
+          },
+          {
+            "date": "2027-03-09",
+            "tone": "major",
+            "background": "rgb(81, 64, 66)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#514042"
+          }
+        ]
+      },
+      "verified-reminder-saved": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 365.4676208496094
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-return-drag": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-settings-bottom": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar"
+        ],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 2162,
+          "scrollTop": 1759.7122802734375
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-today": {
+        "viewport": {
+          "width": 1382,
+          "height": 726
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [
+          "Upcoming Islamic Dates",
+          "Islamic Calendar",
+          "Upcoming Reminders"
+        ],
+        "body": {
+          "clientHeight": 581,
+          "scrollHeight": 3460,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-track-click": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 702.1582641601562
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-watch": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 374.8201599121094
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-windowed-bottom": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 374.8201599121094
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-windowed-top": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 0
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      },
+      "verified-windowed-wheel": {
+        "viewport": {
+          "width": 720,
+          "height": 547
+        },
+        "outerOverflow": false,
+        "month": "October 2026Rabi al-Thani – Jumada al-Ula 1448 AH",
+        "noteCount": 12,
+        "openSections": [],
+        "body": {
+          "clientHeight": 402,
+          "scrollHeight": 1104,
+          "scrollTop": 374.8201599121094
+        },
+        "colors": [
+          {
+            "date": "2026-10-24",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-25",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          },
+          {
+            "date": "2026-10-26",
+            "tone": "fasting",
+            "background": "rgb(65, 70, 90)",
+            "text": "rgb(255, 255, 255)",
+            "expected": "#41465a"
+          }
+        ]
+      }
+    }
+  }
+}

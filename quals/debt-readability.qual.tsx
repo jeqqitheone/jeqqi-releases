@@ -13,7 +13,7 @@ test("debt audit counters live in a collapsed details area without changing calc
   expect(details.findAllByType("summary")[0].children).toEqual(["Debt details"]);
   const nonzero=details.findByProps({className:"debt-detail-values"});expect(nonzero.findAllByType("dd").map(n=>n.children.join(""))).toEqual(["1","2"]);
   expect(details.findAllByType("dt").some(n=>n.children.join("")==="Started before this period")).toBe(true);
-  const more=details.findByProps({className:"debt-zero-details"});expect(more.props.open).not.toBe(true);expect(more.findAllByType("dd").every(n=>n.children.join("")==="0")).toBe(true);
+  expect(details.findAllByProps({className:"debt-zero-details"})).toHaveLength(0);
   for(const label of ["Average repayment duration","Longest repayment duration","Debt episodes fully repaid","Unresolved episodes"])expect(app.root.findAllByProps({"data-metric":label})).toHaveLength(1);
   expect(JSON.stringify(data)).toBe(before);
  }finally{act(()=>app.unmount());}

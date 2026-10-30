@@ -49,7 +49,7 @@ test("countdown includes seconds at every scale and only the countdown owns a se
 });
 test("header visibility and lock enablement remain independent after loading a legacy profile",()=>{
  const state=salahDefaults();state.settings.enabled=true;saveSalah(state);act(()=>{r=create(<PrayerSettings/>);});
- act(()=>r.root.findByProps({"aria-label":"Enable Salah lock"}).props.onChange({currentTarget:{checked:false}}));expect(loadSalah().settings.enabled).toBe(false);expect(loadSalah().settings.showTimes).toBe(true);
+ act(()=>r.root.findByProps({"aria-label":"Enforce Salah pause"}).props.onChange({currentTarget:{checked:false}}));expect(loadSalah().settings.enabled).toBe(false);expect(loadSalah().settings.showTimes).toBe(true);
 });
 test("the manual coordinate/timezone override is retained, rejects invalid values and persists valid changes",()=>{
  act(()=>{r=create(<PrayerSettings/>);});const field=(name:string)=>r.root.findByProps({"aria-label":`Coordinates ${name}`});

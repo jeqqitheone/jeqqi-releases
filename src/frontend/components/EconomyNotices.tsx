@@ -13,12 +13,12 @@ export function dueAdvisory(store: ProductivityStore, at: number): TaskRecord[] 
   return store.tasks.filter(task => task.status === "open" && task.dueDate !== null && task.dueDate <= behaviorDate(at));
 }
 // TODO: human review of the debt forecast and Off Duty advisory copy supplied in the specification.
-export function DebtForecast({ balance, fraction }: { balance: number; fraction: number }) {
+export function DebtForecast({ balance, fraction, focusedMinutes=-balance/fraction, recovery=false }: { balance: number; fraction: number;focusedMinutes?:number;recovery?:boolean }) {
   return balance < 0 ? <div className="debt-forecast" data-layout-id={layoutEditingBuild ? "debt-forecast-debt-forecast-498651" : undefined}>
     <span className="debt-forecast-label" data-layout-id={layoutEditingBuild ? "debt-forecast-debt-forecast-la-a29e25" : undefined}>Debt-free estimate</span>
-    <span className="debt-forecast-duration" data-layout-id={layoutEditingBuild ? "debt-forecast-debt-forecast-du-7d888b" : undefined}>{debtForecastDuration(-balance / fraction)} focused Work</span>
+    <span className="debt-forecast-duration" data-layout-id={layoutEditingBuild ? "debt-forecast-debt-forecast-du-7d888b" : undefined}>{debtForecastDuration(focusedMinutes)} focused Work</span>
     <small className="debt-forecast-ratio" data-layout-id={layoutEditingBuild ? "debt-forecast-debt-forecast-ra-368566" : undefined}>Ratio: 1/{Number((1 / fraction).toPrecision(8))}</small>
-    <small data-layout-id={layoutEditingBuild ? "debt-forecast-bonuses-may-redu-1fce4e" : undefined}>Bonuses may reduce this</small>
+    <small data-layout-id={layoutEditingBuild ? "debt-forecast-bonuses-may-redu-1fce4e" : undefined}>{recovery?'Includes capped recovery':'Bonuses may reduce this'}</small>
   </div> : null;
 }
 export function OffDutyAdvisory({ tasks, onClose }: { tasks: TaskRecord[]; onClose: () => void }) {

@@ -1,0 +1,313 @@
+{
+  "completedAt": "2026-10-30T13:43:31.124Z",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "uncommitted": true,
+  "artifact": {
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-ui-refinement-20261030T130025Z.exe",
+    "sha256": "E77BB5878949D2D9B2A38A850471B193C7AFF46D87B9490BD7DBE14E5ED84B08",
+    "product": "J.E.Q.Q.I. Dev",
+    "version": "0.1.12",
+    "identity": "com.jeqqi.desktop.dev",
+    "signed": false,
+    "productionInstalled": false
+  },
+  "qualifications": {
+    "javascript": 2328,
+    "files": 158,
+    "rust": 64,
+    "service": 7,
+    "firestore": 12,
+    "typecheck": true,
+    "lockedRelease": true,
+    "productionBuild": true,
+    "devExecutableBuild": true,
+    "rendered": {
+      "debt-recovery-rendered": 22,
+      "final-polish-dashboard-built-fresh": 23,
+      "final-polish-dashboard-production-fresh": 21,
+      "conditional-built": 25,
+      "salah-presentation": 17,
+      "prayer-alerts-rendered": 16,
+      "element-layout-production": 2
+    },
+    "totalRendered": 126
+  },
+  "native": {
+    "toastCases": 5,
+    "notificationCenterExactMatches": true,
+    "visibleBannerConfirmed": false,
+    "backendForToast": "C:\\Users\\jabib\\AppData\\Local\\J.E.Q.Q.I. Toast Dev\\jeqqi-toast-dev.exe",
+    "currentFormatter": true,
+    "freshExecutableStartup": true,
+    "windowed": [
+      {
+        "showTimes": true,
+        "width": 720,
+        "height": 547,
+        "dpr": 1.3899999856948853,
+        "font": "16px",
+        "activeTop": 308.9928283691406,
+        "tabTop": 987.2527465820312,
+        "offset": 678.2599182128906,
+        "outerScroll": false
+      },
+      {
+        "showTimes": false,
+        "width": 720,
+        "height": 547,
+        "dpr": 1.3899999856948853,
+        "font": "16px",
+        "activeTop": 210.3529815673828,
+        "tabTop": 888.6129150390625,
+        "offset": 678.2599334716797,
+        "outerScroll": false
+      }
+    ],
+    "maximized": [
+      {
+        "showTimes": true,
+        "width": 1382,
+        "height": 726,
+        "dpr": 1.3899999856948853,
+        "font": "16px",
+        "activeTop": 137.1515350341797,
+        "tabTop": 137.1515350341797,
+        "offset": 0,
+        "outerScroll": false
+      },
+      {
+        "showTimes": false,
+        "width": 1382,
+        "height": 726,
+        "dpr": 1.3899999856948853,
+        "font": "16px",
+        "activeTop": 120.9869613647461,
+        "tabTop": 120.9869613647461,
+        "offset": 0,
+        "outerScroll": false
+      }
+    ],
+    "syntheticWorkMinutes": 0,
+    "normalQuitExitCode": 0,
+    "forcedTermination": false,
+    "closed": true,
+    "manualApprovalPending": false
+  },
+  "preservation": {
+    "sourceRollbackFiles": 801,
+    "sourceProtectedFiles": 31,
+    "originalCommentsPreserved": 22,
+    "accountingFormulasByteIdentical": true,
+    "schedulerAndDeliveryByteIdentical": true,
+    "remindersByteIdentical": true,
+    "productionBinaryAndShortcutUnchanged": true,
+    "ownerProfilesModified": false,
+    "realCloudConfigurationModified": false,
+    "automaticRealBackupOrSyncEnabled": false,
+    "phaseChangedFiles": 28
+  },
+  "security": {
+    "npm": 0,
+    "cloud": 0,
+    "cargo": 0,
+    "existingCargoWarnings": {
+      "unmaintained": [
+        {
+          "name": "proc-macro-error",
+          "version": "1.0.4",
+          "advisory": "RUSTSEC-2024-0370"
+        },
+        {
+          "name": "zbus_names",
+          "version": "4.3.4",
+          "advisory": "RUSTSEC-2026-0371"
+        },
+        {
+          "name": "zvariant",
+          "version": "5.15.0",
+          "advisory": "RUSTSEC-2026-0370"
+        },
+        {
+          "name": "zvariant_derive",
+          "version": "5.15.0",
+          "advisory": "RUSTSEC-2026-0372"
+        }
+      ],
+      "unsound": [
+        {
+          "name": "glib",
+          "version": "0.18.5",
+          "advisory": "RUSTSEC-2024-0429"
+        }
+      ],
+      "yanked": [
+        {
+          "name": "yoke-derive",
+          "version": "0.8.3",
+          "advisory": null
+        }
+      ]
+    }
+  },
+  "alignment": [
+    {
+      "size": {
+        "width": 1916,
+        "height": 1006
+      },
+      "salah": true,
+      "beforeOffset": -21.921875,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 205.09375,
+      "workspaceTopAfter": 227.015625
+    },
+    {
+      "size": {
+        "width": 1920,
+        "height": 1030
+      },
+      "salah": true,
+      "beforeOffset": -21.859375,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 205.390625,
+      "workspaceTopAfter": 227.25
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 850
+      },
+      "salah": true,
+      "beforeOffset": -12.546875,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 173.375,
+      "workspaceTopAfter": 185.921875
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 760
+      },
+      "salah": true,
+      "beforeOffset": -28.40625,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 201.375,
+      "workspaceTopAfter": 229.78125
+    },
+    {
+      "size": {
+        "width": 960,
+        "height": 700
+      },
+      "salah": true,
+      "beforeOffset": -28.40625,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 201.375,
+      "workspaceTopAfter": 229.78125
+    },
+    {
+      "size": {
+        "width": 640,
+        "height": 560
+      },
+      "salah": true,
+      "beforeOffset": 729.359375,
+      "afterOffset": 729.359375,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 1090.28125,
+      "workspaceTopAfter": 1090.28125
+    },
+    {
+      "size": {
+        "width": 1916,
+        "height": 1006
+      },
+      "salah": false,
+      "beforeOffset": 25.203125,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 205.09375,
+      "workspaceTopAfter": 199.078125
+    },
+    {
+      "size": {
+        "width": 1920,
+        "height": 1030
+      },
+      "salah": false,
+      "beforeOffset": 25.5,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 205.390625,
+      "workspaceTopAfter": 199.390625
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 850
+      },
+      "salah": false,
+      "beforeOffset": 3.609375,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 173.390625,
+      "workspaceTopAfter": 169.78125
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 760
+      },
+      "salah": false,
+      "beforeOffset": -28.40625,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 185.375,
+      "workspaceTopAfter": 213.78125
+    },
+    {
+      "size": {
+        "width": 960,
+        "height": 700
+      },
+      "salah": false,
+      "beforeOffset": -28.40625,
+      "afterOffset": 0,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 185.375,
+      "workspaceTopAfter": 213.78125
+    },
+    {
+      "size": {
+        "width": 640,
+        "height": 560
+      },
+      "salah": false,
+      "beforeOffset": 729.359375,
+      "afterOffset": 729.359375,
+      "unrelatedChanges": [],
+      "workspaceTopBefore": 991.140625,
+      "workspaceTopAfter": 991.140625
+    }
+  ],
+  "copyFile": "docs/ui-refinement-copy.json",
+  "evidenceDirectory": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\ui-refinement-20261030T122650",
+  "limitations": [
+    "Windows Notification Center exact content was verified for five cleaned bodies, but visible banner appearance was not confirmed.",
+    "Native toast backend checks used the already registered Toast Dev sender with a disposable empty profile and the current formatter; the fresh executable was separately started and inspected.",
+    "Native default windowed viewport is 720?547 at devicePixelRatio 1.39, so its existing stacked responsive composition is retained. Native desktop alignment was confirmed maximized at 1382?726.",
+    "Native OS Close clicks were interrupted by desktop input. The frontend window.close API was not permitted; the existing guarded application Quit command ended the disposable app with exit code 0. No permissions or lock behavior were changed."
+  ],
+  "language": {
+    "files": 731,
+    "changedFiles": 224,
+    "violations": 0,
+    "intentionalQuotedExamples": 15
+  }
+}

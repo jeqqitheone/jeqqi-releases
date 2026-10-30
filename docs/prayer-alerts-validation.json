@@ -1,0 +1,162 @@
+{
+  "date": "2026-10-29",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "applicationVersion": "0.1.12",
+  "javascript": {
+    "passed": 2250,
+    "failed": 0,
+    "files": 149
+  },
+  "rust": {
+    "passed": 63,
+    "failed": 0,
+    "nativeReadOnlyWindowsShellQuery": true
+  },
+  "service": {
+    "passed": 7,
+    "failed": 0
+  },
+  "firestore": {
+    "passed": 12,
+    "failed": 0,
+    "liveDatabaseAccess": false
+  },
+  "typecheck": "passed",
+  "viteProductionBuild": "passed",
+  "lockedCargoWindowsReleaseCheck": "passed",
+  "isolatedDevBuild": "passed",
+  "diffCheck": "passed",
+  "rendered": {
+    "prayer": {
+      "checks": 16,
+      "errors": 0
+    },
+    "themes": {
+      "checks": 17,
+      "errors": 0
+    },
+    "devLayout": {
+      "checks": 25,
+      "errors": 0
+    },
+    "production": {
+      "checks": 2,
+      "errors": 0
+    },
+    "dashboard": {
+      "checks": 19,
+      "errors": 0
+    }
+  },
+  "renderedCheckTotal": 79,
+  "audio": {
+    "browserMediaEngineCases": 8,
+    "durationSeconds": 27.550476,
+    "nativeAudibleOutput": "not performed"
+  },
+  "nativeWindows": {
+    "actualDevLaunched": false,
+    "actualToast": "not performed",
+    "actualMinimizedAndPhysicalMultiMonitor": "not performed",
+    "realSleepWake": "not performed",
+    "simulationCoverage": "native-event-driven clock with browser timer callbacks withheld; clock rollback, stale wake, midnight, DST and remount; enforced/informational states"
+  },
+  "audits": {
+    "npm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "cloudNpm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "rustVulnerabilities": 0,
+    "rustWarnings": [
+      {
+        "kind": "unmaintained",
+        "package": "proc-macro-error",
+        "version": "1.0.4",
+        "advisory": "RUSTSEC-2024-0370"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zbus_names",
+        "version": "4.3.4",
+        "advisory": "RUSTSEC-2026-0371"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant",
+        "version": "5.15.0",
+        "advisory": "RUSTSEC-2026-0370"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant_derive",
+        "version": "5.15.0",
+        "advisory": "RUSTSEC-2026-0372"
+      },
+      {
+        "kind": "unsound",
+        "package": "glib",
+        "version": "0.18.5",
+        "advisory": "RUSTSEC-2024-0429"
+      },
+      {
+        "kind": "yanked",
+        "package": "yoke-derive",
+        "version": "0.8.3",
+        "advisory": null
+      }
+    ]
+  },
+  "artifact": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-prayer-alerts-20261029-085441.exe",
+    "sha256": "AA284B985B378CC33D52CDA90ED09481AA6F5EB886F5E9490A089F0351EC9EED",
+    "version": "0.1.12",
+    "identity": "com.jeqqi.desktop.dev",
+    "launched": false,
+    "created": "2026-10-29T08:54:41.4962328-04:00"
+  },
+  "preservation": {
+    "protectedSources": {
+      "src-tauri/tauri.conf.json": {
+        "unchanged": true,
+        "sha256": "6e5838319d89dab5dd58cad43d76c1baa6f238dd3e885ecb65a2d9b26a3fa8d3"
+      },
+      "src-tauri/tauri.dev.conf.json": {
+        "unchanged": true,
+        "sha256": "704d3a57532de849ef3e992e469e19f2e3eb2bc13524f88ca6c59f4cec888e51"
+      },
+      "src/frontend/utils/salah-reminders.ts": {
+        "unchanged": true,
+        "sha256": "4dc2d51c133aac6d72e08775e09596d0b77a7e9dc89fa27ca034ffe49d8b2f00"
+      },
+      "src-tauri/capabilities/default.json": {
+        "onlyChange": "Added allow-prayer-notification-status to the existing main-window capability; all other fields and permissions retained."
+      }
+    },
+    "productionProfileReadOrWritten": false,
+    "productionApplicationModified": false,
+    "syntheticWholeBackupEquality": "passed in announcement/manual-notification quals for working, breaking, Away (paused) and off-duty states",
+    "originalComments": "preserved; verified against before copies"
+  },
+  "boundaries": {
+    "commit": false,
+    "versionBump": false,
+    "sign": false,
+    "install": false,
+    "push": false,
+    "tag": false,
+    "publish": false,
+    "liveProductivityUpload": false
+  }
+}

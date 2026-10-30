@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "quals": "vitest run",
+    "quals": "npm run quals:language && vitest run",
+    "quals:language": "node --experimental-transform-types scripts/qual-language.mts",
     "quals:layout-rendered": "node --experimental-transform-types scripts/qual-freeform-rendered.mts",
     "quals:freeform-rendered": "node --experimental-transform-types scripts/qual-freeform-rendered.mts",
     "quals:layout-production": "node --experimental-transform-types scripts/qual-layout-production.mts",
@@ -15,7 +16,7 @@
     "typecheck": "tsc -p tsconfig.frontend.json",
     "test": "npm run quals",
     "dev": "vite --config vite.config.mts",
-    "build": "vite build --config vite.config.mts",
+    "build": "npm run quals:language && vite build --config vite.config.mts",
     "tauri:dev": "cargo tauri dev",
     "tauri:build": "cargo tauri build",
     "release:validate": "node scripts/release-version.mts",

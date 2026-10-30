@@ -5,15 +5,18 @@ import { correctedSegments } from "./session-corrections.ts";
 import { behaviorDate } from "./behavior-days.ts";
 import { manualStreakLength } from "./productivity.ts";
 import { walletSandboxActive } from "./accounting-storage.ts";
+import {openRecovery,claimRecovery,renewRecovery,recoveryLedgerBalance,recoveryWalletOffset,recoveryDailyUsage,reconcileRecovery,validateRecovery} from "./debt-recovery.ts";
 
 // Earning provenance freezes the ratio and task assignment when native Work begins.
 export interface Earning {
+  recovery?: import("./debt-recovery.ts").RecoveryBasis;
   version: 1; source: "tracked"; sessionId: string; taskId: string | null; start: number; fraction: number;
 }
 export interface RewardPlan {
   taskId: string; startedAt: number; estimateMinutes: number | null; continuity: boolean; forfeitedAt: number | null; continuityReason: "eligible" | "unavailable" | "forfeited";
 }
 export interface RewardGrant {
+  recoveryOffsetBefore?:number;
   id: string; taskId: string; title: string; at: number; date: string; work: number; credit: number;
   estimateMinutes: number | null; accuracy: boolean; continuity: boolean; forfeitedAt: number | null; continuityReason: "eligible" | "unavailable" | "forfeited";
   originalExpectedEffort?: number | null; effortRate?: number; effortBonus?: number;
@@ -25,6 +28,7 @@ export interface RewardReversal {
   id: string; grantId: string; at: number; date: string; delta: number; work: number; credit: number; entitlement: number;
 }
 export interface Economy {
+  recovery?: import("./debt-recovery.ts").RecoveryData;
   version: 1; migratedAt: number; retiredTaskIds: string[]; plans: RewardPlan[];
   open: Earning | null; grants: RewardGrant[]; reversals: RewardReversal[];
 }
@@ -41,7 +45,7 @@ export function activateRewards(store: ProductivityStore, at: number): Productiv
     plans: [], open: null, grants: [], reversals: [] } };
 }
 
-export function beginRewardWork(store: ProductivityStore, at: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction">): ProductivityStore {
+export function beginRewardWork(store: ProductivityStore, at: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction"> & Partial<Pick<TimerState,"savedBreakMinutes"|"workStartTime">>): ProductivityStore {
   const next = activateRewards(store, at);
   const economy = next.economy!;
   if (!state || state.mode !== "working" || walletSandboxActive()) return { ...next, economy: { ...economy, open: null } };
@@ -54,7 +58,7 @@ export function beginRewardWork(store: ProductivityStore, at: number, state?: Pi
   const open: Earning = { version: 1, source: "tracked", taskId: task?.id ?? null, start,
     sessionId: state.sessionId ?? `session:${state.sessionStartedAt ?? at}`, fraction: state.breakFraction };
   assertLocal(finite(open.fraction) && open.fraction > 0);
-  return { ...next, economy: { ...economy, plans, open } };
+  return openRecovery({ ...next, economy: { ...economy, plans, open } },at,state);
 }
 
 export function forfeitContinuity(store: ProductivityStore, nextTaskId: string | null, at: number): ProductivityStore {
@@ -82,11 +86,11 @@ export function streakRate(days: number): number {
 }
 export function rewardBalance(store: RewardStore): number {
   return (store.economy?.grants ?? []).reduce((sum, grant) => sum + grant.granted, 0) +
-    (store.economy?.reversals ?? []).reduce((sum, reversal) => sum + reversal.delta, 0);
+    (store.economy?.reversals ?? []).reduce((sum, reversal) => sum + reversal.delta, 0)+recoveryLedgerBalance(store);
 }
 export function dailySpecialUsage(store: RewardStore, date: string): number {
   return (store.economy?.grants ?? []).filter(grant => grant.date === date).reduce((sum, grant) => sum + grant.granted, 0) +
-    (store.economy?.reversals ?? []).filter(reversal => reversal.date === date).reduce((sum, reversal) => sum + reversal.delta, 0);
+    (store.economy?.reversals ?? []).filter(reversal => reversal.date === date).reduce((sum, reversal) => sum + reversal.delta, 0)+recoveryDailyUsage(store,date);
 }
 export function effortRate(original: number | null): number {
   assertLocal(original === null || Number.isInteger(original) && original >= 1 && original <= 10);
@@ -111,9 +115,10 @@ export function rewardEntitlement(store: ProductivityStore, grant: RewardGrant) 
 }
 
 export function grantReward(store: ProductivityStore, taskId: string, at: number, walletBefore: number): ProductivityStore {
-  const next = activateRewards(store, at);
-  const economy = next.economy!;
-  if (walletSandboxActive() || economy.grants.some(grant => grant.taskId === taskId) || economy.retiredTaskIds.includes(taskId)) return next;
+  const activated = activateRewards(store, at);
+  if (walletSandboxActive() || activated.economy!.grants.some(grant => grant.taskId === taskId) || activated.economy!.retiredTaskIds.includes(taskId)) return activated;
+  const next=claimRecovery(activated,at),economy=next.economy!;
+  walletBefore+=recoveryLedgerBalance(next)-recoveryLedgerBalance(activated);
   const task = next.tasks.find(task => task.id === taskId);
   assertLocal(task?.status === "completed" && finite(walletBefore));
   const plan = economy.plans.find(plan => plan.taskId === taskId);
@@ -125,14 +130,16 @@ export function grantReward(store: ProductivityStore, taskId: string, at: number
   const granted = Math.min(components.calculated, Math.max(0, SPECIAL_DAILY_CAP - dailySpecialUsage(next, date)));
   const debtRepaid = Math.min(granted, Math.max(0, -walletBefore));
   const grant: RewardGrant = { id: `reward:${taskId}`, taskId, title: task.title, at, date, ...basis,
+    ...(next.economy?.recovery===undefined?{}:{recoveryOffsetBefore:recoveryWalletOffset(next)}),
     estimateMinutes: plan?.estimateMinutes ?? null, continuity: plan?.continuity ?? false, forfeitedAt: plan?.forfeitedAt ?? null, continuityReason: plan?.continuityReason ?? "unavailable",
     originalExpectedEffort: task.originalExpectedEffort ?? null, effortRate: effortRate(task.originalExpectedEffort ?? null),
     ...components, streak, streakRate: rate, capReduction: components.calculated - granted, granted,
     walletBefore, walletAfter: walletBefore + granted, debtRepaid, positiveAdded: granted - debtRepaid };
-  return { ...next, economy: { ...economy, grants: [...economy.grants, grant] } };
+  return renewRecovery({ ...next, economy: { ...economy, grants: [...economy.grants, grant] } },at);
 }
 
 export function reconcileRewards(store: ProductivityStore, at: number): ProductivityStore {
+  store=reconcileRecovery(store,at);
   const economy = store.economy;
   if (!economy) return store;
   const reversals = economy.grants.flatMap(grant => {
@@ -147,6 +154,7 @@ export function reconcileRewards(store: ProductivityStore, at: number): Producti
 }
 
 export function validateEconomy(store: RewardStore & Partial<Pick<ProductivityStore, "segments">>): void {
+  validateRecovery(store);
   const economy = store.economy;
   if (economy === undefined) return;
   assertLocal(economy !== null && economy.version === 1 && finite(economy.migratedAt));
@@ -160,6 +168,7 @@ export function validateEconomy(store: RewardStore & Partial<Pick<ProductivitySt
   earnings.forEach(earning => assertLocal(earning.version === 1 && earning.source === "tracked" && typeof earning.sessionId === "string" &&
     (earning.taskId === null || typeof earning.taskId === "string") && finite(earning.start) && earning.start >= economy.migratedAt && finite(earning.fraction) && earning.fraction > 0));
   economy.grants.forEach(grant => {
+    assertLocal(grant.recoveryOffsetBefore===undefined||finite(grant.recoveryOffsetBefore));
     assertLocal(typeof grant.id === "string" && typeof grant.taskId === "string" && typeof grant.title === "string" && finite(grant.at) && grant.date === behaviorDate(grant.at));
     assertLocal([grant.work, grant.credit, grant.completion, grant.accuracyBonus, grant.continuityBonus, grant.streak, grant.streakRate, grant.amplification,
       grant.calculated, grant.capReduction, grant.granted, grant.debtRepaid, grant.positiveAdded].every(value => finite(value) && value >= 0));
@@ -192,6 +201,9 @@ export function assertRewardRestore(current: ProductivityStore, incoming: Produc
     current.segments.every(segment => incoming.segments.some(item => same(item, segment))) &&
     contains((current.sessionHistory ?? []).map(row => ({ ...row, id: String(row.id) })), (incoming.sessionHistory ?? []).map(row => ({ ...row, id: String(row.id) })));
   assertLocal(current.tasks.every(task => task.originalExpectedEffort === undefined || incoming.tasks.every(item => item.id !== task.id || item.originalExpectedEffort === task.originalExpectedEffort)));
+  const recovery=current.economy?.recovery,restored=incoming.economy?.recovery;
+  assertLocal(recovery===undefined||restored!==undefined&&contains(recovery.claims,restored.claims)&&contains(recovery.reversals,restored.reversals)&&restored.observedAt>=recovery.observedAt&&
+    (restored.observedAt!==recovery.observedAt||same(restored.checkpoint,recovery.checkpoint)));
   assertLocal(preserved);
 }
 

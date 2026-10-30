@@ -1,0 +1,236 @@
+{
+  "recordedAt": "2026-10-27T13:19:30.451785+00:00",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "productionIdentifier": "com.jeqqi.desktop",
+  "productionProfileAccessed": false,
+  "productionModified": false,
+  "existingDevProfileModified": false,
+  "realRecordsUploaded": false,
+  "liveRulesChanged": false,
+  "cloudConsent": false,
+  "automaticBackup": false,
+  "synchronizationEnabled": false,
+  "quals": {
+    "javascriptPassed": 2193,
+    "javascriptFiles": 146,
+    "rustPassed": 61,
+    "servicePassed": 7,
+    "firestorePassed": 12,
+    "productionRenderedCombinations": 56,
+    "devRenderedCombinations": 42,
+    "moduleRestartFocusedPassed": 8
+  },
+  "checks": {
+    "frontendTypecheck": true,
+    "serviceTypecheck": true,
+    "productionFrontendBuild": true,
+    "lockedWindowsReleaseCheck": true,
+    "productionExclusionMainAndSettings": true,
+    "diffCheck": true,
+    "rulesAndFirebaseConfigUnchanged": true,
+    "finalNativeProgrammaticSmoke": true,
+    "nativeWindowsWheelAndThumbVerified": false
+  },
+  "npmAudit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "serviceNpmAudit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "cargoAudit": {
+    "vulnerabilityFindings": 0,
+    "warnings": [
+      {
+        "kind": "unmaintained",
+        "package": "proc-macro-error",
+        "version": "1.0.4",
+        "advisory": "RUSTSEC-2024-0370"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zbus_names",
+        "version": "4.3.4",
+        "advisory": "RUSTSEC-2026-0371"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant",
+        "version": "5.15.0",
+        "advisory": "RUSTSEC-2026-0370"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant_derive",
+        "version": "5.15.0",
+        "advisory": "RUSTSEC-2026-0372"
+      },
+      {
+        "kind": "unsound",
+        "package": "glib",
+        "version": "0.18.5",
+        "advisory": "RUSTSEC-2024-0429"
+      },
+      {
+        "kind": "yanked",
+        "package": "yoke-derive",
+        "version": "0.8.3",
+        "advisory": null
+      }
+    ],
+    "database": {
+      "advisory-count": 1380,
+      "last-commit": "99670cfc0bc574433034b75876a4b791ccaa2efb",
+      "last-updated": "2026-10-27T11:02:42+01:00"
+    }
+  },
+  "languageAudit": {
+    "passing": false,
+    "findings": [
+      {
+        "file": "src/frontend/components/ConnectionsSettings.tsx",
+        "line": 21,
+        "text": "Hoc arcanum localiter in Windows Credential Manager servatur; connexio post consensum comprobatur."
+      }
+    ],
+    "reason": "Existing intentional Latin credential prose remains subject to AGENTS.md rule 13; requested Salah diagnostics are now English."
+  },
+  "rules": {
+    "status": "passed",
+    "rulesSha256": "b9d8416afb7cf79cdcb1938bd48726e861617e43c52d57acd481e34d4ce6e95f",
+    "project": "demo-jeqqi-cloud",
+    "host": "127.0.0.1:8188",
+    "emulatorSha256": "9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c",
+    "node": "v24.22.1",
+    "completedAt": "2026-10-27T12:24:50.504Z",
+    "qualifications": [
+      "rules.qual.mjs",
+      "firebase-security.qual.mjs"
+    ]
+  },
+  "artifact": {
+    "version": "0.1.12",
+    "installed": false,
+    "identity": "com.jeqqi.desktop.dev",
+    "bundled": false,
+    "sha256": "A811B7A84A1E5E1793E8C36020E1C826C59DB050C671FEA816C3E66E920F89A1",
+    "signed": false,
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-independent-20261027-final-090902.exe"
+  },
+  "native": {
+    "version": "0.1.12",
+    "identity": "com.jeqqi.desktop.dev",
+    "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-independent-20261027-final-090902.exe",
+    "profile": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\qualification-profiles\\calendar-native-1793106602921",
+    "processIsolation": true,
+    "initialTasks": 0,
+    "syntheticReminders": 12,
+    "calendarCells": 42,
+    "semanticColorCells": 3,
+    "top": {
+      "client": 402,
+      "total": 2722,
+      "top": 0,
+      "max": 2320
+    },
+    "bottom": {
+      "client": 402,
+      "total": 2722,
+      "top": 2320.143798828125,
+      "max": 2320
+    },
+    "programmaticScrollPercent": 100.00619822535022,
+    "monthNavigation": true,
+    "outerDashboardScrollbar": false,
+    "settingsVersionVisible": true,
+    "settingsFontsUniform": true,
+    "cloudConsent": false,
+    "automaticBackup": false,
+    "synchronization": false,
+    "liveCredentialsConfigured": false,
+    "realDataUploaded": false,
+    "workSessionStarted": false,
+    "errors": [],
+    "inputMethod": "Direct DOM actions in the actual native WebView; not Windows wheel/thumb injection",
+    "windowsObserved": [
+      "fresh default window; interim build also observed windowed/maximized"
+    ],
+    "windowsMouseLimitation": "Computer Use approval initially timed out, then recovered; later coordinate geometry reported 16x16 and the window was minimized while physical input was detected. Native wheel/thumb checks are not claimed."
+  },
+  "existingLiveEvidence": {
+    "googleFirebase": "Verified October 25 in the prior authorized Dev profile; no fresh login requested or performed in this run.",
+    "syntheticCloudRoundTrip": "Verified October 25; prior immutable cloud snapshot retained; this run used synthetic/emulator fixtures only.",
+    "canvasDesktopAuthenticated": false,
+    "notionDesktopAuthenticated": false,
+    "secondLiveGoogleAccountVerified": false
+  },
+  "thisRunFiles": [
+    "src/frontend/utils/cloud-sync.ts",
+    "src/frontend/utils/native-connections.ts",
+    "src/frontend/utils/integrations.ts",
+    "src/frontend/utils/notion-sync.ts",
+    "src/frontend/utils/canvas-sync.ts",
+    "src/frontend/hooks/useNotionSync.ts",
+    "src/frontend/hooks/useCanvasSync.ts",
+    "src/frontend/components/NotionConnection.tsx",
+    "src/frontend/components/AccountCloud.tsx",
+    "src/frontend/components/connections.css",
+    "src/frontend/components/SalahGate.tsx",
+    "src/frontend/components/SalahCompanion.tsx",
+    "src-tauri/src/connections.rs",
+    "quals/cloud-independent.qual.ts",
+    "quals/notion-lifecycle.qual.ts",
+    "quals/sync-offline.qual.tsx",
+    "quals/canvas-live.qual.ts",
+    "quals/salah-native.qual.tsx",
+    "scripts/qual-calendar-connections-rendered.mts",
+    "docs/element-layout-source-inventory.json",
+    "docs/integrations-notion-candidates.json",
+    "docs/integrations-manual-setup-next-phase.md",
+    "docs/integrations-independent-report.md",
+    "docs/integrations-independent-validation.json",
+    "docs/integrations-independent-changed-files.json"
+  ],
+  "evidenceDirectory": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\independent-integrations-20261027-081345",
+  "manualSetup": "docs/integrations-manual-setup-next-phase.md",
+  "remainingLimits": [
+    "Windows native wheel/thumb injection is not verified on this final executable; programmatic native scroll and browser wheel/thumb quals pass.",
+    "Six pre-existing Cargo informational warnings remain.",
+    "Intentional integration UI prose awaits human translation under AGENTS.md.",
+    "Confidential OAuth service is not deployed and requires one instance/concurrency one until distributed refresh-token leasing is implemented.",
+    "No aggregate per-account quota or automatic snapshot cleanup is enabled; snapshots are immutable and retained.",
+    "No end-to-end encryption; local pending snapshot and rollback writes can fail on browser storage quota before remote/local data replacement."
+  ],
+  "nativeCleanup": {
+    "closed": [
+      {
+        "pid": 17364,
+        "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-independent-20261027-083316.exe",
+        "profile": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\qualification-profiles\\calendar-native-1793104475297",
+        "normalQuit": true,
+        "inspectionPortClosed": true
+      },
+      {
+        "pid": 29492,
+        "executable": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-independent-20261027-final-090902.exe",
+        "profile": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\qualification-profiles\\calendar-native-1793106602921",
+        "normalQuit": true,
+        "inspectionPortClosed": true
+      }
+    ],
+    "productionTouched": false,
+    "forcedTermination": false
+  },
+  "independentDevelopmentCompleted": true,
+  "requiredExternalAcceptanceRemaining": true
+}

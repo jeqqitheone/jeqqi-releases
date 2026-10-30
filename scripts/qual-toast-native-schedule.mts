@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import {readFile,writeFile} from "node:fs/promises";
+import {chromium} from "playwright-core";
+import {configureSalah,salahDefaults} from "../src/frontend/utils/salah.ts";
+import {prayerDate,prayerDay} from "../src/frontend/utils/prayer-times.ts";
+import {timer} from "../quals/fixtures.ts";
+
+const session=JSON.parse(await readFile("src-tauri/target/current-toast-native.json","utf8"));assert(/^toast-native-\d+$/.test(session.label)&&session.profile.includes("qualification-profiles"));
+const browser=await chromium.connectOverCDP(`http://127.0.0.1:${session.port}`),page=browser.contexts()[0].pages().find(p=>p.url().startsWith("http://tauri.localhost"))!;
+const before=await page.evaluate(async()=>{const app=window as any;return {store:JSON.parse(localStorage.getItem("thirdtimer_productivity_v1")!),salah:JSON.parse(localStorage.getItem("jeqqi.salah")??"null"),status:await app.__TAURI__.core.invoke("prayer_notification_status",{probe:null}),dev:await app.__TAURI__.core.invoke("cold_turkey_dev_control",{enabled:null}),timer:JSON.parse(localStorage.getItem("jeqqi.timerState")??"null")};});
+assert(before.dev.dev&&!before.dev.realEnabled&&before.store.tasks.length===3&&before.store.tasks.every((t:any)=>t.title.startsWith("Synthetic ")));assert(!["working","breaking"].includes(before.timer?.mode));
+const original=before.salah??salahDefaults();assert.equal(original.active,null);assert.equal(original.history.length,0);
+const at=Date.now(),target=Math.ceil((at+30000)/60000)*60000,base=prayerDay(original.settings,prayerDate(original.settings,target)).sort((a,b)=>Math.abs(target-a.at)-Math.abs(target-b.at))[0],offset=(target-base.at)/60000;
+assert(Number.isInteger(offset)&&Math.abs(offset)<=120);
+const salah=configureSalah(original,{...original.settings,enabled:false,notificationsEnabled:true,adhanEnabled:true,adhanVolume:35,advanceMinutes:[],mutedPrayers:{Fajr:false,Dhuhr:false,Asr:false,Maghrib:false,Isha:false},adjustments:{...original.settings.adjustments,[base.name]:original.settings.adjustments[base.name]+offset}},at);
+const working=timer({mode:"working",workStartTime:at,runStartedAt:at,sessionStartedAt:at,sessionId:`synthetic-${session.label}`});
+await writeFile(`${session.output}/schedule-before.json`,JSON.stringify({before,target,salah,working},null,2));
+await page.evaluate(({salah,working})=>{localStorage.setItem("jeqqi.salah",JSON.stringify(salah));localStorage.setItem("jeqqi.timerState",JSON.stringify(working));},{salah,working});await page.reload();
+await page.waitForFunction(()=>document.querySelector(".timer-card"));
+await page.evaluate(()=>{const q=window as any;q.__audioProbe=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const r={src:this.currentSrc||this.src,volume:this.volume,resolved:false,error:null as string|null};q.__audioProbe.push(r);return play.call(this).then(()=>{r.resolved=true;},e=>{r.error=String(e);throw e;});};});
+console.log(JSON.stringify({scheduled:true,target:new Date(target).toISOString(),profile:session.profile,work:"synthetic only"}));
+await page.waitForTimeout(Math.max(0,target-Date.now()+7000));
+const result=await page.evaluate(async()=>{const app=window as any;return {audio:app.__audioProbe,diagnostics:JSON.parse(localStorage.getItem("jeqqi.prayer-notification-diagnostics.v1")??"null"),ledger:JSON.parse(localStorage.getItem("jeqqi.prayer-alerts.v1")??"null"),salah:JSON.parse(localStorage.getItem("jeqqi.salah")!),timer:JSON.parse(localStorage.getItem("jeqqi.timerState")!),store:JSON.parse(localStorage.getItem("thirdtimer_productivity_v1")!),overlayCount:document.querySelectorAll(".salah-overlay").length,status:await app.__TAURI__.core.invoke("prayer_notification_status",{probe:null}),guard:await app.__TAURI__.core.invoke("salah_guard_get")};});
+await writeFile(`${session.output}/schedule-result.json`,JSON.stringify(result,null,2));
+assert.equal(result.timer.mode,"working");assert.equal(result.timer.workStartTime,at);assert.equal(result.timer.sessionId,working.sessionId);assert.equal(result.overlayCount,0);assert.equal(result.salah.active,null);assert.equal(result.salah.history.length,0);assert.equal(result.guard.record,null);
+assert.equal(result.audio.length,1);assert(result.audio[0].resolved,result.audio[0].error);assert.equal(result.audio[0].volume,.35);
+const scheduled=result.diagnostics.records.filter((record:any)=>record.source==="scheduled");
+assert.equal(scheduled.length,1);assert(scheduled[0].nativeAccepted);assert((scheduled[0].history?.historyMatches??0)>0,"Windows Notification Center did not confirm the matching toast");
+assert.equal(result.ledger.claimed.filter((key:string)=>key.endsWith(`:${base.name}`)).length,2);
+await page.evaluate(salah=>{localStorage.setItem("jeqqi.salah",JSON.stringify(salah));window.dispatchEvent(new Event("jeqqi-salah"));},original);
+console.log(JSON.stringify({passed:true,nativeMediaPlayback:true,notificationCenterMatch:true,visibleBannerVerified:false,workUninterrupted:true,noSalahHistory:true,profile:session.profile}));
+// Disconnect the qualification observer without closing the separately launched native application.
+process.exit(0);

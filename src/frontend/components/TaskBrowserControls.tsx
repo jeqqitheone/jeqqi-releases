@@ -1,3 +1,4 @@
+import { TaskOrderHistory } from "./TaskOrderHistory.tsx";
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import { useEffect, useRef, useState } from "react";
 import { InfoHelp } from "./WalletResetHelp.tsx";
@@ -15,7 +16,7 @@ const SORT_SHORT: Record<SortId, string> = {
   "upcoming-first": "Upcoming first", "upcoming-last": "Upcoming last", "active-first": "Active first", "active-last": "Active last", az: "A–Z", za: "Z–A",
 };
 const toggle = <T,>(values: T[], item: T): T[] => values.includes(item) ? values.filter(value => value !== item) : [...values, item];
-export function TaskBrowserControls({ preferences, warning, onChange }: { preferences: BrowserPreferences; warning: string | null; onChange: (preferences: BrowserPreferences) => void }) {
+export function TaskBrowserControls({ preferences, warning, onChange, onRestoreOrder }: { preferences: BrowserPreferences; warning: string | null; onChange: (preferences: BrowserPreferences) => void; onRestoreOrder?:(index:number)=>void }) {
   const [open, setOpen] = useState<"filter" | "sort" | null>(null);
   const popup = useRef<HTMLDivElement>(null);
   const filterButton = useRef<HTMLButtonElement>(null);
@@ -41,7 +42,7 @@ export function TaskBrowserControls({ preferences, warning, onChange }: { prefer
   ];
   return <div className="task-browser-controls" data-layout-id={layoutEditingBuild ? "task-browser-co-task-browser-con-07c691" : undefined}>
     {/* TODO: human review of Latin manual-order explanation. */}
-    {!preferences.sort.includes("manual")&&<p className="task-order-explanation" data-layout-id={layoutEditingBuild ? "task-browser-co-task-order-expla-e615b7" : undefined}>Choose Sort: Manual to drag tasks into order.</p>}
+    <p className="task-order-explanation" data-layout-id={layoutEditingBuild ? "task-browser-co-task-order-expla-e615b7" : undefined}>Reorder within each group; switches to Manual.</p>
     <div className="task-browser-buttons" data-layout-id={layoutEditingBuild ? "task-browser-co-task-browser-but-b5c904" : undefined}>
       <button ref={filterButton} type="button" className="quick-adjust" aria-label="Filter" aria-expanded={open === "filter"} onClick={() => setOpen(open === "filter" ? null : "filter")} data-layout-id={layoutEditingBuild ? "task-browser-co-filter-fe3963" : undefined}>Filter{chips.length > 0 ? ` (${chips.length})` : ""}</button>
       <button ref={sortButton} type="button" className="quick-adjust" aria-label="Sort" aria-expanded={open === "sort"} onClick={() => setOpen(open === "sort" ? null : "sort")} data-layout-id={layoutEditingBuild ? "task-browser-co-sort-8d152e" : undefined}>Sort ({preferences.sort.length})</button>
@@ -75,7 +76,7 @@ export function TaskBrowserControls({ preferences, warning, onChange }: { prefer
           <button type="button" aria-label={`Remove sort rule ${index + 1}`} onClick={() => sort(preferences.sort.filter((_, i) => i !== index))} data-layout-id={layoutEditingBuild ? "task-browser-co-d86499" : undefined}>×</button>
         </div>)}
         <button type="button" className="quick-adjust" disabled={preferences.sort.length >= 3 || preferences.sort.includes("manual")} onClick={() => sort([...preferences.sort, SORT_OPTIONS.find(option => !dimensions.includes(option.dimension))!.id])} data-layout-id={layoutEditingBuild ? "task-browser-co-quick-adjust-0852cb" : undefined}>Add sort rule</button>
-        <button type="button" className="quick-adjust" onClick={() => sort(browserDefaults().sort)} data-layout-id={layoutEditingBuild ? "task-browser-co-quick-adjust-033195" : undefined}>Reset sort</button>
+        <button type="button" className="quick-adjust" onClick={() => sort(browserDefaults().sort)} data-layout-id={layoutEditingBuild ? "task-browser-co-quick-adjust-033195" : undefined}>Reset sort</button><TaskOrderHistory preferences={preferences} onRestore={onRestoreOrder}/>
       </>}
     </div>}
   </div>;

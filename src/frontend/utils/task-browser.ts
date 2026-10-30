@@ -37,6 +37,7 @@ export const ESTIMATE_BANDS = { all: "Any estimate", under30: "Under 30 min", un
 type DueState = typeof DUE_STATES[number];
 export interface BrowserPreferences {
   version: 1;
+  manualOrders?:Array<{at:number;ids:string[]}>;
   filters: {
     categories: TaskCategory[];
     dueStates: DueState[];
@@ -54,6 +55,7 @@ const object = (value: unknown): value is Record<string, unknown> => value !== n
 const choices = (value: unknown, options: readonly string[]): boolean => Array.isArray(value) && value.every(item => options.includes(item)) && new Set(value).size === value.length;
 export function validateBrowser(value: unknown): asserts value is BrowserPreferences {
   assertLocal(object(value) && value.version === 1 && object(value.filters));
+  assertLocal(value.manualOrders===undefined||Array.isArray(value.manualOrders)&&value.manualOrders.every(row=>object(row)&&Number.isFinite(row.at)&&Array.isArray(row.ids)&&row.ids.every(id=>typeof id==="string"&&id.length>0)&&new Set(row.ids).size===row.ids.length));
   const f = value.filters;
   assertLocal(choices(f.categories, TASK_CATEGORIES) && choices(f.dueStates, DUE_STATES) && choices(f.completion, ["open", "completed"]));
   assertLocal(EFFORT_VALUES.includes(f.effortMin as ExpectedEffort) && EFFORT_VALUES.includes(f.effortMax as ExpectedEffort) && Number(f.effortMin) <= Number(f.effortMax));

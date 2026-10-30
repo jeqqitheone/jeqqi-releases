@@ -1,0 +1,245 @@
+{
+  "purpose": "Intentional original-language evidence paired with the English corrections requested by the owner. These before values are not application copy.",
+  "corrections": [
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 24,
+      "before": "Google OAuth: configuratio clientis Desktop deest. Nulla connexio simulatur.",
+      "after": "Google OAuth desktop configuration is missing. No connection is simulated."
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 25,
+      "before": "Data localia integra manent. Connexio sola nihil mittit. Copiae immutabiles; restitutio explicita, non coniunctio rationum temporis.",
+      "after": "Local data stays intact. Connecting does not upload anything. Backups are immutable; restoring requires confirmation and does not merge time-accounting records."
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 29,
+      "before": "Copiae exspectant donec Work, Break et Salah actuosa cessent; nihil hic sistitur. Copiae automaticae non crebrius quam singulis XXX minutis. Cloud Sync: mutationes discrepantes manu recognoscendae sunt; nullum ledger automatice substituitur.",
+      "after": "Backups wait until active Work, Break and Salah have ended; they do not stop tracking. Automatic backups run at most every 30 minutes. Cloud sync conflicts require review; accounting records are never replaced automatically."
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 32,
+      "before": "Historiae differunt. Copia localis ante restitutionem servabitur; nihil automatice coniungitur.",
+      "after": "The histories differ. A local rollback copy will be saved before restoring; records are not merged automatically."
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 32,
+      "before": "Historiae comparatae sunt.",
+      "after": "The histories have been compared."
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 32,
+      "before": "Restitutionem confirma",
+      "after": "Confirm restore"
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 34,
+      "before": "Historiae integrae eliguntur; nulla summa Work, Break Wallet aut praemium per ultimam scripturam coniungitur. Utraque copia in nube manet.",
+      "after": "Choose a complete history. Work totals, Break Wallet balances and rewards are not merged using last-write-wins. Both snapshots remain in the cloud."
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 34,
+      "before": "Localem copiam communem confirma",
+      "after": "Publish the local snapshot to cloud sync"
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "line": 34,
+      "before": "Cloud copiam localiter restitue",
+      "after": "Restore the cloud snapshot locally"
+    },
+    {
+      "file": "src/frontend/components/AssignmentSource.tsx",
+      "line": 6,
+      "before": "Non praesto",
+      "after": "Unavailable"
+    },
+    {
+      "file": "src/frontend/components/CanvasConnection.tsx",
+      "line": 15,
+      "before": "Nulla electione facta, omnes cursus auctorizati leguntur.",
+      "after": "If no courses are selected, all authorized courses are read."
+    },
+    {
+      "file": "src/frontend/components/CanvasConnection.tsx",
+      "line": 18,
+      "before": "Servare localia",
+      "after": "Keep local changes"
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 19,
+      "before": "Praeparatio publica",
+      "after": "Public connection configuration"
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 19,
+      "before": "Hic solum identificatores publici. Arcana in hoc formulario non scribenda sunt.",
+      "after": "Enter public configuration values only. Do not enter secrets in this form."
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 21,
+      "before": "secretum clientis",
+      "after": "client secret"
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 21,
+      "before": "Hoc arcanum localiter in Windows Credential Manager servatur; connexio post consensum comprobatur.",
+      "after": "This secret is stored locally in Windows Credential Manager. The connection is verified after consent."
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 21,
+      "before": "Secretum clientis Google Desktop",
+      "after": "Google Desktop client secret"
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 21,
+      "before": "Serva in Windows Credential Manager",
+      "after": "Save in Windows Credential Manager"
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 23,
+      "before": "OAuth institutionis clavem auctorizatam et servitorem confidentialem requirit. Token personale solum si institutio hanc rationem permittit.",
+      "after": "Institutional OAuth requires an approved client and a confidential backend. Use a personal access token only if your institution permits this method."
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "line": 23,
+      "before": "Institutio hanc integrationem token personale adhibere permittit.",
+      "after": "My institution permits this integration to use a personal access token."
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "line": 51,
+      "before": "Windows nuntios huic applicationi prohibet.",
+      "after": "Windows has disabled notifications for this app. Check its permissions and banners in Windows Settings > System > Notifications."
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "line": 51,
+      "before": "Windows nuntios huic utenti prohibet.",
+      "after": "Windows has disabled notifications for this user. Check Windows Settings > System > Notifications."
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "line": 51,
+      "before": "Administratio Windows nuntios prohibet.",
+      "after": "An administrator policy blocks Windows notifications. Contact your administrator."
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "line": 51,
+      "before": "Windows hanc applicationem ad nuntios non admittit.",
+      "after": "Windows does not recognize this application for notifications. Use the separately installed Dev test package; do not use the production identity."
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "line": 51,
+      "before": "Status Windows in hoc systemate non praesto est.",
+      "after": "Windows notification status is unavailable on this system."
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "line": 53,
+      "before": "Windows nuntios nunc supprimere potest; visibilitas non confirmata est.",
+      "after": "Windows may suppress banners right now. Check Do Not Disturb, Focus and banner settings. Display is not confirmed."
+    },
+    {
+      "file": "src/frontend/components/PrayerNotificationTest.tsx",
+      "line": 11,
+      "before": "Probatio missa est; visibilitas a Windows pendet.",
+      "after": "Notification request accepted; Windows display is not confirmed."
+    },
+    {
+      "file": "src/frontend/components/PrayerNotificationTest.tsx",
+      "line": 11,
+      "before": "Probatio non successit. Permissiones Windows inspice.",
+      "after": "The notification test failed. Review the diagnostics and Windows notification settings."
+    },
+    {
+      "file": "src/frontend/components/PrayerNotificationTest.tsx",
+      "line": 11,
+      "before": "Windows nuntios supprimere potest. Sonus Windows ab Adhan separatus est. Applicatio aperta manere debet.",
+      "after": "Windows may suppress notifications. The Windows notification sound is separate from Adhan. J.E.Q.Q.I. must remain running."
+    },
+    {
+      "file": "src/frontend/components/PrayerNotificationTest.tsx",
+      "line": 11,
+      "before": "Oratio",
+      "after": "Test prayer"
+    },
+    {
+      "file": "cloud/server.mts",
+      "line": 28,
+      "before": "Auctoritas recepta est. Ad J.E.Q.Q.I. redire potes.",
+      "after": "Authorization received. You can return to J.E.Q.Q.I."
+    },
+    {
+      "file": "src-tauri/src/google_account.rs",
+      "line": 89,
+      "before": "Auctoritas recepta est. Ad J.E.Q.Q.I. redire potes.",
+      "after": "Authorization received. You can return to J.E.Q.Q.I."
+    },
+    {
+      "file": "tools/verify-local-signature/src/main.rs",
+      "line": 8,
+      "before": "Configuratio, fasciculus, signatura, versio requiruntur",
+      "after": "Configuration, artifact, signature and version are required"
+    },
+    {
+      "file": "quals/connection-controls.qual.tsx",
+      "line": 18,
+      "before": "Secretum clientis Google Desktop",
+      "after": "Google Desktop client secret"
+    },
+    {
+      "file": "quals/connection-controls.qual.tsx",
+      "line": 19,
+      "before": "Serva in Windows Credential Manager",
+      "after": "Save in Windows Credential Manager"
+    },
+    {
+      "file": "docs/calendar-integrations-setup.md",
+      "line": 23,
+      "before": "secretum clientis",
+      "after": "client secret"
+    },
+    {
+      "file": "docs/calendar-integrations-setup.md",
+      "line": 23,
+      "before": "Serva in Windows Credential Manager",
+      "after": "Save in Windows Credential Manager"
+    },
+    {
+      "file": "docs/continuation-progress.md",
+      "line": 43,
+      "before": "Fenestra intervention",
+      "after": "Prayer detection window"
+    },
+    {
+      "file": "src/frontend/components/ProductivityHub.tsx",
+      "line": 181,
+      "before": "Opera ordinata",
+      "after": "Tasks reordered"
+    },
+    {
+      "file": "src/frontend/components/ProductivityHub.tsx",
+      "line": 181,
+      "before": "Subopera ordinata",
+      "after": "Subtasks reordered"
+    }
+  ]
+}

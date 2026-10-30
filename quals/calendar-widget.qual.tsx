@@ -5,6 +5,9 @@ import { afterEach,beforeEach,expect,test,vi } from "vitest";
 import { CalendarWidget,HeaderCalendar } from "../src/frontend/components/CalendarWidget.tsx";
 import { CALENDAR_KEY,calendarDefaults,calendarMonth,calendarToday,formatCalendarDate,loadCalendar,moveCalendarMonth,putCalendarNote,saveCalendar,upcomingNotes,validateCalendar } from "../src/frontend/utils/calendar-notes.ts";
 import { createFullBackup,restoreFullBackup } from "../src/frontend/utils/data-backup.ts";
+import {formatHijriDate,calendarPreferences} from "../src/frontend/utils/islamic-calendar.ts";
+import {loadIslamicCalendar,saveIslamicCalendar,hijriMonthRange} from "../src/frontend/utils/islamic-calendar.ts";
+import {CalendarSection} from "../src/frontend/components/CalendarSection.tsx";
 import { readFileSync } from "node:fs";
 import { CheckInControl } from "../src/frontend/components/CheckInControl.tsx";
 import { productivity,T0 } from "./fixtures.ts";
@@ -14,6 +17,38 @@ beforeEach(()=>{Object.defineProperty(globalThis,"window",{configurable:true,val
 afterEach(()=>act(()=>r?.unmount()));
 const button=(label:string)=>r.root.findAllByType("button").find(node=>node.props["aria-label"]===label||node.props.children===label)!;
 const expand=()=>act(()=>button("Open monthly calendar").props.onClick());
+test("one dialog keeps selected-day details beside the grid and shows shared dual dates",()=>{
+ act(()=>{r=create(<CalendarWidget today="2026-10-19" weekStart={1}/>);});expand();
+ expect(r.root.findAllByProps({role:"dialog"})).toHaveLength(1);
+ const selected=()=>r.root.findByProps({"aria-label":"Selected Day"});
+ expect(selected().findByType("time").findByType("span").children.join("")).toContain("Monday, October 19, 2026");
+ expect(selected().findByType("small").children).toEqual(["8 Jumada al-Ula 1448 AH"]);
+ act(()=>r.root.findByProps({"data-date":"2026-10-24"}).props.onClick());
+ expect(r.root.findAllByProps({role:"dialog"})).toHaveLength(1);expect(r.root.findAllByProps({className:"calendar-grid"})).toHaveLength(1);
+ expect(selected().findByType("small").children).toEqual(["13 Jumada al-Ula 1448 AH"]);
+});
+test("month navigation recalculates the Hijri range and an adjustment never moves notes",()=>{
+ saveCalendar({version:1,notes:[{id:"stable",date:"2026-10-19",text:"Original note"}]});const original=loadCalendar();
+ act(()=>{r=create(<CalendarWidget today="2026-10-19" weekStart={1}/>);});expand();
+ const heading=()=>r.root.findByProps({className:"calendar-month-hijri"}).children;
+ expect(heading()).toEqual([hijriMonthRange("2026-10",calendarPreferences())]);
+ act(()=>button("Previous month").props.onClick());expect(heading()).toEqual([hijriMonthRange("2026-09",calendarPreferences())]);
+ act(()=>button("Today").props.onClick());
+ act(()=>r.root.findByProps({"aria-label":"Date Adjustments"}).props.onChange({target:{valueAsNumber:2}}));
+ expect(heading()).toEqual([hijriMonthRange("2026-10",loadIslamicCalendar())]);expect(loadCalendar()).toEqual(original);
+ const backup=createFullBackup();act(()=>r.unmount());localStorage.clear();restoreFullBackup(JSON.stringify(backup));
+ act(()=>{r=create(<CalendarWidget today="2026-10-19" weekStart={1}/>);});expand();
+ expect(loadIslamicCalendar().adjustment).toBe(2);expect(loadCalendar()).toEqual(original);
+ expect(r.root.findByProps({"aria-label":"Selected Day"}).findByType("small").children).toEqual(["10 Jumada al-Ula 1448 AH"]);
+});
+test("calendar settings expose readable methods and compact timing controls without changing saved rules",()=>{
+ const p={...calendarPreferences(),notifications:true,reminders:[{event:"muharram-start",before:7 as const},{event:"eid-fitr",before:3 as const}]};saveIslamicCalendar(p);
+ act(()=>{r=create(<CalendarWidget today="2026-10-19" weekStart={1}/>);});expand();
+ const methods=r.root.findByProps({"aria-label":"Calendar Source"}).findAllByType("option");expect(methods.map(n=>n.children.join(""))).toEqual(["Umm al-Qura","Tabular (civil)","Tabular (astronomical epoch)"]);
+ expect(r.root.findAllByType("fieldset")).toHaveLength(1);
+ const sections=r.root.findAllByType(CalendarSection);expect(sections.map(n=>n.props.title)).toEqual(expect.arrayContaining(["Upcoming Islamic Dates","Islamic Calendar","Upcoming Reminders"]));
+ expect(loadIslamicCalendar()).toEqual(p);
+});
 test("month grids respect the existing week preference, leap days and year boundaries",()=>{
  expect(calendarMonth("2026-10",1)).toHaveLength(42);expect(calendarMonth("2026-10",1)[0]).toBe("2026-09-28");expect(calendarMonth("2026-10",0)[0]).toBe("2026-09-27");
  expect(calendarMonth("2024-02",1)).toContain("2024-02-29");expect(moveCalendarMonth("2026-12",1)).toBe("2027-01");expect(moveCalendarMonth("2026-01",-1)).toBe("2025-12");
@@ -47,11 +82,11 @@ test("clicking a day saves a reminder, marks the day, and supports editing and r
  act(()=>r.root.findByProps({"data-date":"2026-10-15"}).props.onClick());
  expect(createPortal).toHaveBeenCalledWith(expect.anything(),document.body);
  act(()=>r.root.findByProps({"aria-label":"Reminder note"}).props.onChange({currentTarget:{value:"Read with family"}}));act(()=>r.root.findByProps({className:"calendar-note-form"}).props.onSubmit({preventDefault(){}}));
- expect(r.root.findAllByType("select")).toHaveLength(0);expect(loadCalendar().notes[0]).toMatchObject({date:"2026-10-15",text:"Read with family"});expect(loadCalendar().notes[0]).not.toHaveProperty("kind");
+ expect(r.root.findByProps({className:"calendar-note-form"}).findAllByType("select")).toHaveLength(0);expect(loadCalendar().notes[0]).toMatchObject({date:"2026-10-15",text:"Read with family"});expect(loadCalendar().notes[0]).not.toHaveProperty("kind");
  act(()=>button("Close").props.onClick());act(()=>r.unmount());mount();expect(r.root.findByProps({"data-date":"2026-10-15"}).props["data-reminders"]).toBe(1);
  act(()=>r.root.findByProps({"data-date":"2026-10-15"}).props.onClick());act(()=>button("Edit reminder: Read with family").props.onClick());
  act(()=>r.root.findByProps({"aria-label":"Reminder note"}).props.onChange({currentTarget:{value:"Read together"}}));act(()=>r.root.findByProps({className:"calendar-note-form"}).props.onSubmit({preventDefault(){}}));expect(loadCalendar().notes).toHaveLength(1);expect(loadCalendar().notes[0].text).toBe("Read together");
- act(()=>button("Edit reminder: Read together").props.onClick());act(()=>button("Delete reminder").props.onClick());expect(loadCalendar().notes).toHaveLength(0);act(()=>button("Close").props.onClick());expect(r.root.findByProps({"data-date":"2026-10-15"}).props["data-reminders"]).toBe(0);
+ act(()=>button("Edit reminder: Read together").props.onClick());act(()=>button("Delete reminder").props.onClick());expect(loadCalendar().notes).toHaveLength(0);expect(r.root.findByProps({"data-date":"2026-10-15"}).props["data-reminders"]).toBe(0);
 });
 test("header owns both utility tiles and account controls while Focus belongs above the active task",()=>{
  const source=readFileSync("src/frontend/index.tsx","utf8"),header=source.slice(source.indexOf('<div className="main-header'),source.indexOf('<NotificationLane>'));
@@ -63,7 +98,7 @@ test("header owns both utility tiles and account controls while Focus belongs ab
 test("base date tile is small and the month grid opens only on demand with today selected",()=>{
  act(()=>{r=create(<CalendarWidget today="2026-10-15" weekStart={1}/>);});
  expect(r.root.findAllByProps({className:"calendar-grid"})).toHaveLength(0);expect(r.root.findAllByProps({role:"dialog"})).toHaveLength(0);
- expect(r.root.findByType("time").props.dateTime).toBe("2026-10-15");expect(JSON.stringify(r.toJSON())).toContain(formatCalendarDate("2026-10-15","islamic-umalqura"));
+ expect(r.root.findByType("time").props.dateTime).toBe("2026-10-15");expect(JSON.stringify(r.toJSON())).toContain(formatHijriDate("2026-10-15",calendarPreferences()));
  expand();expect(r.root.findAll(node=>node.type==="button"&&node.props["data-date"])).toHaveLength(42);
  expect(r.root.findByProps({"aria-current":"date"}).props["aria-pressed"]).toBe(true);
  act(()=>button("Next month").props.onClick());act(()=>button("Today").props.onClick());expect(r.root.findByProps({"aria-current":"date"}).props["aria-pressed"]).toBe(true);
@@ -81,13 +116,13 @@ test("streak tile contains the fire action and separate current and longest coun
 test("CSS contains bounded theme-aware tiles and a viewport-bounded month panel at both responsive breakpoints",()=>{
  const css=readFileSync("src/frontend/components/header-utilities.css","utf8");
  expect(css).toContain("--utility-tile-size:7rem");expect(css).toContain("grid-template-columns:repeat(2,var(--utility-tile-size))");expect(css).toContain("@media(min-width:960px)");expect(css).toContain("@media(max-width:599px)");
- expect(css).toContain("width:min(22rem,100%)");expect(css).toContain("var(--dialog-panel");expect(css).not.toContain("@container calendar-widget");
- expect(css).toContain(".calendar-marker { line-height:.3rem; color:inherit; }");
+ expect(readFileSync("src/frontend/components/islamic-calendar.css","utf8")).toContain("inline-size:min(44rem,calc(100dvw - 2rem))");expect(css).toContain("var(--dialog-panel");expect(css).not.toContain("@container calendar-widget");
+ expect(readFileSync("src/frontend/components/islamic-calendar.css","utf8")).toContain(".calendar-marker { line-height:.3rem; color:inherit; }");
 });
 test("upcoming notes remain available in the month panel without enlarging the default tile",()=>{
  saveCalendar({version:1,notes:[{id:"future",date:"2026-11-15",text:"Existing upcoming note"}]});
- act(()=>{r=create(<CalendarWidget today="2026-10-15" weekStart={1}/>);});expect(r.root.findAllByProps({className:"calendar-upcoming"})).toHaveLength(0);expand();
- const upcoming=r.root.findByProps({className:"calendar-upcoming"});expect(upcoming.type).toBe("details");expect(upcoming.props.open).toBeUndefined();
- act(()=>upcoming.findByType("button").props.onClick());expect(r.root.findByType("h2").children.join("")).toContain("November 15, 2026");expect(button("Edit reminder: Existing upcoming note")).toBeDefined();
- act(()=>button("Close").props.onClick());expect(r.root.findByProps({"data-date":"2026-11-15"}).props["aria-pressed"]).toBe(true);
+ act(()=>{r=create(<CalendarWidget today="2026-10-15" weekStart={1}/>);});expect(r.root.findAllByProps({className:"calendar-section calendar-upcoming"})).toHaveLength(0);expand();
+ const upcoming=r.root.findByProps({className:"calendar-section calendar-upcoming"});expect(upcoming.type).toBe("details");expect(upcoming.props.open).toBeUndefined();
+ act(()=>upcoming.findByType("button").props.onClick());expect(JSON.stringify(r.toJSON())).toContain("November 15, 2026");expect(button("Edit reminder: Existing upcoming note")).toBeDefined();
+ expect(r.root.findByProps({"data-date":"2026-11-15"}).props["aria-pressed"]).toBe(true);
 });

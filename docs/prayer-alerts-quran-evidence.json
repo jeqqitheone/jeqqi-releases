@@ -1,0 +1,94 @@
+{
+  "ayahs": [
+    "20:14",
+    "4:103",
+    "2:238",
+    "20:132",
+    "23:9",
+    "29:45",
+    "2:153"
+  ],
+  "results": {
+    "en-sahih-international": [
+      {
+        "ayah": "2:153",
+        "text": "O you who have believed, seek help through patience and prayer. Indeed, Allāh is with the patient.",
+        "citation_url": "https://quran.com/2:153?translations=20"
+      },
+      {
+        "ayah": "2:238",
+        "text": "Maintain with care the [obligatory] prayers and [in particular] the middle [i.e., ʿaṣr] prayer and stand before Allāh, devoutly obedient.",
+        "citation_url": "https://quran.com/2:238?translations=20"
+      },
+      {
+        "ayah": "4:103",
+        "text": "And when you have completed the prayer, remember Allāh standing, sitting, or [lying] on your sides. But when you become secure, re-establish [regular] prayer. Indeed, prayer has been decreed upon the believers a decree of specified times.",
+        "citation_url": "https://quran.com/4:103?translations=20"
+      },
+      {
+        "ayah": "20:14",
+        "text": "Indeed, I am Allāh. There is no deity except Me, so worship Me and establish prayer for My remembrance.",
+        "citation_url": "https://quran.com/20:14?translations=20"
+      },
+      {
+        "ayah": "20:132",
+        "text": "And enjoin prayer upon your family [and people] and be steadfast therein. We ask you not for provision; We provide for you, and the [best] outcome is for [those of] righteousness.",
+        "citation_url": "https://quran.com/20:132?translations=20"
+      },
+      {
+        "ayah": "23:9",
+        "text": "And they who carefully maintain their prayers -",
+        "citation_url": "https://quran.com/23:9?translations=20"
+      },
+      {
+        "ayah": "29:45",
+        "text": "Recite, [O Muḥammad], what has been revealed to you of the Book and establish prayer. Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allāh is greater. And Allāh knows that which you do.",
+        "citation_url": "https://quran.com/29:45?translations=20"
+      }
+    ]
+  },
+  "pagination": {
+    "total_items": 7,
+    "has_more": false,
+    "continuation": null,
+    "pages": [
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "2:153"
+      },
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "2:238"
+      },
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "4:103"
+      },
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "20:14"
+      },
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "20:132"
+      },
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "23:9"
+      },
+      {
+        "page": 1,
+        "edition_id": "en-sahih-international",
+        "ayah_key": "29:45"
+      }
+    ]
+  },
+  "warnings": null,
+  "grounding_rules": null
+}

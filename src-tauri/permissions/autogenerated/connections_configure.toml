@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-connections-configure"
+description = "Enables the connections_configure command without any pre-configured scope."
+commands.allow = ["connections_configure"]
+
+[[permission]]
+identifier = "deny-connections-configure"
+description = "Denies the connections_configure command without any pre-configured scope."
+commands.deny = ["connections_configure"]

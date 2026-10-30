@@ -30,6 +30,9 @@ export interface SessionStats {
 }
 
 export interface TaskRecord {
+  canvas?: import("../frontend/utils/canvas-records.ts").CanvasLink;
+  notes?:string|null;
+  priority?:string|null;
   external?: import("../frontend/utils/notion-sync.ts").ExternalTask;
   manualOrder?: number;
   taskClock?: import("../frontend/utils/task-elapsed.ts").TaskClock;

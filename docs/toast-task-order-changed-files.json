@@ -1,0 +1,285 @@
+{
+  "baseline": "Selected source/prose snapshot at the start of the toast/English batch, plus explicitly identified new phase files. Pre-existing files omitted by that snapshot are not labelled new.",
+  "files": [
+    {
+      "file": "cloud/server.mts",
+      "status": "modified",
+      "sha256": "2cde4096000556e24f3640e9f7ff867608ddfd2902feb033bbe2ecc716e669b1"
+    },
+    {
+      "file": "docs/calendar-integrations-setup.md",
+      "status": "modified",
+      "sha256": "633d60cee0f5ce1a85dd115a4cb7ed1ca325ebe727f39369fb6e5a481188ebec"
+    },
+    {
+      "file": "docs/language-corrections.json",
+      "status": "added",
+      "sha256": "e76a4686e59cc89200caf0bfb84616de4720a21205b9288e2a97326bc69ac175"
+    },
+    {
+      "file": "docs/language-intentional-quotes.json",
+      "status": "added",
+      "sha256": "d7868516b95cdbada48ca39e0061f9da78bf3afac9d519ee85889c79b6ea2315"
+    },
+    {
+      "file": "docs/toast-english-checkpoint.md",
+      "status": "added",
+      "sha256": "ce1cd9c1ffea8649116ced56259f8fc4d91df5f44d366f9c0a8cdd6e0e86a4e8"
+    },
+    {
+      "file": "quals/connection-controls.qual.tsx",
+      "status": "modified",
+      "sha256": "5b3dbb951fe018e9b96d3a11d3ee63061dda450b6768108b23f1b39fd39ee4f5"
+    },
+    {
+      "file": "quals/fixtures-language-cases.json",
+      "status": "added",
+      "sha256": "244c213f4e278e642fd12633a5a4bc47915a17ec580b8efae33461f9d7dd41f6"
+    },
+    {
+      "file": "quals/language-quality.qual.ts",
+      "status": "added",
+      "sha256": "4f4f0b0927bdeeac9b7d638b1ab8f546e5ef628a7debc5fc83c41f1c046ff7dc"
+    },
+    {
+      "file": "quals/manual-order-promotion.qual.ts",
+      "status": "added",
+      "sha256": "e4b06d254036f320475786f83ec12b97292b078be262fa526c3b2435c5bfd9e5"
+    },
+    {
+      "file": "quals/order-pointer.qual.ts",
+      "status": "added",
+      "sha256": "aa628271d88f10c190f042e50e4b607eae52a4c217c0a4a0a315c19cdf821ca3"
+    },
+    {
+      "file": "quals/prayer-alerts.qual.tsx",
+      "status": "modified",
+      "sha256": "c6df55fcb418d7b169a14ffdc8d0d3b863e9e673042243e66956810b0551b357"
+    },
+    {
+      "file": "quals/prayer-diagnostics.qual.ts",
+      "status": "added",
+      "sha256": "6de91f62c03d7a0b458819ff87201a6d0e717de75df9ab76623d64a8a46d9194"
+    },
+    {
+      "file": "scripts/inspect-toast-native.mts",
+      "status": "added",
+      "sha256": "3a8bc1e4012e5559012ac649b4de504efc12166325d1c426d3febd08c4719494"
+    },
+    {
+      "file": "scripts/install-toast-dev.ps1",
+      "status": "added",
+      "sha256": "a7982065ba3d59b3203a7d4c1b091db554b1d73bd6a79276c2ec062aecbe4e5e"
+    },
+    {
+      "file": "scripts/language-quality.ts",
+      "status": "added",
+      "sha256": "1eb9db49f595ec232369866f0d9d7bb77da202eb3369a65f69082e9712ef1338"
+    },
+    {
+      "file": "scripts/prepare-task-native.mts",
+      "status": "added",
+      "sha256": "a50a033d4697d02b6ed2aaa47a14c3491318203a316d8883b968db679140bb78"
+    },
+    {
+      "file": "scripts/prepare-toast-dev.mts",
+      "status": "added",
+      "sha256": "142ad2162158eddf1003f7e94760c4bd3817d5baa6bbe81216414c658abf0d88"
+    },
+    {
+      "file": "scripts/qual-language.mts",
+      "status": "added",
+      "sha256": "7ebf14fa1ead1a4c31174a373cf32d8d923ba57ee194cd89647b9a85f9aa6cc4"
+    },
+    {
+      "file": "scripts/qual-prayer-alerts-rendered.mts",
+      "status": "modified",
+      "sha256": "d0800450ce654994150db0d91d41c967af197390b197892cbf24c208af75d42f"
+    },
+    {
+      "file": "scripts/qual-toast-native-schedule.mts",
+      "status": "added",
+      "sha256": "7eae8b0119f95e9b529619816a1024d88e3e9a3d0b6d020fabf9c0c66b152745"
+    },
+    {
+      "file": "scripts/refresh-element-inventory.mts",
+      "status": "modified",
+      "sha256": "0e2240f9da59eebf82f7868cc14c9fa60417b57d0e925c412fefe52642325e50"
+    },
+    {
+      "file": "scripts/start-toast-native.mts",
+      "status": "added",
+      "sha256": "162146748fe589fe9890617404eb2cf064e85a2bf9ac3e39eb11d3a408e86555"
+    },
+    {
+      "file": "scripts/trace-task-native.mts",
+      "status": "added",
+      "sha256": "f39f684ae094b39bd393dcc5d8670a2de4351072e1a45253a2f203d25e29eeb6"
+    },
+    {
+      "file": "src-tauri/src/google_account.rs",
+      "status": "modified",
+      "sha256": "8a9a376c4bce214a85b9f214b0b220853a493dff2f2049d82d0221e5c64ba15b"
+    },
+    {
+      "file": "src-tauri/src/prayer_notifications.rs",
+      "status": "modified",
+      "sha256": "a216c9dcf0dafb1340d24d8908ebbf529a3e709722b326c281871e7d9d317ee9"
+    },
+    {
+      "file": "src/frontend/components/AccountCloud.tsx",
+      "status": "modified",
+      "sha256": "277f70d5c007e4ae10b5ceb29d0240d5aeb5c8b38a3bdf729ed8fdb1ff83a858"
+    },
+    {
+      "file": "src/frontend/components/AssignmentSource.tsx",
+      "status": "modified",
+      "sha256": "3e5a63d13758ab6995d30e135adadfa102595401615c2298294264b5cbe3a5e7"
+    },
+    {
+      "file": "src/frontend/components/CanvasConnection.tsx",
+      "status": "modified",
+      "sha256": "c69fbcedc16e2f78267ca5975c05890bff9cfcd2020061c157e6bdedf133682d"
+    },
+    {
+      "file": "src/frontend/components/ConnectionsSettings.tsx",
+      "status": "modified",
+      "sha256": "2cd1c78194977753043c84e776f5bd1c3ea5cf66837baca0dceb02a26efdabf5"
+    },
+    {
+      "file": "src/frontend/components/PrayerAlerts.tsx",
+      "status": "modified",
+      "sha256": "87f1d7f3c49a8d00996316f91ac7bf07c35ea1dfa3201fa45de22c8ac3b71298"
+    },
+    {
+      "file": "src/frontend/components/PrayerNotificationDiagnostics.tsx",
+      "status": "added",
+      "sha256": "2f118f0f09ee68614cfe489b07e51688a0560a2986b62265fcfcfa951c737aa1"
+    },
+    {
+      "file": "src/frontend/components/PrayerNotificationTest.tsx",
+      "status": "modified",
+      "sha256": "c24bdd71a529b3e62531794bbcd95a9e2d2c0923af4708a35514dc7de365e3f0"
+    },
+    {
+      "file": "src/frontend/components/TaskOrderHistory.tsx",
+      "status": "added",
+      "sha256": "1932e736eff8cfeb2a2167e61a36b2d9579700b5744db18049f4c7ce043d66ed"
+    },
+    {
+      "file": "src/frontend/utils/order-pointer.ts",
+      "status": "added",
+      "sha256": "b86a000be92fdc2244fc3993b17b4855861eb1ea93c9c9fd9b55656eea982f11"
+    },
+    {
+      "file": "src/frontend/utils/prayer-alerts.ts",
+      "status": "modified",
+      "sha256": "034ba3e2f7d6567554d7465bb5d068c27438a66d83cd0355a259e599cc15605b"
+    },
+    {
+      "file": "src/frontend/utils/prayer-diagnostics.ts",
+      "status": "added",
+      "sha256": "f1706257a3c78b3c9a395ffa0999c0001b8eed0a6e07a2731c3e8c00441a7622"
+    },
+    {
+      "file": "AGENTS.md",
+      "status": "modified",
+      "sha256": "00e14b8caede76b4a14071202fcb81030bd4ea7d90a734f41792fab68d0577bd"
+    },
+    {
+      "file": "docs/continuation-progress.md",
+      "status": "modified",
+      "sha256": "a842d712b0f0543025f3dcdc2db7c4c8f8014894be9b9583142665fac5ee6ab6"
+    },
+    {
+      "file": "docs/element-layout-source-inventory.json",
+      "status": "modified",
+      "sha256": "c638e60bdf1fd15e8dfebfb413a29d80fe733f66c6de0d74626a63408ed07c7a"
+    },
+    {
+      "file": "package.json",
+      "status": "modified",
+      "sha256": "4583b55e07d5f9eb76f1eb83b83527b7fab23eb512e8e963b821b55500906142"
+    },
+    {
+      "file": "quals/element-inventory.qual.ts",
+      "status": "modified",
+      "sha256": "5e5c52b8dd9de66b4b270eca2c1fc930778a3a538c6d2d5e20f08ffedbb415df"
+    },
+    {
+      "file": "quals/native-salah-fixture.ts",
+      "status": "modified",
+      "sha256": "065f5a09af0f66e3c930eba956f23084bb4ac61b42aa57c6ed0def65ec4078bc"
+    },
+    {
+      "file": "quals/order-controls.qual.tsx",
+      "status": "modified",
+      "sha256": "034dbfdb299af7ab0c05f9059164fb0ef5a2f6dab9ada4a8492a907a21ef3a64"
+    },
+    {
+      "file": "quals/profile-isolation.qual.ts",
+      "status": "modified",
+      "sha256": "abf0dc4c42cb051cbb5e312b8a6696d8a3f6b337b30fdd71a4472968b075f39e"
+    },
+    {
+      "file": "quals/task-browser.qual.tsx",
+      "status": "modified",
+      "sha256": "7ea3d5611b71ddbdd213cf4f3d06c59e8e0d7db15217d1476bc44e230f21c1f0"
+    },
+    {
+      "file": "scripts/qual-dashboard-rendered.mts",
+      "status": "modified",
+      "sha256": "db43c9072c46221bb70a860e4ea9a140e378a1905791fcc4ce69a73c9963b7f4"
+    },
+    {
+      "file": "src-tauri/Cargo.toml",
+      "status": "modified",
+      "sha256": "bfe80d46c1b637b7826b1274f2e3dce259398443963a5b9d4474bc1f9257e0f1"
+    },
+    {
+      "file": "src/frontend/components/OrderControls.tsx",
+      "status": "modified",
+      "sha256": "0f10210d5e118e493605e51d0fc3bced07254d3fde999e460be0b6199b8e360e"
+    },
+    {
+      "file": "src/frontend/components/ProductivityHub.tsx",
+      "status": "modified",
+      "sha256": "3ec38a63a6403f90bf4165c624763e462ec96d75e5624a6cf4e9c695843f9687"
+    },
+    {
+      "file": "src/frontend/components/SubtaskRow.tsx",
+      "status": "modified",
+      "sha256": "7b473a1d424ec0680fa264713432cfe053fde395aac71b82e86d9fd27fd775ff"
+    },
+    {
+      "file": "src/frontend/components/TaskBrowserControls.tsx",
+      "status": "modified",
+      "sha256": "36e071b81bbc250ab82d51d3c46dc303b099f80c09ae0f497a4bca092138ac30"
+    },
+    {
+      "file": "src/frontend/components/order-controls.css",
+      "status": "modified",
+      "sha256": "2669ff8800adb3dcc7c6beb0d4811c5cffb0bd876eba66030badece32613f065"
+    },
+    {
+      "file": "src/frontend/utils/task-browser.ts",
+      "status": "modified",
+      "sha256": "94cb6085a7a6f52d029ee613ec41c041287a65ed41b81197f0d4faf998704d02"
+    },
+    {
+      "file": "src/frontend/utils/task-order.ts",
+      "status": "modified",
+      "sha256": "61858e1a07608ff054c1cbba06fcb832d2527346e662209de6290acc98994edb"
+    },
+    {
+      "file": "tools/verify-local-signature/src/main.rs",
+      "status": "modified",
+      "sha256": "b27ca239af234b0a248510d9d5bf9f56937db2cf2ff775bc6c2f420c9d45781b"
+    }
+  ],
+  "reportFiles": [
+    "docs/toast-task-order-report.md",
+    "docs/toast-task-order-validation.json",
+    "docs/toast-task-order-changed-files.json"
+  ]
+}

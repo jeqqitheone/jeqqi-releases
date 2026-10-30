@@ -65,8 +65,9 @@ try {
    return {otherPanelsUnchanged:JSON.stringify(current)===JSON.stringify(previous),movedDown:buttons[0].y-oldButtons[0].y,gap,panelGap:border-Math.max(...buttons.map(b=>b.y+b.height)),buttons};
   });
   assert(navigationPlacement.otherPanelsUnchanged,"Lowering navigation must not move or resize any established dashboard panel");
+  if(size.width>=960&&size.height>=700)assert(Math.abs(geometry.navButtons[0].y-geometry.active.y)<1,`Navigation must share the Active Task top: ${JSON.stringify({nav:geometry.navButtons[0].y,active:geometry.active.y})}`);
   assert.deepEqual(geometry.navButtons.map(b=>b.text),["Tasks","Dashboard","History","Task history","Timeline"]);
-  assert(navigationPlacement.panelGap>=3&&navigationPlacement.panelGap<=12,"Navigation must leave a small gap above the workspace border");
+  assert(navigationPlacement.panelGap>=3&&navigationPlacement.panelGap<=Math.max(12,Math.max(geometry.streak.bottom,geometry.calendar.bottom)-Math.max(...geometry.navButtons.map(b=>b.bottom))+12),"Navigation must leave a small gap above the workspace border");
   assert(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),"Navigation must not introduce an outer-page scrollbar");
   measurements.push({showTimes,size,geometry,navigationPlacement});await writeFile(`${output}/measurements.json`,JSON.stringify(measurements,null,2));
   await page.screenshot({path:`${output}/${size.width}x${size.height}-${showTimes?"visible":"hidden"}.png`,fullPage:true});
@@ -119,6 +120,17 @@ try {
    await page.getByRole("button",{name:"Adjust Time",exact:true}).scrollIntoViewIfNeeded();
    assert(await page.getByRole("button",{name:"Adjust Time",exact:true}).evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),"Pinned Dev controls must not cover session actions");
   }
+  if(size.width===1916){
+   for(const [label,view] of [['Tasks','tasks'],['Dashboard','dashboard'],['History','history'],['Task history','taskHistory'],['Timeline','timeline']]){await page.locator('.productivity-nav').getByRole('button',{name:label,exact:true}).click();await page.locator(`.workspace-content[data-view="${view}"]`).waitFor();}
+   await page.locator('.productivity-nav').getByRole('button',{name:'Tasks',exact:true}).click();pass(`All five navigation buttons open their correct sections, Salah ${showTimes?'visible':'hidden'}`);
+  }
+  if(!production&&size.width===1916&&showTimes){
+   const entry=page.locator('.dev-layout-entry > button');await entry.click();await page.getByRole('button',{name:'Element hierarchy',exact:true}).click();await page.locator('.freeform-hierarchy [data-region="main-navigation"]').click();await page.getByRole('button',{name:'Element hierarchy',exact:true}).click();
+   for(const [label,value] of Object.entries({X:600,Y:300,Width:500,Height:80}))await page.getByLabel(label,{exact:true}).fill(String(value));
+   await page.getByRole('button',{name:'Finish layout editing',exact:true}).click();const saved=await page.evaluate(()=>localStorage.getItem('jeqqi.dev.layout.v1'));const before=await page.locator('.productivity-nav').boundingBox();assert(before&&Math.abs(before.x-600)<1&&Math.abs(before.y-300)<1);
+   await page.reload();await entry.waitFor();assert.equal(await page.evaluate(()=>localStorage.getItem('jeqqi.dev.layout.v1')),saved);const after=await page.locator('.productivity-nav').boundingBox();assert.deepEqual(after,before);
+   await entry.click();await page.getByRole('button',{name:'Restore Default Layout',exact:true}).click();await page.getByRole('button',{name:'Finish layout editing',exact:true}).click();pass('Explicit navigation canvas positions survive reload unchanged and default restoration remains available');
+  }
   pass(`${production?"Production":"Dev"} ${size.width}x${size.height}, Salah ${showTimes?"visible":"hidden"}: contained text, balanced cards, correct panel geometry and control access`);
   if(size.width===1920){
    await page.evaluate(()=>{const key="thirdtimer_productivity_v1",store=JSON.parse(localStorage.getItem(key)!);store.activeTaskId=null;localStorage.setItem(key,JSON.stringify(store));});
@@ -130,11 +142,19 @@ try {
    pass(`${production?"Production":"Dev"}: no active task retains aligned timer and task workspace, Salah ${showTimes?"visible":"hidden"}`);
    if(template&&showTimes){
     await page.locator(".task-create > summary").click();await page.getByPlaceholder("Task title",{exact:true}).fill("Second task");await page.locator(".task-create-form input[type=date]").fill("2026-10-01");await page.getByRole("button",{name:"Add task",exact:true}).click();
-    await page.getByRole("button",{name:"Sort",exact:true}).click();await page.getByLabel("Sort rule 1",{exact:true}).selectOption("manual");await page.getByRole("button",{name:"Sort",exact:true}).click();
+    await page.getByRole("button",{name:"Sort",exact:true}).click();await page.getByLabel("Sort rule 1",{exact:true}).selectOption("due-soon");await page.getByRole("button",{name:"Add sort rule",exact:true}).click();await page.getByLabel("Sort rule 2",{exact:true}).selectOption("effort-high");await page.getByRole("button",{name:"Sort",exact:true}).click();
     const titles=()=>page.locator(".task-row .task-title").allTextContents(),original=await titles();assert.equal(original.length,2);
-    await page.locator(".order-handle").nth(1).dragTo(page.locator(".task-row").first(),{targetPosition:{x:100,y:5}});
+    await page.evaluate(()=>{(window as any).__nativeOrderDrags=0;document.addEventListener("dragstart",()=>{(window as any).__nativeOrderDrags++;},{capture:true});});
+    const handleBox=await page.locator(".order-handle").nth(1).boundingBox(),dropBox=await page.locator(".task-row").first().boundingBox();assert(handleBox&&dropBox);
+    await page.mouse.move(handleBox.x+handleBox.width/2,handleBox.y+handleBox.height/2);await page.mouse.down();await page.mouse.move(dropBox.x+100,dropBox.y+5,{steps:8});
+    assert.equal(await page.locator(".task-row").first().getAttribute("data-order-drop"),"before","Pointer drag must show its insertion target");await page.mouse.up();
+    assert.equal(await page.evaluate(()=>(window as any).__nativeOrderDrags),0,"Handle pointer dragging must not depend on Windows HTML5/OLE drag delivery");
     assert.deepEqual(await titles(),original.slice().reverse(),"Ordinary manual drag must reorder real task rows with layout editing OFF");
+    const promoted=await page.evaluate(()=>JSON.parse(localStorage.getItem("jeqqi.taskBrowser")!));assert.deepEqual(promoted.sort,["manual"]);assert.equal(promoted.manualOrders.length,1);
     await page.locator(".task-row").first().getByRole("button",{name:"Move down",exact:true}).click();assert.deepEqual(await titles(),original);
+    const cancelHandle=await page.locator(".order-handle").first().boundingBox(),cancelTarget=await page.locator(".task-row").nth(1).boundingBox();assert(cancelHandle&&cancelTarget);
+    await page.mouse.move(cancelHandle.x+cancelHandle.width/2,cancelHandle.y+cancelHandle.height/2);await page.mouse.down();await page.mouse.move(cancelTarget.x+100,cancelTarget.y+cancelTarget.height-5,{steps:8});
+    assert.equal(await page.locator(".task-row").nth(1).getAttribute("data-order-drop"),"after");await page.keyboard.press("Escape");await page.mouse.up();assert.deepEqual(await titles(),original);assert.equal(await page.locator(".order-preview,[data-order-drop]").count(),0,"Escape must remove pointer drag state without reordering");
     pass(`${production?"Production":"Dev"}: manual task drag and move controls work after template restoration`);
     if(finalMain){
      await page.evaluate(()=>{const key="thirdtimer_productivity_v1",store=JSON.parse(localStorage.getItem(key)!);const original=store.tasks[0];store.tasks=Array.from({length:60},(_,i)=>({...original,id:`page-task-${i}`,title:`Assignment ${i+1}`,manualOrder:i,category:i===59?"Personal":"Work",dueDate:i<20?"2026-10-01":i<40?"2026-10-02":null}));store.activeTaskId=null;localStorage.setItem(key,JSON.stringify(store));});

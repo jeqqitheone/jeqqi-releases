@@ -33,39 +33,6 @@
 .calendar-tile-weekday { font-size:.6rem; }
 .calendar-widget > .calendar-hijri { font-size:.6rem; line-height:1.15; }
 .calendar-expand { position:absolute; inset-block-start:.1rem; inset-inline-end:.1rem; display:grid; place-items:center; inline-size:1.2rem; block-size:1.2rem; padding:0; color:inherit; background:transparent; border-radius:.2rem; }
-.calendar-month-overlay .overlay-panel { width:min(22rem,100%); color:var(--dialog-text,#111827); }
-.calendar-month-overlay .overlay-header { padding:.6rem; gap:.5rem; }
-.calendar-month-overlay .overlay-header h2 { font-size:.9rem; }
-.calendar-month-overlay .overlay-content { padding:.6rem; }
-.calendar-hijri { font-size:.75rem; opacity:.85; }
-.calendar-month { min-width:0; }
-.calendar-month-heading { display:flex; align-items:center; gap:.25rem; margin-bottom:.3rem; }
-.calendar-month-heading > button { flex:none; min-inline-size:1.5rem; min-block-size:1.5rem; }
-.calendar-month-heading > strong { flex:1; text-align:center; font-size:.75rem; }
-.calendar-month button { border-radius:.25rem; padding:.15rem .3rem; color:inherit; background:transparent; }
-:is(.calendar-widget,.calendar-month-overlay) button:focus-visible { outline:2px solid var(--dialog-accent,currentColor); outline-offset:1px; }
-:is(.calendar-widget,.calendar-month-overlay) button:hover { background:color-mix(in srgb,var(--dialog-accent,#7c3aed) 12%,transparent); }
-.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.1rem; font-variant-numeric:tabular-nums; }
-.calendar-grid abbr { text-align:center; text-decoration:none; opacity:.8; font-size:.65rem; }
-.calendar-grid > button { display:grid; grid-template-rows:1em .25rem; justify-items:center; align-content:center; min-width:0; min-height:2rem; padding:.15rem 0; line-height:1; }
-.calendar-grid > button[aria-current="date"] { outline:1px solid var(--dialog-accent,currentColor); font-weight:700; }
-.calendar-grid > button[data-outside="true"] { opacity:.45; }
-.calendar-marker { line-height:.3rem; color:inherit; }
-.calendar-grid > button[aria-pressed="true"] { background:color-mix(in srgb,var(--dialog-accent,#7c3aed) 18%,transparent); }
-.calendar-month-hint { font-size:.7rem; margin:.5rem 0 0; }
-.calendar-upcoming { margin-top:.5rem; font-size:.7rem; }
-.calendar-upcoming summary { cursor:pointer; }
-.calendar-upcoming ul { padding:0; margin:.3rem 0 0; list-style:none; display:grid; gap:.2rem; }
-.calendar-upcoming button { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.4rem; width:100%; text-align:start; padding:.25rem; }
-.calendar-upcoming button > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.calendar-day-notes { padding:0; margin:0; list-style:none; display:grid; gap:.25rem; }
-.calendar-day-notes button { display:grid; gap:.2rem; width:100%; text-align:start; white-space:pre-wrap; overflow-wrap:anywhere; padding:.4rem; }
-.calendar-note-form { display:grid; gap:.6rem; margin-top:.8rem; }
-.calendar-note-form label { display:grid; gap:.3rem; }
-.calendar-note-form textarea { width:100%; box-sizing:border-box; }
-.calendar-note-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
-.calendar-note-actions > button { min-height:2rem; padding:.35rem .65rem; }
-.calendar-note-form textarea { padding:.4rem; }
 .prayer-basic-toggle { display:grid; gap:.35rem; }
 .prayer-lock-duration { margin-top:.4rem; font-size:.8rem; }
 .prayer-settings > .prayer-advanced { margin-top:.75rem; }

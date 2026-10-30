@@ -1,0 +1,130 @@
+[
+  {
+    "file": "docs/debt-recovery-checkpoint.md",
+    "sha256": "0F4A8957A04E227047A9846CB57E154C18B3D78A757B307351690A1BB00BC05C"
+  },
+  {
+    "file": "docs/debt-recovery-report.md",
+    "sha256": "7698F55F14DCCE34485C65E0FC8B3F5B04F782B00DBF51B81BB4782747AF4C3E"
+  },
+  {
+    "file": "docs/debt-recovery-validation.json",
+    "sha256": "59A9D14CDF707A5BD04121CBD332E706D7AF85995074029CA104FF975B089BBC"
+  },
+  {
+    "file": "docs/debt-statistics-audit.md",
+    "sha256": "E713ADE7D60782C25B4694A59AE08B82D24C84550ECE22FCBEC1B4A8CE896D26"
+  },
+  {
+    "file": "quals/debt-recovery-lifecycle.qual.ts",
+    "sha256": "FB126050E86AD76B3561D604932A0102EA4F65F6B4779132E52CE3BF9CC62E27"
+  },
+  {
+    "file": "quals/debt-recovery-ui.qual.tsx",
+    "sha256": "34468832AA540BC853D238B99E88C1FE7B9BF933F2261686E77CE3BDC3074E81"
+  },
+  {
+    "file": "quals/debt-recovery.qual.ts",
+    "sha256": "21EB41FC269354F47BC4992C294A275F11A90FBD65B319A0392149D4751B5F4B"
+  },
+  {
+    "file": "quals/debt-statistics-audit.qual.ts",
+    "sha256": "B2AE59754E33594A9FF826542BD0C24C4688417E79A62A1343E86D2548453B87"
+  },
+  {
+    "file": "scripts/qual-debt-recovery-rendered.mts",
+    "sha256": "BF5087646B9DAF9E993850E6410E26E668E201BCDBDB60EB3A437A9BCADD9A55"
+  },
+  {
+    "file": "scripts/refresh-element-inventory.mts",
+    "sha256": "94B3127A7DEABF35897C73ACB5CC5C964B3D33DA535F1CEB254E62FA9E4A67D2"
+  },
+  {
+    "file": "scripts/verify-debt-boundary.mts",
+    "sha256": "9705C4813758B5FE3113C0CC1E9FDCEF698B7D4B92B8E0DF30087136B2A0CC91"
+  },
+  {
+    "file": "src/frontend/components/DebtOverview.tsx",
+    "sha256": "E216B01ABB424F78F1343C504C34FFB52BEC03257F82ED5CFC316C4B238B582F"
+  },
+  {
+    "file": "src/frontend/components/RecoverySettings.tsx",
+    "sha256": "155C79FC03ED01A585001C6C6505E128F976E151C2D5B1F34E55967585361FE8"
+  },
+  {
+    "file": "src/frontend/components/debt-recovery.css",
+    "sha256": "64DB8FDB0250E0F97A252CEAD8DA327EC5AA2391B01521E32B727252A33598C3"
+  },
+  {
+    "file": "src/frontend/utils/debt-recovery.ts",
+    "sha256": "50F1072EC162D2FDF918B6F0EDEAD194959043D061E26BCFD27D8EDA77FAA045"
+  },
+  {
+    "file": "src/frontend/utils/recovery-policy.ts",
+    "sha256": "DD1A8257987F122540D2D016EA623CFB0028C4C43B516CC0D465CA9C5D1F86EE"
+  },
+  {
+    "file": "docs/element-layout-source-inventory.json",
+    "sha256": "B19D29FB42ED9B10B94CB1F5D07F06461AF32B868EAB1A08F7DD44687D2646F5"
+  },
+  {
+    "file": "quals/break-analytics-ui.qual.tsx",
+    "sha256": "1F51FE39B053DA9B6FE3313A2B6BC782E94FE21A59B2CA8315F1E9F71406940D"
+  },
+  {
+    "file": "quals/debt-readability.qual.tsx",
+    "sha256": "F3530C41A821F5C9845FC446D102636B4E36038C368654EB4B70B7093FDFE8DE"
+  },
+  {
+    "file": "quals/element-inventory.qual.ts",
+    "sha256": "170CCC2525C26AD74CEB2F9AB3F873D0B45E1A34306F6C339CA5AB3A7CD47C63"
+  },
+  {
+    "file": "src/frontend/components/BreakAnalyticsPanel.tsx",
+    "sha256": "AF63E0615B29D01ECE252CD8DFC011197EEEA9361D6DA102F13757D90DC410D1"
+  },
+  {
+    "file": "src/frontend/components/EconomyNotices.tsx",
+    "sha256": "0945B764C3E7692DEC2079D4A1EF0920284CF52262089E81ED4EE2D418F70AA2"
+  },
+  {
+    "file": "src/frontend/components/ProductivityHub.tsx",
+    "sha256": "16640486D61FDAF2598A4311DD4524AE45B5CC9F14E37F5CEF77C84EF5D7653B"
+  },
+  {
+    "file": "src/frontend/index.tsx",
+    "sha256": "1F80BD5710125B567A4EA59CE7AF10260450AEDBB014CF26945E010FC09C9B83"
+  },
+  {
+    "file": "src/frontend/settings.tsx",
+    "sha256": "DFA47BDAE9067E29189CEA91B1ECF0FB69E872B23E7FD453E8F973A158E562CA"
+  },
+  {
+    "file": "src/frontend/utils/break-analytics.ts",
+    "sha256": "F07930E24D2D0C017939B443E1640317CA877C5C0D705A54ECF0BC74426AB3D1"
+  },
+  {
+    "file": "src/frontend/utils/manual-accounting.ts",
+    "sha256": "A7D5C28070DF93D82239EADAFD9B14A12EF8A7029322F55367A4DE2DFCC57360"
+  },
+  {
+    "file": "src/frontend/utils/productivity.ts",
+    "sha256": "5ABF78385B83FAB5865B7A8D9238CA5BF9D62283EADA3C9E0F9E0080700B96A4"
+  },
+  {
+    "file": "src/frontend/utils/rewards.ts",
+    "sha256": "C732B724AEC3489FE7A4782B0F794B4518BEF04BE6609D9032B90B5F391B44ED"
+  },
+  {
+    "file": "src/frontend/utils/salah.ts",
+    "sha256": "47A5277DE075986A1E5FEB3534C33BDC8D44EC2B98DC39EB40B065811BFC157F"
+  },
+  {
+    "file": "src/frontend/utils/wallet-reset.ts",
+    "sha256": "61D71C0793C3D18E4F7000E5523F0B7E02237078E59E339D71DAA6AF45439A7C"
+  },
+  {
+    "file": "src/frontend/utils/work-adjustments.ts",
+    "sha256": "9944F3A52D610159E9A7A7889CA29CBF882FF6D4272B7A341D1DCB42B0F4C1BE"
+  }
+]

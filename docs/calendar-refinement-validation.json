@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-21",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "version": "0.1.12",
+  "production": {
+    "modified": false,
+    "exeSha256": "3D2C19A585ED779162D915AAB597C45A61CC3823701B7595B4B1B99F8BDFDFAA",
+    "profileUsedForQuals": false
+  },
+  "qualifications": {
+    "javascript": {
+      "passed": 2163,
+      "files": 141,
+      "lastMetadataFocusedRerun": 24
+    },
+    "rust": 50,
+    "service": 7,
+    "firestoreRules": 3,
+    "calendarRenderedProduction": 56,
+    "calendarRenderedDev": 42,
+    "pageUpAdditionalRuns": 2,
+    "freeformRenderedChecks": 48,
+    "conditionalRenderedChecks": 25,
+    "startupRecoveryScenarios": 10,
+    "productionExclusionRoutes": 2,
+    "frontendTypecheck": "passed",
+    "backendTypecheck": "passed",
+    "viteProductionBuild": "passed",
+    "lockedCargoCheck": "passed",
+    "windowsReleaseProfileCheck": "passed",
+    "releaseVersionCheck": "passed",
+    "diffWhitespace": "passed",
+    "preservedHumanComments": "passed"
+  },
+  "themes": [
+    "Light",
+    "Dark",
+    "all ten presets",
+    "Custom",
+    "Daily"
+  ],
+  "viewports": {
+    "production": [
+      "1920x1030",
+      "1366x768",
+      "1000x760",
+      "640x560"
+    ],
+    "dev": [
+      "1920x1030",
+      "1366x768",
+      "1000x760"
+    ]
+  },
+  "security": {
+    "npmVulnerabilities": 0,
+    "cloudNpmVulnerabilities": 0,
+    "cargoVulnerabilities": 0,
+    "existingCargoWarnings": 6
+  },
+  "wording": {
+    "calendarFindings": 0,
+    "existingUnrelatedFindings": [
+      "SalahCompanion.tsx: Status Salah legi non potuit.",
+      "SalahGate.tsx: Tutela Salah servari non potuit. Status pristinus retinetur."
+    ]
+  },
+  "artifact": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev-calendar-refined.exe",
+    "sha256": "12DEF0857E098E631F447BD31A217D575B1F04517AD1E444059A662AD1D54B55",
+    "size": 24195072,
+    "productName": "J.E.Q.Q.I. Dev",
+    "version": "0.1.12",
+    "identity": "com.jeqqi.desktop.dev",
+    "signed": false,
+    "launched": false,
+    "nativeCompilationSucceeded": true,
+    "copyByteVerified": true,
+    "embeddedDevAssetsVerified": [
+      "DevLayout-BPd4c69n.js",
+      "main-CzIwq_vy.js"
+    ],
+    "standardBuildHelperExitCode": 1,
+    "standardBundlingCompleted": false,
+    "reason": "Existing running jeqqi-dev.exe locks standard output filename; final compiled app.exe delivered under separate filename. Existing NSIS installer not refreshed."
+  },
+  "limitations": [
+    "No physical touchpad hardware qualification; browser wheel path exercised.",
+    "Fresh native executable not launched, per instruction.",
+    "Existing unrelated Salah Latin findings remain.",
+    "Live integration configuration is still pending; unrelated batch preserved."
+  ],
+  "runtimeLiteralIfStatementsAdded": 0
+}

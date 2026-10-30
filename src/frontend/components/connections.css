@@ -1,0 +1,14 @@
+.connections-settings, .account-cloud { display: grid; gap: .65rem; min-width: 0; font-size: .875rem; line-height: 1.5; }
+.connections-settings :is(form,fieldset,.canvas-connection,.notion-connection), .account-cloud > div { display: grid; gap: .5rem; min-width: 0; }
+.connections-settings label, .account-cloud label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.connections-settings input:not([type="checkbox"]) { min-width: 12rem; max-width: 100%; flex: 1; }
+.connections-settings pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 8rem; overflow: auto; }
+.account-dialog-host .overlay-panel { width: min(40rem, calc(100vw - 2rem)); }
+
+.connections-settings, .account-cloud { overflow-wrap: anywhere; }
+.connections-settings :is(button,input,select), .account-cloud :is(button,input,select) { font: inherit; line-height: 1.35; box-sizing: border-box; max-width: 100%; }
+.connections-settings button, .account-cloud button { justify-self: start; align-self: center; min-height: 2.25rem; }
+.connections-settings select, .account-cloud select { min-width: 0; }
+.connections-settings :is(h2,h3,p), .account-cloud :is(h2,h3,p) { margin-block: .25rem; }
+.connections-settings h2, .account-cloud h2 { font-size: 1.125rem; font-weight: 600; }
+.connections-settings h3, .account-cloud h3 { font-size: 1rem; font-weight: 600; }

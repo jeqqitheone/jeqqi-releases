@@ -1,0 +1,151 @@
+{
+  "recordedAt": "2026-10-21T14:49:00.963737+00:00",
+  "version": "0.1.12",
+  "head": "6d2eb0a8e79b96336213a5f840110cc1f55bbded",
+  "artifacts": [
+    {
+      "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\jeqqi-dev.exe",
+      "bytes": 24195072,
+      "sha256": "1DA61AE95DF84FEFC6C14A82B3BF9C57C7319A19BE5892080C78CC60A44AE8CF"
+    },
+    {
+      "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\isolated-dev\\release\\bundle\\nsis\\J.E.Q.Q.I. Dev_0.1.12_x64-setup.exe",
+      "bytes": 230381463,
+      "sha256": "C4957EBE9392E77785A1B0A64F84235D45A7636D89E607069DF2200D00D61BBD"
+    }
+  ],
+  "devIdentity": "com.jeqqi.desktop.dev",
+  "devFrontendEnabled": true,
+  "devExecutableLaunched": false,
+  "devInstalled": false,
+  "devAuthenticodeStatus": "NotSigned",
+  "production": {
+    "identifier": "com.jeqqi.desktop",
+    "executableSha256": "3D2C19A585ED779162D915AAB597C45A61CC3823701B7595B4B1B99F8BDFDFAA",
+    "matchesPreTaskBaseline": true,
+    "profileUsedForQualification": false,
+    "profileModifiedByAgent": false,
+    "installedOrLaunchedByAgent": false
+  },
+  "validation": {
+    "javascript": {
+      "passed": 2154,
+      "files": 140
+    },
+    "rust": {
+      "passed": 50
+    },
+    "oauthService": {
+      "passed": 7,
+      "runtime": "Node 24.22.1"
+    },
+    "firestoreEmulator": {
+      "passed": 3,
+      "version": "1.22.0",
+      "java": "21.0.12.1",
+      "sha256": "9B6498B7F62714D67F48F59B3818883CD682DBCD46B9F59511DE81C97BB5166C"
+    },
+    "renderedCombinations": {
+      "production": 36,
+      "dev": 36
+    },
+    "freeformBuilt": "passed",
+    "conditionalBuilt": "passed",
+    "startupRecoveryBuiltCases": 10,
+    "productionDevExclusion": "passed",
+    "frontendTypecheck": "passed",
+    "serviceTypecheck": "passed",
+    "productionBuild": "passed",
+    "lockedCargoCheck": "passed",
+    "windowsReleaseCheck": "passed",
+    "releaseVersion": "0.1.12",
+    "whitespace": "passed",
+    "preExistingCommentsChanged": 0,
+    "languageScan": {
+      "status": "review required",
+      "findings": [
+        {
+          "file": "src/frontend/components/IslamicCalendar.tsx",
+          "line": 39,
+          "text": "Eligere"
+        },
+        {
+          "file": "src/frontend/components/SalahCompanion.tsx",
+          "line": 28,
+          "text": "Status Salah legi non potuit."
+        },
+        {
+          "file": "src/frontend/components/SalahGate.tsx",
+          "line": 47,
+          "text": "Tutela Salah servari non potuit. Status pristinus retinetur."
+        }
+      ]
+    }
+  },
+  "audits": {
+    "mainNpm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "cloudNpm": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "cargoVulnerabilities": 0,
+    "cargoWarnings": [
+      {
+        "kind": "unmaintained",
+        "package": "proc-macro-error",
+        "version": "1.0.4"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zbus_names",
+        "version": "4.3.4"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant",
+        "version": "5.15.0"
+      },
+      {
+        "kind": "unmaintained",
+        "package": "zvariant_derive",
+        "version": "5.15.0"
+      },
+      {
+        "kind": "unsound",
+        "package": "glib",
+        "version": "0.18.5"
+      },
+      {
+        "kind": "yanked",
+        "package": "yoke-derive",
+        "version": "0.8.3"
+      }
+    ]
+  },
+  "liveConnections": {
+    "canvas": "awaiting institutional permission and authorized configuration",
+    "notion": "awaiting authorized database/data-source and integration configuration",
+    "google": "awaiting desktop client ID/project setup",
+    "cloud": "awaiting Firebase project/rules/backend setup and live qualification"
+  },
+  "remainingAcceptance": [
+    "Real system-browser authorization and refresh",
+    "GMU institutional permission",
+    "Existing Notion schema/property mapping",
+    "Deployed service IAM/secret configuration",
+    "Live cloud backup/restore and two isolated devices",
+    "Human translation/review of new Latin UI prose"
+  ],
+  "prohibitedActionsPerformed": []
+}
