@@ -23,12 +23,12 @@ jobs:
         env:
           SOURCE_REPOSITORY: ${{ github.repository }}
         run: node -e 'require("node:assert/strict").notEqual(process.env.SOURCE_REPOSITORY, "jeqqitheone/jeqqi-releases", "Use the separate source repository")'
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: 22.19.0
+          node-version: 24.22.1
           package-manager-cache: false
       - name: Install Node dependencies
         run: npm.cmd ci
@@ -38,6 +38,7 @@ jobs:
           rustup toolchain install 1.98.1 --profile minimal
           rustup default 1.98.1
           cargo install tauri-cli --version 2.12.0 --locked
+          cargo fetch --manifest-path tools/verify-local-signature/Cargo.toml --locked
       - name: Validate the release tag and application versions
         env:
           RELEASE_TAG: ${{ inputs.tag }}
@@ -45,7 +46,7 @@ jobs:
       - name: Qualify source
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          npm.cmd run quals
+          npm.cmd run quals -- --maxWorkers=2
           npm.cmd run typecheck
           cargo test --manifest-path src-tauri/Cargo.toml --locked
           cargo check --manifest-path src-tauri/Cargo.toml --locked
@@ -70,7 +71,7 @@ jobs:
           node scripts/updater-manifest.mts "https://github.com/jeqqitheone/jeqqi-releases/releases/download/$env:RELEASE_TAG" $installer "src-tauri/target/release/bundle/nsis/latest.json"
           "installer=$installer" >> $env:GITHUB_OUTPUT
       - name: Stage only the three release assets for human review
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: jeqqi-${{ inputs.tag }}-windows-x86_64
           path: |

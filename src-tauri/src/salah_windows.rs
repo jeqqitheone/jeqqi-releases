@@ -27,6 +27,8 @@ pub struct View {
     revision: u64,
 }
 
+pub fn activity_priority(app:&AppHandle)->bool {app.try_state::<Guard>().is_some_and(|g|g.active.load(Ordering::SeqCst))}
+
 fn main_window(window: &WebviewWindow) -> Result<(), String> {
     match window.label() { "main" => Ok(()), _ => Err("SalahMainWindowRequired".into()) }
 }
@@ -68,6 +70,7 @@ pub fn setup(app:&tauri::App) -> Result<(),Box<dyn std::error::Error>> {
     let handle=app.handle().clone();
     std::thread::spawn(move||loop{
         std::thread::sleep(std::time::Duration::from_secs(1));
+        crate::activity_lock::poll(&handle);
         match handle.emit_to("main","jeqqi-prayer-clock",salah_guard::wall_now()) {Ok(())=>(),Err(error)=>eprintln!("PrayerClockDelivery: {error}")}
         match handle.state::<Guard>().active.load(Ordering::SeqCst) {true=>schedule_screens(&handle),false=>()}
     });

@@ -1,0 +1,37 @@
+.adaptive-screen { margin:0 auto; width:100%; max-width:96rem; padding:1rem; box-sizing:border-box; color:var(--dialog-text); }
+.adaptive-screen [hidden] { display:none !important; }
+.adaptive-screen > header { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem; }
+.adaptive-screen h1 { font-size:1.65rem; font-weight:700; }
+.adaptive-screen h2 { font-size:1.15rem; font-weight:650; margin-bottom:.75rem; }
+.adaptive-screen h3 { font-weight:650; margin-block:.75rem .4rem; }
+.adaptive-screen :is(section,fieldset,details) { min-width:0; }
+.adaptive-tabs,.adaptive-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-block:.5rem; }
+.adaptive-screen :is(button,input,select,textarea),.adaptive-prompt :is(button,input) { font:inherit; box-sizing:border-box; max-width:100%; min-width:0; border:1px solid var(--dialog-border); border-radius:.35rem; padding:.4rem .6rem; background:var(--dialog-panel); color:var(--dialog-text); }
+.adaptive-screen button,.adaptive-prompt button { min-height:2.25rem; cursor:pointer; }
+.adaptive-screen :is(button,input,a,select,summary):focus-visible,.adaptive-prompt :focus-visible { outline:2px solid var(--dialog-accent); outline-offset:2px; }
+.adaptive-screen button[aria-pressed="true"] { background:var(--dialog-accent); color:var(--dialog-accent-text); }
+.adaptive-screen button:disabled,.adaptive-prompt button:disabled { opacity:.5; cursor:default; }
+.adaptive-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap:1rem; align-items:start; }
+.adaptive-card { border:1px solid var(--dialog-border); background:var(--dialog-panel); border-radius:.6rem; padding:1rem; min-width:0; }
+.adaptive-form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.65rem; }
+.adaptive-screen label,.adaptive-prompt label { display:flex; flex-direction:column; gap:.3rem; }
+.adaptive-screen label:has(>input[type="checkbox"]) { flex-direction:row; align-items:center; }
+.adaptive-screen input[type="checkbox"] { width:1rem; height:1rem; flex:none; }
+.adaptive-screen fieldset { border:1px solid var(--dialog-border); border-radius:.4rem; padding:.6rem; margin-block:.75rem; }
+.adaptive-screen legend { padding-inline:.25rem; }
+.adaptive-screen p { margin-block:.4rem; line-height:1.5; }
+.adaptive-screen small { display:block; font-size:.8rem; opacity:.85; }
+.adaptive-screen textarea { width:100%; min-height:5rem; }
+.adaptive-timeline { display:flex; flex-direction:column; gap:.5rem; }
+.adaptive-event { border-inline-start:3px solid var(--dialog-accent); padding:.5rem .75rem; background:color-mix(in srgb,var(--dialog-panel) 85%,var(--dialog-accent)); overflow-wrap:anywhere; }
+.adaptive-event > header { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; flex-wrap:wrap; }
+.adaptive-conflict { border:1px solid var(--jeqqi-warning,var(--dialog-border)); padding:.65rem; border-radius:.4rem; margin-block:.5rem; overflow-wrap:anywhere; }
+.adaptive-week { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:.75rem; }
+.adaptive-prompt { position:fixed; z-index:180; bottom:1rem; right:1rem; box-sizing:border-box; width:min(26rem,calc(100vw - 2rem)); max-height:70dvh; overflow:auto; border:2px solid var(--dialog-accent); border-radius:.6rem; padding:1rem; background:var(--dialog-panel); color:var(--dialog-text); box-shadow:0 4px 24px #0006; }
+.adaptive-prompt p { font-size:.875rem; line-height:1.45; margin-block:.5rem; }
+.adaptive-prompt a { text-decoration:underline; }
+.adaptive-interruption { inset:50% auto auto 50%; transform:translate(-50%,-50%); width:min(38rem,calc(100vw - 2rem)); box-shadow:0 0 0 100vmax #0008; }
+.adaptive-transient { animation:adaptive-dismiss 12s step-end forwards; }
+@keyframes adaptive-dismiss { to { visibility:hidden; pointer-events:none; } }
+.adaptive-status { padding:.65rem; border:1px solid var(--dialog-accent); border-radius:.4rem; margin-block:.75rem; }
+@media(max-width:600px) { .adaptive-screen { padding:.65rem; } .adaptive-screen > header { align-items:flex-start; } .adaptive-event { padding:.4rem; } }

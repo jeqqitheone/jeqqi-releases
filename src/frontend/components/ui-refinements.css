@@ -6,12 +6,15 @@ html[data-jeqqi-theme="true"] body {
 }
 html body [data-info-help] { display: inline-flex; align-items: center; vertical-align: middle; flex: none; width: max-content; line-height: 1; }
 html body [data-info-help] > button {
-  display: inline-grid; place-items: center; box-sizing: border-box; flex: none; vertical-align: middle; width: 1.15rem; height: 1.15rem; min-width: 0; min-height: 0; aspect-ratio: 1; padding: 0; margin-inline: .15rem;
-  border: 1px solid var(--refine-border) !important; border-radius: 50%; font-size: .9rem; line-height: 1; cursor: help;
+  display: inline-grid; place-items: center; box-sizing: border-box; flex: none; vertical-align: middle; width: 1.5rem !important; height: 1.5rem !important; min-width: 1.5rem !important; max-width: 1.5rem !important; min-height: 1.5rem !important; max-height: 1.5rem !important; aspect-ratio: 1; padding: 0 !important; margin-inline: .15rem;
+  border: 1px solid var(--refine-border) !important; border-radius: 50% !important; font-size: .9rem; line-height: 1; cursor: help;
   background: var(--refine-surface) !important; color: var(--refine-text) !important;
 }
 html body [data-info-help] > button > svg, html body [data-info-help] > button > [data-layout-graphic] > svg { display: block; width: .75rem; height: .75rem; fill: currentColor; }
-html body [data-info-help] > [role="tooltip"] { background: var(--jeqqi-panel, var(--refine-surface)) !important; color: var(--jeqqi-panel-text, var(--refine-text)) !important; border: 1px solid var(--refine-border) !important; font-weight: 400; line-height: 1.4; }
+html body [data-info-help] > [role="tooltip"] { background: var(--dialog-panel, var(--refine-surface)) !important; color: var(--dialog-text, var(--refine-text)) !important; border: 1px solid var(--refine-border) !important; font-weight: 400; line-height: 1.4; }
+html body [data-info-help] > [role="tooltip"] { white-space:normal; overflow-wrap:anywhere; max-width:min(20rem,calc(100vw - 1rem)); }
+html body [data-info-help] > [role="tooltip"][data-help-adaptive] { position:fixed; position-anchor:auto; position-area:none; position-try-fallbacks:none; position-try-order:normal; inset:auto; margin:0; width:min(17rem,calc(100vw - 1rem)); max-height:calc(100dvh - 1rem); box-sizing:border-box; padding:.625rem .75rem; border-radius:.4rem; font-size:.8125rem; text-align:left; z-index:auto; pointer-events:auto; overflow:auto; visibility:visible; }
+html body [data-info-help] > [role="tooltip"][data-help-adaptive][data-help-placed="false"] { visibility:hidden; }
 .break-analytics .metric-label { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .15rem; line-height: 1.5; }
 .break-analytics .metric-label > span:first-child { min-width: 0; flex: 1 0 min-content; overflow-wrap: normal; }
 html body [data-info-help] > button:hover { background: var(--refine-hover) !important; color: var(--refine-hover-text) !important; border-color: var(--refine-ring) !important; box-shadow: 0 0 0 .15rem color-mix(in srgb, var(--refine-accent) 20%, transparent); }
@@ -51,3 +54,12 @@ html body .break-wallet [data-info-help] { background: transparent !important; b
 html[data-jeqqi-theme="true"] body .break-wallet [data-info-help] > button { color: var(--refine-text) !important; }
 html[data-jeqqi-theme="true"] body .break-wallet [data-info-help] > button:hover { color: var(--refine-hover-text) !important; }
 html[data-jeqqi-theme="true"] body .break-wallet [data-info-help] > [role="tooltip"] { color: var(--jeqqi-panel-text) !important; }
+
+.work-protection-settings { display: grid; gap: .75rem; }
+.work-protection-settings > label { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.work-protection-settings input[type="checkbox"] { flex: 0 0 auto; width: auto; }
+.work-protection-settings input:not([type="checkbox"]) { min-width: 12rem; max-width: 100%; flex: 1; }
+.work-protection-settings dl { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr); gap: .4rem .75rem; }
+.work-protection-settings dt { font-weight: 600; }
+.work-protection-settings dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .work-protection-settings dl { grid-template-columns: 1fr; } }

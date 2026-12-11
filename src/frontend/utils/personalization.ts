@@ -1,4 +1,5 @@
 import { assertLocal } from "./local-records.ts";
+import {cosmeticDefaults,upgradeCosmetics,validateCosmetics,cosmeticWrite,currentCosmeticUnlocks,type Cosmetics} from './cosmetics.ts';
 
 export const PERSONALIZATION_KEY = "jeqqi.personalization.v1";
 export const COLOR_KEYS = ["background", "panel", "accent", "success", "warning", "danger"] as const;
@@ -15,6 +16,16 @@ export const PRESETS: Record<string, Colors> = {
   "Red + Black": palette("#080808", "#1b1414", "#f87171", "#86efac", "#fcd34d", "#fca5a5"),
   "Green + Black": palette("#080c09", "#172019", "#4ade80", "#86efac", "#fcd34d", "#fca5a5"),
   "Blue + White": palette("#f1f5f9", "#ffffff", "#1d4ed8", "#166534", "#854d0e", "#b91c1c"),
+  "Obsidian Gold": palette("#0b1018", "#1c2533", "#fbbf24", "#86efac", "#fde047", "#fda4af"),
+  Completionist: palette("#161224", "#2e2542", "#f5d0fe", "#a7f3d0", "#fde68a", "#fda4af"),
+  Slate: palette("#101820", "#253442", "#7dd3fc", "#86efac", "#fde68a", "#fda4af"),
+  Aubergine: palette("#201526", "#38213e", "#f0abfc", "#a7f3d0", "#fde68a", "#fda4af"),
+  Sandstone: palette("#faf6ef", "#fffdf9", "#92400e", "#166534", "#854d0e", "#b91c1c"),
+  Porcelain: palette("#f5f3ff", "#ffffff", "#6d28d9", "#166534", "#854d0e", "#b91c1c"),
+  Seaglass: palette("#071f21", "#14383a", "#5eead4", "#bef264", "#fde68a", "#fda4af"),
+  Copper: palette("#211610", "#3b281e", "#fdba74", "#a7f3d0", "#fde68a", "#fda4af"),
+  Midnight: palette("#101329", "#212747", "#a5b4fc", "#86efac", "#fde047", "#fda4af"),
+  "Rose Quartz": palette("#fff1f2", "#fffafb", "#9f1239", "#166534", "#854d0e", "#b91c1c"),
 };
 export const SOUND_EVENTS = ["sessionStarted", "resumeWork", "startBreak", "walletEmpty", "taskComplete", "allTasksComplete", "streakLogged", "warning"] as const;
 export type SoundEvent = typeof SOUND_EVENTS[number];
@@ -31,6 +42,7 @@ export type MediaChoice = { mode: "default" | "none" } | { mode: "custom"; asset
 export interface ToastChoice { visual: MediaChoice; text: { mode: "default" | "custom"; value: string } }
 export interface DailyPalette { enabled: boolean; date: string; preset: string; colors: Colors }
 export interface Personalization {
+  cosmetics?: Cosmetics;
   dailyPalette?: DailyPalette;
   schoolPanelVisible?: boolean;
   version: 1;
@@ -43,7 +55,7 @@ export interface Personalization {
   collapsed: Record<string, boolean>;
 }
 export function defaults(): Personalization {
-  return { version: 1, theme: { enabled: false, preset: "JEQQI Default", colors: { ...PRESETS["JEQQI Default"] } },
+  return { cosmetics:cosmeticDefaults(),version: 1, theme: { enabled: false, preset: "JEQQI Default", colors: { ...PRESETS["JEQQI Default"] } },
     panelStyle: "Rounded", timerSize: "Standard", motion: "Full",
     sounds: Object.fromEntries(SOUND_EVENTS.map(key => [key, { mode: "default" }])) as Personalization["sounds"],
     toasts: Object.fromEntries(TOAST_EVENTS.map(key => [key, { visual: { mode: "default" }, text: { mode: "default", value: "" } }])) as Personalization["toasts"], collapsed: {} };
@@ -59,6 +71,7 @@ function validateMedia(value: unknown, kind: "image" | "audio") {
 }
 export function validatePersonalization(value: unknown): asserts value is Personalization {
   assertLocal(object(value) && value.version === 1 && object(value.theme));
+  value.cosmetics!==undefined&&validateCosmetics(value.cosmetics as Cosmetics);
   assertLocal(value.schoolPanelVisible === undefined || typeof value.schoolPanelVisible === "boolean");
   assertLocal(typeof value.theme.enabled === "boolean" && typeof value.theme.preset === "string" && (value.theme.preset === "Custom" || Object.hasOwn(PRESETS, value.theme.preset)));
   const daily = value.dailyPalette;
@@ -79,13 +92,13 @@ export function loadPersonalization(): Personalization {
   const raw = localStorage.getItem(PERSONALIZATION_KEY);
   const value: unknown = raw === null ? defaults() : JSON.parse(raw);
   validatePersonalization(value);
-  const current = refreshDailyPalette(value, Date.now());
+  const current = refreshDailyPalette(upgradeCosmetics(value), Date.now());
   current !== value && localStorage.setItem(PERSONALIZATION_KEY, JSON.stringify(current));
   return current;
 }
 const subscribers = new Set<() => void>();
 export const subscribePersonalization = (f: () => void) => { subscribers.add(f); return () => { subscribers.delete(f); }; };
-export function savePersonalization(value: Personalization) { validatePersonalization(value); localStorage.setItem(PERSONALIZATION_KEY, JSON.stringify(value)); subscribers.forEach(f => f()); }
+export function savePersonalization(value: Personalization) { validatePersonalization(value);const next=cosmeticWrite(value,loadPersonalization(),currentCosmeticUnlocks());localStorage.setItem(PERSONALIZATION_KEY, JSON.stringify(next)); subscribers.forEach(f => f()); }
 export function selectPreset(state: Personalization, name: string): Personalization { assertLocal(Object.hasOwn(PRESETS, name)); return { ...state, theme: { enabled: true, preset: name, colors: { ...PRESETS[name] } } }; }
 export function setColor(state: Personalization, key: keyof Colors, color: string): Personalization {
   const next = { ...state, theme: { enabled: true, preset: "Custom", colors: { ...state.theme.colors, [key]: color } } }; validatePersonalization(next); return next;

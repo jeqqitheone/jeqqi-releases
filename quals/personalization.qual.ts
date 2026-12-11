@@ -1,3 +1,5 @@
+import {beforeEach} from 'vitest';
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import { describe, expect, it } from "vitest";
 import { assetReferences, COLOR_KEYS, contrast, defaults, effectiveMotion, foreground, loadPersonalization, PERSONALIZATION_KEY, PRESETS, savePersonalization, selectPreset, setColor, SOUND_EVENTS, TOAST_EVENTS, validatePersonalization } from "../src/frontend/utils/personalization.ts";
 import { importAsset, inspectAsset, manageAssets, pruneAssets, validateAudioDuration, validateMediaDimensions, type AssetRepository } from "../src/frontend/utils/personalization-assets.ts";
@@ -19,7 +21,7 @@ describe("personalization model", () => {
     SOUND_EVENTS.forEach(key => state.sounds[key] = { mode: "none" });
     TOAST_EVENTS.forEach(key => state.toasts[key].text = { mode: "custom", value: "<script>literal</script>" });
     localStorage.setItem("sentinel", "accounting"); savePersonalization(state); expect(loadPersonalization()).toEqual(state);
-    expect(localStorage.length).toBe(2); expect(localStorage.getItem("sentinel")).toBe("accounting");
+    expect(localStorage.length).toBe(3); expect(localStorage.getItem("sentinel")).toBe("accounting");
     savePersonalization(defaults()); expect(loadPersonalization().toasts.allTasksComplete.visual.mode).toBe("default");
     expect(loadPersonalization().sounds.allTasksComplete.mode).toBe("default");
   });
@@ -60,3 +62,5 @@ describe("managed local media", () => {
     await a; await expect(b).rejects.toThrow("Rejected"); await c; expect(order).toEqual(["start-a", "end-a", "b", "c"]);
   });
 });
+
+beforeEach(()=>installCosmeticProfile(188));

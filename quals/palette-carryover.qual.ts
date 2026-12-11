@@ -1,3 +1,5 @@
+import {beforeEach} from 'vitest';
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import {expect,test} from "vitest";
 import {defaults,selectPreset,setColor,refreshDailyPalette,setDailyPalette,effectiveTheme,savePersonalization,loadPersonalization,foreground,contrast,themeVariables} from "../src/frontend/utils/personalization.ts";
 import {configureWalletReset,makeResetSchedule,applyWalletReset,carryoverPolicy,carryoverPreview,validateWalletReset} from "../src/frontend/utils/wallet-reset.ts";
@@ -85,3 +87,5 @@ test.each(["balanceMinutes","balanceAtStart","balanceAtEnd"])("a post-boundary %
  const r=applyWalletReset(store,timer({mode:"paused",savedBreakMinutes:60}),at,boundary-500);
  expect(r.store.walletReset!.events[0]).toMatchObject({carried:0,expired:60,recovery:"unverified_boundary",at});
 });
+
+beforeEach(()=>installCosmeticProfile(188));

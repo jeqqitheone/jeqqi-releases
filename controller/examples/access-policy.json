@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "youtubeBlock": "J.E.Q.Q.I. YouTube",
+  "recreationBlock": null,
+  "meals": false,
+  "freeYoutube": false,
+  "freeRecreation": false,
+  "freeGeneral": false,
+  "offDuty": [true, true, true],
+  "allowBreak": true,
+  "mealMinutes": 60,
+  "freeMinutes": 120,
+  "mealDailyMinutes": 120,
+  "freeDailyMinutes": 180,
+  "disjointReviewed": false
+}

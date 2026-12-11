@@ -1,3 +1,5 @@
+import {assertEstimateTransition} from './task-estimates.ts';
+import {mergeAchievements} from './achievements.ts';
 import { accountingStorage } from "./accounting-storage.ts";
 import { migrateTaskEffort } from "./task-effort.ts";
 import type { TimerState } from "../../shared/types.ts";
@@ -22,7 +24,8 @@ export function recoverAccounting(): void {
 }
 export function persistAccounting(store: ProductivityStore, state: TimerState): void {
   const prior = readProductivityData();
-  const productivity = migrateTaskEffort({ ...prior, ...store, ...mergeLocalRecords(store as unknown as Record<string, unknown>, prior) });
+  const productivity = migrateTaskEffort({ ...prior, ...store, achievements:mergeAchievements(store.achievements,prior.achievements as ProductivityStore['achievements']), ...mergeLocalRecords(store as unknown as Record<string, unknown>, prior) });
+  assertEstimateTransition({tasks:prior.tasks??[]} as ProductivityStore,productivity);
   validateProductivity(productivity);
   validateTimer(state);
   accountingStorage().setItem(JOURNAL, JSON.stringify({ version: 1, productivity, state }));

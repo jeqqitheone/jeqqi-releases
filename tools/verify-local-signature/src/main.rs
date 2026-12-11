@@ -16,8 +16,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let signature = Signature::decode(&signature_text)?;
     key.verify(&fs::read(&args[1])?, &signature, false)?;
     let filename = Path::new(&args[1]).file_name().unwrap().to_str().unwrap();
-    assert!(signature.trusted_comment().split('\t').any(|field| field == format!("version:{}", args[3])), "Versio signata non congruit");
-    assert!(signature.trusted_comment().split('\t').any(|field| field == format!("file:{filename}")), "Nomen signatum non congruit");
+    assert!(signature.trusted_comment().split('\t').any(|field| field == format!("version:{}", args[3])), "Signed version does not match");
+    assert!(signature.trusted_comment().split('\t').any(|field| field == format!("file:{filename}")), "Signed filename does not match");
     println!("{}", serde_json::json!({"verified":true,"version":args[3],"trustedComment":signature.trusted_comment()}));
     Ok(())
 }

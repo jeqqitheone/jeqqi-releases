@@ -1,0 +1,147 @@
+{
+  "version": "0.1.16",
+  "head": "ad9f3793181e946e659beeaecd83c65da09dc2d1",
+  "uncommittedSnapshot": true,
+  "checkpointInputs": 412,
+  "changesSinceCheckpoint": [
+    {
+      "path": "src/frontend\\components\\achievements.css",
+      "before": "DCFCB657E0F521795BD251FA511516568ACB84CE9E2A0DAA40D6F57279E56E75",
+      "after": "15F99678CA4A403D871559234B108982291CEFB834FF498841D113872BD0925C"
+    },
+    {
+      "path": "src/frontend\\index.tsx",
+      "before": "78A79C5824AD84C54BC8F3E4E2BD554AC642A8BD7B4AFBECB31821237F5D25C9",
+      "after": "A7CB27C15415C53FC692F8531884D3BCDC5BC73E7E503B14D58D160936690501"
+    },
+    {
+      "path": "src-tauri/build.rs",
+      "before": "E8728AC0145D326E0B55564362DE0D9C8C5AFEC0FEAEC8F6E42B5DEF00AA1D3B",
+      "after": "E191FD17939EA01EAC42D79B0D3DB8DE591DF843E44BE765B85CAC9DEA28C980"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "before": "4AA29EA4E639311D083B45C52E9569C1FD0BB6642AD7BFD9E0F1FCAF7D811546",
+      "after": "DDAAA2D1CD491CF2ACAC75D02212CA6ACDEDD416C214C4DD43777A7C37DA32BD"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "before": "3FF3A030A91327E3F46EDBFEFF413113EF154197330E703A33E4645DD1916B54",
+      "after": "95FC9B6801C43CB2B16F112DBBBFAD82B39464B7C46D23E4236EEC0195F22A39"
+    },
+    {
+      "path": "src-tauri/src\\lib.rs",
+      "before": "12D3C12CB7FA43D717A5AF997E587C330200D0665F01142ACEFA55B2AD0D3956",
+      "after": "F1861280DC6FE3016731283D3C12EDC48A5B6CE2655885B01DEEC174C62020B3"
+    },
+    {
+      "path": "src-tauri/src\\qualification_profile.rs",
+      "before": "F86365F27F4059651825E9B5CB58D1E66293BD398259D1F968F7525A16FF47C8",
+      "after": "0A22311375D46106E409A012D73C6CEC2BB5BED858EA7189988478207C9DD736"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "before": "AB58663F8C8BB33FCBEAC861CC825E128BCACF1AA70939193EB809F26919ED90",
+      "after": "1BD264EF276B99203B04E94BA78192B83EDAEEFF87B6659639CC3438AD148CC4"
+    }
+  ],
+  "sourceFiles": 779,
+  "sourceManifestsIdentical": true,
+  "candidateDirectory": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\v0.1.16-candidate-20261112T175611Z",
+  "candidateReceiptSha256": "A819FF9B5346ED5BF921694998F085A27B825A486BC1F49D2F48F9AFBE2F6212",
+  "candidate": {
+    "version": "0.1.16",
+    "identifier": "com.jeqqi.desktop",
+    "sourceHead": "ad9f3793181e946e659beeaecd83c65da09dc2d1",
+    "uncommittedSourceSnapshot": true,
+    "sourceFiles": 779,
+    "sourceManifestSha256": "C74A52D6FE3F76328F88BA26FFAB7B4D143782186FFDACAA444CBA8FB7D0777F",
+    "configurationSha256": "1BD264EF276B99203B04E94BA78192B83EDAEEFF87B6659639CC3438AD148CC4",
+    "artifacts": [
+      {
+        "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\v0.1.16-candidate-20261112T175611Z\\J.E.Q.Q.I._0.1.16_x64-setup.exe",
+        "bytes": 231350643,
+        "sha256": "01035C864D85D1ADEED42472283E08176342110E4C06947E897F9C8D205082B5"
+      },
+      {
+        "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\v0.1.16-candidate-20261112T175611Z\\jeqqi.exe",
+        "bytes": 24546816,
+        "sha256": "506F6B3232A86E106561AA1E1710D4465EFA9421AD7C7FF5C128A32025CD76B2"
+      },
+      {
+        "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\v0.1.16-candidate-20261112T175611Z\\unpacked\\jeqqi.exe",
+        "bytes": 24546816,
+        "sha256": "336F0FA36EEA262B9455E56557C617982FAC8ECE6C8680D37B1AFA93B1809F81"
+      }
+    ],
+    "payloadComparison": {
+      "matched": true,
+      "bundleMarkerOnly": true,
+      "standaloneSha256": "506f6b3232a86e106561aa1e1710d4465efa9421ad7c7ff5c128a32025cd76b2",
+      "bundledSha256": "336f0fa36eea262b9455e56557c617982fac8ece6c8680d37b1afa93b1809f81"
+    },
+    "unsigned": true,
+    "signingKeyAccessed": false,
+    "nativeLaunched": false,
+    "installed": false,
+    "productionVersion": "0.1.15",
+    "productionExecutableUnchanged": true,
+    "productionProfileOpened": false,
+    "createdUtc": "2026-11-12T18:00:47.8983874Z"
+  },
+  "acceptance": {
+    "version": "0.1.16",
+    "identifier": "com.jeqqi.desktop.dev",
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\v0.1.16-native-acceptance-20261112T175145Z\\jeqqi-native-acceptance-20261112T175145Z.exe",
+    "sha256": "FD7F80B6CEB15A154B62514DFEADD6144C83496EA02CB18FB8528105E1E3CF1E",
+    "productionFrontend": true,
+    "profilePrefix": "acceptance-20261112T175145Z",
+    "workspaceRoot": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop",
+    "sourceManifestSha256": "C74A52D6FE3F76328F88BA26FFAB7B4D143782186FFDACAA444CBA8FB7D0777F",
+    "activityLockAuthorized": false,
+    "mandatoryProfile": true,
+    "nativeLaunched": false,
+    "signed": false,
+    "createdUtc": "2026-11-12T17:55:11.2797709Z"
+  },
+  "javascript": {
+    "passed": 2754,
+    "files": 197,
+    "workers": 2
+  },
+  "rust": {
+    "passed": 77,
+    "lockedOfflineCheck": true
+  },
+  "rendered": {
+    "acceptanceAndFocus": 5,
+    "syntheticStreakViewportCases": 9,
+    "economyAndEstimate": 5,
+    "dashboardAndCalendar": 3,
+    "productionExclusionRoutes": 3,
+    "unaffectedScheduleScenariosReused": 9
+  },
+  "security": {
+    "npmVulnerabilities": 0,
+    "cargoVulnerabilities": 0,
+    "cargoInformationalWarnings": 5,
+    "cargoFreshlyFetched": false
+  },
+  "controllerFilesVerified": 41,
+  "debtRecoveryUnchanged": true,
+  "nativeWindowsGuiAcceptance": false,
+  "nativeActivityEnforcement": false,
+  "activityAuthority": false,
+  "acceptanceLauncherVerifyOnlyScenarios": 4,
+  "acceptanceProfilesCreated": false,
+  "productionExecutableSha256": "A7D54EFBC1BF3F8343E52932D928E407F7B4FA7C1ABD1076FF713A113CA5FF59",
+  "productionVersion": "0.1.15",
+  "productionProfileOpened": false,
+  "productionProfileWritten": false,
+  "productionLifecycleChanged": false,
+  "signed": false,
+  "installed": false,
+  "published": false,
+  "committed": false,
+  "createdUtc": "2026-11-12T18:02:30.588Z"
+}

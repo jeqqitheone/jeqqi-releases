@@ -14,6 +14,7 @@ import { setSessionIntent, setBreaksSinceIntent, incrementBreaksSinceIntent, get
 
 // Component imports
 import { TimerDisplay } from "./TimerDisplay.tsx";
+import { AdaptivePrompt } from "./AdaptivePrompt.tsx";
 import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
 
 // Timer action utilities
@@ -26,6 +27,9 @@ import { timerStats } from "../utils/headline-stats.ts";
 
 interface TimerContainerProps {
   state: TimerState;
+  focus?: boolean;
+  focusWallet?: boolean;
+  focusReset?: boolean;
   walletBalance?: (balance: number) => number;
   runMinutes?: (at: number) => number;
   setState: React.Dispatch<React.SetStateAction<TimerState>>;
@@ -48,6 +52,9 @@ interface TimerContainerProps {
 
 export const TimerContainer = React.memo(function TimerContainer({
   state,
+  focus=false,
+  focusWallet=true,
+  focusReset=false,
   walletBalance = balance => balance,
   runMinutes,
   setState,
@@ -203,8 +210,12 @@ export const TimerContainer = React.memo(function TimerContainer({
 
   return (
     <>
+      <AdaptivePrompt state={state} onPauseTracking={handlePauseTracking}/>
       <TimerDisplay
         state={state}
+        focus={focus}
+        focusWallet={focusWallet}
+        focusReset={focusReset}
         currentSessionTime={currentSessionTime}
         savedBreakMinutes={walletBalance(effectiveSavedBreakMinutes)}
         formatTime={formatTime}
@@ -227,6 +238,7 @@ export const TimerContainer = React.memo(function TimerContainer({
         onboarding={onboarding}
         walletControls={walletControls}
       />
+
 
     </>
   );

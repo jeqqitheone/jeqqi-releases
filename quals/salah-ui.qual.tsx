@@ -1,3 +1,4 @@
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import React from "react";
 import { act,create,type ReactTestRenderer } from "react-test-renderer";
 import { afterEach,beforeEach,expect,test,vi } from "vitest";
@@ -59,3 +60,5 @@ test("Away and negative Break intervals exclude Salah without creating another d
  const summary=buildAnalyticsSummary(store,null,T0+35*MINUTE),debt=summarizeBreakHistory(prepareBreakHistory(store),null,T0+35*MINUTE);
  expect(summary.tracked.breakMinutes).toBe(15);expect(debt.timeBelowZeroMinutes).toBeCloseTo(9);expect(debt.episodeCount).toBe(1);
 });
+
+beforeEach(()=>installCosmeticProfile(188));

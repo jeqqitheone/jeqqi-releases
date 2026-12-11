@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-work-protection"
+description = "Enables the work_protection command without any pre-configured scope."
+commands.allow = ["work_protection"]
+
+[[permission]]
+identifier = "deny-work-protection"
+description = "Denies the work_protection command without any pre-configured scope."
+commands.deny = ["work_protection"]

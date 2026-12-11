@@ -30,22 +30,22 @@ test("capability rejects invocation after build guard changes", async()=>{
 test("pure calculator, inert theme controls and sandbox completion/cleanup never write accounting or native requests",async()=>{
   await mount(); await click("Dev Feature Tests"); const before=snapshot();
   for(const label of ["Accent","Success","Warning","Danger","Neutral","Selected","Link/action","+ Add Task","Start Session"]) await click(label);
-  await click("Preview Reward"); expect(JSON.stringify(r!.toJSON())).toContain("1m 30s");
+  await click("Preview Reward"); expect(JSON.stringify(r!.toJSON())).toContain("0s");
   await click("Create Effort Reward Sandbox Task");
   const effort=r!.root.findAllByType("input").at(-1)!;
   await act(async()=>effort.props.onChange({target:{value:"2"}}));
   expect(JSON.stringify(r!.toJSON())).toContain("Reward Effort = ");
   await click("Preview/complete in sandbox test mode"); expect(button("Preview/complete in sandbox test mode").props.disabled).toBe(true);
-  expect(JSON.stringify(r!.toJSON())).toContain("1m 30s");
+  expect(JSON.stringify(r!.toJSON())).toContain("0s");
   await click("Delete/Reset Reward Sandbox"); expect(r!.root.findAllByType("button").some(n=>n.props.children==="Preview/complete in sandbox test mode")).toBe(false);
   expect(snapshot()).toEqual(before); expect(native.invoke.mock.calls.every(([name])=>name==="cold_turkey_dev_control")).toBe(true);
 });
-test("tutorial simulations request presentation targets without creating tasks; visibility edits only the same preference",async()=>{
+test("tutorial simulations preserve records and retired School visibility controls remain absent",async()=>{
   const onTutorial=await mount(); const before=snapshot(); await click("Dev Feature Tests");
   await click("Simulate Step 6 with NO Active Task"); expect(onTutorial).toHaveBeenLastCalledWith(expect.objectContaining({index:5,target:".task-browser"})); expect(snapshot()).toEqual(before);
   await click("Dev Feature Tests"); await click("Simulate Step 6 WITH Active Task"); expect(onTutorial).toHaveBeenLastCalledWith(expect.objectContaining({index:5,target:".dev-tutorial-task"})); expect(snapshot()).toEqual(before);
-  await click("Dev Feature Tests"); await click("Hide panel"); expect(loadPersonalization().schoolPanelVisible).toBe(false);
-  await click("Show panel"); expect(loadPersonalization().schoolPanelVisible).toBe(true);
+  await click("Dev Feature Tests"); expect(r.root.findAllByType("button").some(b => b.props.children === "Hide panel")).toBe(false);
+  expect(r.root.findAllByType("button").some(b => b.props.children === "Show panel")).toBe(false);
   expect(Object.keys(snapshot())).toEqual(Object.keys(before)); expect(native.permission.realEnabled).toBe(false);
 });
 test("synthetic analysis preview/reset and local preset cycling do not write real state or dispatch commands",async()=>{

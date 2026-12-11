@@ -1,3 +1,4 @@
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import React from "react";
 import { readFileSync } from "node:fs";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
@@ -24,6 +25,7 @@ class Clip extends EventTarget {
 }
 const renderers: ReactTestRenderer[] = [];
 beforeEach(() => {
+  installCosmeticProfile(188);
   Clip.clips = []; Clip.fail = false; Clip.start = true;
   vi.stubGlobal("Audio", Clip);
   vi.stubGlobal("window", { matchMedia: () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) });
@@ -38,8 +40,8 @@ function Harness() { runtime = useTaskCelebration(); return runtime.event && <Ta
 
 test("Settings exposes all event-level controls and independent previews", async () => {
   const r = await mount(<PersonalizationSettings />);
-  expect(r.root.findAllByType("summary").map(n => n.children.join(""))).toEqual(["Appearance", "Sounds", "Toasts & Celebrations", "Motion"]);
-  expect(r.root.findAllByType("input").filter(n => n.props.type === "color")).toHaveLength(6);
+  expect(r.root.findAllByType("summary").map(n => n.children.join(""))).toEqual(["Theme & Colors", "Custom theme colors", "Contrast and readability", "Earned cosmetics", "Sounds", "Toasts & Celebrations", "Motion"]);
+  expect(r.root.findAllByType("input").filter(n => n.props.type === "color")).toHaveLength(8);
   expect(r.root.findAllByType("button").filter(n => n.children.includes("Test Sound"))).toHaveLength(SOUND_EVENTS.length);
   expect(r.root.findAllByType("button").filter(n => n.children.includes("Preview Toast"))).toHaveLength(TOAST_EVENTS.length);
   const before = createFullBackup();
@@ -47,6 +49,8 @@ test("Settings exposes all event-level controls and independent previews", async
   expect(text(r)).toContain("Task Complete"); expect(createFullBackup()).toEqual(before);
   expect(r.root.findAllByType(PresentationToast)).toHaveLength(1);
 });
+
+test('appearance reset clears new cosmetic selections while retaining earned access',async()=>{const p=defaults();p.cosmetics!.accent='Aurora';p.cosmetics!.timer='Aurora';p.cosmetics!.frame='Laurel';savePersonalization(p);const r=await mount(<PersonalizationSettings/>);await act(async()=>r.root.findAllByType('button').find(n=>n.children.includes('Restore appearance defaults'))!.props.onClick());expect(loadPersonalization().cosmetics).toMatchObject({accent:null,timer:'Classic',frame:null});});
 test("preset selection, editing, restart and separate appearance reset work through Settings", async () => {
   const r = await mount(<PersonalizationSettings />);
   await act(async () => r.root.findByProps({ "aria-label": "Theme preset" }).props.onChange({ currentTarget: { value: "Forest" } }));

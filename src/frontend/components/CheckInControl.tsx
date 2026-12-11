@@ -1,3 +1,4 @@
+import {StreakProgress} from './Achievements.tsx';
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 /** @jsxImportSource react */
 
@@ -23,5 +24,5 @@ export function CheckInControl({ store, setStore, now = Date.now() }: CheckInCon
     });
   };
   // TODO: human review of the check-in copy supplied in the specification.
-  return <div className={`check-in-control ${checkedIn ? "check-in-logged" : ""}`} aria-label="Check-in streak" aria-live="polite" data-layout-id={layoutEditingBuild ? "check-in-contro-check-in-streak-855ee0" : undefined}><button className="check-in-fire" type="button" onClick={logToday} disabled={checkedIn} aria-label={checkedIn ? "Today Logged" : "Log Today"} title={checkedIn ? "Today Logged" : "Log Today"} data-layout-id={layoutEditingBuild ? "check-in-contro-check-in-fire-a19339" : undefined}><span aria-hidden="true" data-layout-id={layoutEditingBuild ? "check-in-contro-6e1c3d" : undefined}>🔥</span></button><span className="streak-current" data-layout-id={layoutEditingBuild ? "check-in-contro-streak-current-9f8f2d" : undefined}>Current: {currentCheckInStreak(store, date)} days</span><span className="streak-longest" data-layout-id={layoutEditingBuild ? "check-in-contro-streak-longest-66b0f1" : undefined}>Longest: {longestManualStreak(store)}</span></div>;
+  return <div className={`check-in-control ${checkedIn ? "check-in-logged" : ""}`} aria-label="Check-in streak" aria-live="polite" data-layout-id={layoutEditingBuild ? "check-in-contro-check-in-streak-855ee0" : undefined}><button className="check-in-fire" type="button" onClick={logToday} disabled={checkedIn} aria-label={checkedIn ? "Today Logged" : "Log Today"} title={checkedIn ? "Today Logged" : "Log Today"} data-layout-id={layoutEditingBuild ? "check-in-contro-check-in-fire-a19339" : undefined}><span aria-hidden="true" data-layout-id={layoutEditingBuild ? "check-in-contro-6e1c3d" : undefined}>🔥</span></button><span className="streak-current" data-layout-id={layoutEditingBuild ? "check-in-contro-streak-current-9f8f2d" : undefined}>Current: {currentCheckInStreak(store, date)} days</span><span className="streak-longest" data-layout-id={layoutEditingBuild ? "check-in-contro-streak-longest-66b0f1" : undefined}>Longest: {longestManualStreak(store)}</span><StreakProgress store={store} now={now}/></div>;
 }

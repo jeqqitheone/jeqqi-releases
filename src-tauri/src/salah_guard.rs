@@ -186,6 +186,19 @@ pub(crate) mod quals {
         let mut restarted=store(&dir);assert_eq!(restarted.load(950000).unwrap(),Some(fixture()));
         assert!(restarted.ready(950000).is_ok());assert!(restarted.load(950000).unwrap().unwrap().active().is_some());
     }
+    #[test] fn delayed_isha_preserves_entry_identity_and_counts_minimum_only_from_activation() {
+        let dir=tempfile::tempdir().unwrap();let mut record=fixture();let start=7_201_000;
+        record.salah["handled"]=json!(["2026-10-20:Isha"]);
+        record.salah["active"]["occurrence"]=json!({"name":"Isha","date":"2026-10-20","key":"2026-10-20:Isha","at":1000});
+        record.salah["active"]["startedAt"]=json!(start);record.salah["active"]["minimumUntil"]=json!(start+900_000);
+        record.salah["active"]["settings"]["ishaLockTiming"]=json!("first_third");
+        let mut disk=store(&dir);assert_eq!(disk.begin(record.clone(),start).unwrap(),record);
+        assert_eq!(store(&dir).load(start+1).unwrap(),Some(record.clone()));assert!(disk.ready(start+899_999).is_err());
+        assert_eq!(disk.begin(record.clone(),start+900_000).unwrap(),record);
+        let mut next=record.salah.clone();next["active"]=Value::Null;
+        next["history"]=json!([{"key":"2026-10-20:Isha","startedAt":start,"completedAt":start+900_000,"excludedMinutes":15}]);
+        assert!(disk.complete(next,start+900_000).unwrap().active().is_none());assert!(disk.begin(record,start+900_001).is_err());
+    }
     #[test] fn fractional_minutes_survive_json_without_accounting_changes() {
         for milliseconds in 0..1000 {
             let minutes=(900_000+milliseconds) as f64/60_000.0;

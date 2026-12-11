@@ -99,7 +99,7 @@ export function prepareBreakHistory(store: ProductivityStore): BreakHistory {
   validateManualStore(store);
   const points = nativePoints(store);
   const manual = store.manualEntries ?? [];
-  const rewards:Array<{at:number;delta:number;snapshot?:{before:number;after:number}}> = [...(store.economy?.grants ?? []).map(event => ({ at: event.at, delta: event.granted,snapshot:{before:event.walletBefore-(event.recoveryOffsetBefore??0),after:event.walletAfter-(event.recoveryOffsetBefore??0)} })), ...(store.economy?.reversals ?? []).map(event => ({ at: event.at, delta: event.delta }))];
+  const rewards:Array<{at:number;delta:number;snapshot?:{before:number;after:number}}> = [...(store.economy?.grants ?? []).map(event => ({ at: event.at, delta: event.granted,snapshot:{before:event.walletBefore-(event.recoveryOffsetBefore??0),after:event.walletAfter-(event.recoveryOffsetBefore??0)} })), ...(store.achievements?.milestones??[]).map(event=>({at:event.at,delta:event.minutes})), ...(store.economy?.reversals ?? []).map(event => ({ at: event.at, delta: event.delta }))];
   const postings = [...manual.map((entry, index) => ({ index, at: Date.parse(entry.createdAt), apply: (native: number | null) => post(entry, Date.parse(entry.createdAt), native) })),
     ...rewards.map((event, index) => ({ index: manual.length + index, at: event.at, apply: (native: number | null) => movement(event.at, native, event.delta, "reward",event.snapshot) })),
     ...(store.walletReset?.events ?? []).map((event, index) => ({ index: manual.length + rewards.length + index, at: event.at, apply: (native: number | null) => movement(event.at, native, -event.expired, "expiration") }))]

@@ -1,3 +1,5 @@
+import {reviseEstimate} from './task-estimates.ts';
+import {actualFocusMinutes} from './productivity.ts';
 import type { TaskCategory, TaskRecord } from "../../shared/types.ts";
 import { createTask, TASK_CATEGORIES, type ProductivityStore } from "./productivity.ts";
 import { assertLocal } from "./local-records.ts";
@@ -94,7 +96,7 @@ export function applyNotion(store: ProductivityStore, preview: SyncPreview, reso
     const patch = row.status==="archived"?{}:Object.fromEntries(Object.entries(row.fields).filter(([key]) => choice !== "local" || !row.conflicts.includes(key as keyof ExternalFields)));
     choice !== "skip" && !(row.status==="archived"&&task===undefined) && (tasks = task === undefined
       ? [...tasks, { ...createTask(row.fields.title, row.fields.category, row.fields.estimateMinutes ?? null), ...patch, external: row.external, manualOrder: Math.max(-1, ...tasks.map((task,index) => task.manualOrder ?? index)) + 1 }]
-      : tasks.map(item => item.id === task.id ? { ...item, ...patch, external: row.external } : item));
+      : tasks.map(item => {const updated=Object.hasOwn(patch,'estimateMinutes')?reviseEstimate({...store,tasks},item.id,patch.estimateMinutes===null?null:Math.max(0,Number(patch.estimateMinutes)-actualFocusMinutes(store,item.id,preview.at)),preview.at).tasks.find(t=>t.id===item.id)!:item;return item.id===task.id?{...updated,...Object.fromEntries(Object.entries(patch).filter(([key])=>key!=='estimateMinutes')),external:row.external}:item;}));
   });
   return { ...store, tasks, notion: { ...(store.notion ?? notionDefaults()), lastSyncAt: preview.at,
     ...(preview.watermark===undefined||preview.rows.some(row=>(resolutions[row.pageId]??(row.status==="conflict"?"skip":"external"))==="skip")?{}:{watermark:preview.watermark}),

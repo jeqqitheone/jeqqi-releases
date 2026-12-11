@@ -4,8 +4,8 @@ import { parseAst } from "rolldown/parseAst";
 import inventory from "../docs/element-layout-source-inventory.json";
 
 test("the coverage inventory resolves every source site and its stable literal identifier",()=>{
- expect(inventory.length).toBe(2002);
- expect(new Set(inventory.map(row=>row.id)).size).toBe(1985);
+ expect(inventory.length).toBe(2217);
+ expect(new Set(inventory.map(row=>row.id)).size).toBe(2200);
  for(const row of inventory) {
   const lines=readFileSync(row.file,"utf8").split("\n");
   expect(lines[row.line-1],`${row.file}:${row.line}`).toContain(`"${row.id}"`);

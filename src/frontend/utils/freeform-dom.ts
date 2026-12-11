@@ -26,7 +26,9 @@ export const targetOverride=(t:CanvasTarget,layout:Layout,bp:Breakpoint)=>layout
 export const poseFromBox=(r:Rect,depth:number,frame:{width:number;height:number},space:"canvas"|"template"="canvas"):CanvasPose=>({...r,scaleX:1,scaleY:1,layer:depth,originX:r.x,originY:r.y,basisWidth:Math.max(1/64,r.width),basisHeight:Math.max(1/64,r.height),frameWidth:frame.width,frameHeight:frame.height,space});
 interface StyleValue {value:string;priority:string;applied?:string;appliedPriority?:string}
 const longhands:Record<string,string[]>={inset:["top","right","bottom","left"],padding:["padding-top","padding-right","padding-bottom","padding-left"],margin:["margin-top","margin-right","margin-bottom","margin-left"],border:["top","right","bottom","left"].flatMap(side=>["width","style","color"].map(part=>`border-${side}-${part}`))};
-interface PaintRecord {styles:Map<string,StyleValue>;popover:string|null;canvasPopover:string|null;placeholder:HTMLElement|null;surface?:boolean}
+// Floating header controls stay above dashboard panels; transient dialogs stay above both.
+const surfaceOrder=(e:HTMLElement)=>e.closest(".workspace-overlay,.tutorial-overlay,.tutorial-popover,.task-browser-popover")?2:e.matches(".main-header")||e.closest(".header-controls")?1:0;
+interface PaintRecord {styles:Map<string,StyleValue>;popover:string|null;canvasPopover:string|null;placeholder:HTMLElement|null}
 
 // Promotion changes painting, not React/DOM ownership. Empty hidden slots reserve the coded layout.
 export class CanvasPainter {
@@ -40,9 +42,8 @@ export class CanvasPainter {
   const r=this.record(e),probe=this.probe??=document.createElement("span").style;probe.cssText="";probe.setProperty(key,value,"important");
   (longhands[key]??[key]).forEach(name=>{const old=r.styles.get(name)??{value:e.style.getPropertyValue(name),priority:e.style.getPropertyPriority(name)};r.styles.set(name,old);e.style.setProperty(name,probe.getPropertyValue(name),"important");old.applied=e.style.getPropertyValue(name);old.appliedPriority=e.style.getPropertyPriority(name);});
  }
- restore(preserveSurfaces=false){
+ restore(){
   for(const [e,r] of this.records){
-   if(preserveSurfaces&&r.surface&&e.isConnected)continue;
    e.matches(":popover-open")&&e.hidePopover();
    r.popover===null?e.removeAttribute("popover"):e.setAttribute("popover",r.popover);
    r.canvasPopover===null?e.removeAttribute("data-layout-canvas-popover"):e.setAttribute("data-layout-canvas-popover",r.canvasPopover);
@@ -59,20 +60,26 @@ export class CanvasPainter {
   Object.entries(values).forEach(([key,value])=>slot.style.setProperty(key,value,"important"));e.after(slot);record.placeholder=slot;
  }
  paint(targets:CanvasTarget[],layout:Layout,bp:Breakpoint,view:CanvasView,editing:boolean,ui:HTMLElement|null){
-  const focused=document.activeElement as HTMLElement|null;this.restore(true);
+  const focused=document.activeElement as HTMLElement|null,root=document.querySelector<HTMLElement>("#root");
+  const surfaces=Array.from(document.querySelectorAll<HTMLElement>(".workspace-overlay,.tutorial-overlay,.tutorial-popover,.task-browser-popover")).filter(e=>!toolNode(e)&&e.checkVisibility({visibilityProperty:true}));
+  // A normal overlay owns the foreground until dismissal; repainting its background would reorder the top layer.
+  if(!editing&&this.records.get(root!)?.styles.get("transform")?.applied===undefined&&surfaces.length){
+   const fresh=surfaces.filter(e=>!e.matches(":popover-open"));fresh.forEach(e=>this.promoteSurface(e,boxOf(e)));
+   fresh.length&&ui&&(ui.matches(":popover-open")&&ui.hidePopover(),ui.showPopover());return;
+  }
+  this.restore();
   const connected=targets.filter(t=>t.element.isConnected),visible=connected.filter(t=>t.element.checkVisibility({visibilityProperty:true}));
   this.originalBoxes=new Map(connected.map(t=>[t.element,boxOf(t.element)]));
   const active=visible.flatMap(t=>{const override=targetOverride(t,layout,bp);return override?[{t,override,base:this.baseline(t.element)}]:[];});
-  const root=document.querySelector<HTMLElement>("#root");
   editing&&root&&Object.entries({transform:`translate(${view.x}px,${view.y}px) scale(${view.zoom})`,"transform-origin":"0 0"}).forEach(([key,value])=>this.style(root,key,value));
   const moved=active.filter(({t,override})=>t.promotable&&(override.canvas!==undefined||override.dx!==0||override.dy!==0||override.width!==null||override.height!==null||override.scale!==undefined||override.anchor!==undefined&&override.anchor!=="flow"));
-  const portalRoots=Array.from(document.querySelectorAll<HTMLElement>(".workspace-overlay,.tutorial-overlay,.tutorial-popover,.task-browser-popover")).filter(e=>!toolNode(e)&&e.checkVisibility({visibilityProperty:true})&&!connected.some(t=>t.element===e&&moved.some(m=>m.t===t)));
+  const portalRoots=surfaces.filter(e=>!connected.some(t=>t.element===e&&moved.some(m=>m.t===t)));
   const boundaries=new Set(catalog.filter(([id])=>layoutLevel(id)!=="screen").map(([id])=>id as string));
   const candidates=visible.filter(t=>t.promotable&&boundaries.has(t.id)&&!moved.some(m=>m.t.element===t.element||m.t.element.contains(t.element)));
   const defaults=moved.length?candidates.filter(t=>!candidates.some(parent=>parent!==t&&parent.element.contains(t.element))).map(t=>({t,override:targetOverride(t,layout,bp)??{dx:0,dy:0,width:null,height:null},base:this.baseline(t.element)})):[];
   const entries=[...moved,...defaults].map(({t,override,base})=>({t,override,base,canvas:override.canvas??{...poseFromBox(base,t.depth,{width:innerWidth,height:innerHeight}),x:base.x+override.dx,y:base.y+override.dy,width:override.width??base.width,height:override.height??base.height,scaleX:override.scale??1,scaleY:override.scale??1}}));
   entries.forEach(({t,base})=>this.reserve(t.element,base));
-  entries.sort((a,b)=>Number(!!a.t.element.closest(".workspace-overlay,.tutorial-overlay,.tutorial-popover,.task-browser-popover"))-Number(!!b.t.element.closest(".workspace-overlay,.tutorial-overlay,.tutorial-popover,.task-browser-popover"))||a.canvas.layer-b.canvas.layer||a.t.depth-b.t.depth);
+  entries.sort((a,b)=>surfaceOrder(a.t.element)-surfaceOrder(b.t.element)||a.canvas.layer-b.canvas.layer||a.t.depth-b.t.depth);
   const plainStyles=(e:HTMLElement,v:Override)=>{
    const values:Record<string,string|undefined>={"font-size":v.fontSize===undefined?undefined:`${v.fontSize}px`,"font-weight":v.fontWeight===undefined?undefined:String(v.fontWeight),"text-align":v.textAlign,padding:v.padding===undefined?undefined:`${v.padding}px`,gap:v.gap===undefined?undefined:`${v.gap}px`,margin:v.margin===undefined?undefined:`${v.margin}px`,"white-space":v.wrap==="wrap"?"normal":v.wrap,"overflow-wrap":v.wrap==="wrap"?"anywhere":undefined,"align-items":v.alignY,"justify-content":v.alignX,visibility:v.visible===false?"hidden":undefined};
    Object.entries(values).filter(([,value])=>value!==undefined).forEach(([key,value])=>this.style(e,key,value!));
@@ -97,10 +104,10 @@ export class CanvasPainter {
    promote(e);
   }
   portalRoots.filter(e=>!promotedDialog.has(e)).forEach(e=>this.promoteSurface(e,boxOf(e)));
-  ui&&(this.record(ui).surface=!editing,raiseTools&&(ui.matches(":popover-open")&&ui.hidePopover(),promote(ui)));
+  ui&&raiseTools&&(ui.matches(":popover-open")&&ui.hidePopover(),promote(ui));
   focused?.isConnected&&focused!==document.body&&focused.focus({preventScroll:true});
  }
- private promoteSurface(e:HTMLElement,r:Rect){const viewport=e.matches(".workspace-overlay"),box=viewport?{x:0,y:0,width:innerWidth,height:innerHeight}:r;this.record(e).surface=true;Object.entries({position:"fixed",inset:"auto",left:`${box.x}px`,top:`${box.y}px`,width:`${box.width}px`,height:`${box.height}px`,margin:"0",display:getComputedStyle(e).display,...(viewport?{"max-width":"none","max-height":"none","box-sizing":"border-box",border:"0",overflow:"visible"}:{})}).forEach(([key,value])=>this.style(e,key,value));e.setAttribute("data-layout-canvas-popover","");e.setAttribute("popover","manual");e.matches(":popover-open")||e.showPopover();}
+ private promoteSurface(e:HTMLElement,r:Rect){const viewport=e.matches(".workspace-overlay"),box=viewport?{x:0,y:0,width:innerWidth,height:innerHeight}:r;Object.entries({position:"fixed",inset:"auto",left:`${box.x}px`,top:`${box.y}px`,width:viewport?"100dvw":`${box.width}px`,height:viewport?"100dvh":`${box.height}px`,margin:"0",display:getComputedStyle(e).display,...(viewport?{"max-width":"none","max-height":"none","box-sizing":"border-box",border:"0",overflow:"visible"}:{})}).forEach(([key,value])=>this.style(e,key,value));e.setAttribute("data-layout-canvas-popover","");e.setAttribute("popover","manual");e.matches(":popover-open")||e.showPopover();}
  capture(t:CanvasTarget,view:CanvasView,layout:Layout,bp:Breakpoint,template:boolean):Override {
   assertLocal(t.promotable);const style=getComputedStyle(t.element),alignment=style.textAlign,wrap=style.whiteSpace==="nowrap"?"nowrap":style.whiteSpace==="pre-wrap"?"pre-wrap":"wrap",old=targetOverride(t,layout,bp)??{dx:0,dy:0,width:null,height:null},r=boxOf(t.element),point={x:(r.x-view.x)/view.zoom,y:(r.y-view.y)/view.zoom};
   const canvas=old.canvas??poseFromBox({...point,width:r.width/view.zoom,height:r.height/view.zoom},t.depth,{width:innerWidth,height:innerHeight},template?"template":"canvas");

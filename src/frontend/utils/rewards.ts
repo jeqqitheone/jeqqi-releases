@@ -1,3 +1,5 @@
+import {milestoneBalance,validateAchievements,assertAchievementRestore} from './achievements.ts';
+import {lockTaskEstimate,migrateEstimates} from './task-estimates.ts';
 import type { ProductivityStore } from "./productivity.ts";
 import type { TimerState } from "../../shared/types.ts";
 import { assertLocal } from "./local-records.ts";
@@ -16,6 +18,7 @@ export interface RewardPlan {
   taskId: string; startedAt: number; estimateMinutes: number | null; continuity: boolean; forfeitedAt: number | null; continuityReason: "eligible" | "unavailable" | "forfeited";
 }
 export interface RewardGrant {
+  policy?:2;
   recoveryOffsetBefore?:number;
   id: string; taskId: string; title: string; at: number; date: string; work: number; credit: number;
   estimateMinutes: number | null; accuracy: boolean; continuity: boolean; forfeitedAt: number | null; continuityReason: "eligible" | "unavailable" | "forfeited";
@@ -32,8 +35,9 @@ export interface Economy {
   version: 1; migratedAt: number; retiredTaskIds: string[]; plans: RewardPlan[];
   open: Earning | null; grants: RewardGrant[]; reversals: RewardReversal[];
 }
-type RewardStore = Pick<ProductivityStore, "economy">;
+type RewardStore = Pick<ProductivityStore, "economy"|'achievements'>;
 export const SPECIAL_DAILY_CAP = 30;
+export const COMPLETION_DAILY_CAP = 5;
 export const MIN_REWARD_WORK = 10;
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 
@@ -46,7 +50,8 @@ export function activateRewards(store: ProductivityStore, at: number): Productiv
 }
 
 export function beginRewardWork(store: ProductivityStore, at: number, state?: Pick<TimerState, "mode" | "sessionId" | "sessionStartedAt" | "breakFraction"> & Partial<Pick<TimerState,"savedBreakMinutes"|"workStartTime">>): ProductivityStore {
-  const next = activateRewards(store, at);
+  const activated=activateRewards(store,at);
+  const next=state?.mode==='working'&&activated.activeTaskId!==null?lockTaskEstimate(activated,activated.activeTaskId,at):activated;
   const economy = next.economy!;
   if (!state || state.mode !== "working" || walletSandboxActive()) return { ...next, economy: { ...economy, open: null } };
   const start = Math.max(at, economy.migratedAt);
@@ -82,12 +87,14 @@ export function rewardBasis(store: ProductivityStore, taskId: string | null, at 
 }
 
 export function streakRate(days: number): number {
-  return [0, 3, 7, 14, 21, 30, 45, 60].filter(boundary => days >= boundary).length * .05 - .05;
+  assertLocal(Number.isFinite(days)&&days>=0);
+  return .5 * -Math.expm1(-Math.pow(days/500,2));
 }
 export function rewardBalance(store: RewardStore): number {
   return (store.economy?.grants ?? []).reduce((sum, grant) => sum + grant.granted, 0) +
-    (store.economy?.reversals ?? []).reduce((sum, reversal) => sum + reversal.delta, 0)+recoveryLedgerBalance(store);
+    (store.economy?.reversals ?? []).reduce((sum, reversal) => sum + reversal.delta, 0)+recoveryLedgerBalance(store)+milestoneBalance(store);
 }
+export const completionDailyUsage=(store:RewardStore,date:string)=>(store.economy?.grants??[]).filter(g=>g.date===date).reduce((sum,g)=>sum+g.granted,0)+(store.economy?.reversals??[]).filter(r=>r.date===date).reduce((sum,r)=>sum+r.delta,0);
 export function dailySpecialUsage(store: RewardStore, date: string): number {
   return (store.economy?.grants ?? []).filter(grant => grant.date === date).reduce((sum, grant) => sum + grant.granted, 0) +
     (store.economy?.reversals ?? []).filter(reversal => reversal.date === date).reduce((sum, reversal) => sum + reversal.delta, 0)+recoveryDailyUsage(store,date);
@@ -96,26 +103,26 @@ export function effortRate(original: number | null): number {
   assertLocal(original === null || Number.isInteger(original) && original >= 1 && original <= 10);
   return original === null ? 0 : [0,0,0,.025,.025,.05,.05,.075,.075,.1][original - 1];
 }
-function pool(work: number, credit: number, estimate: number | null, continuity: boolean, rate: number, allowAccuracy = true, original: number | null = null, completionEligible = true) {
+function pool(work: number, credit: number, estimate: number | null, continuity: boolean, rate: number, allowAccuracy = true, original: number | null = null, completionEligible = true, policy=1) {
   const eligible = completionEligible && work * 60000 >= MIN_REWARD_WORK * 60000;
   const accuracy = eligible && allowAccuracy && estimate !== null && estimate > 0 && work * 100 >= estimate * 85 && work * 100 <= estimate * 115;
-  const completion = eligible ? credit * .2 : 0;
-  const accuracyBonus = accuracy ? credit * .1 : 0;
-  const continuityBonus = eligible && continuity ? credit * .1 : 0;
-  const effortBonus = eligible ? credit * effortRate(original) : 0;
+  const completion = eligible ? credit * (policy===2?.03:.2) : 0;
+  const accuracyBonus = accuracy ? credit * (policy===2?.01:.1) : 0;
+  const continuityBonus = eligible && continuity ? credit * (policy===2?.01:.1) : 0;
+  const effortBonus = eligible && policy!==2 ? credit * effortRate(original) : 0;
   const base = completion + accuracyBonus + continuityBonus + effortBonus;
   return { accuracy, completion, accuracyBonus, continuityBonus, effortBonus, amplification: base * rate, calculated: base * (1 + rate) };
 }
 
 export function rewardEntitlement(store: ProductivityStore, grant: RewardGrant) {
   const basis = rewardBasis(store, grant.taskId, grant.at);
-  const components = pool(basis.work, basis.credit, grant.estimateMinutes, grant.continuity, grant.streakRate, grant.accuracy, grant.originalExpectedEffort ?? null);
+  const components = pool(basis.work, basis.credit, grant.estimateMinutes, grant.continuity, grant.streakRate, grant.accuracy, grant.originalExpectedEffort ?? null,true,grant.policy??1);
   return { ...basis, ...components, granted: Math.min(grant.granted, components.calculated),
     netGranted: grant.granted + (store.economy?.reversals ?? []).filter(item => item.grantId === grant.id).reduce((sum, item) => sum + item.delta, 0) };
 }
 
 export function grantReward(store: ProductivityStore, taskId: string, at: number, walletBefore: number): ProductivityStore {
-  const activated = activateRewards(store, at);
+  const activated = migrateEstimates(activateRewards(store, at),at);
   if (walletSandboxActive() || activated.economy!.grants.some(grant => grant.taskId === taskId) || activated.economy!.retiredTaskIds.includes(taskId)) return activated;
   const next=claimRecovery(activated,at),economy=next.economy!;
   walletBefore+=recoveryLedgerBalance(next)-recoveryLedgerBalance(activated);
@@ -125,14 +132,14 @@ export function grantReward(store: ProductivityStore, taskId: string, at: number
   const basis = rewardBasis(next, taskId, at);
   const streak = manualStreakLength(next, new Date(at));
   const rate = streakRate(streak);
-  const components = pool(basis.work, basis.credit, plan?.estimateMinutes ?? null, plan?.continuity ?? false, rate, true, task.originalExpectedEffort ?? null);
+  const components = pool(basis.work, basis.credit, plan?.estimateMinutes ?? null, plan?.continuity ?? false, rate, task.estimation?.origin==='pre-work'&&task.estimation.corrections.length===0, task.originalExpectedEffort ?? null,true,2);
   const date = behaviorDate(at);
-  const granted = Math.min(components.calculated, Math.max(0, SPECIAL_DAILY_CAP - dailySpecialUsage(next, date)));
+  const granted = Math.min(components.calculated, Math.max(0, Math.min(COMPLETION_DAILY_CAP-completionDailyUsage(next,date),SPECIAL_DAILY_CAP-dailySpecialUsage(next,date))));
   const debtRepaid = Math.min(granted, Math.max(0, -walletBefore));
-  const grant: RewardGrant = { id: `reward:${taskId}`, taskId, title: task.title, at, date, ...basis,
+  const grant: RewardGrant = { policy:2, id: `reward:${taskId}`, taskId, title: task.title, at, date, ...basis,
     ...(next.economy?.recovery===undefined?{}:{recoveryOffsetBefore:recoveryWalletOffset(next)}),
     estimateMinutes: plan?.estimateMinutes ?? null, continuity: plan?.continuity ?? false, forfeitedAt: plan?.forfeitedAt ?? null, continuityReason: plan?.continuityReason ?? "unavailable",
-    originalExpectedEffort: task.originalExpectedEffort ?? null, effortRate: effortRate(task.originalExpectedEffort ?? null),
+    originalExpectedEffort: task.originalExpectedEffort ?? null, effortRate: 0,
     ...components, streak, streakRate: rate, capReduction: components.calculated - granted, granted,
     walletBefore, walletAfter: walletBefore + granted, debtRepaid, positiveAdded: granted - debtRepaid };
   return renewRecovery({ ...next, economy: { ...economy, grants: [...economy.grants, grant] } },at);
@@ -144,7 +151,7 @@ export function reconcileRewards(store: ProductivityStore, at: number): Producti
   if (!economy) return store;
   const reversals = economy.grants.flatMap(grant => {
     const basis = rewardBasis(store, grant.taskId, grant.at);
-    const entitlement = Math.min(grant.granted, pool(basis.work, basis.credit, grant.estimateMinutes, grant.continuity, grant.streakRate, grant.accuracy, grant.originalExpectedEffort ?? null).calculated);
+    const entitlement = Math.min(grant.granted, pool(basis.work, basis.credit, grant.estimateMinutes, grant.continuity, grant.streakRate, grant.accuracy, grant.originalExpectedEffort ?? null,true,grant.policy??1).calculated);
     const previous = grant.granted + economy.reversals.filter(item => item.grantId === grant.id).reduce((sum, item) => sum + item.delta, 0);
     const delta = Math.min(0, entitlement - previous);
     return delta < -1e-10 ? [{ id: `${grant.id}:reversal:${economy.reversals.length}`, grantId: grant.id, at, date: grant.date,
@@ -155,6 +162,7 @@ export function reconcileRewards(store: ProductivityStore, at: number): Producti
 
 export function validateEconomy(store: RewardStore & Partial<Pick<ProductivityStore, "segments">>): void {
   validateRecovery(store);
+  validateAchievements(store);
   const economy = store.economy;
   if (economy === undefined) return;
   assertLocal(economy !== null && economy.version === 1 && finite(economy.migratedAt));
@@ -172,10 +180,10 @@ export function validateEconomy(store: RewardStore & Partial<Pick<ProductivitySt
     assertLocal(typeof grant.id === "string" && typeof grant.taskId === "string" && typeof grant.title === "string" && finite(grant.at) && grant.date === behaviorDate(grant.at));
     assertLocal([grant.work, grant.credit, grant.completion, grant.accuracyBonus, grant.continuityBonus, grant.streak, grant.streakRate, grant.amplification,
       grant.calculated, grant.capReduction, grant.granted, grant.debtRepaid, grant.positiveAdded].every(value => finite(value) && value >= 0));
-    assertLocal(grant.granted <= SPECIAL_DAILY_CAP && typeof grant.accuracy === "boolean" && typeof grant.continuity === "boolean" &&
+    assertLocal(grant.granted <= (grant.policy===2?COMPLETION_DAILY_CAP:SPECIAL_DAILY_CAP) && (grant.policy===undefined||grant.policy===2) && typeof grant.accuracy === "boolean" && typeof grant.continuity === "boolean" &&
       finite(grant.walletBefore) && finite(grant.walletAfter) && Math.abs(grant.walletAfter - grant.walletBefore - grant.granted) < 1e-8);
     assertLocal(grant.originalExpectedEffort === undefined || grant.originalExpectedEffort === null || Number.isInteger(grant.originalExpectedEffort) && grant.originalExpectedEffort >= 1 && grant.originalExpectedEffort <= 10);
-    assertLocal(grant.effortRate === undefined || grant.effortRate === effortRate(grant.originalExpectedEffort ?? null));
+    assertLocal(grant.effortRate === undefined || grant.effortRate === (grant.policy===2?0:effortRate(grant.originalExpectedEffort ?? null)));
     assertLocal(grant.effortBonus === undefined || finite(grant.effortBonus) && grant.effortBonus >= 0);
     assertLocal(grant.estimateMinutes === null || finite(grant.estimateMinutes) && grant.estimateMinutes >= 0);
     assertLocal((grant.forfeitedAt === null || finite(grant.forfeitedAt)) && ["eligible", "unavailable", "forfeited"].includes(grant.continuityReason));
@@ -189,6 +197,7 @@ export function validateEconomy(store: RewardStore & Partial<Pick<ProductivitySt
 }
 
 export function assertRewardRestore(current: ProductivityStore, incoming: ProductivityStore): void {
+  assertAchievementRestore(current,incoming);
   const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
   const contains = <T extends { id: string }>(before: T[], after: T[]) => before.every(row => after.some(item => item.id === row.id && same(item, row)));
   const preserved = current.economy === undefined ||
@@ -207,11 +216,11 @@ export function assertRewardRestore(current: ProductivityStore, incoming: Produc
   assertLocal(preserved);
 }
 
-export interface RewardPreview { work: number; credit: number; originalExpectedEffort: number; currentExpectedEffort: number; completionEligible: boolean; accuracy: boolean; continuity: boolean; streak: number; used: number }
+export interface RewardPreview { work: number; credit: number; originalExpectedEffort: number; currentExpectedEffort: number; completionEligible: boolean; accuracy: boolean; continuity: boolean; streak: number; used: number; policy?:1|2 }
 export function previewReward(input: RewardPreview) {
   assertLocal([input.work,input.credit,input.streak,input.used].every(value => finite(value) && value >= 0));
   assertLocal(Number.isInteger(input.streak)); effortRate(input.originalExpectedEffort); effortRate(input.currentExpectedEffort);
-  const parts = pool(input.work,input.credit,input.accuracy ? input.work : null,input.continuity,streakRate(input.streak),input.accuracy,input.originalExpectedEffort,input.completionEligible);
-  const granted = Math.min(parts.calculated,Math.max(0,SPECIAL_DAILY_CAP-input.used));
+  const parts = pool(input.work,input.credit,input.accuracy ? input.work : null,input.continuity,streakRate(input.streak),input.accuracy,input.originalExpectedEffort,input.completionEligible,input.policy??2);
+  const granted = Math.min(parts.calculated,Math.max(0,(input.policy===1?SPECIAL_DAILY_CAP:COMPLETION_DAILY_CAP)-input.used));
   return { credit: input.credit, ...parts, granted, capReduction: parts.calculated-granted };
 }

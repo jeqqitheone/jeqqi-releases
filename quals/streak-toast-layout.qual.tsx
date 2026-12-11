@@ -1,3 +1,4 @@
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import React from "react";
 import { readFileSync } from "node:fs";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
@@ -58,3 +59,5 @@ test("the streak lane uses header/focus anchors while general toast placement an
   expect(rules(".streak-toast .task-celebration-gif")).toContain("max-height: 1.25rem");
   expect(css).toContain('html[data-jeqqi-motion="Off"]'); expect(css).toContain("prefers-reduced-motion: reduce");
 });
+
+beforeEach(()=>installCosmeticProfile(188));

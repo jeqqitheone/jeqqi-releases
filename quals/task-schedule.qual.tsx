@@ -105,9 +105,9 @@ test("estimate edits immediately recalculate projection, margin, status and comp
   click("Save estimate");
   const active = consistent(app.r);
   expect(badge(active).children).toEqual(["Projected late"]);
-  expect(metadata(active)[2]).toBe("-40 min");
-  expect(bar(active).props.style).toMatchObject({ width: `${30 / 210 * 100}%`, "--schedule-hue": 0 });
-  expect(app.store().tasks[0].estimateMinutes).toBe(210);
+  expect(metadata(active)[2]).toBe("-1 h 20 min");
+  expect(bar(active).props.style).toMatchObject({ width: `${30 / 240 * 100}%`, "--schedule-hue": 0 });
+  expect(app.store().tasks[0].estimateMinutes).toBe(240);
 });
 
 test("the existing refresh crosses the actual deadline without edits or switching views", () => {

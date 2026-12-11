@@ -3,7 +3,7 @@ import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {languageFindings,type LanguageFinding} from "./language-quality.ts";
 
-const files=[...new Set(execFileSync("git",["ls-files","-co","--exclude-standard"],{encoding:"utf8",stdio:["ignore","pipe","pipe"]}).split(/\r?\n/).filter(file=>/\.(?:md|txt|json|html|css|[cm]?[jt]sx?|mts|mjs|rs|toml|ya?ml|ps1)(?:\.template)?$/.test(file)))];
+const files=[...new Set(execFileSync("git",["ls-files","-co","--exclude-standard"],{encoding:"utf8",stdio:["ignore","pipe","pipe"]}).split(/\r?\n/).filter(file=>/\.(?:md|txt|json|html|css|[cm]?[jt]sx?|mts|mjs|rs|toml|ya?ml|ps1|psm1)(?:\.template)?$/.test(file)))];
 const machineEvidence=new Set(["quals/fixtures-language-cases.json","docs/language-corrections.json"]);
 const allowances:Array<{file:string;sha256:string;reason:string}>=JSON.parse(await readFile("docs/language-intentional-quotes.json","utf8"));
 const sha=(text:string)=>createHash("sha256").update(text).digest("hex");

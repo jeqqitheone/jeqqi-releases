@@ -7,6 +7,7 @@ import {TimerDisplay} from "../src/frontend/components/TimerDisplay.tsx";
 import {TimerContainer} from "../src/frontend/components/TimerContainer.tsx";
 import {breakBudget} from "../src/frontend/utils/timer-policy.ts";
 import {timer,productivity} from "./fixtures.ts";
+vi.mock("../src/frontend/components/AdaptivePrompt.tsx",()=>({AdaptivePrompt:()=>null}));
 const mounted:ReactTestRenderer[]=[];
 afterEach(()=>act(()=>mounted.splice(0).forEach(r=>r.unmount())));
 const props=()=>({state:timer({mode:"paused"}),onStartWork:vi.fn(),onTakeBreak:vi.fn(),onResumeWork:vi.fn(),onPause:vi.fn(),onPauseTracking:vi.fn(),onResumePausedWork:vi.fn(),onOffDuty:vi.fn(),onResumeOffDuty:vi.fn(),tasks:productivity().tasks,activeTaskId:null,onTaskChange:vi.fn(),onboarding:{has:()=>true,isTipVisible:()=>false} as any});
@@ -40,8 +41,8 @@ test("Active Task has natural height and freeform sizing no longer rewrites intr
 });
 test("Settings uses page scrolling and natural masonry card heights with 3/2/1 columns",()=>{
  const css=readFileSync("src/frontend/components/settings-layout.css","utf8");
- expect(css).toContain("column-count: 1");expect(css).toContain("column-count: 2");expect(css).toContain("column-count: 3");
- expect(css).toContain("break-inside: avoid");expect(css).toContain("overflow: visible");
+ expect(css).toContain("display:grid");expect(css).toContain("repeat(auto-fit,minmax(min(100%,22rem),1fr))");expect(css).toContain("grid-template-columns:repeat(3,minmax(0,1fr))");
+ expect(css).toContain("align-items:start");expect(css).toContain("overflow:visible");
  expect(css).not.toMatch(/overflow(?:-y)?\s*:\s*(auto|scroll)/);
  const settings=readFileSync("src/frontend/settings.tsx","utf8");expect(settings).not.toContain('className="settings-right-column"');
 });
@@ -54,7 +55,7 @@ test("dialog design system themes surfaces, forms, semantics, backdrop and selec
 test("production utility controls retain account and gear while Focus belongs to the main workspace",()=>{
  const src=readFileSync("src/frontend/index.tsx","utf8");const a=src.indexOf('<div className="header-controls');const b=src.indexOf('<div className="header-brand',a);const group=src.slice(a,b);
  expect(group.indexOf("<HelpText")).toBeLessThan(group.indexOf("<AccountControl"));expect(src.match(/<HelpText\b/g)).toHaveLength(1);
- expect(group.indexOf("<AccountControl")).toBeLessThan(group.indexOf("<SettingsLink"));expect(group).not.toContain('className="main-focus-control');expect(src.indexOf('className="main-focus-control')).toBeGreaterThan(src.indexOf('className="main-layout"'));
+ expect(group.indexOf("<AccountControl")).toBeLessThan(group.indexOf("<SettingsLink"));expect(group).not.toContain('className="main-focus-control');expect(src.indexOf('className="main-focus-control')).toBeLessThan(src.indexOf('className="main-layout"'));
 });
 
 

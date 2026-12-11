@@ -1,3 +1,5 @@
+import {SETTINGS_ANCESTRY} from "../utils/settings-ancestry.ts";
+import {sameSettings} from "../utils/semantic-equality.ts";
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import {useId,useState} from "react";
 import {loadProductivity} from "../utils/productivity.ts";
@@ -17,7 +19,7 @@ export function RecoverySettings() {
  const [saved,setSaved]=useState(()=>recoverySettings(loadProductivity()));
  const [draft,setDraft]=useState<Policy>(()=>structuredClone(saved)),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const id=useId(),live=useRecoverySnapshot();
- const dirty=JSON.stringify(draft)!==JSON.stringify(saved);
+ const dirty=!sameSettings(draft,saved);
  const valid=[draft.momentum,draft.milestones].every(rates=>rates.every((rate,i)=>Number.isFinite(rate)&&rate>=1&&rate<=1.5&&(i===0||rate>=rates[i-1])))&&draft.combinedCap>=1&&draft.combinedCap<=1.5&&draft.dailyCap>=0&&draft.dailyCap<=30;
  const save=async()=>{
   setBusy(true);setError("");
@@ -27,7 +29,7 @@ export function RecoverySettings() {
    persistAccounting(result.store,result.state);setSaved(structuredClone(draft));
   }finally{setBusy(false);}
  };
- return <form data-layout-id={layoutEditingBuild ? "recoverysettings-form-9d7d64c6" : undefined} className="recovery-settings" aria-label="Debt recovery settings" onSubmit={event=>{event.preventDefault();void save().catch(failure=>setError(String(failure)));}}>
+ return <form data-layout-source-parent={layoutEditingBuild?SETTINGS_ANCESTRY.timer:undefined} data-layout-id={layoutEditingBuild ? "recoverysettings-form-9d7d64c6" : undefined} className="recovery-settings" aria-label="Debt recovery settings" onSubmit={event=>{event.preventDefault();void save().catch(failure=>setError(String(failure)));}}>
   <h3 data-layout-id={layoutEditingBuild ? "recoverysettings-h3-6598599e" : undefined}>Debt Recovery</h3>
   <p data-layout-id={layoutEditingBuild ? "recoverysettings-p-2575fb1c" : undefined}>Optional help with Break Debt. Both features start OFF. Extra rewards repay debt only; they never add spendable Break credit.</p>
   <div data-layout-id={layoutEditingBuild ? "recoverysettings-div-53599621" : undefined} className="recovery-primary-controls">{([

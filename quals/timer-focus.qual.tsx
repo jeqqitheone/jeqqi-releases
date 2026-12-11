@@ -11,6 +11,7 @@ import { loadState, saveState } from "../src/frontend/utils/state-persistence.ts
 import { MINUTE, T0, TASK_ID, productivity, timer } from "./fixtures.ts";
 
 vi.mock("../src/frontend/components/TimerDisplay.tsx", () => ({ TimerDisplay: () => null }));
+vi.mock("../src/frontend/components/AdaptivePrompt.tsx", () => ({ AdaptivePrompt: () => null }));
 vi.mock("../src/frontend/components/SessionStats.tsx", () => ({ SessionStatsDisplay: () => null }));
 vi.mock("../src/frontend/utils/event-log.ts", () => ({ logEvent: vi.fn() }));
 vi.mock("../src/frontend/utils/history-api.ts", () => ({ archiveSession: vi.fn(), fetchNudges: vi.fn() }));

@@ -61,3 +61,8 @@ src/
     ├── types.ts                    # Shared TypeScript types
     └── utils.tsx                   # Shared utility functions
 ```
+
+
+## Current desktop and Cloud development handoff
+
+The current application is J.E.Q.Q.I., with React/Vite, a Tauri Windows host and a separate browser build. The older Third Time/template material above is retained as historical documentation. Start with [AGENTS.md](AGENTS.md), [the current checkpoint](docs/development-checkpoint.md), [private GitHub and Codex Cloud setup](docs/cloud-development.md), [the publication audit](docs/source-publication-audit.md) and [the unresolved startup quota defect](docs/storage-quota-startup.md). Do not publish local profiles, credentials, backups or build outputs.

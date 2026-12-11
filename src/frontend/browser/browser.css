@@ -1,0 +1,69 @@
+.browser-runtime-note { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; padding:.5rem 1rem; background:var(--dialog-panel,#f1f5f9); color:var(--dialog-text,#111827); font-size:.8125rem; }
+.browser-runtime-note span { max-width:70ch; }
+.browser-runtime-note details { width:100%; }
+.browser-runtime-note summary { cursor:pointer; }
+.browser-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.75rem; }
+.browser-account { overflow-wrap:anywhere; }
+.browser-account label { display:flex; align-items:center; gap:.5rem; margin-block:.6rem; }
+.browser-account-dialog { position:fixed; inset:5vh max(1rem,calc((100vw - 45rem)/2)); overflow:auto; padding:1.25rem; z-index:250; border:1px solid; border-radius:.75rem; background:var(--dialog-panel,#fff); color:var(--dialog-text,#111827); box-shadow:0 0 0 100vmax #0009; }
+.browser-startup-error { max-width:45rem; margin:3rem auto; padding:1.5rem; font:1rem/1.6 system-ui; }
+.jeqqi-browser:not([data-jeqqi-theme=true]) .task-periods button { background:var(--dialog-panel,#fff); color:var(--dialog-text,#111827); border:1px solid var(--dialog-border,#94a3b8); }
+.jeqqi-browser:not([data-jeqqi-theme=true]) .task-periods button[aria-pressed=true] { background:var(--dialog-accent,#2563eb); color:var(--dialog-accent-text,#fff); }
+.jeqqi-browser body:has(.main-screen),.jeqqi-browser #root:has(.main-screen),.jeqqi-browser:has(.main-screen) { min-height:100%; height:auto; overflow-y:auto; overflow-x:clip; }
+.jeqqi-browser .main-screen.main-screen { height:auto; min-height:calc(100dvh - 4rem); overflow:visible; }
+.jeqqi-browser .main-layout { min-height:35rem; }
+.jeqqi-browser .school-youtube-access,.jeqqi-browser .school-task-youtube { display:none; }
+@media(max-width:959px) {
+  .jeqqi-browser .main-screen .main-header.main-header { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+  .jeqqi-browser .main-screen .main-header .header-brand { flex:1 1 16rem; padding:0; }
+  .jeqqi-browser .main-screen .main-header .header-brand { order:0; }
+  .jeqqi-browser .main-screen .main-header .header-controls { order:1; margin-left:auto; flex-wrap:wrap; }
+  .jeqqi-browser .main-screen .main-header .header-extras { order:3; display:flex; flex:1 1 100%; flex-wrap:wrap; justify-content:flex-end; align-items:stretch; }
+  .jeqqi-browser .main-screen .header-extras :is(.check-in-control,.calendar-widget) { flex:1 1 8rem; max-width:14rem; }
+  .jeqqi-browser .main-screen .salah-bar { order:2; flex:1 1 100%; }
+  .jeqqi-browser .main-screen .main-focus-control { order:-1; flex:0 0 auto; align-self:flex-start; justify-content:flex-start; }
+  .jeqqi-browser .main-screen .salah-times { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .jeqqi-browser .main-screen .main-layout { display:flex; flex-direction:column; height:auto; overflow:visible; min-height:0; }
+  .jeqqi-browser .main-screen .working-column { width:100%; overflow:visible; }
+  .jeqqi-browser .main-screen .task-browser { min-height:20rem; max-height:none; overflow:visible; }
+  .jeqqi-browser .main-screen .productivity-shell { display:contents; }
+  .jeqqi-browser .main-screen .active-task-panel { order:0; }
+  .jeqqi-browser .main-screen .working-column { order:1; }
+  .jeqqi-browser .main-screen .task-browser > .productivity-nav { order:0; flex-wrap:wrap; padding:0; margin:0; }
+  .jeqqi-browser .main-screen .task-browser { order:3; }
+  .jeqqi-browser .main-screen .workspace-frame { order:1; flex:0 0 auto; height:auto; }
+  .jeqqi-browser .main-screen .workspace-content { display:block; flex:0 0 auto; width:100%; height:auto; min-height:20rem; max-height:none; overflow:visible; }
+  .jeqqi-browser .main-screen .task-management { flex:1 1 auto; width:100%; max-width:100%; height:auto; }
+  .jeqqi-browser .main-screen .task-list-window { flex:0 0 auto; height:auto; min-height:10rem; max-height:none; overflow:visible; }
+  .jeqqi-browser .main-screen .timer-card { min-height:0; }
+  .jeqqi-browser .main-screen .timer-face { min-height:12rem; }
+  .jeqqi-browser .tasks-toolbar { width:100%; }
+  .jeqqi-browser .task-browser-controls { flex:1 1 100%; width:100%; flex-wrap:wrap; }
+  .jeqqi-browser .task-browser-controls > * { min-width:0; }
+  .jeqqi-browser .task-periods { flex-wrap:wrap; max-width:100%; }
+  .jeqqi-browser .task-create { margin-left:0; }
+  .jeqqi-browser .task-create-panel { position:static; width:100%; max-height:none; overflow:visible; margin-top:.5rem; }
+  .jeqqi-browser .task-create[open] { flex:1 1 100%; width:100%; }
+  .jeqqi-browser .task-row { min-width:0; }
+  .jeqqi-browser .task-edit { flex:1 1 12rem; min-width:0; max-width:100%; }
+  .jeqqi-browser .task-detail-content { max-height:none; overflow:visible; }
+  .jeqqi-browser .task-list-window .task-title { white-space:normal; overflow-wrap:anywhere; }
+  .jeqqi-browser .task-row-heading { overflow-wrap:anywhere; }
+  .jeqqi-browser .settings-workspace { display:flex; flex-direction:column; }
+  .jeqqi-browser .settings-screen { min-width:0; }
+  .jeqqi-browser :is(button,input,select,summary) { min-height:2.5rem; }
+}
+@media(max-width:480px) {
+  .jeqqi-browser .main-screen { padding:.5rem; }
+  .jeqqi-browser .main-screen .timer-card { display:flex; flex-direction:column; }
+  .jeqqi-browser .main-screen .break-wallet { width:100%; min-height:11rem; }
+  .jeqqi-browser .main-screen .salah-bar { display:flex; flex-wrap:wrap; gap:.5rem; padding:.5rem; }
+  .jeqqi-browser .main-screen .salah-times { width:100%; font-size:.75rem; gap:.1rem; }
+  .jeqqi-browser .main-screen .salah-next { display:flex; flex:1; justify-content:center; gap:.5rem; }
+  .jeqqi-browser .main-screen .salah-next [role=timer] { min-width:0; }
+  .jeqqi-browser .task-deadline-metadata { grid-template-columns:1fr; }
+  .jeqqi-browser .calendar-navigation { flex-wrap:wrap; }
+  .jeqqi-browser .task-row { padding:.5rem; }
+  .jeqqi-browser .task-row-heading { flex-wrap:wrap; }
+  .jeqqi-browser .task-row-heading .task-title { flex:1 1 100%; }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/frontend\\utils\\achievement-catalog.ts",
+    "sha256": "6EA4F8C23DD71149240597A473430C123F9292DF3518F1762B2719FFF0ADC767"
+  },
+  {
+    "path": "src/frontend\\utils\\activity-pause.ts",
+    "sha256": "CCC7624E76FC4467F5D892179B83FF56685078F961540769703A36447B00038E"
+  },
+  {
+    "path": "src/frontend\\utils\\debt-recovery.ts",
+    "sha256": "50F1072EC162D2FDF918B6F0EDEAD194959043D061E26BCFD27D8EDA77FAA045"
+  },
+  {
+    "path": "src/frontend\\utils\\rewards.ts",
+    "sha256": "8963FB65511D1C89BB15D138B801952E6D9DA8D0662814CBCC41B4AAD0FFA838"
+  },
+  {
+    "path": "src/frontend\\utils\\task-estimates.ts",
+    "sha256": "E0278D4158BFC6D643EA2C0066E0C2602E0F491EA07A80C43FCC53374325C6B2"
+  },
+  {
+    "path": "src/frontend\\utils\\wallet-reset.ts",
+    "sha256": "C0A5BF7B55AADCEFFE17DA7B0D81DEA280B088DE3DEE57B7DC800F4EEC8863F9"
+  }
+]

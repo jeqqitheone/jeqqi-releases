@@ -1,3 +1,9 @@
+import {TaskName} from './TaskName.tsx';
+import {renameTask} from '../utils/task-name.ts';
+import {Achievements} from './Achievements.tsx';
+import {TaskEstimateDetails} from './TaskEstimateDetails.tsx';
+import {estimateView,reviseEstimate,correctEstimate} from '../utils/task-estimates.ts';
+import {noteAchievementAction} from '../utils/achievement-actions.ts';
 import {AssignmentSource} from "./AssignmentSource.tsx";
 import { TaskPages } from "./TaskPages.tsx";
 import { LayoutGraphic } from "./LayoutGraphic.tsx";
@@ -51,9 +57,7 @@ import {
 import { prepareBreakHistory, summarizeBreakHistory } from "../utils/break-analytics.ts";
 import { BreakAnalyticsPanel } from "./BreakAnalyticsPanel.tsx";
 import { DebtOverview } from "./DebtOverview.tsx";
-import {useNavigationClearance} from "../hooks/useNavigationClearance.ts";
 import { manualTotals, manualWork } from "../utils/manual-accounting.ts";
-import { SchoolYoutubeAccess, SchoolTaskYoutube } from "./SchoolYoutubeAccess.tsx";
 import type { SchoolYoutubeRuntime } from "../hooks/useSchoolYoutube.ts";
 import { DEFAULT_SCHOOL, schoolTaskPatch } from "../utils/school-youtube.ts";
 import { effortLabel } from "../utils/task-effort.ts";
@@ -121,8 +125,8 @@ function updateStore(setStore: ProductivityHubProps["setStore"], update: (store:
   });
 }
 
-export function ProductivityHub({ store, setStore, timerState, breakBalance, historyVersion = 0, schoolYoutube, showSchoolPanel = true, onAllTasksCompleted, onCompletionAccounting }: ProductivityHubProps) {
-  const navigation=useRef<HTMLElement>(null);useNavigationClearance(navigation);
+export function ProductivityHub({ store, setStore, timerState, breakBalance, historyVersion = 0, onAllTasksCompleted, onCompletionAccounting }: ProductivityHubProps) {
+  const navigation=useRef<HTMLElement>(null);
   const [view, setView] = useState<View>("tasks");
   const [now, setNow] = useState(Date.now());
 
@@ -156,7 +160,7 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance, his
   const activeActual = activeTask ? actualFocusMinutes(store, activeTask.id, now) : 0;
 
   return (
-    <TasksView store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} schoolYoutube={schoolYoutube} showSchoolPanel={showSchoolPanel} now={now} activeTask={activeTask} activeActual={activeActual} view={view} onAllTasksCompleted={onAllTasksCompleted} onCompletionAccounting={onCompletionAccounting}
+    <TasksView store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} now={now} activeTask={activeTask} activeActual={activeActual} view={view} onAllTasksCompleted={onAllTasksCompleted} onCompletionAccounting={onCompletionAccounting}
       navigation={<nav ref={navigation} className="productivity-nav" aria-label="Workspace views" data-layout-id={layoutEditingBuild ? "productivity-hu-workspace-views-3a6371" : undefined}>
         {([
           ["tasks", "Tasks"],
@@ -165,11 +169,11 @@ export function ProductivityHub({ store, setStore, timerState, breakBalance, his
           ["taskHistory", "Task history"],
           ["timeline", "Timeline"],
         ] as Array<[View, string]>).map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setView(id)} aria-pressed={view === id} className={view === id ? "productivity-nav-active" : ""} data-layout-context={layoutEditingBuild ? id : undefined} data-layout-id={layoutEditingBuild ? "productivity-hu-button-5e8709" : undefined}>{label}</button>
+          <button key={id} type="button" onClick={() => {setView(id);noteAchievementAction('nav',id);}} aria-pressed={view === id} className={view === id ? "productivity-nav-active" : ""} data-layout-context={layoutEditingBuild ? id : undefined} data-layout-id={layoutEditingBuild ? "productivity-hu-button-5e8709" : undefined}>{label}</button>
         ))}
       </nav>}
     >
-      {view === "dashboard" && <div data-workspace-view="dashboard" data-layout-id={layoutEditingBuild ? "productivity-hu-div-e4867c" : undefined}><DashboardWorkspace store={store} timerState={timerState} breakBalance={breakBalance} now={now} /></div>}
+      {view === "dashboard" && <div data-workspace-view="dashboard" data-layout-id={layoutEditingBuild ? "productivity-hu-div-e4867c" : undefined}><DashboardWorkspace store={store} setStore={setStore} timerState={timerState} breakBalance={breakBalance} now={now} /></div>}
       {view === "history" && <div data-workspace-view="history" data-layout-id={layoutEditingBuild ? "productivity-hu-div-90af49" : undefined}><HistoryView refreshKey={historyVersion + (store.manualEntries ?? []).reduce((sum, entry) => sum + entry.revision + 1, 0)} /><Card layoutId={layoutEditingBuild ? "productivity-hu-card-bd2ee2" : undefined}><ManualHistory store={store} /><LifetimeCorrectionHistory store={store} /><RewardHistory store={store} /></Card></div>}
       {view === "taskHistory" && <div data-workspace-view="taskHistory" data-layout-id={layoutEditingBuild ? "productivity-hu-div-3f5847" : undefined}><TaskHistoryView store={store} setStore={setStore} now={now} /></div>}
       {view === "timeline" && <div data-workspace-view="timeline" data-layout-id={layoutEditingBuild ? "productivity-hu-div-6194dd" : undefined}><LocalTimelineView store={store} /></div>}
@@ -213,12 +217,11 @@ function LocalTimelineView({ store }: { store: ProductivityStore }) {
   return <Card layoutId={layoutEditingBuild ? "local-timeline-card-b6a5eb" : undefined}><CardHeader layoutId={layoutEditingBuild ? "local-timeline-timeline-42a76b" : undefined}>Timeline</CardHeader>{events.length === 0 ? <p className="text-sm text-gray-500" data-layout-id={layoutEditingBuild ? "local-timeline-not-enough-histo-50c68f" : undefined}>Not enough history yet</p> : <div className="space-y-1" data-layout-id={layoutEditingBuild ? "local-timeline-div-15ad40" : undefined}>{events.map((event) => <div key={event.id} className="flex justify-between gap-2 text-sm border-b border-gray-100 py-1" data-layout-id={layoutEditingBuild ? "local-timeline-div-e7e592" : undefined}><span data-layout-id={layoutEditingBuild ? "local-timeline-span-f5e2b0" : undefined}>{labels[event.type] ?? event.type}{(event.metadata?.reason??event.metadata?.activity)?` \u00b7 Reason: ${event.metadata?.reason??event.metadata?.activity}${event.metadata?.detail?` \u00b7 ${event.metadata.detail}`:""}`:""}{event.type === "wallet_auto_reset" ? `: Before ${formatDuration(Number(event.metadata?.balanceBefore))} · Carryover ${formatDuration(Number(event.metadata?.carriedCreditMinutes??0))} · Expired ${formatDuration(Number(event.metadata?.expiredCreditMinutes))} · After ${formatDuration(Number(event.metadata?.balanceAfter))} · ${RESET_PRESETS[event.metadata?.schedule as keyof typeof RESET_PRESETS]} · ${CARRYOVER_PRESETS[event.metadata?.carryoverPreset as keyof typeof CARRYOVER_PRESETS]??"Off"}${event.metadata?.carryoverPercent!==undefined?` · ${event.metadata.carryoverPercent}% · max ${event.metadata.carryoverMaximumMinutes}m`:""}` : ""}{event.type === "subtask_renamed" ? `: "${event.metadata?.before}" → "${event.metadata?.after}"` : ""}{event.metadata?.checkpointMinutes ? `: ${event.metadata.checkpointMinutes}m` : ""}{event.type === "session_time_corrected" ? `: ${event.metadata?.kind} -${formatDuration(Number(event.metadata?.minutes))} · wallet ${formatDuration(Number(event.metadata?.walletDelta))}` : ""}</span><span className="text-gray-500 whitespace-nowrap" data-layout-id={layoutEditingBuild ? "local-timeline-whitespace-nowra-c197c0" : undefined}>{new Date(event.timestamp).toLocaleString()}</span></div>)}</div>}</Card>;
 }
 
-function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, showSchoolPanel, now, activeTask, activeActual, view, navigation, children, onAllTasksCompleted, onCompletionAccounting }: ProductivityHubProps & { now: number; activeTask: TaskRecord | null; activeActual: number; view: View; navigation: React.ReactNode; children: React.ReactNode }) {
+function TasksView({ store, setStore, timerState, breakBalance, now, activeTask, activeActual, view, navigation, children, onAllTasksCompleted, onCompletionAccounting }: ProductivityHubProps & { now: number; activeTask: TaskRecord | null; activeActual: number; view: View; navigation: React.ReactNode; children: React.ReactNode }) {
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<TaskCategory>("Personal");
-  const [requiresYoutube, setRequiresYoutube] = useState(false);
-  const eligibilityDelay = schoolYoutube?.status.store.settings.eligibilityDelay ?? DEFAULT_SCHOOL.eligibilityDelay;
+  const eligibilityDelay = DEFAULT_SCHOOL.eligibilityDelay;
   const [estimate, setEstimate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [dueTime, setDueTime] = useState("");
@@ -230,7 +233,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
   const orderFeedback=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   useEffect(()=>()=>clearTimeout(orderFeedback.current),[]);
   const commitBrowser=(preferences:BrowserPreferences)=>{saveBrowser(preferences);setBrowser({preferences,warning:null});};
-  const changeBrowser = (preferences: BrowserPreferences) => { commitBrowser(preferences);setBrowserRevision(value=>value+1); };
+  const changeBrowser = (preferences: BrowserPreferences) => { commitBrowser(preferences);JSON.stringify(preferences.filters)!==JSON.stringify(browser.preferences.filters)&&noteAchievementAction('task-filter');JSON.stringify(preferences.sort)!==JSON.stringify(browser.preferences.sort)&&noteAchievementAction('task-sort');setBrowserRevision(value=>value+1); };
   const [subtaskDrafts, setSubtaskDrafts] = useState<Record<string, string>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completedId, setCompletedId] = useState<string | null>(null);
@@ -250,7 +253,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
     if (!title.trim()) return;
     const parsed = parseDurationInput(estimate);
     if (parsed.error) { setEstimateError(parsed.error); return; }
-    const task = schoolTaskPatch(createTask(title, category, parsed.minutes, { dueDate: dueDate || null, dueTime: dueTime || null, expectedEffort }), { requiresYoutube }, eligibilityDelay, Date.now());
+    const task = createTask(title, category, parsed.minutes, { dueDate: dueDate || null, dueTime: dueTime || null, expectedEffort });
     updateStore(setStore, previous => {
       const manualOrder = Math.max(-1, ...previous.tasks.map((item, index) => item.manualOrder ?? index)) + 1;
       const added = { ...previous, tasks: [...previous.tasks, { ...task, manualOrder }] };
@@ -258,7 +261,6 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
     });
     setTitle(""); setCategory("Personal"); setEstimate(""); setDueDate(""); setDueTime(""); setExpectedEffort(5); setEstimateError("");
     setCreating(false);
-    setRequiresYoutube(false);
   };
 
   const select = (taskId: string) => updateStore(setStore, (previous) => switchTask(previous, taskId, Date.now(), timerState.mode === "working", timerState));
@@ -303,13 +305,13 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
       activeTaskId: committed.activeTaskId === task.id ? null : committed.activeTaskId,
     };
   });
-  const adjustEstimate = (task: TaskRecord, delta: number) => updateStore(setStore, (previous) => appendProductivityEvent({ ...previous, tasks: previous.tasks.map((item) => item.id === task.id ? { ...item, estimateMinutes: Math.max(0, (item.estimateMinutes ?? 0) + delta) } : item) }, "estimate_changed", Date.now(), { taskId: task.id, deltaMinutes: delta }));
+  const adjustEstimate = (task: TaskRecord, delta: number) => updateStore(setStore, (previous) => appendProductivityEvent(reviseEstimate(previous,task.id,Math.max(0,(estimateView(previous,task,Date.now()).remaining??0)+delta),Date.now()), "estimate_changed", Date.now(), { taskId: task.id, deltaMinutes: delta }));
   const saveEstimate = (task: TaskRecord) => {
     const parsed = parseDurationInput(editEstimate);
     if (parsed.error) { setEstimateError(parsed.error); return; }
     const minutes = parsed.minutes == null ? null : Math.max(0, parsed.minutes);
-    const oldMinutes = task.estimateMinutes ?? 0;
-    updateStore(setStore, (previous) => appendProductivityEvent({ ...previous, tasks: previous.tasks.map((item) => item.id === task.id ? { ...item, estimateMinutes: minutes } : item) }, "estimate_changed", Date.now(), { taskId: task.id, deltaMinutes: minutes == null ? -oldMinutes : minutes - oldMinutes }));
+    const oldMinutes = estimateView(store,task,Date.now()).remaining ?? 0;
+    updateStore(setStore, (previous) => appendProductivityEvent(reviseEstimate(previous,task.id,minutes,Date.now()), "estimate_changed", Date.now(), { taskId: task.id, deltaMinutes: minutes == null ? -oldMinutes : minutes - oldMinutes }));
     setEditingId(null);
   };
   const updateTask = (task: TaskRecord, patch: Partial<Omit<TaskRecord, "originalExpectedEffort">>) => updateStore(setStore, (previous) => ({ ...previous, tasks: previous.tasks.map((item) => item.id === task.id ? schoolTaskPatch(item, patch, eligibilityDelay, Date.now()) : item) }));
@@ -340,10 +342,10 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
           <div className="active-task-title-row" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-titl-85e7c0" : undefined}><div className="text-lg font-semibold" data-layout-id={layoutEditingBuild ? "tasks-view-div-cbec2f" : undefined}>{activeTask.title}</div><TaskScheduleBadge schedule={activeSchedule!} /></div>
           <div className="task-summary" data-layout-id={layoutEditingBuild ? "tasks-view-task-summary-4e03ce" : undefined}>{activeTask.category && <>{activeTask.category} · </>}Expected Effort: {activeTask.expectedEffort}/10 · {effortLabel(activeTask.expectedEffort)}</div>
           </div>
-          <div className="active-task-work" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-work-9b28ae" : undefined}><div className="active-task-progress" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-prog-622036" : undefined}><TaskProgress task={activeTask} actual={activeActual} schedule={activeSchedule!} /><TaskElapsed store={store} task={activeTask} now={now}/></div>
+          <div className="active-task-work" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-work-9b28ae" : undefined}><div className="active-task-progress" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-prog-622036" : undefined}><TaskProgress task={activeTask} actual={activeActual} schedule={activeSchedule!} /><TaskEstimateDetails store={store} task={activeTask} now={now} onCorrect={(value,kind,reason)=>updateStore(setStore,previous=>correctEstimate(previous,activeTask.id,value,kind,reason,Date.now()))}/><TaskElapsed store={store} task={activeTask} now={now}/></div>
           <div className="active-task-actions" data-layout-id={layoutEditingBuild ? "tasks-view-active-task-acti-4109d4" : undefined}><div className="flex flex-wrap gap-1" data-layout-id={layoutEditingBuild ? "tasks-view-flex-wrap-c0b105" : undefined}>
             {[-30, -15, 15, 30].map((delta) => <button key={delta} type="button" onClick={() => adjustEstimate(activeTask, delta)} className="quick-adjust" data-layout-context={layoutEditingBuild ? delta : undefined} data-layout-id={layoutEditingBuild ? "tasks-view-quick-adjust-4dddc0" : undefined}>{delta > 0 ? "+" : ""}{delta}m</button>)}
-            <button type="button" className="quick-adjust" onClick={() => { setEditingId(activeTask.id); setEditEstimate(activeTask.estimateMinutes == null ? "" : formatDuration(activeTask.estimateMinutes)); }} data-layout-id={layoutEditingBuild ? "tasks-view-quick-adjust-3785fa" : undefined}>Edit estimate</button>
+            <button type="button" className="quick-adjust" onClick={() => { setEditingId(activeTask.id); setEditEstimate(estimateView(store,activeTask,now).remaining===null?"":formatDuration(estimateView(store,activeTask,now).remaining!)); }} data-layout-id={layoutEditingBuild ? "tasks-view-quick-adjust-3785fa" : undefined}>{estimateView(store,activeTask,now).locked?'Edit remaining Work':'Edit estimate'}</button>
           </div>
           {editingId === activeTask.id && <div className="flex gap-2 mt-2" data-layout-id={layoutEditingBuild ? "tasks-view-div-cbe30d" : undefined}><Input type="text" value={editEstimate} onChange={setEditEstimate} placeholder="e.g. 1h 30m"  layoutId={layoutEditingBuild ? "tasks-view-input-c24bed" : undefined}/><Button type="button" size="sm" onClick={() => saveEstimate(activeTask)} layoutId={layoutEditingBuild ? "tasks-view-save-estimate-76621a" : undefined}>Save estimate</Button></div>}
           {editingId === activeTask.id && estimateError && <p className="text-sm text-red-600 mt-2" data-layout-id={layoutEditingBuild ? "tasks-view-p-f50cc0" : undefined}>{estimateError}</p>}
@@ -366,8 +368,7 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
             <summary data-layout-id={layoutEditingBuild ? "tasks-view-add-task-c34aed" : undefined}>+ Add Task</summary>
         <div className="task-create-panel" data-layout-id={layoutEditingBuild ? "tasks-view-task-create-pane-27bff8" : undefined}><div className="task-create-form" data-layout-id={layoutEditingBuild ? "tasks-view-task-create-form-f29d3a" : undefined}>
           <textarea value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Task title" rows={2} className="task-title-input"  data-layout-id={layoutEditingBuild ? "tasks-view-task-title-input-3aca2f" : undefined}/>
-          <select value={category} onChange={(event) => { setCategory(event.target.value as TaskCategory); setRequiresYoutube(event.target.value === "School" && requiresYoutube); }} data-layout-id={layoutEditingBuild ? "tasks-view-select-8c5633" : undefined}><option value="School">School</option><option value="Work">Work</option><option value="Personal">Personal</option></select>
-          <label data-layout-id={layoutEditingBuild ? "tasks-view-requires-you-tub-fc6d08" : undefined}><input type="checkbox" aria-label="Requires YouTube for new task" checked={requiresYoutube} disabled={category !== "School"} onChange={event => setRequiresYoutube(event.target.checked)}  data-layout-id={layoutEditingBuild ? "tasks-view-requires-you-tub-b00b60" : undefined}/>Requires YouTube</label>
+          <select value={category} onChange={(event) => { setCategory(event.target.value as TaskCategory); }} data-layout-id={layoutEditingBuild ? "tasks-view-select-8c5633" : undefined}><option value="School">School</option><option value="Work">Work</option><option value="Personal">Personal</option></select>
           <Input type="text" value={estimate} onChange={setEstimate} placeholder="Estimate (e.g. 1h 30m)"  layoutId={layoutEditingBuild ? "tasks-view-input-81b8b7" : undefined}/>
           <input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)}  data-layout-id={layoutEditingBuild ? "tasks-view-input-b5de81" : undefined}/>
           <input type="time" value={dueTime} onChange={(event) => setDueTime(event.target.value)}  data-layout-id={layoutEditingBuild ? "tasks-view-input-a00e33" : undefined}/>
@@ -410,12 +411,11 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
                   <div className="task-detail-content" role="region" aria-label={`Task details: ${task.title}`} tabIndex={0} data-layout-id={layoutEditingBuild ? "tasks-view-task-detail-cont-37cbfd" : undefined}>
                   <AssignmentSource task={task}/><TaskProgress task={task} actual={actual} schedule={schedule} /><TaskElapsed store={store} task={task} now={now} details/>
                   <DeadlineStatus task={task} schedule={schedule} />
-                  <button type="button" className="quick-adjust" onClick={() => { setEditingId(task.id); setEditEstimate(task.estimateMinutes === null ? "" : formatDuration(task.estimateMinutes)); }} data-layout-id={layoutEditingBuild ? "tasks-view-quick-adjust-84c3f6" : undefined}>Edit estimate</button>
+                  <button type="button" className="quick-adjust" onClick={() => { setEditingId(task.id); setEditEstimate(estimateView(store,task,now).remaining===null?"":formatDuration(estimateView(store,task,now).remaining!)); }} data-layout-id={layoutEditingBuild ? "tasks-view-quick-adjust-84c3f6" : undefined}>Edit estimate</button>
                   {editingId === task.id && <div className="task-estimate-editor" data-layout-id={layoutEditingBuild ? "tasks-view-task-estimate-ed-0dd5f2" : undefined}><Input value={editEstimate} onChange={setEditEstimate} placeholder="1h 30m"  layoutId={layoutEditingBuild ? "tasks-view-input-f34feb" : undefined}/><Button type="button" size="sm" onClick={() => saveEstimate(task)} layoutId={layoutEditingBuild ? "tasks-view-save-estimate-1274b9" : undefined}>Save estimate</Button><div data-layout-id={layoutEditingBuild ? "tasks-view-div-86c081" : undefined}>{parseDurationInput(editEstimate).error ?? formatDuration(parseDurationInput(editEstimate).minutes ?? 0)}</div></div>}
-                  <textarea value={task.title} onChange={(event) => updateTask(task, { title: event.target.value })} rows={2} className="task-title-input"  data-layout-id={layoutEditingBuild ? "tasks-view-task-title-input-62cec0" : undefined}/>
+                  <TaskName name={task.title} onSave={name=>updateStore(setStore,previous=>renameTask(previous,task.id,name))}/>
                   <div className="task-edit-controls" data-layout-id={layoutEditingBuild ? "tasks-view-task-edit-contro-e2217a" : undefined}><select value={task.category ?? ""} onChange={(event) => { const value = event.target.value as TaskCategory; updateTask(task, { category: value, legacyCategory: null }); updateStore(setStore, (previous) => ({ ...previous, pendingCategoryMigrationIds: previous.pendingCategoryMigrationIds.filter((id) => id !== task.id) })); }} data-layout-id={layoutEditingBuild ? "tasks-view-select-23f158" : undefined}><option value="" disabled>Choose category</option>{TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}</select> <ExpectedEffortSelector value={task.expectedEffort} onChange={expectedEffort => updateTask(task, { expectedEffort })} /></div>
                   <div className="task-date-edit" data-layout-id={layoutEditingBuild ? "tasks-view-task-date-edit-c03bc4" : undefined}><input aria-label="Due date" type="date" value={task.dueDate ?? ""} onChange={(event) => updateTask(task, { dueDate: event.target.value || null })}  data-layout-id={layoutEditingBuild ? "tasks-view-due-date-927fb0" : undefined}/><input aria-label="Due time" type="time" value={task.dueTime ?? ""} onChange={(event) => updateTask(task, { dueTime: event.target.value || null })}  data-layout-id={layoutEditingBuild ? "tasks-view-due-time-55dbf5" : undefined}/></div>
-                  <SchoolTaskYoutube task={task} eligibilityDelay={eligibilityDelay} onChange={checked => updateTask(task, { requiresYoutube: checked })} />
                   {task.subtasks.length > 0 && <div className="text-xs text-gray-500" data-layout-id={layoutEditingBuild ? "tasks-view-subtasks-complet-3af07f" : undefined}>{task.subtasks.filter((item) => item.completed).length} / {task.subtasks.length} subtasks complete</div>}
                   <div className="task-subtask-create flex gap-1 mt-1" data-layout-id={layoutEditingBuild ? "tasks-view-task-subtask-cre-c0ff6a" : undefined}><Input value={subtaskDrafts[task.id] ?? ""} onChange={(value) => setSubtaskDrafts((previous) => ({ ...previous, [task.id]: value }))} placeholder="Add subtask"  layoutId={layoutEditingBuild ? "tasks-view-input-8f3936" : undefined}/><button type="button" className="task-inline-action text-xs" data-tone="accent" onClick={() => addSubtask(task)} data-layout-id={layoutEditingBuild ? "tasks-view-task-inline-acti-d33d1f" : undefined}>Add</button></div>
                   <SubtaskList task={task} onRename={(id,title)=>updateStore(setStore,previous=>renameSubtask(previous,task.id,id,title,Date.now()))} onToggle={id=>updateTask(task,{subtasks:task.subtasks.map(item=>item.id===id?{...item,completed:!item.completed}:item)})} onOrder={ids=>updateStore(setStore,previous=>reorderSubtasks(previous,task.id,ids,Date.now()))}/>
@@ -433,7 +433,6 @@ function TasksView({ store, setStore, timerState, breakBalance, schoolYoutube, s
       </section>
       {children}
       </div>
-      {showSchoolPanel !== false && schoolYoutube && <SchoolYoutubeAccess runtime={schoolYoutube} now={now} working={timerState.mode === "working"} />}
       </div>
       </section>
     </section>
@@ -476,11 +475,11 @@ function DeadlineStatus({ task, schedule, compact = false }: { task: TaskRecord;
   </div>;
 }
 
-function DashboardWorkspace({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState:TimerState; breakBalance: number; now: number }) {
-  const [section, setSection] = useState<"overview" | "analytics">("overview");
+function DashboardWorkspace({ store, setStore, timerState, breakBalance, now }: { store: ProductivityStore;setStore:React.Dispatch<React.SetStateAction<ProductivityStore>>; timerState:TimerState; breakBalance: number; now: number }) {
+  const [section, setSection] = useState<"overview" | "analytics" | "achievements">("overview");
   return <><nav className="dashboard-sections" aria-label="Dashboard sections" data-layout-id={layoutEditingBuild ? "dashboard-works-dashboard-sectio-e3fa96" : undefined}>
-    {(["overview", "analytics"] as const).map(id => <button key={id} type="button" className="quick-adjust" aria-pressed={section === id} onClick={() => setSection(id)} data-layout-context={layoutEditingBuild ? id : undefined} data-layout-id={layoutEditingBuild ? "dashboard-works-quick-adjust-bb0689" : undefined}>{id === "overview" ? "Overview" : "Analytics"}</button>)}
-  </nav>{section === "overview" ? <section aria-label="Dashboard overview" data-layout-id={layoutEditingBuild ? "dashboard-works-dashboard-overvi-e55dd8" : undefined}><DashboardView store={store} breakBalance={breakBalance} now={now} /></section> : <AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} />}</>;
+    {(["overview", "analytics", "achievements"] as const).map(id => <button key={id} type="button" className="quick-adjust" aria-pressed={section === id} onClick={() => setSection(id)} data-layout-context={layoutEditingBuild ? id : undefined} data-layout-id={layoutEditingBuild ? "dashboard-works-quick-adjust-bb0689" : undefined}>{id === "overview" ? "Overview" : id==='analytics'?"Analytics":"Achievements"}</button>)}
+  </nav>{section === "overview" ? <section aria-label="Dashboard overview" data-layout-id={layoutEditingBuild ? "dashboard-works-dashboard-overvi-e55dd8" : undefined}><DashboardView store={store} breakBalance={breakBalance} now={now} /></section> : section==='achievements'?<Achievements store={store} setStore={setStore} now={now}/>: <AnalyticsView store={store} timerState={timerState} breakBalance={breakBalance} now={now} />}</>;
 }
 
 function DashboardView({ store, breakBalance, now }: { store: ProductivityStore; breakBalance: number; now: number }) {
@@ -497,7 +496,7 @@ function DashboardView({ store, breakBalance, now }: { store: ProductivityStore;
 
 // TODO: human review of manual accounting labels and the timed-segment chart explanation.
 function useAnalyticsSummary(store: ProductivityStore, start: number | null, now: number) {
-  const history = useMemo(() => prepareBreakHistory(store), [store.timelineEvents, store.sessionHistory, store.timerEvents, store.manualEntries, store.manualWalletCleared, store.sessionCorrections, store.economy, store.walletReset]);
+  const history = useMemo(() => prepareBreakHistory(store), [store.timelineEvents, store.sessionHistory, store.timerEvents, store.manualEntries, store.manualWalletCleared, store.sessionCorrections, store.economy, store.walletReset,store.achievements?.milestones]);
   const minute = Math.floor(now / 60000);
   const debt = useMemo(() => summarizeBreakHistory(history, start, Math.max(now, Date.now())), [history, start, minute]);
   return useMemo(() => buildAnalyticsSummary(store, start, Math.max(now, Date.now()), debt), [store, start, minute, debt]);
@@ -554,7 +553,7 @@ function TaskHistoryView({ store, setStore, now }: { store: ProductivityStore; s
     {/* TODO: human review of completed-task archive labels supplied in the specification. */}
     <div className="completed-task-archive" data-layout-id={layoutEditingBuild ? "task-history-vi-completed-task-a-ff5cb7" : undefined}>{completed.map(task => <div key={task.id} className="completed-task-row" data-layout-id={layoutEditingBuild ? "task-history-vi-completed-task-r-f7e641" : undefined}>
       <div data-layout-id={layoutEditingBuild ? "task-history-vi-div-a2877f" : undefined}><strong data-layout-id={layoutEditingBuild ? "task-history-vi-strong-7fe5be" : undefined}>{task.title}</strong><div className="task-summary" data-layout-id={layoutEditingBuild ? "task-history-vi-task-summary-94c089" : undefined}>{task.category} · Effort {task.expectedEffort}/10 · {effortLabel(task.expectedEffort)} · {task.completedAt && new Date(task.completedAt).toLocaleString()}</div>
-      <div className="task-summary" data-layout-id={layoutEditingBuild ? "task-history-vi-task-summary-0af2dc" : undefined}>Focused {durationText(actualFocusMinutes(store, task.id, now))}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{task.dueDate ? ` · Due ${formatTaskDate(task.dueDate, true)}` : ""} · {task.subtasks.filter(item => item.completed).length} / {task.subtasks.length} subtasks complete</div><TaskElapsed store={store} task={task} now={now} details/></div>
+      <div className="task-summary" data-layout-id={layoutEditingBuild ? "task-history-vi-task-summary-0af2dc" : undefined}>Focused {durationText(actualFocusMinutes(store, task.id, now))}{task.estimateMinutes === null ? "" : ` / ${durationText(task.estimateMinutes)} estimated`}{task.dueDate ? ` · Due ${formatTaskDate(task.dueDate, true)}` : ""} · {task.subtasks.filter(item => item.completed).length} / {task.subtasks.length} subtasks complete</div><TaskElapsed store={store} task={task} now={now} details/></div><details data-layout-id={layoutEditingBuild ? "productivityhub-details-7a56e7a0" : undefined}><summary data-layout-id={layoutEditingBuild ? "productivityhub-summary-4124af4f" : undefined}>Edit name</summary><TaskName name={task.title} onSave={name=>updateStore(setStore,previous=>renameTask(previous,task.id,name))}/>{task.subtasks.map(child=><TaskName key={child.id} label={'Subtask name: '+child.title} name={child.title} onSave={title=>updateStore(setStore,previous=>renameSubtask(previous,task.id,child.id,title,Date.now()))}/>)}</details>
       <button type="button" className="quick-adjust" onClick={() => reopen(task.id)} data-layout-id={layoutEditingBuild ? "task-history-vi-quick-adjust-cfbcfd" : undefined}>Reopen Task</button>
     </div>)}</div></Card>
     <Card layoutId={layoutEditingBuild ? "task-history-vi-card-44af93" : undefined}><CardHeader layoutId={layoutEditingBuild ? "task-history-vi-task-focus-histo-2720d6" : undefined}>Task focus history</CardHeader><div className="flex flex-wrap gap-2 mb-3" data-layout-id={layoutEditingBuild ? "task-history-vi-flex-wrap-272f46" : undefined}><select value={taskFilter} onChange={(event) => setTaskFilter(event.target.value)} data-layout-id={layoutEditingBuild ? "task-history-vi-select-84387a" : undefined}><option value="">All tasks</option><option value="__none">No task</option>{store.tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select><select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} data-layout-id={layoutEditingBuild ? "task-history-vi-select-edca1b" : undefined}><option value="">All categories</option>{TASK_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select><label className="text-xs" data-layout-id={layoutEditingBuild ? "task-history-vi-from-304413" : undefined}>From <input type="date" value={from} onChange={(event) => setFrom(event.target.value)}  data-layout-id={layoutEditingBuild ? "task-history-vi-input-be2e1e" : undefined}/></label><label className="text-xs" data-layout-id={layoutEditingBuild ? "task-history-vi-to-d6f919" : undefined}>To <input type="date" value={to} onChange={(event) => setTo(event.target.value)}  data-layout-id={layoutEditingBuild ? "task-history-vi-input-a306ca" : undefined}/></label></div>{segments.length === 0 ? <p className="text-sm text-gray-500" data-layout-id={layoutEditingBuild ? "task-history-vi-no-task-focus-hi-a94d96" : undefined}>No task focus history yet.</p> : <div className="space-y-1" data-layout-id={layoutEditingBuild ? "task-history-vi-div-e39bf0" : undefined}>{segments.map((segment, index) => { const task = store.tasks.find((item) => item.id === segment.taskId); const minutes = (Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 60000; return <div key={`${segment.startedAt}-${index}`} className="flex flex-col sm:flex-row sm:justify-between text-sm border-b border-gray-100 py-1" data-layout-id={layoutEditingBuild ? "task-history-vi-flex-col-067735" : undefined}><span data-layout-id={layoutEditingBuild ? "task-history-vi-span-c33630" : undefined}>{task?.title ?? "No task"}{task?.category ? ` · ${task.category}` : ""}</span><span className="text-gray-500" data-layout-id={layoutEditingBuild ? "task-history-vi-3db5ce" : undefined}>{new Date(segment.startedAt).toLocaleString()} · {durationText(minutes)} <input aria-label="Interval tags" className="ml-1 w-28" placeholder="tag1, tag2" value={(segment.tags ?? []).join(", ")} onChange={(event) => updateSegment(segment, { tags: event.target.value.split(",").map((tag) => tag.trim()).filter(Boolean) })}  data-layout-id={layoutEditingBuild ? "task-history-vi-interval-tags-229aa2" : undefined}/></span></div>; })}</div>}</Card></>;

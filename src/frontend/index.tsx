@@ -1,3 +1,4 @@
+import {FocusSessionHeading} from "./components/FocusSessionHeading.tsx";
 import { layoutEditingBuild } from "./utils/layout-tags.ts";
 import { useTaskDuty } from "./hooks/useTaskDuty.ts";
 import { applyWalletReset } from "./utils/wallet-reset.ts";
@@ -39,6 +40,10 @@ import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
 import { WalletResetHelp } from "./components/WalletResetHelp.tsx";
 import { correctSession, settleSession, reopenSession, runningMinutes, type CorrectionKind } from "./utils/session-corrections.ts";
 import { isBreakEmpty, breakEndAt, breakGraceEndAt, breakZeroAt, breakMetadata } from "./utils/timer-policy.ts";
+import {ScheduledActivityPause} from './components/ScheduledActivityPause.tsx';
+import {useAchievements} from './hooks/useAchievements.ts';
+import {AchievementToast} from './components/Achievements.tsx';
+import {noteAchievementAction} from './utils/achievement-actions.ts';
 import { persistAccounting } from "./utils/accounting-persistence.ts";
 import { playTimerCue } from "./utils/timer-sounds.ts";
 import { ManualAccounting } from "./components/ManualAccounting.tsx";
@@ -58,9 +63,7 @@ import { LifetimeWorkCorrection } from "./components/LifetimeWorkCorrection.tsx"
 import { correctLifetimeWork, type LifetimeCorrectionCommand } from "./utils/lifetime-corrections.ts";
 import { HeadlineStats } from "./components/HeadlineStats.tsx";
 import { localSessions, persistSession } from "./utils/local-history.ts";
-import { useColdTurkey } from "./hooks/useColdTurkey.ts";
-import { useSchoolYoutube } from "./hooks/useSchoolYoutube.ts";
-import { SchoolYoutubeAccess } from "./components/SchoolYoutubeAccess.tsx";
+import { useWorkProtection } from "./hooks/useWorkProtection.ts";
 import { useNotionSync } from "./hooks/useNotionSync.ts";
 import {nativeNotion} from "./utils/native-connections.ts";
 import {useCanvasSync} from "./hooks/useCanvasSync.ts";
@@ -71,6 +74,7 @@ import "./components/continuation-layout.css";
 import { HeaderCalendar } from "./components/CalendarWidget.tsx";
 import { weekStartsOn } from "./utils/calendar.ts";
 import "./components/header-utilities.css";
+import "./components/workspace-ui.css";
 import { walletSandboxActive, devWalletBuild } from "./utils/accounting-storage.ts";
 import type { DevWalletChange } from "./utils/dev-wallet.ts";
 
@@ -83,20 +87,8 @@ const DevWalletTest = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV
 
 const DevFeatureTests = typeof __JEQQI_DEV_WALLET__ !== "undefined" && __JEQQI_DEV_WALLET__
   ? lazy(() => import("./components/DevFeatureTests.tsx").then(module => ({ default: module.DevFeatureTests }))) : () => null;
+const VisualSchedule = lazy(() => import('./components/VisualSchedule.tsx').then(module=>({default:module.VisualSchedule})));
 
-function FocusModeStatus({ store, timerState, breakBalance, now }: { store: ProductivityStore; timerState: TimerState; breakBalance: number; now: number }) {
-  const activeTask = store.tasks.find((task) => task.id === store.activeTaskId);
-  const checkpoints = store.checkpointMinutes;
-  const elapsed = store.openTaskStartedAt == null ? 0 : (now - store.openTaskStartedAt) / 60000;
-  const nextCheckpoint = checkpoints.find((checkpoint) => checkpoint > elapsed);
-  return <div className="focus-mode-status" aria-live="polite" data-layout-id={layoutEditingBuild ? "focus-mode-stat-div-82dd2c" : undefined}><div data-layout-id={layoutEditingBuild ? "focus-mode-stat-8648ba" : undefined}><strong data-layout-id={layoutEditingBuild ? "focus-mode-stat-strong-0148f3" : undefined}>{activeTask?.title ?? "No task"}</strong> · {{ idle: "Ready to start", working: "Working", breaking: "Breaking", paused: "Away", tracking_paused: "Paused", off_duty: "Off Duty" }[timerState.mode]}</div><div data-layout-id={layoutEditingBuild ? "focus-mode-stat-break-balance-440103" : undefined}>Break balance: {formatMinutesForFocusMode(breakBalance)}</div><div data-layout-id={layoutEditingBuild ? "focus-mode-stat-div-71abb4" : undefined}>{nextCheckpoint ? `Next checkpoint: ${nextCheckpoint}m` : "No checkpoint pending"}</div></div>;
-}
-
-function formatMinutesForFocusMode(minutes: number): string {
-  const absolute = Math.abs(Math.round(minutes));
-  const sign = minutes < 0 ? "-" : "+";
-  return `${sign}${absolute}m`;
-}
 
 function App() {
   // Polls must wait for queued timer/productivity updates to reach a render.
@@ -116,11 +108,14 @@ function App() {
   const closeDueWarning = useCallback(() => setDueWarning([]), []);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [scheduleOpen,setScheduleOpen]=useState(false);
   const [productivity, dispatchProductivity] = useState<ProductivityStore>(() => loadProductivity());
   const setProductivity = useCallback((update: SetStateAction<ProductivityStore>) => {
     revision.current++;
     dispatchProductivity(update);
   }, []);
+  const achievementError=useAchievements(state,productivity,isLoading,setProductivity,setState);
+  useEffect(()=>{focusMode.enabled&&noteAchievementAction('focus-mode');},[focusMode.enabled]);
   useTaskDuty(state.mode,isLoading,setProductivity);
   useNotionSync(nativeNotion,productivity.notion,setProductivity);
   useCanvasSync(setProductivity);
@@ -265,7 +260,7 @@ function App() {
     type: "success" | "info" | "warning";
   } | null>(null);
   const celebration = useTaskCelebration();
-  const personalization = usePersonalizationAppearance();
+  usePersonalizationAppearance();
 
   const showNotification = useCallback(
     (message: string, type: "success" | "info" | "warning" = "info") => {
@@ -352,10 +347,7 @@ function App() {
   const currentBreakBalance = manualWalletBalance(projectRecovery(productivity,state,clock),nativeBreakBalance);
   const recoveryForecast = useMemo(()=>recoveryOutlook(productivity,state,currentBreakBalance,clock),[productivity.economy,productivity.timelineEvents,productivity.sessionCorrections,state,currentBreakBalance,clock]);
   const runMinutes = useCallback((at: number) => state.mode==="working"?timerStats(state,at).workTime:runningMinutes(productivity, state, at), [productivity, state]);
-  const coldTurkey = useColdTurkey(() => ({ state, breakBalance: currentBreakBalance, loading: isLoading }));
-  const schoolYoutube = useSchoolYoutube({ task: productivity.tasks.find(task => task.id === productivity.activeTaskId) ?? null,
-    state, adapterUsable: false, pending: isLoading || revision.current !== renderedRevision },
-    { runtimeId: coldTurkey.devControl.runtimeId, mock: coldTurkey.devControl.dev && !coldTurkey.devControl.realEnabled, generalName: coldTurkey.settings.blockName }, coldTurkey.observedAt);
+  const coldTurkey = useWorkProtection(state, isLoading);
   const handleManualCommand = (command: ManualCommand) => {
     const at = Date.now();
     const current=correctionRuntime.current;
@@ -464,22 +456,35 @@ function App() {
   }
 
   return (
-    <Container size="lg" className="main-screen">
-      <Suspense fallback={null}><DevLayout /></Suspense>
+    <><Container size="lg" className={`main-screen ${focusMode.enabled&&!tutorialActive?"focus-screen":""}`}>
+      {!focusMode.enabled&&<Suspense fallback={null}><DevLayout /></Suspense>}
       {/* TODO: human review of the Latin diagnostic copy. */}
       {behaviorError !== null && <p role="alert" className="main-error text-sm text-red-600" data-layout-id={layoutEditingBuild ? "app-main-error-239b86" : undefined}>Behavior Day or system idle update failed: {behaviorError}</p>}
       <div className="main-header text-center" data-layout-id={layoutEditingBuild ? "app-main-header-5eaa1a" : undefined}>
           <div className="header-controls flex flex-wrap justify-end items-center gap-2" data-layout-id={layoutEditingBuild ? "app-header-controls-fc41c5" : undefined}>{showHeader && <><HelpText onActiveChange={setTutorialActive} request={tutorialRequest} /><AccountControl authUser={authUser} /><SettingsLink /></>}</div>
-          {showHeader && <div className="header-brand" data-layout-id={layoutEditingBuild ? "app-header-brand-c0bd43" : undefined}><BrandLogo /><div className="brand-wordmark" data-layout-id={layoutEditingBuild ? "app-brand-wordmark-06657e" : undefined}>
+          {showHeader && <div className="header-brand" data-layout-id={layoutEditingBuild ? "app-header-brand-c0bd43" : undefined}><button className="header-action view-schedule-button" type="button" aria-label="View Schedule" onClick={()=>setScheduleOpen(true)} data-layout-id={layoutEditingBuild?'view-schedule-control':undefined}>View Schedule →</button><BrandLogo /><div className="brand-wordmark" data-layout-id={layoutEditingBuild ? "app-brand-wordmark-06657e" : undefined}>
           <h1 className="mb-0 text-4xl font-bold text-gray-800" data-layout-id={layoutEditingBuild ? "app-j-e-q-q-i-fac87e" : undefined}>J.E.Q.Q.I.</h1>
           <p className="text-[0.6rem] text-gray-500" data-layout-id={layoutEditingBuild ? "app-just-efficient-q-ffc25d" : undefined}>Just Efficient Quiet Quality Intervals</p>
           </div></div>}
           {showHeader && <SalahBar/>}
           {showHeader && <div className="header-extras" data-layout-id={layoutEditingBuild ? "app-header-extras-edd702" : undefined}>
 
-          <CheckInControl store={productivity} setStore={setProductivity} now={clock} />
+          <ScheduledActivityPause state={state} store={productivity} loading={isLoading} setState={setState} setStore={setProductivity}/><AchievementToast store={productivity} setStore={setProductivity} protectedState={focusMode.enabled||state.scheduledPause!==undefined}/>{achievementError&&<p data-layout-id={layoutEditingBuild ? "index-p-ef7d3199" : undefined} role="alert">{achievementError}</p>}<CheckInControl store={productivity} setStore={setProductivity} now={clock} />
           <HeaderCalendar weekStart={weekStartsOn(productivity)}/>
           </div>}
+      <div className="main-focus-control" data-layout-parent-id={layoutEditingBuild ? "app-main-header-5eaa1a" : undefined} data-layout-id={layoutEditingBuild ? "app-main-focus-contr-08b357" : undefined}>
+        <span data-layout-id={layoutEditingBuild ? "index-span-9a978f94" : undefined} className="focus-indicator">Focus Mode</span>
+        <button
+          type="button"
+          onClick={focusMode.toggle}
+          aria-pressed={focusMode.enabled}
+          className="header-action text-xs text-gray-500"
+          title={focusMode.enabled ? "Focus mode ON — click to show all sections" : "Focus mode OFF — click to hide sections"}
+         data-layout-id={layoutEditingBuild ? "app-header-action-0145ee" : undefined}>
+          {focusMode.enabled ? "Exit Focus" : "Focus"}
+        </button>
+      </div>
+
         </div>
       <NotificationLane>{dueWarning.length > 0 && <OffDutyAdvisory tasks={dueWarning} onClose={closeDueWarning} />}{celebration.event && (celebration.event.kind === "allTasksComplete" ? <TaskCelebration summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} /> : <PresentationToast summary={celebration.event.summary} presentation={celebration.event} onClose={celebration.close} />)}{notification && (
         <Notification
@@ -491,19 +496,12 @@ function App() {
       )}</NotificationLane>
       <div className="main-layout" data-focus-mode={focusMode.enabled && !tutorialActive} data-active-task={(!focusMode.enabled || tutorialActive) && productivity.tasks.some(task => task.id === productivity.activeTaskId)} data-layout-id={layoutEditingBuild ? "app-main-layout-064cd7" : undefined}>
       <NotificationLane className="debt-notification-lane">{debtNotice !== null && currentBreakBalance < 0 && <DebtEntryNotice key={debtNotice} onClose={closeDebtNotice} />}</NotificationLane>
-      <div className="main-focus-control" data-layout-parent-id={layoutEditingBuild ? "app-main-header-5eaa1a" : undefined} data-layout-id={layoutEditingBuild ? "app-main-focus-contr-08b357" : undefined}>
-        <button
-          type="button"
-          onClick={focusMode.toggle}
-          aria-pressed={focusMode.enabled}
-          className="header-action text-xs text-gray-500"
-          title={focusMode.enabled ? "Focus mode ON — click to show all sections" : "Focus mode OFF — click to hide sections"}
-         data-layout-id={layoutEditingBuild ? "app-header-action-0145ee" : undefined}>
-          {focusMode.enabled ? "Focus ON" : "Focus"}
-        </button>
-      </div>
       <div className="working-column" data-layout-id={layoutEditingBuild ? "app-working-column-5ac7ce" : undefined}>
+      <FocusSessionHeading store={productivity} state={state} now={clock} visible={focusMode.isVisible}/>
       <TimerContainer
+        focus={focusMode.enabled&&!tutorialActive}
+        focusWallet={focusMode.isVisible("wallet")}
+        focusReset={focusMode.isVisible("resetSession")}
         state={state}
         walletBalance={walletBalance}
         runMinutes={runMinutes}
@@ -543,32 +541,25 @@ function App() {
       </div>}
       />
       {devWalletBuild() && <Suspense fallback={null}><DevWalletTest features={<Suspense fallback={null}><DevFeatureTests onTutorial={setTutorialRequest} /></Suspense>} state={state} store={productivity} mock={coldTurkey.devControl.canEnableReal && !coldTurkey.devControl.realEnabled} onChange={handleDevWalletChange} /></Suspense>}
-      {(tutorialActive || focusMode.isVisible("breakFraction")) && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
+      <fieldset data-layout-id={layoutEditingBuild ? "index-fieldset-bfd9f1ec" : undefined} className="scheduled-timer-controls" disabled={state.scheduledPause!==undefined} data-layout-transparent={layoutEditingBuild?true:undefined}>{(tutorialActive || focusMode.isVisible("breakFraction")) && <BreakFractionSettings currentBreakFraction={state.breakFraction} onBreakFractionChange={handleBreakFractionChange} />}
       {(tutorialActive || focusMode.isVisible("stats")) && <HeadlineStats state={state} store={productivity} history={history} now={Date.now()} onboarding={onboarding}
         lifetimeActions={<LifetimeWorkCorrection store={productivity} timerState={state} now={clock} onApply={handleLifetimeCorrection} />}
         sessionActions={<ManualAccounting store={productivity} timerState={state} now={clock} onApply={handleManualCommand} onCorrect={handleCorrection} />}
-      />}
+      />}</fieldset>
       </div>
       <div className="context-column" data-layout-id={layoutEditingBuild ? "app-context-column-01b620" : undefined}>
-      {focusMode.enabled && !tutorialActive ? (
-        <><FocusModeStatus store={productivity} timerState={state} breakBalance={currentBreakBalance} now={clock} />
-          {personalization.schoolPanelVisible !== false && <SchoolYoutubeAccess runtime={schoolYoutube} now={clock} working={state.mode === "working"} />}</>
-      ) : (
-        <ProductivityHub
+        <fieldset data-layout-id={layoutEditingBuild ? "index-fieldset-5fa1a50c" : undefined} className="scheduled-timer-controls" disabled={state.scheduledPause!==undefined} data-layout-transparent={layoutEditingBuild?true:undefined}><ProductivityHub
           store={productivity}
           setStore={setProductivity}
           timerState={state}
           breakBalance={currentBreakBalance}
           historyVersion={historyVersion}
-          schoolYoutube={schoolYoutube}
-          showSchoolPanel={personalization.schoolPanelVisible !== false}
           onCompletionAccounting={handleCompletionAccounting}
           onAllTasksCompleted={(message, eventId) => { setNotification(null); celebration.show(message, eventId); }}
-        />
-      )}
+        /></fieldset>
       </div>
       </div>
-    </Container>
+    </Container>{scheduleOpen&&<Suspense fallback={<div data-layout-id={layoutEditingBuild ? "index-div-e81dee61" : undefined} role="status" className="schedule-opening">Opening schedule…</div>}><VisualSchedule onClose={()=>setScheduleOpen(false)}/></Suspense>}</>
   );
 }
 

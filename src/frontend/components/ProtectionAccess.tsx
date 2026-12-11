@@ -1,0 +1,36 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
+import {useEffect,useState} from 'react';
+import {accessDefaults,validateAccess,type AccessPolicy} from '../utils/protection-access.ts';
+import type {ProtectionSettings,ProtectionReply} from '../utils/work-protection.ts';
+export function ProtectionAccess({settings,reply,disabled,save}:{settings:ProtectionSettings;reply:ProtectionReply;disabled:boolean;save:(s:ProtectionSettings)=>Promise<void>}) {
+ const [draft,setDraft]=useState<AccessPolicy>(settings.access??accessDefaults),[error,setError]=useState<string|null>(null);
+ useEffect(()=>setDraft(settings.access??accessDefaults),[settings.access]);
+ const set=<K extends keyof AccessPolicy>(key:K,value:AccessPolicy[K])=>setDraft(old=>({...old,[key]:value}));
+ const store=async()=>{try{validateAccess(draft,settings.blockName);await save({...settings,access:draft});setError(null);}catch(e){setError(String(e));}};
+ return <div data-layout-id={layoutEditingBuild ? "protectionaccess-div-ac10df9f" : undefined} className="protection-access">
+  <h3 data-layout-id={layoutEditingBuild ? "protectionaccess-h3-ba31763e" : undefined}>Managed Blocks</h3>
+  <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-0989aefc" : undefined}>The General Work block is selected above. Keep YouTube out of General and recreation blocks. Other Cold Turkey blocks remain independent.</p>
+  <fieldset data-layout-id={layoutEditingBuild ? "protectionaccess-fieldset-c6f778b6" : undefined} disabled={disabled}>
+   <label data-layout-id={layoutEditingBuild ? "protectionaccess-label-5838145a" : undefined}>YouTube restrictions <input data-layout-id={layoutEditingBuild ? "protectionaccess-input-d112e988" : undefined} aria-label="YouTube restrictions" maxLength={120} value={draft.youtubeBlock} onChange={e=>set('youtubeBlock',e.target.value)}/></label>
+   <label data-layout-id={layoutEditingBuild ? "protectionaccess-label-e2e4feaf" : undefined}>Recreational restrictions (optional) <input data-layout-id={layoutEditingBuild ? "protectionaccess-input-19da56d1" : undefined} aria-label="Recreational restrictions" maxLength={120} value={draft.recreationBlock??''} onChange={e=>set('recreationBlock',e.target.value||null)}/></label>
+   <h3 data-layout-id={layoutEditingBuild ? "protectionaccess-h3-9d1ac103" : undefined}>Access Rules</h3>
+   <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-8dce2b6c" : undefined}>Work, Away, Pause and Salah remain restricted. Meals and Free Periods require an explicitly started built-in activity and a permitted tracking state. A schedule alone never ends Work.</p>
+   {([['allowBreak','Allow the existing authorized Break policy'],['meals','Allow YouTube during meals'],['freeYoutube','Allow YouTube during Free Period'],['freeRecreation','Allow recreation during Free Period'],['freeGeneral','Allow General distractions during Free Period']] as const).map(([key,label])=><label data-layout-id={layoutEditingBuild ? "protectionaccess-label-647851c0" : undefined} key={key}><input data-layout-id={layoutEditingBuild ? "protectionaccess-input-56e70e25" : undefined} type="checkbox" checked={draft[key]} onChange={e=>set(key,e.target.checked)}/>{label}</label>)}
+   <h4 data-layout-id={layoutEditingBuild ? "protectionaccess-h4-0131b7f5" : undefined}>Off Duty permissions</h4>
+   {['General','YouTube','Recreation'].map((label,i)=><label data-layout-id={layoutEditingBuild ? "protectionaccess-label-eda560ba" : undefined} key={label}><input data-layout-id={layoutEditingBuild ? "protectionaccess-input-7ef4386b" : undefined} type="checkbox" checked={draft.offDuty[i]} onChange={e=>set('offDuty',draft.offDuty.map((v,j)=>i===j?e.target.checked:v) as AccessPolicy['offDuty'])}/>{label}</label>)}
+   <div data-layout-id={layoutEditingBuild ? "protectionaccess-div-94dd356f" : undefined} className="protection-limits">{([['mealMinutes','Maximum meal minutes',90],['freeMinutes','Maximum Free Period minutes',180],['mealDailyMinutes','Meal allowance per rolling 24 hours',360],['freeDailyMinutes','Free Period allowance per rolling 24 hours',180]] as const).map(([key,label,max])=><label data-layout-id={layoutEditingBuild ? "protectionaccess-label-93dc8da8" : undefined} key={key}>{label}<input data-layout-id={layoutEditingBuild ? "protectionaccess-input-d0e7d938" : undefined} type="number" min={1} max={max} value={draft[key]} onChange={e=>set(key,e.target.valueAsNumber)}/></label>)}</div>
+   <button data-layout-id={layoutEditingBuild ? "protectionaccess-button-3b66432c" : undefined} type="button" onClick={()=>void store()}>Save access proposal</button>
+  </fieldset>
+  <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-1bddbf4b" : undefined} role="status">{error??'Proposal only. Saving cannot change the protected controller policy, install a service or activate a block. Separate owner-reviewed enrollment is required.'}</p>
+  <h3 data-layout-id={layoutEditingBuild ? "protectionaccess-h3-5a845813" : undefined}>Protection</h3>
+  <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-6c3dabf0" : undefined}>Passwords stay outside the frontend. Service isolation, independent local recovery and real-machine qualifications are required before activation. Administrators and privileged monitoring can inspect vendor command arguments.</p>
+  <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-b0528a54" : undefined}>{reply.access?'Selective controller policy is enrolled. The protected policy, not this proposal, controls permissions.':'Selective controller policy is not enrolled. Live selective access is unavailable.'}</p>
+  <details data-layout-id={layoutEditingBuild ? "protectionaccess-details-86ce179f" : undefined}><summary data-layout-id={layoutEditingBuild ? "protectionaccess-summary-c7a84af0" : undefined}>Selective access diagnostics</summary>
+   <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-b3fabe41" : undefined}>Proposal validation: {error?'Invalid proposal':settings.access?'Saved proposal; external targets unverified':'Not configured'}</p>
+   <p data-layout-id={layoutEditingBuild ? "protectionaccess-p-e8b6b062" : undefined}>Recovery: {reply.access?.recovered?'Owner recovery completed; reactivation required':'Independent recovery still requires native qualification'}</p>
+   <ul data-layout-id={layoutEditingBuild ? "protectionaccess-ul-04ebe52e" : undefined}>{reply.access?.targets.map(t=><li data-layout-id={layoutEditingBuild ? "protectionaccess-li-c9ffebfd" : undefined} key={t.blockName}>{t.blockName}: desired {t.desired?'blocked':'unblocked'}; receipt {t.uncertain?'unknown':t.applied===null?'unavailable':t.applied?'blocked':'unblocked'}; {t.code??'no command receipt'}; {t.auditCount} audit entries</li>)}</ul>
+   <h4 data-layout-id={layoutEditingBuild ? "protectionaccess-h4-0e2a7e16" : undefined}>Recent sanitized controller log</h4>
+   <ol data-layout-id={layoutEditingBuild ? "protectionaccess-ol-df42083b" : undefined}>{reply.access?.logs.map(log=><li data-layout-id={layoutEditingBuild ? "protectionaccess-li-a1fd005f" : undefined} key={`${log.blockName}:${log.entry.id}`}>{new Date(log.entry.at).toLocaleString('en-US',{hour12:true})} / {log.blockName} / {log.entry.outcome} / {log.entry.code}</li>)}</ol>
+  </details>
+ </div>;
+}

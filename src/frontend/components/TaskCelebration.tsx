@@ -1,3 +1,5 @@
+import {notificationSoundUrl} from '../utils/cosmetic-sounds.ts';
+import {usePersonalization} from '../hooks/usePersonalization.ts';
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 /** @jsxImportSource react */
 
@@ -51,13 +53,13 @@ export function useTaskCelebration(listen = true) {
       const visual = toast.visual.mode === "custom" ? await assetUrl(toast.visual.asset) : toast.visual.mode === "default" && kind === "allTasksComplete" ? gif : null;
       visual?.startsWith("blob:") && urls.push(visual);
       const audioChoice = config.sounds[kind];
-      const sound = audioChoice.mode === "custom" ? await resolveAudio(kind, audioChoice) : audioChoice.mode === "none" ? null : defaultSounds[kind] ?? null;
+      const sound = audioChoice.mode === 'custom' ? await resolveAudio(kind, audioChoice) : audioChoice.mode === 'none' ? null : notificationSoundUrl(config.cosmetics?.sound??'Default') ?? defaultSounds[kind] ?? null;
       sound?.startsWith("blob:") && urls.push(sound);
       if (disposed) { urls.forEach(releaseUrl); return; }
       setEvent(current => current?.id === event.id ? { ...current, visual, text: toast.text.mode === "custom" ? toast.text.value : subtitles[kind], heading: headings[kind] } : current);
       if (sound === null) { setVisible(true); schedule(3000); return; }
       audio = new Audio(sound);
-      audio.volume = 0.25;
+      audio.volume = config.cosmetics?.volume??0.25;
       audio.loop = false;
       Object.entries(listeners).forEach(([name, listener]) => audio!.addEventListener(name, listener));
       try { await audio.play(); } catch { failed(); }
@@ -82,10 +84,11 @@ export function TaskCelebration({ summary, onClose, presentation }: { summary: s
 }
 
 export function PresentationToast({ summary, onClose, presentation }: { summary: string; onClose: () => void; presentation?: CelebrationEvent }) {
+  const config=usePersonalization();
   const visual = presentation?.visual === undefined ? gif : presentation.visual;
   const kind = presentation?.kind ?? "allTasksComplete";
   const compact: Partial<Record<ToastEvent, string>> = { streakLogged: " streak-toast" };
-  return <div className={`notification task-celebration${compact[kind] ?? ""}`} data-kind={kind} data-media={visual !== null} role="status" aria-live="polite" data-layout-id={layoutEditingBuild ? "presentation-to-div-2b53c4" : undefined}>
+  return <div className={`notification task-celebration${compact[kind] ?? ""}`} data-kind={kind} data-media={visual !== null} data-effects={config.toasts[kind].visual.mode!=="none"&&config.motion!=="Off"} role="status" aria-live="polite" data-layout-id={layoutEditingBuild ? "presentation-to-div-2b53c4" : undefined}>
     {visual !== null && <img className="task-celebration-gif" src={visual} alt=""  data-layout-id={layoutEditingBuild ? "presentation-to-task-celebration-4907a0" : undefined}/>}
     <div className="task-celebration-copy" data-layout-id={layoutEditingBuild ? "presentation-to-task-celebration-aaac52" : undefined}>
       <strong data-layout-id={layoutEditingBuild ? "presentation-to-strong-cb4af1" : undefined}>{presentation?.heading ?? "All tasks complete"}</strong>

@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {resolve,join,basename} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const json=async(path:string)=>JSON.parse((await readFile(path,'utf8')).replace(/^\uFEFF/,''));
+const log=async(path:string)=>{const b=await readFile(`src-tauri/target/${path}`);return b[0]===255&&b[1]===254?b.toString('utf16le'):b.toString('utf8');};
+const directory=(await readFile('src-tauri/target/ui-overhaul-artifact-path.txt','utf8')).replace(/^\uFEFF/,'').trim(),artifact=await json(join(directory,'artifact.json'));
+assert(resolve(directory).startsWith(resolve('src-tauri/target')+'\\'));assert.equal(artifact.identifier,'com.jeqqi.desktop.dev');assert.equal(artifact.launched,false);assert.equal(artifact.signed,false);assert.equal(artifact.updaterArtifacts,false);
+const hash=async(path:string)=>createHash('sha256').update(await readFile(path)).digest('hex').toUpperCase();assert.equal(await hash(artifact.path),artifact.sha256);
+const config=await json(join(directory,'dev-build-config.json'));assert.equal(config.identifier,artifact.identifier);assert.equal(`${config.mainBinaryName}.exe`,basename(artifact.path));assert.equal(config.bundle.createUpdaterArtifacts,false);
+const pe=await readFile(artifact.path);assert.equal(pe.subarray(0,2).toString(),'MZ');assert.equal(pe.readUInt16LE(pe.readUInt32LE(0x3c)+4),0x8664);
+const sources=await json(join(directory,'source-hashes.json'));assert.equal(sources.length,378);
+for(const source of sources)assert.equal(await hash(source.path),source.sha256,source.path);
+const installed='C:/Users/jabib/AppData/Local/J.E.Q.Q.I/jeqqi.exe',productionHash='91C40892245D405C58AA224B87E0E729F7D92D6B0A961D151619108FCB1B4661';assert.equal(await hash(installed),productionHash);
+const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim();assert.equal(head,'ad9f3793181e946e659beeaecd83c65da09dc2d1');
+const full=await log('visual-full-quals-final.log');assert(full.includes('2539 passed (2539)')&&full.includes('177 passed (177)'));assert(!full.includes(' FAIL '));
+for(const [file,total] of [['visual-rust.log',66],['visual-controller.log',41]] as const){const text=await log(file);assert(!text.includes('test result: FAILED'));assert.equal([...text.matchAll(/test result: ok\. (\d+) passed/g)].reduce((sum,m)=>sum+Number(m[1]),0),total);}
+const evidence=[['visual-schedule/source/results.json','results',5],['visual-schedule/built/results.json','results',5],['visual-schedule/built-production/results.json','results',5],['dashboard-interactions/built-production/results.json','results',3],['header-utilities-alignment/built/results.json','results',13],['adaptive-rendered/built/results.json','results',5],['adaptive-runtime-rendered/built/results.json','results',2],['freeform-built/results.json','checks',48],['adaptive-web-rendered/results.json','results',3],['dashboard-interactions/built-dev/results.json','results',3],['dashboard-interactions/built-dev-custom/results.json','results',3]] as const;
+for(const [path,key,total] of evidence){const result=await json(`src-tauri/target/${path}`);assert.equal(result[key].length,total,path);assert.deepEqual(result.errors,[],path);}
+const npm=await json('src-tauri/target/visual-npm-audit.json'),rust=await json('src-tauri/target/visual-rust-audit.json'),controller=await json('src-tauri/target/visual-controller-audit.json');assert.equal(npm.metadata.vulnerabilities.total,0);assert.equal(rust.vulnerabilities.count,0);assert.equal(controller.vulnerabilities.count,0);
+assert((await log('visual-language-final.log')).includes('0 violations'));
+const summary={artifact,sourceFilesVerified:sources.length,sourceMismatches:0,head,installedProduction:{version:'0.1.14',sha256:productionHash,executableUnchanged:true,profileOpenedByAgent:false,profileWrittenByAgent:false},qualificationTotals:{javascript:2539,javascriptFiles:177,rustApp:66,controllerRust:41,visualSource:5,visualBuilt:5,visualProductionBuilt:5,desktopBuilt:13,advancedBuilt:5,explicitActivityBuilt:2,freeformBuilt:48,settingsFocus:5,focusStates:38,browserAdaptive:3,dashboardInteractionsBuilt:9},security:{npmVulnerabilities:0,rustVulnerabilityCategory:0,rustWarnings:Object.fromEntries(Object.entries(rust.warnings).map(([k,v])=>[k,(v as any[]).map(x=>x.package.name)])),rustDatabase:'Cached November 5 advisory database; no fresh registry yank-status check',controllerVulnerabilities:0},nativeInteractiveVerification:false,realLockActivation:false,realColdTurkeyCommands:false,cloudUploads:false,committed:false};
+await writeFile('src-tauri/target/visual-validation-summary.json',JSON.stringify(summary,null,2));console.log(JSON.stringify({sourceFilesVerified:sources.length,sourceMismatches:0,sha256:artifact.sha256,productionExecutableUnchanged:true,renderedEvidenceVerified:true}));

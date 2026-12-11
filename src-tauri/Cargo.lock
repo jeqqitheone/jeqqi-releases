@@ -66,9 +66,10 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "app"
-version = "0.1.13"
+version = "0.1.16"
 dependencies = [
  "base64 0.22.1",
+ "jeqqi-work-protection",
  "log",
  "rand",
  "reqwest",
@@ -1842,6 +1843,20 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps",
+]
+
+[[package]]
+name = "jeqqi-work-protection"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "rand",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "windows-sys 0.61.2",
+ "zeroize",
 ]
 
 [[package]]

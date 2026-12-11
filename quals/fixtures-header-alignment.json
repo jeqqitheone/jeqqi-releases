@@ -1,0 +1,1249 @@
+{
+  "syntheticOnly": true,
+  "baseline": "Corrected desktop dashboard before utility-row alignment",
+  "results": [
+    {
+      "size": {
+        "width": 1920,
+        "height": 1000
+      },
+      "mode": "working",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 306.390625,
+          "y": 8,
+          "width": 1192.03125,
+          "height": 144
+        },
+        "streak": {
+          "x": 1508.8125,
+          "y": 8,
+          "width": 197.59375,
+          "height": 144
+        },
+        "calendar": {
+          "x": 1714.40625,
+          "y": 8,
+          "width": 197.59375,
+          "height": 144
+        },
+        "active": {
+          "x": 8,
+          "y": 220.78125,
+          "width": 853.1875,
+          "height": 248.328125
+        },
+        "left": {
+          "x": 8,
+          "y": 477.109375,
+          "width": 853.1875,
+          "height": 514.890625
+        },
+        "timer": {
+          "x": 8,
+          "y": 477.109375,
+          "width": 853.1875,
+          "height": 310.265625
+        },
+        "readout": {
+          "x": 25,
+          "y": 494.109375,
+          "width": 538.125,
+          "height": 167.265625
+        },
+        "actions": {
+          "x": 25,
+          "y": 673.375,
+          "width": 538.125,
+          "height": 97
+        },
+        "wallet": {
+          "x": 575.125,
+          "y": 494.109375,
+          "width": 269.0625,
+          "height": 276.265625
+        },
+        "ratio": {
+          "x": 8,
+          "y": 795.375,
+          "width": 853.1875,
+          "height": 58
+        },
+        "stats": {
+          "x": 8,
+          "y": 861.375,
+          "width": 853.1875,
+          "height": 130.625
+        },
+        "frame": {
+          "x": 869.1875,
+          "y": 269.28125,
+          "width": 1042.8125,
+          "height": 722.71875
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1904,
+          "height": 194.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 212.78125,
+          "width": 1904,
+          "height": 779.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1920,
+        "height": 1000
+      },
+      "mode": "paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 306.390625,
+          "y": 8,
+          "width": 1192.03125,
+          "height": 144
+        },
+        "streak": {
+          "x": 1508.8125,
+          "y": 8,
+          "width": 197.59375,
+          "height": 144
+        },
+        "calendar": {
+          "x": 1714.40625,
+          "y": 8,
+          "width": 197.59375,
+          "height": 144
+        },
+        "active": {
+          "x": 8,
+          "y": 220.78125,
+          "width": 853.1875,
+          "height": 248.328125
+        },
+        "left": {
+          "x": 8,
+          "y": 477.109375,
+          "width": 853.1875,
+          "height": 514.890625
+        },
+        "timer": {
+          "x": 8,
+          "y": 477.109375,
+          "width": 853.1875,
+          "height": 310.265625
+        },
+        "readout": {
+          "x": 25,
+          "y": 494.109375,
+          "width": 538.125,
+          "height": 167.265625
+        },
+        "actions": {
+          "x": 25,
+          "y": 673.375,
+          "width": 538.125,
+          "height": 97
+        },
+        "wallet": {
+          "x": 575.125,
+          "y": 494.109375,
+          "width": 269.0625,
+          "height": 276.265625
+        },
+        "ratio": {
+          "x": 8,
+          "y": 795.375,
+          "width": 853.1875,
+          "height": 58
+        },
+        "stats": {
+          "x": 8,
+          "y": 861.375,
+          "width": 853.1875,
+          "height": 130.625
+        },
+        "frame": {
+          "x": 869.1875,
+          "y": 269.28125,
+          "width": 1042.8125,
+          "height": 722.71875
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1904,
+          "height": 194.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 212.78125,
+          "width": 1904,
+          "height": 779.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1920,
+        "height": 1000
+      },
+      "mode": "tracking_paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 306.390625,
+          "y": 8,
+          "width": 1192.03125,
+          "height": 144
+        },
+        "streak": {
+          "x": 1508.8125,
+          "y": 8,
+          "width": 197.59375,
+          "height": 144
+        },
+        "calendar": {
+          "x": 1714.40625,
+          "y": 8,
+          "width": 197.59375,
+          "height": 144
+        },
+        "active": {
+          "x": 8,
+          "y": 220.78125,
+          "width": 853.1875,
+          "height": 248.328125
+        },
+        "left": {
+          "x": 8,
+          "y": 477.109375,
+          "width": 853.1875,
+          "height": 514.890625
+        },
+        "timer": {
+          "x": 8,
+          "y": 477.109375,
+          "width": 853.1875,
+          "height": 310.265625
+        },
+        "readout": {
+          "x": 25,
+          "y": 494.109375,
+          "width": 538.125,
+          "height": 167.265625
+        },
+        "actions": {
+          "x": 25,
+          "y": 673.375,
+          "width": 538.125,
+          "height": 97
+        },
+        "wallet": {
+          "x": 575.125,
+          "y": 494.109375,
+          "width": 269.0625,
+          "height": 276.265625
+        },
+        "ratio": {
+          "x": 8,
+          "y": 795.375,
+          "width": 853.1875,
+          "height": 58
+        },
+        "stats": {
+          "x": 8,
+          "y": 861.375,
+          "width": 853.1875,
+          "height": 130.625
+        },
+        "frame": {
+          "x": 869.1875,
+          "y": 269.28125,
+          "width": 1042.8125,
+          "height": 722.71875
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1904,
+          "height": 194.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 212.78125,
+          "width": 1904,
+          "height": 779.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 726
+      },
+      "mode": "working",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 225.6875,
+          "y": 8,
+          "width": 847.703125,
+          "height": 112
+        },
+        "streak": {
+          "x": 1083.78125,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "calendar": {
+          "x": 1232.890625,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 612.53125,
+          "height": 166.8125
+        },
+        "left": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 368.8125
+        },
+        "timer": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 209.46875
+        },
+        "readout": {
+          "x": 15,
+          "y": 356.1875,
+          "width": 395.28125,
+          "height": 113.875
+        },
+        "actions": {
+          "x": 15,
+          "y": 475.65625,
+          "width": 395.28125,
+          "height": 76
+        },
+        "wallet": {
+          "x": 415.875,
+          "y": 356.1875,
+          "width": 197.640625,
+          "height": 195.46875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 563.453125,
+          "width": 612.53125,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 610.25,
+          "width": 612.53125,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 625.328125,
+          "y": 222.375,
+          "width": 748.671875,
+          "height": 495.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1366,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 1366,
+          "height": 545.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 726
+      },
+      "mode": "paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 225.6875,
+          "y": 8,
+          "width": 847.703125,
+          "height": 112
+        },
+        "streak": {
+          "x": 1083.78125,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "calendar": {
+          "x": 1232.890625,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 612.53125,
+          "height": 166.8125
+        },
+        "left": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 368.8125
+        },
+        "timer": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 209.46875
+        },
+        "readout": {
+          "x": 15,
+          "y": 356.1875,
+          "width": 395.28125,
+          "height": 113.875
+        },
+        "actions": {
+          "x": 15,
+          "y": 475.65625,
+          "width": 395.28125,
+          "height": 76
+        },
+        "wallet": {
+          "x": 415.875,
+          "y": 356.1875,
+          "width": 197.640625,
+          "height": 195.46875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 563.453125,
+          "width": 612.53125,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 610.25,
+          "width": 612.53125,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 625.328125,
+          "y": 222.375,
+          "width": 748.671875,
+          "height": 495.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1366,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 1366,
+          "height": 545.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 726
+      },
+      "mode": "tracking_paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 225.6875,
+          "y": 8,
+          "width": 847.703125,
+          "height": 112
+        },
+        "streak": {
+          "x": 1083.78125,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "calendar": {
+          "x": 1232.890625,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 612.53125,
+          "height": 166.8125
+        },
+        "left": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 368.8125
+        },
+        "timer": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 209.46875
+        },
+        "readout": {
+          "x": 15,
+          "y": 356.1875,
+          "width": 395.28125,
+          "height": 113.875
+        },
+        "actions": {
+          "x": 15,
+          "y": 475.65625,
+          "width": 395.28125,
+          "height": 76
+        },
+        "wallet": {
+          "x": 415.875,
+          "y": 356.1875,
+          "width": 197.640625,
+          "height": 195.46875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 563.453125,
+          "width": 612.53125,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 610.25,
+          "width": 612.53125,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 625.328125,
+          "y": 222.375,
+          "width": 748.671875,
+          "height": 495.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1366,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 1366,
+          "height": 545.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 700
+      },
+      "mode": "working",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 194.390625,
+          "y": 8,
+          "width": 515.21875,
+          "height": 112
+        },
+        "streak": {
+          "x": 720,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "calendar": {
+          "x": 860,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 440.640625,
+          "height": 188.40625
+        },
+        "left": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 321.21875
+        },
+        "timer": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 161.875
+        },
+        "readout": {
+          "x": 15,
+          "y": 377.78125,
+          "width": 253.046875,
+          "height": 53.78125
+        },
+        "actions": {
+          "x": 15,
+          "y": 437.15625,
+          "width": 253.046875,
+          "height": 88.5
+        },
+        "wallet": {
+          "x": 273.640625,
+          "y": 377.78125,
+          "width": 168,
+          "height": 147.875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 537.453125,
+          "width": 440.640625,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 584.25,
+          "width": 440.640625,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 453.4375,
+          "y": 222.375,
+          "width": 538.5625,
+          "height": 469.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 984,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 984,
+          "height": 519.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 700
+      },
+      "mode": "paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 194.390625,
+          "y": 8,
+          "width": 515.21875,
+          "height": 112
+        },
+        "streak": {
+          "x": 720,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "calendar": {
+          "x": 860,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 440.640625,
+          "height": 188.40625
+        },
+        "left": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 321.21875
+        },
+        "timer": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 161.875
+        },
+        "readout": {
+          "x": 15,
+          "y": 377.78125,
+          "width": 253.046875,
+          "height": 66.28125
+        },
+        "actions": {
+          "x": 15,
+          "y": 449.65625,
+          "width": 253.046875,
+          "height": 76
+        },
+        "wallet": {
+          "x": 273.640625,
+          "y": 377.78125,
+          "width": 168,
+          "height": 147.875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 537.453125,
+          "width": 440.640625,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 584.25,
+          "width": 440.640625,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 453.4375,
+          "y": 222.375,
+          "width": 538.5625,
+          "height": 469.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 984,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 984,
+          "height": 519.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 700
+      },
+      "mode": "tracking_paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 194.390625,
+          "y": 8,
+          "width": 515.21875,
+          "height": 112
+        },
+        "streak": {
+          "x": 720,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "calendar": {
+          "x": 860,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 440.640625,
+          "height": 188.40625
+        },
+        "left": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 321.21875
+        },
+        "timer": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 161.875
+        },
+        "readout": {
+          "x": 15,
+          "y": 377.78125,
+          "width": 253.046875,
+          "height": 53.78125
+        },
+        "actions": {
+          "x": 15,
+          "y": 437.15625,
+          "width": 253.046875,
+          "height": 88.5
+        },
+        "wallet": {
+          "x": 273.640625,
+          "y": 377.78125,
+          "width": 168,
+          "height": 147.875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 537.453125,
+          "width": 440.640625,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 584.25,
+          "width": 440.640625,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 453.4375,
+          "y": 222.375,
+          "width": 538.5625,
+          "height": 469.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 984,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 984,
+          "height": 519.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1536,
+        "height": 800
+      },
+      "mode": "working",
+      "scale": 1.25,
+      "timerSize": "Standard",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 248.78125,
+          "y": 8,
+          "width": 946.28125,
+          "height": 115.1875
+        },
+        "streak": {
+          "x": 1205.453125,
+          "y": 8,
+          "width": 157.265625,
+          "height": 115.1875
+        },
+        "calendar": {
+          "x": 1370.71875,
+          "y": 8,
+          "width": 157.28125,
+          "height": 115.1875
+        },
+        "active": {
+          "x": 8,
+          "y": 188.765625,
+          "width": 681.828125,
+          "height": 192.34375
+        },
+        "left": {
+          "x": 8,
+          "y": 385.90625,
+          "width": 681.828125,
+          "height": 406.09375
+        },
+        "timer": {
+          "x": 8,
+          "y": 385.90625,
+          "width": 681.828125,
+          "height": 246.75
+        },
+        "readout": {
+          "x": 15,
+          "y": 392.90625,
+          "width": 441.484375,
+          "height": 151.15625
+        },
+        "actions": {
+          "x": 15,
+          "y": 549.65625,
+          "width": 441.484375,
+          "height": 76
+        },
+        "wallet": {
+          "x": 462.078125,
+          "y": 392.90625,
+          "width": 220.75,
+          "height": 232.75
+        },
+        "ratio": {
+          "x": 8,
+          "y": 637.453125,
+          "width": 681.828125,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 684.25,
+          "width": 681.828125,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 694.625,
+          "y": 233.5625,
+          "width": 833.359375,
+          "height": 558.4375
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1520,
+          "height": 165.578125
+        },
+        "layout": {
+          "x": 8,
+          "y": 183.96875,
+          "width": 1520,
+          "height": 608.03125
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1000,
+        "height": 700
+      },
+      "mode": "working",
+      "scale": 1,
+      "timerSize": "Large",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 194.390625,
+          "y": 8,
+          "width": 515.21875,
+          "height": 112
+        },
+        "streak": {
+          "x": 720,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "calendar": {
+          "x": 860,
+          "y": 8,
+          "width": 132,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 440.640625,
+          "height": 188.40625
+        },
+        "left": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 321.21875
+        },
+        "timer": {
+          "x": 8,
+          "y": 370.78125,
+          "width": 440.640625,
+          "height": 161.875
+        },
+        "readout": {
+          "x": 15,
+          "y": 377.78125,
+          "width": 253.046875,
+          "height": 53.78125
+        },
+        "actions": {
+          "x": 15,
+          "y": 437.15625,
+          "width": 253.046875,
+          "height": 88.5
+        },
+        "wallet": {
+          "x": 273.640625,
+          "y": 377.78125,
+          "width": 168,
+          "height": 147.875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 537.453125,
+          "width": 440.640625,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 584.25,
+          "width": 440.640625,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 453.4375,
+          "y": 222.375,
+          "width": 538.5625,
+          "height": 469.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 984,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 984,
+          "height": 519.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1382,
+        "height": 726
+      },
+      "mode": "tracking_paused",
+      "scale": 1,
+      "timerSize": "Compact",
+      "showTimes": true,
+      "geometry": {
+        "salah": {
+          "x": 225.6875,
+          "y": 8,
+          "width": 847.703125,
+          "height": 112
+        },
+        "streak": {
+          "x": 1083.78125,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "calendar": {
+          "x": 1232.890625,
+          "y": 8,
+          "width": 141.109375,
+          "height": 112
+        },
+        "active": {
+          "x": 8,
+          "y": 177.578125,
+          "width": 612.53125,
+          "height": 166.8125
+        },
+        "left": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 368.8125
+        },
+        "timer": {
+          "x": 8,
+          "y": 349.1875,
+          "width": 612.53125,
+          "height": 209.46875
+        },
+        "readout": {
+          "x": 15,
+          "y": 356.1875,
+          "width": 395.28125,
+          "height": 113.875
+        },
+        "actions": {
+          "x": 15,
+          "y": 475.65625,
+          "width": 395.28125,
+          "height": 76
+        },
+        "wallet": {
+          "x": 415.875,
+          "y": 356.1875,
+          "width": 197.640625,
+          "height": 195.46875
+        },
+        "ratio": {
+          "x": 8,
+          "y": 563.453125,
+          "width": 612.53125,
+          "height": 42
+        },
+        "stats": {
+          "x": 8,
+          "y": 610.25,
+          "width": 612.53125,
+          "height": 107.75
+        },
+        "frame": {
+          "x": 625.328125,
+          "y": 222.375,
+          "width": 748.671875,
+          "height": 495.625
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1366,
+          "height": 154.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 172.78125,
+          "width": 1366,
+          "height": 545.21875
+        }
+      }
+    },
+    {
+      "size": {
+        "width": 1920,
+        "height": 1000
+      },
+      "mode": "paused",
+      "scale": 1,
+      "timerSize": "Standard",
+      "showTimes": false,
+      "geometry": {
+        "salah": null,
+        "streak": {
+          "x": 1599.6875,
+          "y": 8,
+          "width": 152.15625,
+          "height": 144
+        },
+        "calendar": {
+          "x": 1759.84375,
+          "y": 8,
+          "width": 152.15625,
+          "height": 144
+        },
+        "active": {
+          "x": 8,
+          "y": 100.78125,
+          "width": 853.1875,
+          "height": 248.328125
+        },
+        "left": {
+          "x": 8,
+          "y": 357.109375,
+          "width": 853.1875,
+          "height": 634.890625
+        },
+        "timer": {
+          "x": 8,
+          "y": 357.109375,
+          "width": 853.1875,
+          "height": 430.265625
+        },
+        "readout": {
+          "x": 25,
+          "y": 374.109375,
+          "width": 538.125,
+          "height": 287.265625
+        },
+        "actions": {
+          "x": 25,
+          "y": 673.375,
+          "width": 538.125,
+          "height": 97
+        },
+        "wallet": {
+          "x": 575.125,
+          "y": 374.109375,
+          "width": 269.0625,
+          "height": 396.265625
+        },
+        "ratio": {
+          "x": 8,
+          "y": 795.375,
+          "width": 853.1875,
+          "height": 58
+        },
+        "stats": {
+          "x": 8,
+          "y": 861.375,
+          "width": 853.1875,
+          "height": 130.625
+        },
+        "frame": {
+          "x": 869.1875,
+          "y": 149.28125,
+          "width": 1042.8125,
+          "height": 842.71875
+        },
+        "header": {
+          "x": 8,
+          "y": 8,
+          "width": 1904,
+          "height": 74.390625
+        },
+        "layout": {
+          "x": 8,
+          "y": 92.78125,
+          "width": 1904,
+          "height": 899.21875
+        }
+      }
+    }
+  ]
+}

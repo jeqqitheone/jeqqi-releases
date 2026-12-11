@@ -1,0 +1,14 @@
+.scheduled-pause { position:fixed; left:1rem; bottom:1rem; max-width:calc(100vw - 2rem); max-height:calc(100dvh - 2rem); overflow:auto; box-sizing:border-box; z-index:200; background:var(--dialog-panel); color:var(--dialog-text); border:1px solid var(--dialog-accent); border-radius:.75rem; box-shadow:0 6px 24px #0004; }
+.scheduled-pause-fullscreen { inset:0; max-width:none; max-height:none; display:grid; place-items:center; border-radius:0; z-index:280; }
+.scheduled-pause-panel { width:min(34rem,100%); box-sizing:border-box; padding:1.5rem; text-align:center; }
+.scheduled-pause h2 { font-size:1.6rem; font-weight:650; }
+.scheduled-pause p { margin-block:.7rem; line-height:1.5; }
+.scheduled-pause [role=timer] { display:block; font-size:2.5rem; font-variant-numeric:tabular-nums; }
+.scheduled-pause :is(button,input) { min-height:2.5rem; padding:.4rem .75rem; border:1px solid var(--dialog-border); border-radius:.45rem; background:var(--dialog-panel); color:var(--dialog-text); max-width:100%; }
+.scheduled-pause button:focus-visible,.scheduled-pause input:focus-visible { outline:2px solid var(--dialog-accent); outline-offset:2px; }
+.scheduled-pause details { margin-top:1rem; font-size:.875rem; }
+.scheduled-pause input { display:block; margin:.4rem auto; width:100%; box-sizing:border-box; }
+.scheduled-pause-error { position:fixed; bottom:1rem; left:1rem; background:var(--dialog-panel); color:var(--dialog-text); z-index:200; padding:.75rem; max-width:30rem; }
+@media(prefers-reduced-motion:reduce) { .scheduled-pause * { animation:none !important; transition:none !important; } }
+
+.scheduled-timer-controls { display:contents; }

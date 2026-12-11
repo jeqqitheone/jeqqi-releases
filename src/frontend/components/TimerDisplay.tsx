@@ -9,6 +9,9 @@ import type { UseOnboardingReturn } from "../hooks/useOnboarding.ts";
 
 interface TimerDisplayProps {
   state: TimerState;
+  focus?: boolean;
+  focusWallet?: boolean;
+  focusReset?: boolean;
   currentSessionTime: number;
   savedBreakMinutes: number;
   formatTime: (seconds: number) => string;
@@ -34,6 +37,9 @@ interface TimerDisplayProps {
 
 export function TimerDisplay({
   state,
+  focus=false,
+  focusWallet=true,
+  focusReset=false,
   currentSessionTime,
   savedBreakMinutes,
   formatTime,
@@ -69,7 +75,7 @@ export function TimerDisplay({
   const walletState = savedBreakMinutes < 0 ? "debt" : "available";
 
   return (
-    <Card className="timer-card px-4 pt-6 pb-4 sm:px-8 sm:pt-8" layoutId={layoutEditingBuild ? "timer-display-timer-card-84a5eb" : undefined}>
+    <Card disabled={state.scheduledPause!==undefined} className={`timer-card px-4 pt-6 pb-4 sm:px-8 sm:pt-8 ${focus?"focus-timer":""} ${focus&&!focusWallet?"focus-wallet-hidden":""} ${focus&&focusReset?"focus-wallet-tools":""}`} layoutId={layoutEditingBuild ? "timer-display-timer-card-84a5eb" : undefined}>
       <div className="timer-readout text-center" data-layout-id={layoutEditingBuild ? "timer-display-timer-readout-7cfc80" : undefined}>
         <div className={`timer-face inline-block p-6 rounded-lg mb-4 ${stateClasses[state.mode]}`} data-layout-id={layoutEditingBuild ? "timer-display-div-93b65c" : undefined}>
           <div className="timer-value font-mono text-5xl sm:text-6xl font-medium tabular-nums text-gray-800" style={{ "--timer-length": timerText.length } as CSSProperties} data-layout-id={layoutEditingBuild ? "timer-display-timer-value-6b5362" : undefined}>

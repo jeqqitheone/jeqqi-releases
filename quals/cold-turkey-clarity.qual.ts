@@ -25,7 +25,7 @@ test("preference overrides retain honest reasons", () => {
   }
 });
 test("active integration UI rejects known Latin and uses exact requested English mode labels", () => {
-  const ui = readFileSync(new URL("../src/frontend/components/ColdTurkeySection.tsx", import.meta.url), "utf8");
+  const ui = readFileSync(new URL("../src/frontend/components/LegacyColdTurkeySection.tsx", import.meta.url), "utf8");
   for (const latin of ["mandata vera", "Modus fictus", "Porro", "Retro", "Simulatum", "processus feliciter", "Nomen clausurae", "Responsum mandati", "Exitus processus", "Clausuram continuam", "Nomen exactum"]) expect(ui).not.toContain(latin);
   for (const english of ["Allow real Cold Turkey control for this Dev session", "Dev mode: Cold Turkey commands are simulated.", "Dev mode: REAL Cold Turkey control is enabled for this session.", "Continue", "Simulated", "Stop succeeded", "Allowed", "Reason:"]) expect(ui).toContain(english);
 });

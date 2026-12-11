@@ -317,6 +317,7 @@ export function setFocusModeConfig(v: string | null): void {
   } else {
     localStorage.removeItem(FOCUS_MODE_CONFIG_KEY);
   }
+  globalThis.dispatchEvent?.(new Event("jeqqi-focus-config"));
 }
 
 

@@ -21,6 +21,7 @@ export interface TimerActionResult {
  *          a success notification, and the current timestamp
  */
 export function startWork(currentState: TimerState): TimerActionResult {
+  assertLocal(currentState.scheduledPause===undefined);
   const now = Date.now();
   const {manualWorkTime:_manualWork,manualBreakTime:_manualBreak,...sessionState}=currentState;
 
@@ -298,6 +299,7 @@ export function resetSession(currentState: TimerState): TimerActionResult {
 
 // Settle the outgoing interval once; all active states share the same session.
 export function transitionTracking(currentState: TimerState, mode: "working" | "breaking" | "paused" | "tracking_paused", now = Date.now(), walletBalance = (balance: number) => balance): TimerActionResult {
+  assertLocal(currentState.scheduledPause===undefined);
   assertLocal(!["idle", "off_duty"].includes(currentState.mode));
   if (mode === currentState.mode) return { newState: currentState };
   const settled = startOffDuty(currentState, now).newState;

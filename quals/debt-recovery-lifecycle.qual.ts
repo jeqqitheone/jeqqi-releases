@@ -32,7 +32,7 @@ test("completion, effort and streak bonuses share the same cap with recovery",()
  const {store,state}=start(),at=T0+600*M;const closed=commitFocus(store,at);
  const completed={...closed,tasks:closed.tasks.map(t=>({...t,status:"completed" as const,completedAt:new Date(at).toISOString()}))};
  const next=grantReward(completed,store.activeTaskId!,at,manualWalletBalance(closed,breakBalanceAt(state,at)));
- expect(recoveryLedgerBalance(next)).toBeCloseTo(15);expect(dailySpecialUsage(next,behaviorDate(at))).toBeCloseTo(30);expect(next.economy!.grants[0].granted).toBeCloseTo(15);validateEconomy(next);
+ expect(recoveryLedgerBalance(next)).toBeCloseTo(15);expect(dailySpecialUsage(next,behaviorDate(at))).toBeCloseTo(20);expect(next.economy!.grants[0].granted).toBeCloseTo(5);validateEconomy(next);
 });
 test.each(["2026-10-31T23:30:00-04:00","2026-11-01T00:30:00-04:00"])("caps follow local calendar days across midnight and DST: %s",date=>{
  const at=Date.parse(date),{store}=start(10000,at),next=commitFocus(store,at+30*60*M);

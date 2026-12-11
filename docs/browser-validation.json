@@ -1,0 +1,102 @@
+{
+  "status": "Historical local baseline; see browser-preview-validation.json for the deployed preview",
+  "project": "jeqqi-c81e4",
+  "sourceHead": "ad9f3793181e946e659beeaecd83c65da09dc2d1",
+  "applicationVersionUnchanged": "0.1.13",
+  "checks": {
+    "javascript": {
+      "passed": 2374,
+      "files": 162
+    },
+    "firestoreEmulator": {
+      "passed": 18,
+      "existing": 12,
+      "browser": 6,
+      "project": "demo-jeqqi-cloud"
+    },
+    "rendered": {
+      "passed": 60,
+      "scenarios": 9,
+      "engines": [
+        "Chromium",
+        "Firefox",
+        "WebKit"
+      ],
+      "widths": [
+        390,
+        768,
+        1440
+      ],
+      "pageErrors": 0,
+      "physicalPhoneTested": false
+    },
+    "service": {
+      "passed": 7
+    },
+    "typecheck": "passed",
+    "webBuild": "passed",
+    "desktopBuild": "passed",
+    "desktopProductionExclusionPages": 2,
+    "dependencyAuditKnownVulnerabilities": 0,
+    "language": "passed",
+    "whitespace": "passed",
+    "protectedHashes": "all 10 match",
+    "humanComments": "preserved"
+  },
+  "boundaries": {
+    "hostingDeployed": false,
+    "firestoreRulesChanged": false,
+    "productionProfileWritten": false,
+    "productionExecutableChanged": false,
+    "realDataUploaded": false,
+    "automaticBackupEnabled": false,
+    "automaticSyncEnabled": false,
+    "syncPointerWrittenLive": false,
+    "liveBrowserGoogleConsentVerified": false,
+    "osNotificationAudioDeliveryVerified": false
+  },
+  "firestoreRulesSha256": "b9d8416afb7cf79cdcb1938bd48726e861617e43c52d57acd481e34d4ce6e95f",
+  "hostingConfigSha256": "e19bc1231929b95f07a1efb21c2a34c4087ace62aa3f8e8df21b436385f07c32",
+  "preparedAssetCount": 19,
+  "evidenceDirectory": "src-tauri/target/browser-preparation",
+  "changedFiles": [
+    ".env.web.example",
+    "docs/browser-readiness.md",
+    "firebase.web.json",
+    "quals/browser-auth.qual.ts",
+    "quals/browser-platform.qual.ts",
+    "quals/browser-reminders.qual.tsx",
+    "quals/web-firestore.integration.mts",
+    "scripts/prepare-web-preview.mts",
+    "scripts/qual-web-firestore.mts",
+    "scripts/qual-web-rendered.mts",
+    "src/frontend/browser/BrowserAccountCloud.tsx",
+    "src/frontend/browser/BrowserAccountControl.tsx",
+    "src/frontend/browser/BrowserNotificationTest.tsx",
+    "src/frontend/browser/BrowserSalahGate.tsx",
+    "src/frontend/browser/DesktopOnly.tsx",
+    "src/frontend/browser/bootstrap.ts",
+    "src/frontend/browser/browser.css",
+    "src/frontend/browser/cold-turkey.ts",
+    "src/frontend/browser/desktop-boundary.ts",
+    "src/frontend/browser/env.d.ts",
+    "src/frontend/browser/firebase.ts",
+    "src/frontend/browser/main.ts",
+    "src/frontend/browser/settings.ts",
+    "src/frontend/browser/snapshots.ts",
+    "src/frontend/browser/sync-review.ts",
+    "src/frontend/browser/transfer.ts",
+    "src/frontend/browser/workspace.ts",
+    "src/frontend/utils/browser-build.ts",
+    "vite.web.config.mts",
+    ".gitignore",
+    "docs/element-layout-source-inventory.json",
+    "package-lock.json",
+    "package.json",
+    "quals/element-inventory.qual.ts",
+    "quals/palette-carryover-ui.qual.tsx",
+    "src/frontend/components/PrayerSettings.tsx",
+    "src/frontend/components/SalahGate.tsx"
+  ],
+  "historicalBaseline": true
+}

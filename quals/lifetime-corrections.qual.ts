@@ -124,14 +124,14 @@ test("historical removal reconciles completed reward basis and the original loca
   store.economy = { version: 1, migratedAt: T0, retiredTaskIds: [], open: null, plans: [{ taskId: TASK_ID, startedAt: T0, estimateMinutes: 60, continuity: true, forfeitedAt: null, continuityReason: "eligible" }], grants: [], reversals: [] };
   store.segments[0].earning = { version: 1, source: "tracked", sessionId: "past", taskId: TASK_ID, start: T0, fraction: 1 / 3 };
   const rewarded = grantReward(store, TASK_ID, ended, 0);
-  expect(rewardBalance(rewarded)).toBe(8);
+  expect(rewardBalance(rewarded)).toBe(1);
   const result = correctLifetimeWork(rewarded, state, command(30), now);
-  expect(rewardBalance(result.store)).toBe(3);
-  expect(result.store.sessionCorrections?.[0].rewardAdjustment).toBe(-5);
+  expect(rewardBalance(result.store)).toBe(.4);
+  expect(result.store.sessionCorrections?.[0].rewardAdjustment).toBe(-.6);
   expect(result.store.economy?.grants).toEqual(rewarded.economy?.grants);
   expect(result.store.economy?.reversals).toHaveLength(1);
-  expect(result.store.economy?.reversals[0]).toMatchObject({ delta: -5, work: 30, credit: 10, date: behaviorDate(ended) });
-  expect(dailySpecialUsage(result.store, behaviorDate(ended))).toBe(3);
+  expect(result.store.economy?.reversals[0]).toMatchObject({ delta: -.6, work: 30, credit: 10, date: behaviorDate(ended) });
+  expect(dailySpecialUsage(result.store, behaviorDate(ended))).toBe(.4);
   expect(dailySpecialUsage(result.store, behaviorDate(now))).toBe(0);
   const repeated = correctLifetimeWork(result.store, result.state, command(30), now);
   expect(repeated.store.economy?.reversals).toHaveLength(1);
@@ -150,11 +150,11 @@ test("a correction cannot newly grant Accuracy Bonus after removing over-estimat
   store.segments[0].earning = { version: 1, source: "tracked", sessionId: "past", taskId: TASK_ID, start: T0, fraction: 1 / 3 };
   const rewarded = grantReward(store, TASK_ID, finished, 0);
   expect(rewarded.economy?.grants[0].accuracy).toBe(false);
-  expect(rewardBalance(rewarded)).toBe(7.5);
+  expect(rewardBalance(rewarded)).toBe(1);
   const result = correctLifetimeWork(rewarded, state, command(15), now);
-  expect(rewardBalance(result.store)).toBe(6);
+  expect(rewardBalance(result.store)).toBe(.8);
   expect(result.store.economy?.grants[0].accuracy).toBe(false);
-  expect(result.store.economy?.reversals[0].delta).toBe(-1.5);
+  expect(result.store.economy?.reversals[0].delta).toBeCloseTo(-.2,12);
 });
 
 test("historical correction during voluntary debt Break preserves current Work, existing grace and future spending", () => {

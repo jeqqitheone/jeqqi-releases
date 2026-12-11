@@ -1,0 +1,148 @@
+{
+  "artifact": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\achievement-cosmetics-artifacts-20261112T191604Z\\jeqqi-dev-achievement-cosmetics-20261112T191604Z.exe",
+    "sha256": "F89740EB0F388719E076D64E857F8CCC5FBCD3B67D89F65B942FFFEB2F1D1C82",
+    "bytes": 24661504,
+    "identifier": "com.jeqqi.desktop.dev",
+    "updaterArtifacts": false,
+    "launched": false,
+    "signed": false,
+    "createdUtc": "2026-11-12T19:18:31.9178470Z",
+    "version": "0.1.16",
+    "amd64": true,
+    "authenticode": false
+  },
+  "head": "ad9f3793181e946e659beeaecd83c65da09dc2d1",
+  "versionBumped": false,
+  "sourceFilesVerified": 419,
+  "sourceMismatches": 0,
+  "rarity": {
+    "reviewed": 188,
+    "changed": 79,
+    "distribution": {
+      "Common": 87,
+      "Rare": 68,
+      "Epic": 20,
+      "Legendary": 13
+    },
+    "secrets": 6,
+    "stableIdentitiesPreserved": true,
+    "conditionsAndAmountsPreserved": true
+  },
+  "cosmeticThresholds": [
+    5,
+    15,
+    25,
+    40,
+    60,
+    80,
+    100,
+    150
+  ],
+  "javascript": {
+    "passed": 2803,
+    "files": 199,
+    "newQuals": 49,
+    "workers": 2
+  },
+  "rust": {
+    "passed": 77
+  },
+  "typescript": true,
+  "productionBuild": true,
+  "devBuild": true,
+  "languageViolations": 0,
+  "rendered": {
+    "thresholdProfiles": 10,
+    "preservationAndLayoutProduction": 9,
+    "preservationAndLayoutDev": 9,
+    "economyActivity": 5,
+    "dashboardCalendar": 3,
+    "productionExclusionRoutes": 3
+  },
+  "preservedSources": [
+    {
+      "path": "src/frontend/utils/rewards.ts",
+      "sha256": "8963FB65511D1C89BB15D138B801952E6D9DA8D0662814CBCC41B4AAD0FFA838"
+    },
+    {
+      "path": "src/frontend/utils/debt-recovery.ts",
+      "sha256": "50F1072EC162D2FDF918B6F0EDEAD194959043D061E26BCFD27D8EDA77FAA045"
+    },
+    {
+      "path": "src/frontend/utils/wallet-reset.ts",
+      "sha256": "C0A5BF7B55AADCEFFE17DA7B0D81DEA280B088DE3DEE57B7DC800F4EEC8863F9"
+    },
+    {
+      "path": "src/frontend/utils/productivity.ts",
+      "sha256": "455D6AD37A1AD1FF738C9CD18D0146339C0E61FBA5EF260B2807436E339E3E38"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "sha256": "1BD264EF276B99203B04E94BA78192B83EDAEEFF87B6659639CC3438AD148CC4"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "sha256": "95FC9B6801C43CB2B16F112DBBBFAD82B39464B7C46D23E4236EEC0195F22A39"
+    }
+  ],
+  "production": {
+    "version": "0.1.15",
+    "executableSha256": "A7D54EFBC1BF3F8343E52932D928E407F7B4FA7C1ABD1076FF713A113CA5FF59",
+    "profileOpened": false,
+    "profileWritten": false,
+    "lifecycleChanged": false
+  },
+  "boundaries": {
+    "computerUse": false,
+    "realWork": false,
+    "realSalah": false,
+    "realActivityEnforcement": false,
+    "coldTurkeyCommands": false,
+    "servicesActivated": false,
+    "cloudUploads": false,
+    "committed": false,
+    "signed": false,
+    "installed": false,
+    "published": false
+  },
+  "changedSourceFiles": [
+    "quals\\element-inventory.qual.ts",
+    "quals\\header-theme.qual.tsx",
+    "quals\\palette-carryover.qual.ts",
+    "quals\\palette-carryover-ui.qual.tsx",
+    "quals\\personalization.qual.ts",
+    "quals\\personalization-ui.qual.tsx",
+    "quals\\salah-ui.qual.tsx",
+    "quals\\settings-persistence.qual.tsx",
+    "quals\\streak-toast-layout.qual.tsx",
+    "scripts\\qual-economy-activity-rendered.mts",
+    "scripts\\refresh-element-inventory.mts",
+    "src/frontend\\components\\achievements.css",
+    "src/frontend\\components\\Achievements.tsx",
+    "src/frontend\\components\\DailyPaletteSettings.tsx",
+    "src/frontend\\components\\PersonalizationSettings.tsx",
+    "src/frontend\\hooks\\usePersonalization.ts",
+    "src/frontend\\utils\\achievement-catalog.ts",
+    "src/frontend\\utils\\achievements.ts",
+    "src/frontend\\utils\\data-backup.ts",
+    "src/frontend\\utils\\personalization.ts"
+  ],
+  "newSourceFiles": [
+    "quals\\cosmetic-progression.qual.ts",
+    "quals\\cosmetic-fixture.ts",
+    "quals\\fixtures-achievements-before-refinement.json",
+    "quals\\achievement-refinement.qual.ts",
+    "src/frontend\\utils\\achievement-cosmetics.ts",
+    "src/frontend\\utils\\legacy-cosmetics.ts",
+    "src/frontend\\utils\\cosmetics.ts",
+    "scripts\\qual-cosmetic-preservation-rendered.mts",
+    "scripts\\migrate-legacy-cosmetics-backup.mts",
+    "scripts\\qual-achievement-cosmetics-rendered.mts",
+    "scripts\\review-achievement-rarity.mts",
+    "src/frontend\\utils\\achievement-view.ts",
+    "src/frontend\\components\\cosmetics.css",
+    "src/frontend\\components\\CosmeticControls.tsx"
+  ],
+  "createdUtc": "2026-11-12T19:22:38.136Z"
+}

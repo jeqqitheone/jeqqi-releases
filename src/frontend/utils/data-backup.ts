@@ -7,11 +7,13 @@ import { assertLocal, STORAGE_KEY } from "./local-records.ts";
 import { graceSeconds } from "./break-grace.ts";
 import { idleSettings } from "./system-idle.ts";
 import { coldTurkeySettings } from "./cold-turkey-policy.ts";
+import { protectionSettings } from "./work-protection.ts";
 import { SCHOOL_KEY, validateSchoolStore, schoolBackup, loadSchoolStore, schoolProtectionPending } from "./school-youtube.ts";
 
 import { assertRewardRestore } from "./rewards.ts";
 import { TUTORIAL_PREFERENCE } from "./tutorial.ts";
-import { PERSONALIZATION_KEY, validatePersonalization } from "./personalization.ts";
+import { PERSONALIZATION_KEY, validatePersonalization,defaults } from "./personalization.ts";
+import {cosmeticRestore,upgradeCosmetics} from './cosmetics.ts';
 import { SALAH_KEY, validateSalah, loadSalah } from "./salah.ts";
 import { CALENDAR_KEY,validateCalendar } from "./calendar-notes.ts";
 import {ISLAMIC_CALENDAR_KEY,validateIslamicCalendar} from "./islamic-calendar.ts";
@@ -20,8 +22,15 @@ import { isDevLayoutKey,validateLayoutBackup } from "./conditional-layout.ts";
 import { BROWSER_KEY,validateBrowser } from "./task-browser.ts";
 
 import {CANVAS_KEY,validateCanvasSettings} from "./canvas-settings.ts";
+import {ADAPTIVE_KEY} from "./adaptive-types.ts";
+import {validateAdaptive} from "./adaptive-store.ts";
+import {ACHIEVEMENT_ACTION_KEY,validateAchievementActions} from './achievement-actions.ts';
+import {SCHEDULE_GUIDE_KEY,validateScheduleGuide} from "./schedule-guide.ts";
 
 export const BACKUP_KEYS = [
+  ADAPTIVE_KEY,
+  SCHEDULE_GUIDE_KEY,
+  ACHIEVEMENT_ACTION_KEY,
   CANVAS_KEY,
   BROWSER_KEY,
   CALENDAR_KEY,
@@ -61,6 +70,9 @@ function validateSetting(key: string, value: string | null): void {
   assertLocal(value === null || text(value));
   if (value === null) return;
   const validators: Record<string, (raw: string) => void> = {
+    [ADAPTIVE_KEY]: raw => validateAdaptive(JSON.parse(raw)),
+    [SCHEDULE_GUIDE_KEY]: raw => validateScheduleGuide(JSON.parse(raw)),
+      [ACHIEVEMENT_ACTION_KEY]: raw => validateAchievementActions(JSON.parse(raw)),
     [CANVAS_KEY]: raw => validateCanvasSettings(JSON.parse(raw)),
     [BROWSER_KEY]: raw => validateBrowser(JSON.parse(raw)),
     [CALENDAR_KEY]: raw => validateCalendar(JSON.parse(raw)),
@@ -75,6 +87,7 @@ function validateSetting(key: string, value: string | null): void {
       idleSettings(parsed as Record<string, string>);
       graceSeconds(parsed as Record<string, string>);
       coldTurkeySettings(parsed as Record<string, string>);
+      protectionSettings(parsed as Record<string, string>);
     },
     "jeqqi.onboarding": raw => {
       const parsed: unknown = JSON.parse(raw);assertLocal(object(parsed));validateJson(parsed);
@@ -118,7 +131,8 @@ export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
   recoverAccounting();
   const productivity: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(DEFAULT_STORE));
   const timerState: unknown = timerSnapshot ?? JSON.parse(localStorage.getItem("jeqqi.timerState") ?? "null");
-  const settings = Object.fromEntries(BACKUP_KEYS.map(key => [key, localStorage.getItem(key)]));
+  const settings = Object.fromEntries(BACKUP_KEYS.filter(key=>key!==ADAPTIVE_KEY||localStorage.getItem(key)!==null).map(key => [key, localStorage.getItem(key)]));
+  if(settings[PERSONALIZATION_KEY]!==null){const p=JSON.parse(settings[PERSONALIZATION_KEY]!);validatePersonalization(p);settings[PERSONALIZATION_KEY]=JSON.stringify(upgradeCosmetics(p));}
   if (settings[SCHOOL_KEY] !== null) settings[SCHOOL_KEY] = JSON.stringify(schoolBackup(JSON.parse(settings[SCHOOL_KEY]!), Date.now()));
   if (settings["jeqqi.preferences"] !== null) {
     const preferences: unknown = JSON.parse(settings["jeqqi.preferences"]);assertLocal(object(preferences));
@@ -133,12 +147,16 @@ export function createFullBackup(timerSnapshot?: TimerState): FullBackup {
 
 export function restoreFullBackup(content: string): void {
   assertLocal(loadSalah().active===null);
+  assertLocal(JSON.parse(localStorage.getItem("jeqqi.timerState")??"null")?.scheduledPause===undefined);
   const backup: unknown = JSON.parse(content);
   validateBackup(backup);
   assertRewardRestore(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(DEFAULT_STORE)) as ProductivityStore, (backup.productivity ?? backup) as unknown as ProductivityStore);
   const currentSchool = loadSchoolStore();
   assertLocal(currentSchool.activeId === null && !currentSchool.history.some(pass => schoolProtectionPending(pass, Date.now())));
   const writes: Record<string, string | null> = {
+    [ADAPTIVE_KEY]: null,
+    [SCHEDULE_GUIDE_KEY]: null,
+      [ACHIEVEMENT_ACTION_KEY]: null,
     "jeqqi.accountingTransaction": null,
     [PERSONALIZATION_KEY]: null,
     [SCHOOL_KEY]: null,
@@ -147,6 +165,7 @@ export function restoreFullBackup(content: string): void {
     [STORAGE_KEY]: JSON.stringify(migrateTaskEffort((backup.productivity ?? backup) as unknown as ProductivityStore)),
     ...(Object.hasOwn(backup, "timerState") ? { "jeqqi.timerState": backup.timerState === null ? null : JSON.stringify(backup.timerState) } : {}),
   };
+  if(writes[PERSONALIZATION_KEY]!==null&&writes[PERSONALIZATION_KEY]!==undefined)writes[PERSONALIZATION_KEY]=JSON.stringify(cosmeticRestore(JSON.parse(writes[PERSONALIZATION_KEY]!),upgradeCosmetics(JSON.parse(localStorage.getItem(PERSONALIZATION_KEY)??JSON.stringify(defaults()))),((backup.productivity??backup) as unknown as ProductivityStore).achievements?.unlocks??{}));
   if (writes[SCHOOL_KEY] !== null) writes[SCHOOL_KEY] = JSON.stringify(schoolBackup(JSON.parse(writes[SCHOOL_KEY]!), Date.now()));
   layoutEditingBuild&&backup.devLayouts!==undefined&&localStorage.setItem(`jeqqi.dev.layout.before-full-restore.${Date.now()}-${crypto.randomUUID()}`,JSON.stringify(Object.fromEntries(Object.keys(backup.devLayouts as object).map(key=>[key,localStorage.getItem(key)]))));
   const previous = Object.fromEntries(Object.keys(writes).map(key => [key, localStorage.getItem(key)]));

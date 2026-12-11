@@ -1,3 +1,5 @@
+import {mergeAchievements} from './achievements.ts';
+import {validateEstimate,assertEstimateTransition} from './task-estimates.ts';
 import { validateCheckInRepair, type CheckInRepair } from "./check-in-repair.ts";
 import { localDateKey, type WeekStart, weekStartsOn } from "./calendar.ts";
 import { assertLocal } from "./local-records.ts";
@@ -19,6 +21,7 @@ import {claimRecovery} from "./debt-recovery.ts";
 import { startTaskClock, sampleTaskDuty, migrateTaskClocks, validateTaskClocks, type TaskDuty } from "./task-elapsed.ts";
 
 export interface ProductivityStore {
+  achievements?:import('./achievements.ts').AchievementData;
   notion?: import("./notion-sync.ts").NotionSettings;
   awayReasons?: import("./away-reasons.ts").AwayReason[];
   breakReasons?: import("./away-reasons.ts").AwayReason[];
@@ -163,6 +166,7 @@ export function loadProductivity(): ProductivityStore {
   validateManualStore(store);
   validateCorrections(store);
   store.tasks.forEach(validateSchoolTask);
+  store.tasks.forEach(validateEstimate);
   validateEconomy(store);
   return migrateTaskClocks(store);
 }
@@ -178,7 +182,10 @@ export function saveProductivity(store: ProductivityStore): void {
   validateEconomy(store);
   const persisted = readProductivityData();
   const records = mergeLocalRecords(store as unknown as Record<string, unknown>, persisted);
-  accountingStorage().setItem(STORAGE_KEY, JSON.stringify(migrateTaskEffort({ ...persisted, ...store, ...records })));
+  const merged={...persisted,...store,achievements:mergeAchievements(store.achievements,persisted.achievements as ProductivityStore['achievements']),...records};
+  merged.tasks.forEach(validateEstimate);validateEconomy(merged);
+  Array.isArray(persisted.tasks)&&assertEstimateTransition(persisted as unknown as ProductivityStore,merged);
+  accountingStorage().setItem(STORAGE_KEY,JSON.stringify(migrateTaskEffort(merged)));
 }
 
 export function resetProductivity(keepAppearance = false): ProductivityStore {
@@ -358,8 +365,9 @@ export function formatDuration(minutes: number): string {
   return `${minutes < 0 ? "-" : ""}${parts.filter(([amount]) => amount > 0).map(([amount, unit]) => `${amount} ${unit}`).join(" ") || "0 min"}`;
 }
 export function completionFeedback(store: ProductivityStore, task: TaskRecord, now: number): string | null {
-  if (task.estimateMinutes === null) return null;
-  const delta = Math.round((actualFocusMinutes(store, task.id, now) - task.estimateMinutes) * 60) / 60;
+  const estimate=task.estimation===undefined?task.estimateMinutes:task.estimation.original;
+  if (estimate === null) return null;
+  const delta = Math.round((actualFocusMinutes(store, task.id, now) - estimate) * 60) / 60;
   return delta === 0 ? "Finished exactly on estimate" : `Finished ${formatDuration(delta)} ${delta < 0 ? "under" : "over"} estimate`.replace("Finished -", "Finished ");
 }
 export function actionableTasks(store: ProductivityStore, now: number): TaskRecord[] {

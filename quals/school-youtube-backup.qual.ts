@@ -57,13 +57,13 @@ test("backup snapshots actual duration of an ended pass whose re-block receipt i
   expect(exported.history[0].actualMinutes).toBe(3);
 });
 
-test("restore refuses to overwrite active or uncertain access until the re-block preflight succeeds", async () => {
+test("retired access refuses data replacement without owner review and never sends commands", async () => {
   seed(); const content = JSON.stringify(createFullBackup()); const before = snapshot();
   expect(() => restoreFullBackup(content)).toThrow(); expect(snapshot()).toEqual(before);
-  await endSchoolAccessBeforeDataChange();
-  expect(native.command.mock.calls).toEqual([["Qual YouTube", "start"]]);
-  expect(loadSchoolStore().history[0].intervals[0].endedAt).toBe(T0 + 3 * M);
-  restoreFullBackup(content); expect(loadSchoolStore().activeId).toBe(null);
+  await expect(endSchoolAccessBeforeDataChange()).rejects.toThrow("Owner review");
+  expect(native.command).not.toHaveBeenCalled();
+  expect(loadSchoolStore().history[0].intervals[0].endedAt).toBe(null);
+  expect(snapshot()).toEqual(before);
 });
 
 test("failed re-block preflight leaves the exposure journal intact and prevents restore", async () => {
@@ -102,11 +102,10 @@ test("native backup ends the snapshot without replaying a grant and restore requ
   expect(exported.history[0].native).toMatchObject({ phase: "interrupted", slice: 1, totalSlices: 2 });
   expect(localStorage.getItem(SCHOOL_KEY)).toBe(original);
   expect(() => restoreFullBackup(JSON.stringify(backup))).toThrow();
-  await endSchoolAccessBeforeDataChange();
-  expect(native.command.mock.calls).toEqual([["Qual YouTube", "grant_delay_break"], ["Qual YouTube", "revoke_delay_break"]]);
-  restoreFullBackup(JSON.stringify(backup));
-  expect(loadSchoolStore().activeId).toBe(null);
-  expect(loadSchoolStore().history[0].native!.slices).toHaveLength(1);
+  await expect(endSchoolAccessBeforeDataChange()).rejects.toThrow("Owner review");
+  expect(native.command.mock.calls).toEqual([["Qual YouTube", "grant_delay_break"]]);
+  expect(() => restoreFullBackup(JSON.stringify(backup))).toThrow();
+  expect(localStorage.getItem(SCHOOL_KEY)).toBe(original);
   controller.dispose();
 });
 

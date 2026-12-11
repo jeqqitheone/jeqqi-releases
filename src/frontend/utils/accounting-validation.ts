@@ -1,4 +1,6 @@
 import { validateCheckInRepair } from "./check-in-repair.ts";
+import {validateEstimate} from './task-estimates.ts';
+import {validateScheduledPause} from './activity-pause.ts';
 import { validateAwayReasons } from "./away-reasons.ts";
 import { validateReasons } from "./reasons.ts";
 import { validateNotionState } from "./notion-sync.ts";
@@ -29,6 +31,7 @@ export const dataShape = { object, finite, timestamp, nonnegative, date, optiona
 
 export function validateTimer(value: unknown): asserts value is Data {
   assertLocal(object(value));
+  validateScheduledPause(value as unknown as import('../../shared/types.ts').TimerState);
   assertLocal(["idle", "working", "breaking", "paused", "tracking_paused", "off_duty"].includes(value.mode as string));
   assertLocal([value.workStartTime, value.breakStartTime, value.sessionStartedAt].every(item => nullable(item, timestamp)));
   assertLocal(finite(value.savedBreakMinutes) && finite(value.breakFraction) && value.breakFraction > 0);
@@ -51,6 +54,7 @@ export function validateTimer(value: unknown): asserts value is Data {
 
 function validateTask(value: unknown): void {
   assertLocal(object(value));
+  validateEstimate(value as unknown as import('../../shared/types.ts').TaskRecord);
   value.canvas!==undefined&&validateCanvasLink(value.canvas as import("./canvas-records.ts").CanvasLink);
   assertLocal([value.notes,value.priority].every(item=>item===undefined||item===null||typeof item==="string"));
   validateSchoolTask(value);

@@ -1,3 +1,5 @@
+import {browserBuild} from "../utils/browser-build.ts";
+import {BrowserSalahGate} from "../browser/BrowserSalahGate.tsx";
 import { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import type { TimerState } from "../../shared/types.ts";
@@ -54,7 +56,7 @@ declare const __JEQQI_DEV_WALLET__:boolean;
 const Gate=typeof __JEQQI_DEV_WALLET__!=="undefined"&&__JEQQI_DEV_WALLET__?lazy(()=>import("./DevSalahGate.tsx").then(module=>({default:module.DevSalahGate}))):ScheduledSalahGate;
 export function SalahGate({children}:{children:ReactNode}) {
   const gate=<PrayerAlertProvider><Suspense fallback={null}><Gate>{children}<PrayerAlertStatus/></Gate></Suspense></PrayerAlertProvider>;
-  return isTauri()?<NativeSalahBootstrap>{gate}</NativeSalahBootstrap>:gate;
+  return browserBuild?<BrowserSalahGate>{children}</BrowserSalahGate>:isTauri()?<NativeSalahBootstrap>{gate}</NativeSalahBootstrap>:gate;
 }
 function ScheduledSalahGate({children}:{children:ReactNode}) {
   const [salah,setSalah]=useState(loadSalah),[now,setNow]=useState(Date.now);

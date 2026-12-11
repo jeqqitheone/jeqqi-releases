@@ -1,0 +1,12 @@
+export const ACCENTS={Mint:'#86efac',Sky:'#38bdf8',Rose:'#fb7185',Jade:'#34d399',Lagoon:'#2dd4bf',Glacier:'#67e8f9',Cobalt:'#60a5fa',Iris:'#a78bfa',Orchid:'#e879f9',Peony:'#f9a8d4',Coral:'#fda4af',Apricot:'#fdba74',Honey:'#fcd34d',Lime:'#bef264',Pearl:'#e2e8f0',Dawn:'#f59e0b',Aurora:'#fbbf24'} as const;
+export const TIMERS=['Classic','Outline','Double','Glow','Corners','Frost','Metal','Gradient','Dashed','Inset','Capsule','Orbit','Aurora','Prism','Zenith'] as const;
+export const FRAMES=['None','Line','Double','Rounded','Diamond','Dotted','Shield','Ribbon','Hexagon','Radiant','Laurel','Prism','Crown','Summit'] as const;
+export const TOAST_STYLES=['Default','Stripe','Outline','Soft','Glass','Ribbon','Progress'] as const;
+export const CELEBRATIONS=['None','Halo','Sparkles','Rays','Confetti','Ripple','Constellation'] as const;
+export const NOTIFICATION_SOUNDS=['Default','Click','Tap','Bell','Drop','Pulse','Knock'] as const;
+export type Accent=keyof typeof ACCENTS;
+export type TimerDecoration=typeof TIMERS[number];
+export type BadgeFrame=typeof FRAMES[number];
+export type ToastStyle=typeof TOAST_STYLES[number];
+export type CelebrationStyle=typeof CELEBRATIONS[number];
+export type NotificationSound=typeof NOTIFICATION_SOUNDS[number];

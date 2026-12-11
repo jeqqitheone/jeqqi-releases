@@ -1,3 +1,4 @@
+import {notificationSoundUrl,stopNotificationPreview} from './cosmetic-sounds.ts';
 import work from "../sounds/work-start.wav?url";
 import empty from "../sounds/wallet-empty.wav?url";
 import goku from "../assets/celebrations/goku-good-job.wav?url";
@@ -6,12 +7,12 @@ import { loadPersonalization, type MediaChoice, type SoundEvent, TOAST_EVENTS, t
 
 export const defaultSounds: Partial<Record<SoundEvent, string>> = { sessionStarted: work, resumeWork: work, walletEmpty: empty, allTasksComplete: goku };
 export async function resolveAudio(event: SoundEvent, choice = loadPersonalization().sounds[event]): Promise<string | null> {
-  const resolvers = { default: async () => defaultSounds[event] ?? null, none: async () => null, custom: () => assetUrl((choice as Extract<MediaChoice, { mode: "custom" }>).asset) };
+  const resolvers = { default: async () => notificationSoundUrl(loadPersonalization().cosmetics?.sound??'Default') ?? defaultSounds[event] ?? null, none: async () => null, custom: () => assetUrl((choice as Extract<MediaChoice, { mode: "custom" }>).asset) };
   return resolvers[choice.mode]();
 }
 export function releaseUrl(url: string | null) { url?.startsWith("blob:") && URL.revokeObjectURL(url); }
 let previewStop: (() => void) | undefined;
-export const stopSoundPreview = () => { previewStop?.(); previewStop = undefined; };
+export const stopSoundPreview = () => { previewStop?.(); previewStop = undefined; stopNotificationPreview(); };
 export async function testSound(event: SoundEvent): Promise<void> {
   previewStop?.();
   let cancelled = false, audio: HTMLAudioElement | undefined, url: string | null = null;
@@ -21,7 +22,7 @@ export async function testSound(event: SoundEvent): Promise<void> {
   url = await resolveAudio(event);
   if (cancelled || url === null) { releaseUrl(url); return; }
   try {
-    audio = new Audio(url); audio.volume = .25; audio.loop = false;
+    audio = new Audio(url); audio.volume = loadPersonalization().cosmetics?.volume??.25; audio.loop = false;
     audio.addEventListener("ended", stop, { once: true }); audio.addEventListener("error", stop, { once: true });
     timer = setTimeout(stop, 120000);
     await audio.play();
@@ -43,7 +44,7 @@ export async function presentEvent(kind: SoundEvent, id: string, summary = ""): 
   try {
     url = await resolveAudio(kind);
     if (url === null || typeof Audio === "undefined") { releaseUrl(url); return; }
-    const audio = new Audio(url); audio.volume = .25; audio.loop = false;
+    const audio = new Audio(url); audio.volume = loadPersonalization().cosmetics?.volume??.25; audio.loop = false;
     const release = () => releaseUrl(url);
     audio.addEventListener("ended", release, { once: true }); audio.addEventListener("error", release, { once: true });
     setTimeout(release, 120000);

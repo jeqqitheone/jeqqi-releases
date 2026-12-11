@@ -12,12 +12,12 @@ import "./islamic-calendar.css";
 export function CalendarDates({date,p,weekday=false}:{date:string;p:IslamicCalendarPreferences;weekday?:boolean}) {
  return <time data-layout-id={layoutEditingBuild ? "islamiccalendar-time-f80bf0f4" : undefined} className="calendar-dual-date" dateTime={date}><span data-layout-id={layoutEditingBuild ? "islamiccalendar-span-10d6d18d" : undefined}>{formatCalendarDate(date,"gregory",{...(weekday?{weekday:"long" as const}:{}),month:"long",day:"numeric",year:"numeric"})}</span><small data-layout-id={layoutEditingBuild ? "islamiccalendar-small-70195323" : undefined}>{formatHijriDate(date,p)}</small></time>;
 }
-export function IslamicCalendarSettings() {
+export function IslamicCalendarSettings({sourceParent}:{sourceParent?:string}={}) {
  const p=useIslamicCalendar(),[error,setError]=useState(false),[reminderEvent,setReminderEvent]=useState("ramadan-start");
  const save=(patch:Partial<IslamicCalendarPreferences>)=>saveIslamicCalendar({...loadIslamicCalendar(),...patch});
  const notifications=async(enabled:boolean)=>{const allowed=!enabled||!isTauri()||await isPermissionGranted()||await requestPermission()==="granted";setError(!allowed);allowed&&save({notifications:enabled});};
  const reminderIds=Object.keys(EVENT_NAMES).filter(id=>id!=="muharram-start"||p.reminders.some(r=>r.event===id));
- return <div data-layout-id={layoutEditingBuild ? "islamiccalendar-div-353b0af8" : undefined} className="islamic-settings">
+ return <div data-layout-source-parent={layoutEditingBuild?sourceParent:undefined} data-layout-id={layoutEditingBuild ? "islamiccalendar-div-353b0af8" : undefined} className="islamic-settings">
   <label data-layout-id={layoutEditingBuild ? "islamiccalendar-label-30ea6a86" : undefined}><input data-layout-id={layoutEditingBuild ? "islamiccalendar-input-e134ba9a" : undefined} type="checkbox" checked={p.show} onChange={e=>save({show:e.target.checked})}/>Show Islamic Events</label>
   <label data-layout-id={layoutEditingBuild ? "islamiccalendar-label-8e794f8a" : undefined}>Calendar<select data-layout-id={layoutEditingBuild ? "islamiccalendar-select-484ea3e1" : undefined} aria-label="Calendar Source" value={p.method} onChange={e=>save({method:e.target.value as typeof p.method})}>{CALENDAR_METHODS.map(method=><option key={method} value={method}>{METHOD_NAMES[method]}</option>)}</select></label>
   <label data-layout-id={layoutEditingBuild ? "islamiccalendar-label-c038f19a" : undefined}>Hijri date adjustment<input data-layout-id={layoutEditingBuild ? "islamiccalendar-input-68c8e9b7" : undefined} aria-label="Date Adjustments" type="number" min={-2} max={2} step={1} value={p.adjustment} onChange={e=>Number.isInteger(e.target.valueAsNumber)&&Math.abs(e.target.valueAsNumber)<=2&&save({adjustment:e.target.valueAsNumber})}/><small data-layout-id={layoutEditingBuild ? "islamiccalendar-small-89110de3" : undefined}>days</small></label>

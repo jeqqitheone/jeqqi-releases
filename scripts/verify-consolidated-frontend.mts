@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,readdir} from 'node:fs/promises';
+import {resolve,join,relative} from 'node:path';
+import {createHash} from 'node:crypto';
+import {build} from 'vite';
+const [directory,expectedFile]=process.argv.slice(2);assert(directory&&expectedFile,'Expected candidate directory and captured frontend manifest.');const root=resolve(directory),source=join(root,'source');assert(root.startsWith(resolve('src-tauri/target')+'\\'));assert.equal(process.env.JEQQI_DEV_WALLET,'0');assert.equal(process.env.JEQQI_ACCEPTANCE_LABEL,undefined);
+const rows=JSON.parse((await readFile(join(root,'source-hashes.json'),'utf8')).replace(/^\uFEFF/,'')),hash=(data:Uint8Array)=>createHash('sha256').update(data).digest('hex').toUpperCase();
+for(const row of rows)assert.equal(hash(await readFile(join(source,row.path))),row.sha256,row.path);
+await build({configFile:join(source,'vite.config.mts'),mode:'production',logLevel:'error'});
+const output=join(source,'src/frontend/dist'),files:Record<string,string>={};async function walk(path:string):Promise<void>{for(const item of await readdir(path,{withFileTypes:true})){const file=join(path,item.name);item.isDirectory()?await walk(file):files[relative(output,file).replaceAll('\\','/')]=hash(await readFile(file));}}await walk(output);
+const sorted=Object.fromEntries(Object.entries(files).sort(([a],[b])=>a.localeCompare(b))),expected=JSON.parse((await readFile(expectedFile,'utf8')).replace(/^\uFEFF/,''));assert.deepEqual(sorted,expected,'Frozen-source frontend differs from the qualified production assets.');for(const row of rows)assert.equal(hash(await readFile(join(source,row.path))),row.sha256,row.path);
+await writeFile(join(root,'frontend-reproducibility.json'),JSON.stringify({matched:true,files:Object.keys(files).length,allBytesIdentical:true,sourceUnchanged:true,productionFrontend:true,windowsInstallerByteRebuildPerformed:false,verifiedUtc:new Date().toISOString()},null,2));console.log(`${Object.keys(files).length} frontend files reproduced byte-for-byte from the frozen source snapshot.`);

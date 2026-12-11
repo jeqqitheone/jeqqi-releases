@@ -1,4 +1,5 @@
 import type { Rect } from "./dev-layout.ts";
+import {assertLocal} from './local-records.ts';
 
 export type EditLevel="screen"|"panel"|"section"|"element";
 export interface ElementTarget {
@@ -17,7 +18,10 @@ export function sourceIdentity(element:HTMLElement):string {
  const parts:string[]=[];
  // A relocated control retains its original source parent without rewriting saved keys.
  const owner=element.closest<HTMLElement>("[data-layout-parent-id]");
- for(let e:HTMLElement|null=element;e;e=e.parentElement)(e===element||e.getAttribute("data-layout-transparent")===null)&&parts.push(e===owner?.parentElement?owner.dataset.layoutParentId!:e.getAttribute("data-layout-id")??"",e.getAttribute("data-layout-context")??"");
+ // A portaled navigation retains its original source ancestry and saved element keys.
+ const portal=element.closest<HTMLElement>('[data-layout-source-parent]'),sourceParent=portal?document.querySelector<HTMLElement>(portal.dataset.layoutSourceParent!):null;
+ assertLocal(!portal||sourceParent!==null&&!portal.contains(sourceParent));
+ for(let e:HTMLElement|null=element;e;e=e===portal?sourceParent:e.parentElement)(e===element||e.getAttribute("data-layout-transparent")===null)&&parts.push(e===owner?.parentElement?owner.dataset.layoutParentId!:e.getAttribute("data-layout-id")??"",e.getAttribute("data-layout-context")??"");
  const signature=parts.join("/"),previous=ids.get(element),id=previous?.signature===signature?previous.id:`el-${layoutHash(signature)}`;ids.set(element,{signature,id});return id;
 }
 export function bordered(element:HTMLElement):boolean {

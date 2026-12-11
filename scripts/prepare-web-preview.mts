@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+const config=JSON.parse(readFileSync('firebase.web.json','utf8'));
+assert.deepEqual(Object.keys(config),['hosting']);assert.equal(config.hosting.site,'jeqqi-c81e4');assert.equal(config.hosting.public,'web-dist');
+const files=(dir:string):string[]=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name)):[join(dir,e.name)]);
+const assets=files('web-dist');assert(assets.includes(join('web-dist','index.html'))&&assets.includes(join('web-dist','settings.html')));
+assert(assets.every(file=>!file.endsWith('.map')&&!/\.(?:key|env)$/.test(file)));
+const sha=(file:string)=>createHash('sha256').update(readFileSync(file)).digest('hex');
+const local=readFileSync('.env.web.local','utf8');assert(/^VITE_WEB_ALLOW_CLOUD_UPLOAD=false\r?$/m.test(local));
+const result={project:'jeqqi-c81e4',site:config.hosting.site,deployed:false,approvalRequired:true,firestoreRulesSha256:sha('cloud/firestore.rules'),hostingConfigSha256:sha('firebase.web.json'),files:assets.map(file=>({file,sha256:sha(file)})),commands:{authentication:'firebase login',inspectSite:'firebase hosting:sites:list --project jeqqi-c81e4',preview:'firebase hosting:channel:deploy browser-review --expires 7d --project jeqqi-c81e4 --config firebase.web.json',permanent:'firebase deploy --only hosting --project jeqqi-c81e4 --config firebase.web.json'},expectedPermanentUrls:['https://jeqqi-c81e4.web.app','https://jeqqi-c81e4.firebaseapp.com'],liveUploadsEnabled:false,syncPointerModified:false};
+mkdirSync('src-tauri/target/browser-preparation',{recursive:true});writeFileSync('src-tauri/target/browser-preparation/hosting-preview-plan.json',JSON.stringify(result,null,2));
+console.log('Prepared Hosting-only preview plan. No authentication, deployment, rule update or cloud upload was executed.');

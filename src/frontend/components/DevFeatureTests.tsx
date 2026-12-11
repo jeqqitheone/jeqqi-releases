@@ -13,8 +13,7 @@ import { Button } from "./Button.tsx";
 import { getDevFeatureAccess } from "../utils/dev-features.ts";
 import { previewReward, type RewardPreview } from "../utils/rewards.ts";
 import { createTask } from "../utils/productivity.ts";
-import { usePersonalization } from "../hooks/usePersonalization.ts";
-import { savePersonalization, PRESETS, themeVariables } from "../utils/personalization.ts";
+import { PRESETS, themeVariables } from "../utils/personalization.ts";
 import { analysisScenario, ANALYSIS_SCENARIOS, type AnalysisScenario } from "../utils/dev-analysis.ts";
 import { analyzeData, type AnalysisReport } from "../utils/data-analysis.ts";
 import { DataAnalysisReport } from "./DataAnalysisReport.tsx";
@@ -37,7 +36,6 @@ export function DevFeatureTests({ onTutorial }: { onTutorial: (request: Tutorial
   const [result, setResult] = useState<ReturnType<typeof previewReward> | null>(null);
   const [sandbox, setSandbox] = useState<TaskRecord | null>(null);
   const [sandboxResult, setSandboxResult] = useState<ReturnType<typeof previewReward> | null>(null);
-  const personalization = usePersonalization();
   useEffect(() => {
     let mounted = true;
     void getDevFeatureAccess().then(access => { mounted && setGuard(() => access); }, failure => { mounted && setError(failure); });
@@ -46,7 +44,6 @@ export function DevFeatureTests({ onTutorial }: { onTutorial: (request: Tutorial
   if (error) throw error;
   const requireAccess = () => { assertLocal(guard !== null); guard(); };
   const tutorial = (index: number, target?: string) => { requireAccess(); setOpen(false); onTutorial({ id: Date.now(), index, target }); };
-  const visible = (value: boolean) => { requireAccess(); savePersonalization({ ...personalization, schoolPanelVisible: value }); };
   const reset = () => { requireAccess(); setSandbox(null); setSandboxResult(null); };
   // TODO: human review of specification-provided Dev-only labels; additional labels remain Latin.
   return guard && devVisible && <div data-layout-id={layoutEditingBuild ? "dev-feature-tes-dev-feature-test-b655d5" : undefined} className="dev-feature-tests">
@@ -62,7 +59,6 @@ export function DevFeatureTests({ onTutorial }: { onTutorial: (request: Tutorial
         <button data-layout-id={layoutEditingBuild ? "dev-feature-tes-simulate-step-6-c75b5a" : undefined} onClick={() => tutorial(5, ".dev-tutorial-task")}>Simulate Step 6 WITH Active Task</button>
         <button data-layout-id={layoutEditingBuild ? "dev-feature-tes-reset-tutorial-c-8db207" : undefined} onClick={() => { requireAccess(); localStorage.removeItem(TUTORIAL_PREFERENCE); }}>Reset Tutorial Completion</button>
       </div></section>
-      <section data-layout-id={layoutEditingBuild ? "dev-feature-tes-section-1bb4b3" : undefined}><h3 data-layout-id={layoutEditingBuild ? "dev-feature-tes-show-school-you-5caad3" : undefined}>Show School YouTube panel on main screen</h3><output data-layout-id={layoutEditingBuild ? "dev-feature-tes-output-fb0ae2" : undefined}>{String(personalization.schoolPanelVisible !== false)}</output><div data-layout-id={layoutEditingBuild ? "dev-feature-tes-dev-feature-acti-dc18e4" : undefined} className="dev-feature-actions"><button data-layout-id={layoutEditingBuild ? "dev-feature-tes-show-panel-d950df" : undefined} onClick={() => visible(true)}>Show panel</button><button data-layout-id={layoutEditingBuild ? "dev-feature-tes-hide-panel-627a34" : undefined} onClick={() => visible(false)}>Hide panel</button></div></section>
       <section data-layout-id={layoutEditingBuild ? "dev-feature-tes-section-6df9ab" : undefined}><h3 data-layout-id={layoutEditingBuild ? "dev-feature-tes-theme-control-pr-c70912" : undefined}>Theme Control Preview</h3><div data-layout-id={layoutEditingBuild ? "dev-feature-tes-dev-feature-acti-6d6d38" : undefined} className="dev-feature-actions">
         <Button layoutId={layoutEditingBuild ? "dev-feature-tes-accent-927fc7" : undefined} onClick={() => {}} variant="info">Accent</Button><Button layoutId={layoutEditingBuild ? "dev-feature-tes-success-e58ae1" : undefined} onClick={() => {}} variant="primary">Success</Button><Button layoutId={layoutEditingBuild ? "dev-feature-tes-warning-f286e4" : undefined} onClick={() => {}} variant="warning">Warning</Button><Button layoutId={layoutEditingBuild ? "dev-feature-tes-danger-aa33fc" : undefined} onClick={() => {}} variant="danger">Danger</Button><Button layoutId={layoutEditingBuild ? "dev-feature-tes-neutral-ecd7ec" : undefined} onClick={() => {}} variant="neutral">Neutral</Button>
         <button data-layout-id={layoutEditingBuild ? "dev-feature-tes-selected-6c7f52" : undefined} aria-pressed="true">Selected</button><Button layoutId={layoutEditingBuild ? "dev-feature-tes-disabled-cfc315" : undefined} onClick={() => {}} disabled>Disabled</Button><button data-layout-id={layoutEditingBuild ? "dev-feature-tes-header-action-612ff5" : undefined} className="header-action">Link/action</button>

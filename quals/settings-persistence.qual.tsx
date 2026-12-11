@@ -1,3 +1,4 @@
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import React from "react";
 import { act,create,type ReactTestRenderer } from "react-test-renderer";
 import { afterEach,beforeEach,expect,test,vi } from "vitest";
@@ -61,3 +62,5 @@ test.each([
 ] as Array<[string,string]>)("Personalization %s commits through UI and survives restart/backup",async(label,value)=>{
  mount(<PersonalizationSettings/>);change(label,value);await act(async()=>{});const committed=loadPersonalization();reload(<PersonalizationSettings/>);expect(loadPersonalization()).toEqual(committed);expect(r.root.findAll(node=>typeof node.type==="string"&&node.props["aria-label"]===label)[0].props.value).toBe(value);
 });
+
+beforeEach(()=>installCosmeticProfile(188));

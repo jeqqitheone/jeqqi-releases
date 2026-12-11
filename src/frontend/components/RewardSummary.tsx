@@ -8,12 +8,12 @@ import "../economy.css";
 
 // TODO: human review of specification-provided reward labels and descriptions.
 const descriptions: Record<string, string> = {
-  "Expected Effort Bonus": "More demanding tasks can earn a small additional completion bonus. J.E.Q.Q.I. uses the effort rating saved when the task was first created, so changing it later does not increase the reward.",
+  "Expected Effort Bonus": "Demanding tasks may earn an extra completion bonus. Only the original effort rating counts.",
   "Completion Dividend": "Extra break credit earned when you finish an eligible task.",
   "Estimate Accuracy Bonus": "Extra break credit for finishing close to the estimate you committed to when work began.",
   "Task Continuity Bonus": "Rewards finishing a task without switching your active task to something else first. Breaks and pauses do not reset it.",
   "Streak amplification earned": "Your streak increases task-performance bonuses. It does not multiply normal Work credit.",
-  "Special rewards lost to daily cap": "Special task bonuses are limited to 30 minutes per day. Normal Work credit is not capped.",
+  "Special rewards lost to daily cap": "Ordinary completion bonuses are limited to five minutes per accounting day. Historical grants, rare streak milestones and debt-only recovery retain their separate rules. Normal Work credit is not capped.",
 };
 descriptions["Expected Effort Bonus earned"] = descriptions["Expected Effort Bonus"];
 const continuityLabels = { eligible: "Continuity", unavailable: "Unavailable", forfeited: "Continuity Bonus = 0" };
@@ -42,7 +42,7 @@ export function RewardAnalytics({ store, from, to }: { store: ProductivityStore;
   const normal = rewardBasis(store, null, to).credit - rewardBasis(store, null, from ?? -Infinity).credit;
   const debtRepaid = rows.reduce((sum, row) => sum + row.grant.debtRepaid * (row.grant.granted > 0 ? row.entitlement.netGranted / row.grant.granted : 0), 0);
   return <section className="analytics-section reward-analytics" aria-label="Special rewards" data-layout-id={layoutEditingBuild ? "reward-analytic-special-rewards-e9caca" : undefined}><h3 data-layout-id={layoutEditingBuild ? "reward-analytic-special-rewards-3a2cfb" : undefined}>Special rewards</h3><div className="analytics-metrics" data-layout-id={layoutEditingBuild ? "reward-analytic-analytics-metric-c42a8c" : undefined}>
-    <RewardMetric label="Normal Break credit earned" value={compactRewardDuration(normal)} note="post-feature eligible reward basis" />
+    <RewardMetric label="Normal Break credit earned" value={compactRewardDuration(normal)} note="Recorded since rewards were introduced" />
     <RewardMetric label="Completion Dividend" value={compactRewardDuration(earned("completion"))} />
     <RewardMetric label="Estimate Accuracy Bonus" value={compactRewardDuration(earned("accuracyBonus"))} />
     <RewardMetric label="Task Continuity Bonus" value={compactRewardDuration(earned("continuityBonus"))} />
@@ -68,7 +68,7 @@ export function RewardHistory({ store }: { store: ProductivityStore }) {
       ["Completion Dividend", compactRewardDuration(grant.completion)], ["Committed Estimate", grant.estimateMinutes === null ? "—" : compactRewardDuration(grant.estimateMinutes)],
       ["Actual eligible focused Work", compactRewardDuration(grant.work)], ["Accuracy eligibility", grant.accuracy ? "Accuracy" : "—"],
       ["Estimate Accuracy Bonus", compactRewardDuration(grant.accuracyBonus)], ["Continuity eligibility/forfeit", continuityLabels[grant.continuityReason]],
-      ["Task Continuity Bonus", compactRewardDuration(grant.continuityBonus)], ["Streak length/tier", grant.streak + " days · +" + Math.round(grant.streakRate * 100) + "%"],
+      ["Task Continuity Bonus", compactRewardDuration(grant.continuityBonus)], ["Streak length", grant.streak + " days · +" + Math.round(grant.streakRate * 100) + "%"],
       ["Streak multiplier", (1 + grant.streakRate) + "×"], ["Streak amplification earned", compactRewardDuration(grant.amplification)],
       ["Uncapped special reward", compactRewardDuration(grant.calculated)], ["Daily-cap reduction", compactRewardDuration(grant.capReduction)],
       ["Actual granted reward", compactRewardDuration(grant.granted)], ["Debt repaid", compactRewardDuration(grant.debtRepaid)],

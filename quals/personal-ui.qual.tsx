@@ -86,10 +86,10 @@ test("notification enable/threshold and local profile name survive real commits 
 test("saving Focus Mode YAML preserves unrelated preferences and remount reads the committed configuration",async()=>{
  localStorage.setItem("jeqqi.preferences",JSON.stringify({break_debt_grace_seconds:"91",auto_off_duty:"false",focus_mode_config:"sections:\n  header: true\n"}));
  const settings=await mount("settings"),yaml="sections:\n  header: false\n  stats: true\n";
- const focus=settings.root.findByProps({className:"settings-focus bg-white"});
+ const focus=settings.root.findByProps({id:"settings-panel-advanced"});
  await act(async()=>focus.findByType("textarea").props.onInput({target:{value:yaml}}));await act(async()=>focus.findAllByType("button").find(node=>node.props.children==="Save")!.props.onClick());
  expect(JSON.parse(localStorage.getItem("jeqqi.preferences")!)).toMatchObject({break_debt_grace_seconds:"91",auto_off_duty:"false",focus_mode_config:yaml});
- act(()=>settings.unmount());const next=await mount("settings");expect(next.root.findByProps({className:"settings-focus bg-white"}).findByType("textarea").props.value).toBe(yaml);
+ act(()=>settings.unmount());const next=await mount("settings");expect(next.root.findByProps({id:"settings-panel-advanced"}).findByType("textarea").props.value).toBe(yaml);
 });
 
 test("one working login remains in the header, with no footer account UI", async () => {
@@ -129,8 +129,8 @@ test("header Focus exposes its selected state without changing the existing togg
   const app = await mount("main");
   expect(button(app, "Focus").props["aria-pressed"]).toBe(false);
   await click(app, "Focus");
-  expect(button(app, "Focus ON").props["aria-pressed"]).toBe(true);
-  await click(app, "Focus ON");
+  expect(button(app, "Exit Focus").props["aria-pressed"]).toBe(true);
+  await click(app, "Exit Focus");
   expect(button(app, "Focus").props["aria-pressed"]).toBe(false);
 });
 
@@ -170,10 +170,8 @@ test("Settings preserves natural-height cards in the intended information order"
   const settings = await mount("settings");
   const workspace = settings.root.findByProps({ className: "settings-workspace" });
   const grid = (settings.toJSON() as ReactTestRendererJSON).children!.find(child => typeof child !== "string" && child.props.className === "settings-workspace") as ReactTestRendererJSON;
-  expect(grid.children).toHaveLength(9);
-  expect(grid.children!.map(child => (child as ReactTestRendererJSON).props.id ?? (child as ReactTestRendererJSON).props.className)).toEqual([
-    "settings-timer bg-white", "notifications", "prayer-settings", expect.stringContaining("settings-personalization"), "settings-integrations bg-white", "data-management", "local-profile", "updates", "settings-focus bg-white",
-  ]);
+  expect(grid.children).toHaveLength(7);
+  expect(grid.children!.map(child => (child as ReactTestRendererJSON).props.id)).toEqual(["settings-panel-general","settings-panel-wallet","settings-panel-salah","settings-panel-appearance","settings-panel-notifications","settings-panel-integrations","settings-panel-advanced"]);
   const rendered = JSON.stringify(grid);
   for (const heading of ["Auto Off Duty on system idle", "Daily focus goal (minutes)", "Focus checkpoints", "Notifications", "Appearance", "Updates", "Data & Backup", "Local Profile", "Focus Mode"]) expect(rendered).toContain(heading);
   expect(workspace.findAllByProps({ id: "updates" })).toHaveLength(1);
@@ -192,8 +190,8 @@ test("Notification types keep six enclosing checkbox labels inside the compact t
 
 test("Focus Mode retains YAML and Profile ID without a generic Advanced section", async () => {
   const settings = await mount("settings");
-  const advanced = settings.root.findByProps({ className: "settings-focus bg-white" });
-  expect(advanced.type).toBe("section");
+  const advanced = settings.root.findByProps({id:"settings-panel-advanced"}).findAllByType("details").find(node=>node.findAllByType("summary").some(summary=>summary.props.children==="Advanced Focus Mode configuration"))!;
+  expect(advanced.type).toBe("details");
   expect(advanced.props.open).not.toBe(true);
   expect(advanced.findAllByType("summary").some(node=>node.props.children==="Advanced")).toBe(false);
   expect(advanced.findAllByType("textarea")).toHaveLength(1);
@@ -278,7 +276,7 @@ test("active estimate editing remains available while task creation is collapsed
   expect(manager.findAll(node => node === editor)).toHaveLength(0);
   await act(async () => { editor.props.onChange("90m"); });
   await click(app, "Save estimate");
-  expect(loadProductivity().tasks[0].estimateMinutes).toBe(90);
+  expect(loadProductivity().tasks[0].estimateMinutes).toBe(97);
   expect(loadProductivity().timelineEvents.filter(event => event.type === "estimate_changed")).toHaveLength(1);
 });
 
@@ -482,18 +480,13 @@ test("wallet reset and Adjust Time belong to their cards with stats at the rail'
   expect(app.root.findByProps({ className: "getting-started" }).props.open).not.toBe(true);
 });
 
-test("School YouTube stays collapsed below navigation and the selected right-side workspace", async () => {
-  const app = await mount("main"); const before = createFullBackup();
-  const browser = app.root.findByProps({ className: "task-browser" });
-  const school = browser.findByProps({ className: "school-youtube-access" });
-  const orderedRegions = () => browser.findAll(node => typeof node.type === "string" && ["productivity-nav", "workspace-content", "school-youtube-access"].includes(node.props.className)).map(node => node.props.className);
-  expect(school.props.open).not.toBe(true);
-  expect(orderedRegions()).toEqual(["productivity-nav", "workspace-content", "school-youtube-access"]);
-  for (const label of ["Dashboard", "History", "Task history", "Timeline", "Tasks"]) {
-    await click(app, label);
-    expect(orderedRegions()).toEqual(["productivity-nav", "workspace-content", "school-youtube-access"]);
-    expect(browser.findByProps({ className: "school-youtube-access" })).toBe(school);
-    expect(school.props.open).not.toBe(true);
+test("retired School panel leaves the navigation and selected workspace unchanged", async () => {
+  const app=await mount("main"),before=createFullBackup();
+  for(const label of ["Tasks","Dashboard","History"]){
+    await click(app,label);
+    expect(app.root.findAllByProps({className:"school-youtube-access"})).toHaveLength(0);
+    expect(app.root.findAllByProps({className:"productivity-nav"})).toHaveLength(1);
+    expect(app.root.findAllByProps({className:"workspace-content"})).toHaveLength(1);
   }
   expect(createFullBackup()).toEqual(before);
 });

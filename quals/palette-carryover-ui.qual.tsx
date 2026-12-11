@@ -1,3 +1,4 @@
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import React from "react";
 import {act,create,type ReactTestRenderer} from "react-test-renderer";
 import {afterEach,expect,test,vi} from "vitest";
@@ -30,7 +31,7 @@ test("carryover-only edits preserve a biweekly reset phase and never change curr
  expect({...saved,walletReset:baseline.walletReset}).toEqual(baseline);
 });
 test("daily Settings toggle applies today's palette and disabling restores the normal appearance",()=>{
- const normal=selectPreset(defaults(),"Forest");act(()=>{r=create(<DailyPaletteSettings state={normal}/>);});
+ installCosmeticProfile(188);const normal=selectPreset(defaults(),"Forest");act(()=>{r=create(<DailyPaletteSettings state={normal}/>);});
  act(()=>r.root.findByProps({type:"checkbox"}).props.onChange({currentTarget:{checked:true}}));const state=loadPersonalization();
  act(()=>r.update(<DailyPaletteSettings state={state}/>));expect(JSON.stringify(r.toJSON())).toContain("Today's palette");expect(JSON.stringify(r.toJSON())).toContain("Next palette: Tomorrow");
  act(()=>r.root.findByProps({type:"checkbox"}).props.onChange({currentTarget:{checked:false}}));expect(effectiveTheme(loadPersonalization())).toEqual(defaults().theme);
@@ -58,5 +59,5 @@ test("Dev carryover UI has all approved scenarios and production invocation is r
 });
 test("active branding uses the new expansion and tutorial punctuation without changing identities",()=>{
  expect(readFileSync("src/frontend/index.tsx","utf8")).toContain("Just Efficient Quiet Quality Intervals");expect(readFileSync("src/frontend/utils/tutorial.ts","utf8")).not.toMatch(/\bJEQQI\b/);
- const config=JSON.parse(readFileSync("src-tauri/tauri.conf.json","utf8"));expect(config.version).toBe("0.1.12");expect(config.identifier).toBe("com.jeqqi.desktop");expect(config.app.windows[0].title).toBe("J.E.Q.Q.I.");
+ const config=JSON.parse(readFileSync("src-tauri/tauri.conf.json","utf8"));expect(config.version).toBe("0.1.16");expect(config.identifier).toBe("com.jeqqi.desktop");expect(config.app.windows[0].title).toBe("J.E.Q.Q.I.");
 });

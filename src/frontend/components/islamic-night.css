@@ -1,0 +1,16 @@
+.salah-night { grid-column:1 / -1; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.1rem .75rem; min-width:0; font-size:.75rem; line-height:1.25; }
+.salah-midnight { display:inline-flex; align-items:center; gap:.25rem; white-space:nowrap; }
+.salah-lock-time { white-space:nowrap; opacity:.85; font-size:.95em; }
+.prayer-isha-explanation { font-size:.8rem; line-height:1.4; margin-block:.35rem; }
+@container salah (min-width:500px) { .salah-night { grid-column:1 / 6; grid-row:2; } .salah-next { grid-row:1 / 3; } }
+@container salah (max-width:400px) { .salah-midnight-label > span { display:none; } .salah-night { gap:.1rem .5rem; font-size:.6875rem; } }
+@container salah (max-width:500px) {
+  .main-screen .salah-bar .salah-times { font-size:.75rem; gap:.1rem; }
+  .main-screen .salah-bar .salah-time { padding:0 .1rem; }
+  .main-screen .salah-bar .salah-time :is(.salah-name,time) { line-height:1.15; }
+  .main-screen .salah-bar .salah-time .salah-name { flex-wrap:nowrap; gap:.15rem; }
+  .main-screen .salah-bar .salah-next { padding:.1rem; gap:.2rem; line-height:1.15; }
+  .main-screen .salah-bar .salah-night { font-size:.6875rem; line-height:1.15; }
+  .main-screen .salah-bar .salah-night [data-info-help] > button { width:1rem; height:1rem; min-width:1rem; min-height:1rem; padding:0; }
+  .main-screen .salah-bar .prayer-mute { width:1rem; height:1rem; }
+}

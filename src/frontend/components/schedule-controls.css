@@ -1,0 +1,12 @@
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) { --schedule-title:1.35rem; --schedule-heading:1.1rem; --schedule-section:.95rem; --schedule-label:.875rem; --schedule-detail:.8rem; --schedule-control:2.25rem; --schedule-radius:.45rem; }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) :is(input,select,textarea,button) { font-family:inherit; font-size:var(--schedule-label); line-height:1.4; border-radius:var(--schedule-radius); }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) :is(input:not([type=checkbox]):not([type=color]),select,textarea,button:not(.schedule-block-face):not(.schedule-resize):not(.schedule-empty-slot):not(.schedule-demo-block)) { min-height:var(--schedule-control); }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) label { font-size:var(--schedule-label); line-height:1.4; gap:.35rem; }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) :is(p,li) { font-size:var(--schedule-label); line-height:1.5; }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) small { font-size:var(--schedule-detail); line-height:1.45; }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) summary { font-size:var(--schedule-label); font-weight:600; line-height:1.4; min-height:2rem; padding-block:.3rem; cursor:pointer; }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) h1 { font-size:var(--schedule-title); }
+:is(.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) h2 { font-size:var(--schedule-heading); font-weight:650; }
+:is(.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) :is(h3,legend) { font-size:var(--schedule-section); font-weight:600; }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) input[type=checkbox] { width:1.05rem; height:1.05rem; flex:none; accent-color:var(--dialog-accent); }
+:is(.visual-schedule-workspace,.schedule-modal-backdrop,.schedule-guide,.adaptive-screen) [data-info-help] > button { width:1.35rem; height:1.35rem; min-height:0; padding:0; border-radius:50%; }

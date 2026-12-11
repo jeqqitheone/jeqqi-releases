@@ -1,3 +1,4 @@
+import {sameSettings} from "../utils/semantic-equality.ts";
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import { useCallback, useEffect, useState } from "react";
 import {useNotionSync} from "../hooks/useNotionSync.ts";
@@ -7,8 +8,8 @@ import { applyNotion, mappingTypes, notionDefaults, previewNotion, validateMappi
 import type { NotionProvider, NotionSchema } from "../utils/integrations.ts";
 import { UnsavedNavigation } from "./UnsavedNavigation.tsx";
 
-export function NotionConnection({ provider, read = loadProductivity, persist = saveProductivity }: {
-  provider: NotionProvider | null; read?: () => ProductivityStore; persist?: (store: ProductivityStore) => void;
+export function NotionConnection({ provider, heading=true, read = loadProductivity, persist = saveProductivity }: {
+  provider: NotionProvider | null; heading?:boolean; read?: () => ProductivityStore; persist?: (store: ProductivityStore) => void;
 }) {
   const [settings, setSettings] = useState(() => read().notion ?? notionDefaults());
   const [schema, setSchema] = useState<NotionSchema | null>(null), [mapping, setMapping] = useState<NotionMapping | null>(settings.mapping);
@@ -41,8 +42,8 @@ export function NotionConnection({ provider, read = loadProductivity, persist = 
 
   }, [settings.auto, settings.intervalMinutes, settings.mapping, settings.lastSyncAt, provider]);
   // TODO: human review of specification labels and Latin mapping, conflict and error copy.
-  return <section className="notion-connection" data-layout-id={layoutEditingBuild ? "notion-connecti-notion-connectio-e20f66" : undefined}><h3 data-layout-id={layoutEditingBuild ? "notion-connecti-notion-bed658" : undefined}>Notion</h3>
-    <UnsavedNavigation dirty={schema!==null&&mapping!==null&&JSON.stringify(mapping)!==JSON.stringify(settings.mapping)} onSave={()=>{assertLocal(mapping!==null&&schema!==null);validateMapping(mapping,schema);save({...settings,mapping,watermark:undefined});setPreview(null);}} onDiscard={()=>setMapping(settings.mapping)}/>
+  return <section className="notion-connection" data-layout-id={layoutEditingBuild ? "notion-connecti-notion-connectio-e20f66" : undefined}>{heading&&<h3 data-layout-id={layoutEditingBuild ? "notion-connecti-notion-bed658" : undefined}>Notion</h3>}
+    <UnsavedNavigation dirty={schema!==null&&mapping!==null&&!sameSettings(mapping,settings.mapping)} onSave={()=>{assertLocal(mapping!==null&&schema!==null);validateMapping(mapping,schema);save({...settings,mapping,watermark:undefined});setPreview(null);}} onDiscard={()=>setMapping(settings.mapping)}/>
     <button type="button" disabled={provider === null || busy} onClick={() => void loadSchema()} data-layout-id={layoutEditingBuild ? "notion-connecti-connect-171c29" : undefined}>Connect</button>
     <button type="button" disabled={provider === null || busy} onClick={() => {
       assertLocal(provider !== null); setBusy(true);

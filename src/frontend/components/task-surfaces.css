@@ -5,7 +5,7 @@ html[data-jeqqi-theme="true"] body, .dev-theme-task-preview {
   --task-text: var(--jeqqi-accent-surface-text); --task-hover-text: var(--jeqqi-accent-hover-text); --task-selected-text: var(--jeqqi-accent-selected-text); --task-accent: var(--jeqqi-accent);
 }
 html[data-jeqqi-theme] body :is(.task-row, .active-task-panel, .focus-mode-status, .task-celebration) {
-  background: var(--task-surface) !important; color: var(--task-text) !important; border-color: color-mix(in srgb, var(--task-accent) 55%, var(--task-surface)) !important;
+  background-color: var(--task-surface) !important; color: var(--task-text) !important; border-color: color-mix(in srgb, var(--task-accent) 55%, var(--task-surface)) !important;
 }
 html[data-jeqqi-theme] body .task-row:hover { background: var(--task-hover) !important; color: var(--task-hover-text) !important; }
 html[data-jeqqi-theme] body :is(.task-row.task-active, .task-row[data-selected="true"], .active-task-panel) {

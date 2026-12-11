@@ -38,7 +38,7 @@ test("supported narrow shells are bounded before desktop overrides and long Acti
   expect(base).toContain("height: 100dvh; min-height: 0");
   expect(base).toContain("grid-template-rows: auto auto minmax(0, 1fr)");
   expect(base).toContain(".main-layout { grid-area: main; overflow-y: auto");
-  expect(readFileSync("src/frontend/components/settings-layout.css", "utf8")).toContain(".settings-workspace { display: block; column-count: 1");
+  expect(readFileSync("src/frontend/components/settings-layout.css", "utf8")).toContain(".settings-workspace { display:block; overflow:visible;");
   expect(css).toContain("max-height: none; overflow: visible");
   expect(css).not.toMatch(/(?:body|#root)[^{}]*\{[^}]*overflow:\s*hidden/);
 });

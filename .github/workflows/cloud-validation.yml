@@ -1,0 +1,80 @@
+name: Cloud source and unsigned Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - run: bash scripts/cloud-setup.sh
+      - run: npm run quals:cloud
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run build:web
+      - run: npm --prefix cloud run quals
+      - run: npm audit --audit-level=high
+      - run: npm --prefix cloud audit --audit-level=high
+      - run: git diff --exit-code -- package-lock.json cloud/package-lock.json
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.22.1
+          package-manager-cache: false
+      - name: Install locked dependencies and native tools
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm.cmd ci
+          rustup toolchain install 1.98.1 --profile minimal
+          rustup default 1.98.1
+          cargo install tauri-cli --version 2.12.0 --locked
+          cargo fetch --manifest-path tools/verify-local-signature/Cargo.toml --locked
+      - name: Qualify Windows source without activating integrations
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm.cmd run release:validate
+          npm.cmd run quals -- --maxWorkers=2
+          npm.cmd run typecheck
+          cargo test --manifest-path src-tauri/Cargo.toml --locked
+          cargo test --manifest-path controller/Cargo.toml --locked --features qualification
+          cargo check --manifest-path src-tauri/Cargo.toml --locked
+          git diff --check
+      - name: Build unsigned production candidate without launching or installing
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          npm.cmd run tauri:build -- --ci --config .github/tauri-ci.conf.json -- --locked
+          Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Get-FileHash -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned-windows-${{ github.sha }}
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7

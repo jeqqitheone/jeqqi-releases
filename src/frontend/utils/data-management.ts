@@ -1,3 +1,4 @@
+import {noteAchievementAction} from './achievement-actions.ts';
 ﻿import {
   DEFAULT_STORE,
   loadProductivity,
@@ -122,4 +123,5 @@ export async function exportFullBackup(timerSnapshot?: TimerState): Promise<void
   link.click();
 
   URL.revokeObjectURL(url);
+  noteAchievementAction('backup');
 }

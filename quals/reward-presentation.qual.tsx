@@ -28,7 +28,7 @@ test("Analytics displays actually earned component shares after the daily cap an
   expect(metric("Task Continuity Bonus")).toContain("2m");
   expect(metric("Streak amplification earned")).toContain("1m 36s");
   expect(text()).toContain("Special rewards lost to daily cap"); expect(text()).toContain("9m 36s");
-  expect(text()).toContain("post-feature eligible reward basis"); expect(text()).toContain("40m");
+  expect(text()).toContain("Recorded since rewards were introduced"); expect(text()).toContain("40m");
   expect(text()).not.toMatch(/productivity score|Behavior Score/);
 });
 
@@ -67,7 +67,7 @@ test("continuity rates exclude unavailable legacy continuity and distinguish act
 test("viewing reward audit preserves all wallet, history, and eligibility state", () => {
   const current = store(), before = JSON.stringify(current);
   mount(<RewardHistory store={current} />);
-  for (const label of ["Eligible Work basis", "Historical normal Break credit basis", "Completion Dividend", "Committed Estimate", "Accuracy eligibility", "Continuity eligibility/forfeit", "Streak length/tier", "Streak multiplier", "Uncapped special reward", "Daily-cap reduction", "Actual granted reward", "Debt repaid", "Positive wallet added"]) expect(text()).toContain(label);
+  for (const label of ["Eligible Work basis", "Historical normal Break credit basis", "Completion Dividend", "Committed Estimate", "Accuracy eligibility", "Continuity eligibility/forfeit", "Streak length", "Streak multiplier", "Uncapped special reward", "Daily-cap reduction", "Actual granted reward", "Debt repaid", "Positive wallet added"]) expect(text()).toContain(label);
   expect(JSON.stringify(current)).toBe(before);
   expect(r.root.findAllByType("button")).toHaveLength(0);
   expect(r.root.findAllByType("details")).toHaveLength(1);

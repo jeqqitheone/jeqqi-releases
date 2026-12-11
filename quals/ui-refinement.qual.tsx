@@ -11,7 +11,7 @@ afterEach(() => { r && act(() => r.unmount()); });
 
 test("each info tooltip has a unique CSS anchor and retains its accessible description", () => {
   act(() => { r = create(<><InfoHelp label="Projected" text="When you're expected to finish based on your current pace." /><InfoHelp label="About task sorting" text="Rules apply from 1 to 3. Missing values sort last." className="task-sort-help" /></>); });
-  const wrappers = r.root.findAllByType("span").filter(n => n.props.style);
+  const wrappers = r.root.findAllByProps({"data-info-help":true});
   expect(new Set(wrappers.map(n => n.props.style["--help-anchor"])).size).toBe(2);
   wrappers.forEach(n => {
     expect(n.props.style["--help-anchor"]).toMatch(/^--jeqqi-help-[\w-]+$/);
@@ -52,9 +52,9 @@ test("Dev permission panel is compact, wraps without scrolling, and has no pale 
 
 test("Settings flows in independent natural-height columns", () => {
   const layout = readFileSync("src/frontend/components/settings-layout.css", "utf8");
-  expect(layout).toContain("column-count: 3");
-  expect(layout).toContain("height: auto");
-  expect(layout).toContain("break-inside: avoid");
+  expect(layout).toContain("grid-template-columns:repeat(3,minmax(0,1fr))");
+  expect(layout).toContain("height:auto");
+  expect(layout).toContain("align-items:start");
   expect(css).not.toContain("settings-right-column");
   expect(layout).not.toMatch(/overflow(?:-y)?: (auto|scroll)/);
 });

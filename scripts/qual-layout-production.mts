@@ -38,9 +38,9 @@ await context.addInitScript(({store,state,salah,oldLayout})=>{
 }, {store,state,salah,oldLayout});
 await page.clock.setFixedTime(new Date(T0));
 try {
- for(const route of ["/","/settings.html"]) {
-  await page.goto(`http://127.0.0.1:1422${route}`);await page.locator(".brand-logo, .settings-header").first().waitFor();
-  assert.equal(await page.locator("[data-layout-id], [data-layout-context], [data-layout-parent-id], [data-layout-transparent], .dev-layout").count(),0);
+ for(const route of ["/","/settings.html","/adaptive.html"]) {
+  await page.goto(`http://127.0.0.1:1422${route}`);await page.locator(".brand-logo, .settings-header, .visual-schedule-workspace").first().waitFor();
+  assert.equal(await page.locator("[data-layout-id], [data-layout-context], [data-layout-parent-id], [data-layout-transparent], [data-layout-source-parent], .dev-layout").count(),0);
   await page.keyboard.press("Control+Shift+D");await page.keyboard.press("Control+Shift+L");await page.keyboard.press("Control+Shift+0");
   assert.equal(await page.locator(".dev-layout").count(),0);
   assert.deepEqual(await page.evaluate(()=>(window as unknown as {__layoutStorageCalls:string[]}).__layoutStorageCalls),[]);

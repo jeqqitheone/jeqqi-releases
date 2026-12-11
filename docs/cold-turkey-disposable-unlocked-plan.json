@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "gate": 2,
+  "status": "PREPARED_ONLY_NOT_AUTHORIZED",
+  "executorIncluded": false,
+  "vendorExecutable": "C:\\Program Files\\Cold Turkey\\Cold Turkey Blocker.exe",
+  "expectedExecutableSha256": "5BC434B593D219D3686A403296D02E3D163234504900CE94FA04A6B2E982D509",
+  "preferredEnvironment": "Disposable Windows VM with synthetic records and an independently restorable snapshot",
+  "ownerPrerequisites": [
+    "Explicit Gate 2 approval",
+    "Create and review these new blocks in the vendor interface",
+    "Each name is new and distinct from every existing block",
+    "Initially disabled, unlocked, no schedule, no allowance, no automatic lock",
+    "Only the exact harmless URL path is included; no applications or global settings",
+    "Confirm baseline pages and browser extension are working",
+    "Finish edits and manually exit the management interface and tray",
+    "Do not stop vendor background helpers or services"
+  ],
+  "blocks": [
+    {
+      "role": "probe",
+      "name": "JEQQI Qualification Probe 20261106",
+      "websiteRule": "example.org/jeqqi-probe-readiness",
+      "baselineUrl": "https://example.org/jeqqi-probe-readiness",
+      "created": false
+    },
+    {
+      "role": "general",
+      "name": "JEQQI Qualification General 20261106",
+      "websiteRule": "example.com/jeqqi-general-readiness",
+      "baselineUrl": "https://example.com/jeqqi-general-readiness",
+      "created": false
+    },
+    {
+      "role": "youtube_role",
+      "name": "JEQQI Qualification YouTube 20261106",
+      "websiteRule": "example.org/jeqqi-youtube-readiness",
+      "baselineUrl": "https://example.org/jeqqi-youtube-readiness",
+      "created": false
+    },
+    {
+      "role": "recreation_role",
+      "name": "JEQQI Qualification Recreation 20261106",
+      "websiteRule": "example.com/jeqqi-recreation-readiness",
+      "baselineUrl": "https://example.com/jeqqi-recreation-readiness",
+      "created": false
+    }
+  ],
+  "allowedOperations": [
+    "-start",
+    "-stop"
+  ],
+  "forbiddenArguments": [
+    "-password",
+    "-lock",
+    "-random-text",
+    "-toggle",
+    "-add"
+  ],
+  "operationTimeoutMillis": 15000,
+  "executionPolicy": "One explicit operation at a time; wait for the real child process exit and observe enforcement before the next operation. A timeout or ambiguous outcome stops the test; no automatic retry or kill.",
+  "operations": [
+    {
+      "id": "probe-start",
+      "arguments": [
+        "-start",
+        "JEQQI Qualification Probe 20261106"
+      ],
+      "expectedObservation": "Only this sentinel is blocked; other sentinels remain accessible"
+    },
+    {
+      "id": "probe-stop",
+      "arguments": [
+        "-stop",
+        "JEQQI Qualification Probe 20261106"
+      ],
+      "expectedObservation": "This sentinel is accessible again and the block is still unlocked"
+    },
+    {
+      "id": "general-start",
+      "arguments": [
+        "-start",
+        "JEQQI Qualification General 20261106"
+      ],
+      "expectedObservation": "Only this sentinel is blocked; other sentinels remain accessible"
+    },
+    {
+      "id": "general-stop",
+      "arguments": [
+        "-stop",
+        "JEQQI Qualification General 20261106"
+      ],
+      "expectedObservation": "This sentinel is accessible again and the block is still unlocked"
+    },
+    {
+      "id": "youtube_role-start",
+      "arguments": [
+        "-start",
+        "JEQQI Qualification YouTube 20261106"
+      ],
+      "expectedObservation": "Only this sentinel is blocked; other sentinels remain accessible"
+    },
+    {
+      "id": "youtube_role-stop",
+      "arguments": [
+        "-stop",
+        "JEQQI Qualification YouTube 20261106"
+      ],
+      "expectedObservation": "This sentinel is accessible again and the block is still unlocked"
+    },
+    {
+      "id": "recreation_role-start",
+      "arguments": [
+        "-start",
+        "JEQQI Qualification Recreation 20261106"
+      ],
+      "expectedObservation": "Only this sentinel is blocked; other sentinels remain accessible"
+    },
+    {
+      "id": "recreation_role-stop",
+      "arguments": [
+        "-stop",
+        "JEQQI Qualification Recreation 20261106"
+      ],
+      "expectedObservation": "This sentinel is accessible again and the block is still unlocked"
+    }
+  ],
+  "rollbackScope": "Only stop and manually remove the four newly created, verified-unlocked test blocks. Never restore the vendor database or modify any pre-existing block.",
+  "notCovered": [
+    "Passwords or provisioning",
+    "Controller probes or activation",
+    "Windows service installation or controls",
+    "Real YouTube or game coverage",
+    "Production installation or accounting",
+    "Cloud operations"
+  ],
+  "approvalDoesNotAdvanceToAnotherGate": true
+}

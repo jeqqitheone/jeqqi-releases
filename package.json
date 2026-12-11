@@ -8,6 +8,7 @@
   },
   "scripts": {
     "quals": "npm run quals:language && vitest run",
+    "quals:cloud": "npm run quals:language && vitest run --maxWorkers=2 --exclude quals/local-signature.qual.ts --exclude quals/work-protection-package.qual.ts",
     "quals:language": "node --experimental-transform-types scripts/qual-language.mts",
     "quals:layout-rendered": "node --experimental-transform-types scripts/qual-freeform-rendered.mts",
     "quals:freeform-rendered": "node --experimental-transform-types scripts/qual-freeform-rendered.mts",
@@ -26,7 +27,12 @@
     "quals:conditional-rendered": "node --experimental-transform-types scripts/qual-conditional-rendered.mts",
     "quals:ui-language": "node --experimental-transform-types scripts/audit-ui-language.mts",
     "quals:dashboard-rendered": "node --experimental-transform-types scripts/qual-dashboard-rendered.mts",
-    "quals:template-rendered": "node --experimental-transform-types scripts/qual-dashboard-rendered.mts --template"
+    "quals:template-rendered": "node --experimental-transform-types scripts/qual-dashboard-rendered.mts --template",
+    "dev:web": "vite --config vite.web.config.mts --mode web",
+    "build:web": "npm run quals:language && vite build --config vite.web.config.mts --mode web",
+    "preview:web": "vite preview --config vite.web.config.mts --mode web",
+    "web:prepare-preview": "node --experimental-transform-types scripts/prepare-web-preview.mts",
+    "quals:web-rendered": "node --experimental-transform-types scripts/qual-web-rendered.mts"
   },
   "keywords": [],
   "author": "",
@@ -36,12 +42,14 @@
     "@tauri-apps/plugin-notification": "2.7.0",
     "@tauri-apps/plugin-updater": "2.13.1",
     "adhan": "4.4.3",
+    "firebase": "13.0.0",
     "js-yaml": "4.3.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "twind": "0.16.19"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "22.20.4",
     "@types/react": "^18.3.31",
@@ -56,6 +64,10 @@
   "overrides": {
     "twind": {
       "typescript": "$typescript"
-    }
+    },
+    "@grpc/grpc-js": "1.14.6"
+  },
+  "engines": {
+    "node": ">=24.12.0"
   }
 }

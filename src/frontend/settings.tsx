@@ -1,3 +1,7 @@
+import {SETTINGS_ANCESTRY} from "./utils/settings-ancestry.ts";
+import {FocusModePreferences} from "./components/FocusModePreferences.tsx";
+import {DEFAULT_YAML} from "./hooks/useFocusMode.ts";
+import {SettingsCategories,SettingsCategory,SettingsCard} from "./components/SettingsCategories.tsx";
 ﻿import { layoutEditingBuild } from "./utils/layout-tags.ts";
 /** @jsxImportSource react */
 
@@ -33,7 +37,7 @@ import {ConnectionsSettings} from "./components/ConnectionsSettings.tsx";
 import {IslamicCalendarSettings} from "./components/IslamicCalendar.tsx";
 import { PrayerSettings } from "./components/PrayerSettings.tsx";
 import { SalahGate } from "./components/SalahGate.tsx";
-import { setFocusModeConfig } from "./utils/passphrase.ts";
+import { getFocusModeConfig, setFocusModeConfig } from "./utils/passphrase.ts";
 import { exportFullBackup, restoreFullBackup, wipeAllData } from "./utils/data-management.ts";
 import { getNotificationPreferences, setNotificationPreference, type NotificationKind } from "./utils/notification-service.ts";
 import { loadFocusYaml } from "./utils/focus-yaml.ts";
@@ -48,7 +52,7 @@ import { UpdatesSection } from "./components/UpdatesSection.tsx";
 import { persistSession } from "./utils/local-history.ts";
 import { useBehaviorDay } from "./hooks/useBehaviorDay.ts";
 import { loadProductivity, saveProductivity } from "./utils/productivity.ts";
-import { PersonalizationSettings } from "./components/PersonalizationSettings.tsx";
+import { PersonalizationSettings,PersonalizationLayoutSettings } from "./components/PersonalizationSettings.tsx";
 import { BreakGraceSettings } from "./components/BreakGraceSettings.tsx";
 import { ColdTurkeySection } from "./components/ColdTurkeySection.tsx";
 import { endSchoolAccessBeforeDataChange } from "./utils/school-youtube-runtime.ts";
@@ -139,6 +143,7 @@ function DataManagementSection() {
         {/* TODO: human review of restore copy. */}<p className="text-xs text-gray-500" data-layout-id={layoutEditingBuild ? "data-management-restoring-replac-a3510d" : undefined}>Restoring replaces current data. Export a full backup first.</p>
         {backupError && <p role="alert" className="text-sm text-red-600" data-layout-id={layoutEditingBuild ? "data-management-p-9aa2e2" : undefined}>{backupError}</p>}
       </div>
+      <div data-layout-id={layoutEditingBuild ? "settings-div-69666fc0" : undefined} className="settings-destructive" data-layout-transparent={layoutEditingBuild?"":undefined}><h3 data-layout-id={layoutEditingBuild ? "settings-h3-4a101aad" : undefined}>Wipe All Data</h3>
       <p className="text-sm text-gray-600 mb-3" data-layout-id={layoutEditingBuild ? "data-management-permanently-remo-8349d4" : undefined}>
         Permanently remove your tasks, focus records, timer state, history, streaks, analytics, and saved settings.
       </p>
@@ -177,6 +182,7 @@ function DataManagementSection() {
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }
@@ -299,15 +305,7 @@ function NotificationSection() {
 
 // --- Focus Mode Section ---
 
-const DEFAULT_FOCUS_YAML = `sections:
-  header: false
-  stats: true
-  breakFraction: false
-  resetSession: false
-  history: false
-  helpText: false
-  footer: false
-`;
+const DEFAULT_FOCUS_YAML = DEFAULT_YAML;
 
 function FocusModeSection() {
   const [yamlText, setYamlText] = useState(DEFAULT_FOCUS_YAML);
@@ -330,6 +328,11 @@ function FocusModeSection() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(()=>{
+    const refresh=()=>{if(yamlText===savedYaml){const next=getFocusModeConfig()??DEFAULT_YAML;setYamlText(next);setSavedYaml(next);}};
+    addEventListener("jeqqi-focus-config",refresh);return()=>removeEventListener("jeqqi-focus-config",refresh);
+  },[yamlText,savedYaml]);
+
   const handleSave = async () => {
     setFeedback(null);
 
@@ -347,7 +350,9 @@ function FocusModeSection() {
 
     setSaving(true);
     try {
-      await setPreferences({ ...(await getPreferences()),focus_mode_config: yamlText });
+      const preferences=await getPreferences();
+      assertLocal((preferences.focus_mode_config??DEFAULT_YAML)===savedYaml);
+      await setPreferences({ ...preferences,focus_mode_config: yamlText });
       // Sync to localStorage so the main app picks it up
       setFocusModeConfig(yamlText);
       setSavedYaml(yamlText);
@@ -363,7 +368,7 @@ function FocusModeSection() {
       <h2 className="text-lg font-semibold mb-3" data-layout-id={layoutEditingBuild ? "focus-mode-sect-focus-mode-18d629" : undefined}>Focus Mode</h2>
       {/* TODO: human review of specification-provided dirty-state copy and Latin load error. */}
       <p role="status" data-layout-id={layoutEditingBuild ? "focus-mode-sect-p-d809d4" : undefined}>{yamlText!==savedYaml?"Unsaved changes":""}</p>
-      <UnsavedNavigation dirty={yamlText!==savedYaml} onSave={async()=>{const parsed=loadFocusYaml(yamlText);assertLocal(parsed&&typeof parsed==="object"&&(parsed as Record<string,unknown>).sections);await setPreferences({...(await getPreferences()),focus_mode_config:yamlText});setFocusModeConfig(yamlText);setSavedYaml(yamlText);}} onDiscard={()=>setYamlText(savedYaml)}/>
+      <UnsavedNavigation dirty={yamlText!==savedYaml} onSave={async()=>{const parsed=loadFocusYaml(yamlText);assertLocal(parsed&&typeof parsed==="object"&&(parsed as Record<string,unknown>).sections);const preferences=await getPreferences();assertLocal((preferences.focus_mode_config??DEFAULT_YAML)===savedYaml);await setPreferences({...preferences,focus_mode_config:yamlText});setFocusModeConfig(yamlText);setSavedYaml(yamlText);}} onDiscard={()=>setYamlText(savedYaml)}/>
       <p className="text-xs text-gray-500 mb-3" data-layout-id={layoutEditingBuild ? "focus-mode-sect-configure-which-f3f40a" : undefined}>
         Configure which UI sections are visible when focus mode is enabled.
         Toggle focus mode on/off from the main timer page.
@@ -428,44 +433,37 @@ function SettingsPage() {
     <Container size="lg" className="settings-screen">
       <UnsavedNavigationHost/>
       <Suspense fallback={null}><DevLayout /></Suspense>
-      <div className="settings-header flex items-center justify-between" data-layout-id={layoutEditingBuild ? "settings-page-settings-header-0eae96" : undefined}>
-        <h1 className="header-brand text-xl font-bold" data-layout-id={layoutEditingBuild ? "settings-page-header-brand-6897b5" : undefined}>Settings</h1>
-        <a href="/" className="header-controls text-sm text-gray-500 hover:text-gray-700" data-layout-id={layoutEditingBuild ? "settings-page-header-controls-41532e" : undefined}>
-          &larr; Back to app
-        </a>
-      </div>
       {/* TODO: human review of the retained profile feedback in the header notification lane. */}
       <NotificationLane>{notification > 0 && <Notification key={notification} message="Saved locally" type="success" onClose={() => setNotification(0)} />}</NotificationLane>
         {/* TODO: human review of native idle diagnostic copy. */}
         {behaviorError !== null && <p role="alert" className="text-sm text-red-600" data-layout-id={layoutEditingBuild ? "settings-page-behavior-day-or-9d6cd7" : undefined}>Behavior Day or system idle update failed: {behaviorError}</p>}
       {/* TODO: human review of the English workspace region labels. */}
-      <div className="settings-workspace" data-layout-id={layoutEditingBuild ? "settings-page-settings-workspa-3069bc" : undefined}>
-          {/* TODO: human review of the specification-provided Timer & Session heading. */}
-          <section className="settings-timer bg-white" data-layout-id={layoutEditingBuild ? "settings-page-settings-timer-bbba02" : undefined}><h2 className="text-lg font-semibold mb-3" data-layout-id={layoutEditingBuild ? "settings-page-timer-amp-sessio-4a1e16" : undefined}>Timer &amp; Session</h2>
-            <SystemIdleSettings />
-            <BreakGraceSettings />
-            <CalendarSettings onChange={setCalendarWeekStart} />
-            <WalletResetSettings weekStart={calendarWeekStart} />
-            <RecoverySettings />
-            <TimerFocusSettings />
-            <details data-layout-id={layoutEditingBuild ? "settings-page-details-b799dc" : undefined}><summary data-layout-id={layoutEditingBuild ? "settings-page-manage-away-reas-167412" : undefined}>Manage Away Reasons</summary><AwayReasonsSettings /></details>
-            <details data-layout-id={layoutEditingBuild ? "settings-page-details-146afd" : undefined}><summary data-layout-id={layoutEditingBuild ? "settings-page-manage-break-rea-f26767" : undefined}>Manage Break Reasons</summary><ConfigurableReasonEditor type="break" /></details>
-          </section>
-          <NotificationSection />
-          <PrayerSettings />
-          <PersonalizationSettings />
-          {/* TODO: human review of the specification-provided Integrations heading. */}
-          <section className="settings-integrations bg-white" data-layout-id={layoutEditingBuild ? "settings-page-settings-integra-839b58" : undefined}><h2 className="text-lg font-semibold" data-layout-id={layoutEditingBuild ? "settings-page-integrations-84140e" : undefined}>Integrations</h2><AccountCloud/><ConnectionsSettings/><IslamicCalendarSettings/><ColdTurkeySection /></section>
-          <DataManagementSection />
-          <LocalProfileSection onSaved={() => setNotification(value => value + 1)} />
-          <UpdatesSection />
-          {/* TODO: human review of the specification-provided Advanced heading. */}
-          <section className="settings-focus bg-white" data-layout-id={layoutEditingBuild ? "settings-page-settings-focus-bde762" : undefined}>
-            <div className="settings-advanced-content" data-layout-id={layoutEditingBuild ? "settings-page-settings-advance-408907" : undefined}>
-              <FocusModeSection />
-            </div>
-          </section>
-      </div>
+      {/* TODO: human review of the specification-provided Timer & Session heading. */}
+{/* TODO: human review of the specification-provided Integrations heading. */}
+{/* TODO: human review of the specification-provided Advanced heading. */}
+      <SettingsCategories header={<div className="settings-header flex items-center justify-between" data-layout-id={layoutEditingBuild ? "settings-page-settings-header-0eae96" : undefined}>
+        <h1 className="header-brand text-xl font-bold" data-layout-id={layoutEditingBuild ? "settings-page-header-brand-6897b5" : undefined}>Settings</h1>
+        <a href="/" className="header-controls text-sm text-gray-500 hover:text-gray-700" data-layout-id={layoutEditingBuild ? "settings-page-header-controls-41532e" : undefined}>
+          &larr; Back to app
+        </a>
+      </div>}>
+        <SettingsCategory id="general" label="General">
+          <SettingsCard title="Timer & Sessions" className="settings-timer" layoutId={layoutEditingBuild?"settings-page-settings-timer-bbba02":undefined}><SystemIdleSettings /><a data-layout-id={layoutEditingBuild?"settings-adaptive-schedule-link":undefined} href="./adaptive.html">Open Adaptive Schedule</a></SettingsCard>
+          <SettingsCard title="Goals & Checkpoints"><TimerFocusSettings /></SettingsCard>
+          <SettingsCard title="Activity Reasons"><details data-layout-source-parent={layoutEditingBuild?SETTINGS_ANCESTRY.timer:undefined} data-layout-id={layoutEditingBuild ? "settings-page-details-b799dc" : undefined}><summary data-layout-id={layoutEditingBuild ? "settings-page-manage-away-reas-167412" : undefined}>Manage Away Reasons</summary><AwayReasonsSettings /></details><details data-layout-source-parent={layoutEditingBuild?SETTINGS_ANCESTRY.timer:undefined} data-layout-id={layoutEditingBuild ? "settings-page-details-146afd" : undefined}><summary data-layout-id={layoutEditingBuild ? "settings-page-manage-break-rea-f26767" : undefined}>Manage Break Reasons</summary><ConfigurableReasonEditor type="break" /></details></SettingsCard>
+        </SettingsCategory>
+        <SettingsCategory id="wallet" label="Break Wallet">
+          <SettingsCard title="Wallet Rules"><BreakGraceSettings /><WalletResetSettings weekStart={calendarWeekStart} /></SettingsCard>
+          <SettingsCard title="Debt Recovery"><RecoverySettings /></SettingsCard>
+        </SettingsCategory>
+        <SettingsCategory id="salah" label="Salah & Calendar">
+          <PrayerSettings /><SettingsCard title="Calendar"><CalendarSettings onChange={setCalendarWeekStart} /><IslamicCalendarSettings sourceParent={SETTINGS_ANCESTRY.integrations} /></SettingsCard>
+        </SettingsCategory>
+        <SettingsCategory id="appearance" label="Appearance"><PersonalizationSettings showLayout={false}/><FocusModePreferences layout={<PersonalizationLayoutSettings/>}/></SettingsCategory>
+        <SettingsCategory id="notifications" label="Notifications"><NotificationSection /></SettingsCategory>
+        <SettingsCategory id="integrations" label="Integrations" className="settings-integrations" layoutId={layoutEditingBuild?"settings-page-settings-integra-839b58":undefined}><AccountCloud/><ConnectionsSettings/><ColdTurkeySection /></SettingsCategory>
+        <SettingsCategory id="advanced" label="Data & Advanced"><DataManagementSection /><LocalProfileSection onSaved={() => setNotification(value => value + 1)} /><UpdatesSection /><details data-layout-id={layoutEditingBuild ? "settings-page-settings-focus-bde762" : undefined} className="settings-card"><summary data-layout-id={layoutEditingBuild ? "settings-summary-56c57c6f" : undefined}>Advanced Focus Mode configuration</summary><div className="settings-advanced-content" data-layout-id={layoutEditingBuild?"settings-page-settings-advance-408907":undefined}><FocusModeSection /></div></details></SettingsCategory>
+      </SettingsCategories>
     </Container>
   );
 }

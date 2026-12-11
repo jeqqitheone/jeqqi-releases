@@ -91,7 +91,7 @@ export function applyWalletReset(store:ProductivityStore,state:TimerState,at:num
   const policy=store.walletReset;
   if(!policy||policy.nextReset===null||+new Date(policy.nextReset)>at)return {store,state};
   const boundary=+new Date(policy.nextReset),runStart=state.mode==="working"?state.workStartTime:state.mode==="breaking"?state.breakStartTime:observedSince;
-  const mutations=[...(store.manualEntries??[]).map(e=>Date.parse(e.updatedAt)),...(store.economy?.grants??[]).map(e=>e.at),...(store.economy?.reversals??[]).map(e=>e.at),...(store.sessionCorrections??[]).map(e=>e.at),...store.timelineEvents.filter(e=>["balanceMinutes","balanceAtStart","balanceAtEnd"].some(key=>typeof e.metadata?.[key]==="number")).map(e=>Date.parse(e.timestamp))];
+  const mutations=[...(store.manualEntries??[]).map(e=>Date.parse(e.updatedAt)),...(store.achievements?.milestones??[]).map(e=>e.at),...(store.economy?.grants??[]).map(e=>e.at),...(store.economy?.reversals??[]).map(e=>e.at),...(store.sessionCorrections??[]).map(e=>e.at),...store.timelineEvents.filter(e=>["balanceMinutes","balanceAtStart","balanceAtEnd"].some(key=>typeof e.metadata?.[key]==="number")).map(e=>Date.parse(e.timestamp))];
   const observed=at===boundary||observedSince!==undefined&&observedSince<=boundary&&at-observedSince<=2000&&runStart!=null&&runStart<=boundary&&mutations.every(t=>t<=boundary);
   const resetAt=observed?boundary:at,next=resetBoundary(policy.schedule,at),before=Math.max(0,manualWalletBalance(projectRecovery(store,state,resetAt),breakBalanceAt(state,resetAt)));
   const carryover=policy.carryover??carryoverPolicy("balanced"),preview=carryoverPreview(before,observed?carryover:carryoverPolicy("off"));

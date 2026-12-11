@@ -1,0 +1,1703 @@
+{
+  "criteria": "Reviewed by actual metric and threshold; secret status and category do not determine rarity.",
+  "distribution": {
+    "Common": 87,
+    "Rare": 68,
+    "Epic": 20,
+    "Legendary": 13
+  },
+  "achievements": [
+    {
+      "id": "streak.3",
+      "name": "Getting Started",
+      "metric": "longestStreak",
+      "target": 3,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.7",
+      "name": "First Week",
+      "metric": "longestStreak",
+      "target": 7,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.14",
+      "name": "Two Weeks Strong",
+      "metric": "longestStreak",
+      "target": 14,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.21",
+      "name": "Three-Week Streak",
+      "metric": "longestStreak",
+      "target": 21,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.30",
+      "name": "First Month",
+      "metric": "longestStreak",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.45",
+      "name": "Steady Progress",
+      "metric": "longestStreak",
+      "target": 45,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.60",
+      "name": "Two Months",
+      "metric": "longestStreak",
+      "target": 60,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.90",
+      "name": "Quarter Year",
+      "metric": "longestStreak",
+      "target": 90,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.120",
+      "name": "Four Months",
+      "metric": "longestStreak",
+      "target": 120,
+      "previous": "Rare",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.150",
+      "name": "Five Months",
+      "metric": "longestStreak",
+      "target": 150,
+      "previous": "Rare",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.180",
+      "name": "Half-Year",
+      "metric": "longestStreak",
+      "target": 180,
+      "previous": "Rare",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.240",
+      "name": "Eight Months",
+      "metric": "longestStreak",
+      "target": 240,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.300",
+      "name": "Three Hundred",
+      "metric": "longestStreak",
+      "target": 300,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.365",
+      "name": "One Year Strong",
+      "metric": "longestStreak",
+      "target": 365,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.500",
+      "name": "Five Hundred",
+      "metric": "longestStreak",
+      "target": 500,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.730",
+      "name": "Two Years",
+      "metric": "longestStreak",
+      "target": 730,
+      "previous": "Epic",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.1000",
+      "name": "Thousand-Day Legacy",
+      "metric": "longestStreak",
+      "target": 1000,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.1095",
+      "name": "Three Years",
+      "metric": "longestStreak",
+      "target": 1095,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.1460",
+      "name": "Four Years",
+      "metric": "longestStreak",
+      "target": 1460,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.1825",
+      "name": "Five-Year Veteran",
+      "metric": "longestStreak",
+      "target": 1825,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.2555",
+      "name": "Seven-Year Veteran",
+      "metric": "longestStreak",
+      "target": 2555,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.2920",
+      "name": "Eight-Year Veteran",
+      "metric": "longestStreak",
+      "target": 2920,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "streak.3650",
+      "name": "Decade of Discipline",
+      "metric": "longestStreak",
+      "target": 3650,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Consecutive dated check-ins: three weeks, four months and two years mark progressively sustained consistency."
+    },
+    {
+      "id": "collection.a.1",
+      "name": "Welcome Aboard",
+      "metric": "tenureDays",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.2",
+      "name": "Here to Stay",
+      "metric": "tenureDays",
+      "target": 7,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.3",
+      "name": "One Month Later",
+      "metric": "tenureDays",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.4",
+      "name": "Settling In",
+      "metric": "tenureDays",
+      "target": 90,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.5",
+      "name": "Half a Year",
+      "metric": "tenureDays",
+      "target": 180,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.6",
+      "name": "First Anniversary",
+      "metric": "tenureDays",
+      "target": 365,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.7",
+      "name": "Second Anniversary",
+      "metric": "tenureDays",
+      "target": 730,
+      "previous": "Rare",
+      "rarity": "Epic",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.8",
+      "name": "Third Anniversary",
+      "metric": "tenureDays",
+      "target": 1095,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.9",
+      "name": "Five-Year Veteran",
+      "metric": "tenureDays",
+      "target": 1825,
+      "previous": "Epic",
+      "rarity": "Legendary",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.a.10",
+      "name": "Decade of J.E.Q.Q.I.",
+      "metric": "tenureDays",
+      "target": 3650,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Elapsed verified tenure is not continuous Work; longer calendar participation is rated below comparable daily-streak commitment."
+    },
+    {
+      "id": "collection.b.1",
+      "name": "Just Looking",
+      "metric": "activeMinutes",
+      "target": 15,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.2",
+      "name": "Getting Comfortable",
+      "metric": "activeMinutes",
+      "target": 60,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.3",
+      "name": "Familiar Territory",
+      "metric": "activeMinutes",
+      "target": 300,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.4",
+      "name": "Regular Visitor",
+      "metric": "activeMinutes",
+      "target": 600,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.5",
+      "name": "Settled In",
+      "metric": "activeMinutes",
+      "target": 1500,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.6",
+      "name": "At Home",
+      "metric": "activeMinutes",
+      "target": 3000,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.7",
+      "name": "Power User",
+      "metric": "activeMinutes",
+      "target": 6000,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.8",
+      "name": "Interface Veteran",
+      "metric": "activeMinutes",
+      "target": 15000,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.9",
+      "name": "J.E.Q.Q.I. Resident",
+      "metric": "activeMinutes",
+      "target": 30000,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.b.10",
+      "name": "Part of the Furniture",
+      "metric": "activeMinutes",
+      "target": 60000,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Measured active application minutes, not focused Work; thresholds are 10, 250 and 1,000 hours."
+    },
+    {
+      "id": "collection.c.1",
+      "name": "First Hour",
+      "metric": "workMinutes",
+      "target": 60,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.2",
+      "name": "Ten-Hour Trail",
+      "metric": "workMinutes",
+      "target": 600,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.3",
+      "name": "Finding Your Rhythm",
+      "metric": "workMinutes",
+      "target": 1500,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.4",
+      "name": "Half-Century",
+      "metric": "workMinutes",
+      "target": 3000,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.5",
+      "name": "Triple Digits",
+      "metric": "workMinutes",
+      "target": 6000,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.6",
+      "name": "Dedicated Worker",
+      "metric": "workMinutes",
+      "target": 15000,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.7",
+      "name": "Five Hundred",
+      "metric": "workMinutes",
+      "target": 30000,
+      "previous": "Rare",
+      "rarity": "Epic",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.8",
+      "name": "Long-Haul Specialist",
+      "metric": "workMinutes",
+      "target": 45000,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.9",
+      "name": "Thousand-Hour Club",
+      "metric": "workMinutes",
+      "target": 60000,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.c.10",
+      "name": "The Craftsman",
+      "metric": "workMinutes",
+      "target": 150000,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Authoritative focused Work: 50 hours is Rare, 500 hours Epic and 2,500 hours Legendary."
+    },
+    {
+      "id": "collection.d.1",
+      "name": "Warm-Up",
+      "metric": "dailyWork",
+      "target": 15,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.2",
+      "name": "Half-Hour Hero",
+      "metric": "dailyWork",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.3",
+      "name": "Picking Up Steam",
+      "metric": "dailyWork",
+      "target": 45,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.4",
+      "name": "An Hour Well Spent",
+      "metric": "dailyWork",
+      "target": 60,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.5",
+      "name": "In the Zone",
+      "metric": "dailyWork",
+      "target": 90,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.6",
+      "name": "Productive Afternoon",
+      "metric": "dailyWork",
+      "target": 120,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.7",
+      "name": "Deep Work Day",
+      "metric": "dailyWork",
+      "target": 180,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.8",
+      "name": "Four-Hour Foundation",
+      "metric": "dailyWork",
+      "target": 240,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "A single day of genuine Work; 90–240 minutes is substantial but is not a multi-week or lifetime commitment."
+    },
+    {
+      "id": "collection.d.9",
+      "name": "Double Feature",
+      "metric": "double20",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.d.10",
+      "name": "Variety Pack",
+      "metric": "threeTasks",
+      "target": 1,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.e.1",
+      "name": "Twenty-Five Strong",
+      "metric": "continuousWork",
+      "target": 25,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Sustained continuous genuine Work; 45 minutes or longer is a focused session rather than a simple application action."
+    },
+    {
+      "id": "collection.e.2",
+      "name": "Focus Established",
+      "metric": "continuousWork",
+      "target": 45,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Sustained continuous genuine Work; 45 minutes or longer is a focused session rather than a simple application action."
+    },
+    {
+      "id": "collection.e.3",
+      "name": "Solid Hour",
+      "metric": "continuousWork",
+      "target": 60,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Sustained continuous genuine Work; 45 minutes or longer is a focused session rather than a simple application action."
+    },
+    {
+      "id": "collection.e.4",
+      "name": "Extended Focus",
+      "metric": "continuousWork",
+      "target": 90,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Sustained continuous genuine Work; 45 minutes or longer is a focused session rather than a simple application action."
+    },
+    {
+      "id": "collection.e.5",
+      "name": "Twice the Focus",
+      "metric": "double25",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.e.6",
+      "name": "Task Switcher",
+      "metric": "multiTaskSession",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.e.7",
+      "name": "Five Sessions Down",
+      "metric": "sessions",
+      "target": 5,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Each qualifying session includes at least 20 genuine focused minutes; repeated sessions add a consistent completion requirement."
+    },
+    {
+      "id": "collection.e.8",
+      "name": "Session Regular",
+      "metric": "sessions",
+      "target": 25,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Each qualifying session includes at least 20 genuine focused minutes; repeated sessions add a consistent completion requirement."
+    },
+    {
+      "id": "collection.e.9",
+      "name": "Session Veteran",
+      "metric": "sessions",
+      "target": 100,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Each qualifying session includes at least 20 genuine focused minutes; repeated sessions add a consistent completion requirement."
+    },
+    {
+      "id": "collection.e.10",
+      "name": "Right Where I Left Off",
+      "metric": "sameTaskResume",
+      "target": 1,
+      "previous": "Legendary",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.f.1",
+      "name": "Finding Balance",
+      "metric": "sessionEfficiency",
+      "target": 70,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A single observed session requires at least 45 focused minutes; 90% adds a stricter planning/attention condition."
+    },
+    {
+      "id": "collection.f.2",
+      "name": "Dialed In",
+      "metric": "sessionEfficiency",
+      "target": 80,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A single observed session requires at least 45 focused minutes; 90% adds a stricter planning/attention condition."
+    },
+    {
+      "id": "collection.f.3",
+      "name": "Precision Focus",
+      "metric": "sessionEfficiency",
+      "target": 90,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "A single observed session requires at least 45 focused minutes; 90% adds a stricter planning/attention condition."
+    },
+    {
+      "id": "collection.f.4",
+      "name": "Efficient Week",
+      "metric": "weeklyEfficiency",
+      "target": 70,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.f.5",
+      "name": "Strong Week",
+      "metric": "weeklyEfficiency",
+      "target": 80,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.f.6",
+      "name": "Consistent Efficiency",
+      "metric": "efficient70Days",
+      "target": 5,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.f.7",
+      "name": "Efficiency Specialist",
+      "metric": "efficient80Days",
+      "target": 10,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.f.8",
+      "name": "Efficient Veteran",
+      "metric": "efficient75Sessions",
+      "target": 25,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.f.9",
+      "name": "Monthly Balance",
+      "metric": "monthlyEfficiency",
+      "target": 70,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.f.10",
+      "name": "Sustainable Rhythm",
+      "metric": "balancedSessions",
+      "target": 5,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Observed Work plus repeated or aggregate efficiency conditions. A rolling window is not assumed to require activity on every day in that window."
+    },
+    {
+      "id": "collection.g.1",
+      "name": "The Half Split",
+      "metric": "ratioHalf",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.2",
+      "name": "Rule of Thirds",
+      "metric": "ratioThird",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.3",
+      "name": "Quartermaster",
+      "metric": "ratioQuarter",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.4",
+      "name": "High Five",
+      "metric": "ratioFifth",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.5",
+      "name": "Sixth Sense",
+      "metric": "ratioSixth",
+      "target": 30,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.6",
+      "name": "Half-Split Regular",
+      "metric": "ratioHalfSessions",
+      "target": 3,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.7",
+      "name": "Thirds Regular",
+      "metric": "ratioThirdSessions",
+      "target": 3,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.8",
+      "name": "Quarter Regular",
+      "metric": "ratioQuarterSessions",
+      "target": 3,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "Thirty minutes at a ratio, or three 30-minute ratio sessions; choosing a lower ratio does not make the same Work inherently harder."
+    },
+    {
+      "id": "collection.g.9",
+      "name": "Adaptable Worker",
+      "metric": "ratioSeparateDays",
+      "target": 2,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Genuine ratio-qualified Work across separate days or all five ratios adds breadth beyond a single session."
+    },
+    {
+      "id": "collection.g.10",
+      "name": "Ratio Explorer",
+      "metric": "ratios",
+      "target": 5,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Genuine ratio-qualified Work across separate days or all five ratios adds breadth beyond a single session."
+    },
+    {
+      "id": "collection.h.1",
+      "name": "Mission Accomplished",
+      "metric": "tasks",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.2",
+      "name": "Getting Things Done",
+      "metric": "tasks",
+      "target": 5,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.3",
+      "name": "Ten Down",
+      "metric": "tasks",
+      "target": 10,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.4",
+      "name": "Task Regular",
+      "metric": "tasks",
+      "target": 25,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.5",
+      "name": "Half-Century of Tasks",
+      "metric": "tasks",
+      "target": 50,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.6",
+      "name": "Triple Digits",
+      "metric": "tasks",
+      "target": 100,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.7",
+      "name": "Task Specialist",
+      "metric": "tasks",
+      "target": 250,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.8",
+      "name": "Five Hundred Finished",
+      "metric": "tasks",
+      "target": 500,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.9",
+      "name": "Thousand-Task Club",
+      "metric": "tasks",
+      "target": 1000,
+      "previous": "Epic",
+      "rarity": "Epic",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.h.10",
+      "name": "Task Legend",
+      "metric": "tasks",
+      "target": 2500,
+      "previous": "Legendary",
+      "rarity": "Legendary",
+      "justification": "Distinct completed task records; no unsupported minimum Work duration is inferred for the existing lifetime task-count metric."
+    },
+    {
+      "id": "collection.i.1",
+      "name": "Double Down",
+      "metric": "dailyTasks",
+      "target": 2,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Each daily qualifying task has at least ten focused minutes; five separate completions add coordination."
+    },
+    {
+      "id": "collection.i.2",
+      "name": "Triple Threat",
+      "metric": "dailyTasks",
+      "target": 3,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Each daily qualifying task has at least ten focused minutes; five separate completions add coordination."
+    },
+    {
+      "id": "collection.i.3",
+      "name": "Five for Five",
+      "metric": "dailyTasks",
+      "target": 5,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Each daily qualifying task has at least ten focused minutes; five separate completions add coordination."
+    },
+    {
+      "id": "collection.i.4",
+      "name": "Different Worlds",
+      "metric": "dailyCategories",
+      "target": 2,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Two or three task categories in one day, each with qualifying Work; category membership alone is not a rarity criterion."
+    },
+    {
+      "id": "collection.i.5",
+      "name": "Well-Rounded",
+      "metric": "dailyCategories",
+      "target": 3,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Two or three task categories in one day, each with qualifying Work; category membership alone is not a rarity criterion."
+    },
+    {
+      "id": "collection.i.6",
+      "name": "Two Real Victories",
+      "metric": "two15Tasks",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.i.7",
+      "name": "Right on Time",
+      "metric": "onTimeTasks",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Observed task completion before a recorded deadline with qualifying Work; ten completions require repeat planning."
+    },
+    {
+      "id": "collection.i.8",
+      "name": "Deadline Double",
+      "metric": "twoOnTime",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.i.9",
+      "name": "Quality Over Quantity",
+      "metric": "one60Task",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.i.10",
+      "name": "Three-Day Finisher",
+      "metric": "finisherDaysWeek",
+      "target": 3,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Meaningful Work/completion on several distinct days inside a week."
+    },
+    {
+      "id": "collection.j.1",
+      "name": "Looking Ahead",
+      "metric": "deadlines",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.j.2",
+      "name": "The Estimator",
+      "metric": "originalEstimates",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.j.3",
+      "name": "Course Correction",
+      "metric": "forecastRevisions",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.j.4",
+      "name": "Good Guess",
+      "metric": "accurate20",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Locked original predictions and at least ten focused minutes per completed task; repeated accuracy is harder than one broad match."
+    },
+    {
+      "id": "collection.j.5",
+      "name": "Accurate Planner",
+      "metric": "accurate20",
+      "target": 5,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Locked original predictions and at least ten focused minutes per completed task; repeated accuracy is harder than one broad match."
+    },
+    {
+      "id": "collection.j.6",
+      "name": "Ahead of Schedule",
+      "metric": "dayEarly",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Qualifying focused Work and completion at least 24 hours before a real deadline."
+    },
+    {
+      "id": "collection.j.7",
+      "name": "Dependably On Time",
+      "metric": "onTimeTasks",
+      "target": 10,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Observed task completion before a recorded deadline with qualifying Work; ten completions require repeat planning."
+    },
+    {
+      "id": "collection.j.8",
+      "name": "Future Planner",
+      "metric": "futureDeadlines",
+      "target": 3,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.j.9",
+      "name": "Multi-Session Plan",
+      "metric": "multiSessionEstimatedTask",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.j.10",
+      "name": "Master Estimator",
+      "metric": "accurate10",
+      "target": 25,
+      "previous": "Legendary",
+      "rarity": "Epic",
+      "justification": "Locked original prediction within 10%; 25 eligible accurate tasks add sustained precision."
+    },
+    {
+      "id": "collection.k.1",
+      "name": "Breaking It Down",
+      "metric": "subtasksCreated",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.k.2",
+      "name": "Small Victory",
+      "metric": "subtasksCompleted",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Distinct completed checklist entries; no invented focused-time requirement is added."
+    },
+    {
+      "id": "collection.k.3",
+      "name": "Three-Part Plan",
+      "metric": "maxParentSubtasks",
+      "target": 3,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.k.4",
+      "name": "Five-Part Plan",
+      "metric": "maxParentSubtasks",
+      "target": 5,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.k.5",
+      "name": "Little Steps Add Up",
+      "metric": "subtasksCompleted",
+      "target": 10,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Distinct completed checklist entries; no invented focused-time requirement is added."
+    },
+    {
+      "id": "collection.k.6",
+      "name": "Organized Worker",
+      "metric": "subtasksCompleted",
+      "target": 50,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Distinct completed checklist entries; no invented focused-time requirement is added."
+    },
+    {
+      "id": "collection.k.7",
+      "name": "Subtask Veteran",
+      "metric": "subtasksCompleted",
+      "target": 100,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Distinct completed checklist entries; no invented focused-time requirement is added."
+    },
+    {
+      "id": "collection.k.8",
+      "name": "Project Finisher",
+      "metric": "projects",
+      "target": 5,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Five completed parent tasks with completed subtasks add repeated organization."
+    },
+    {
+      "id": "collection.k.9",
+      "name": "The Long Checklist",
+      "metric": "longChecklist",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.k.10",
+      "name": "Long-Term Project",
+      "metric": "multiSessionProject",
+      "target": 1,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Multiple genuine Work intervals/tasks, a full focused hour, or coordinated completion requirements; substantial finite effort without years of participation."
+    },
+    {
+      "id": "collection.l.1",
+      "name": "First Earnings",
+      "metric": "earnedCredit",
+      "target": 0.000001,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Cumulative genuine Work-based credit; at the maximum 1/2 ratio, 600 credit minutes requires at least 20 focused hours."
+    },
+    {
+      "id": "collection.l.2",
+      "name": "One Hour Earned",
+      "metric": "earnedCredit",
+      "target": 60,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Cumulative genuine Work-based credit; at the maximum 1/2 ratio, 600 credit minutes requires at least 20 focused hours."
+    },
+    {
+      "id": "collection.l.3",
+      "name": "Ten Hours Earned",
+      "metric": "earnedCredit",
+      "target": 600,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Cumulative genuine Work-based credit; at the maximum 1/2 ratio, 600 credit minutes requires at least 20 focused hours."
+    },
+    {
+      "id": "collection.l.4",
+      "name": "Fifty Hours Earned",
+      "metric": "earnedCredit",
+      "target": 3000,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Cumulative genuine Work-based credit; at the maximum 1/2 ratio, 600 credit minutes requires at least 20 focused hours."
+    },
+    {
+      "id": "collection.l.5",
+      "name": "Earned Rest",
+      "metric": "earnedBreaks",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "Observed authorized earned Breaks; repeated recovery cycles, without invented minimum break lengths."
+    },
+    {
+      "id": "collection.l.6",
+      "name": "Taking Five",
+      "metric": "earnedBreaks",
+      "target": 10,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Observed authorized earned Breaks; repeated recovery cycles, without invented minimum break lengths."
+    },
+    {
+      "id": "collection.l.7",
+      "name": "Break Veteran",
+      "metric": "earnedBreaks",
+      "target": 100,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Observed authorized earned Breaks; repeated recovery cycles, without invented minimum break lengths."
+    },
+    {
+      "id": "collection.l.8",
+      "name": "Balanced Day",
+      "metric": "balancedDays",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "Genuine earnings and authorized Breaks on distinct dates; five dates adds repetition."
+    },
+    {
+      "id": "collection.l.9",
+      "name": "Clean Ledger",
+      "metric": "debtFreeDays",
+      "target": 7,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Seven fully observed consecutive debt-free dates. This is an observation requirement, not a reward for avoiding necessary rest."
+    },
+    {
+      "id": "collection.l.10",
+      "name": "Healthy Exchange",
+      "metric": "balancedDays",
+      "target": 3,
+      "previous": "Legendary",
+      "rarity": "Common",
+      "justification": "Genuine earnings and authorized Breaks on distinct dates; five dates adds repetition."
+    },
+    {
+      "id": "collection.m.1",
+      "name": "First Appointment",
+      "metric": "activityCreated",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.2",
+      "name": "Make It Your Own",
+      "metric": "customActivity",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.3",
+      "name": "Recurring Plans",
+      "metric": "recurringActivity",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.4",
+      "name": "Set in Stone",
+      "metric": "fixedActivity",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.5",
+      "name": "Going with the Flow",
+      "metric": "flexibleActivity",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.6",
+      "name": "Connected Plans",
+      "metric": "relativeActivity",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.7",
+      "name": "Trust the Planner",
+      "metric": "automaticActivity",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.8",
+      "name": "Domino Effect",
+      "metric": "reflow",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.9",
+      "name": "Second Thoughts",
+      "metric": "scheduleCancelled",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.m.10",
+      "name": "Planning Around Priorities",
+      "metric": "prayerResolution",
+      "target": 1,
+      "previous": "Legendary",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.n.1",
+      "name": "Goal Setter",
+      "metric": "goalDays",
+      "target": 3,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "Distinct goal dates with at least 15 focused minutes; a week and a month add consistent repetition."
+    },
+    {
+      "id": "collection.n.2",
+      "name": "Goal Regular",
+      "metric": "goalDays",
+      "target": 7,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Distinct goal dates with at least 15 focused minutes; a week and a month add consistent repetition."
+    },
+    {
+      "id": "collection.n.3",
+      "name": "Goal Veteran",
+      "metric": "goalDays",
+      "target": 30,
+      "previous": "Common",
+      "rarity": "Epic",
+      "justification": "Distinct goal dates with at least 15 focused minutes; a week and a month add consistent repetition."
+    },
+    {
+      "id": "collection.n.4",
+      "name": "Four-Day Rhythm",
+      "metric": "activeDaysWeek",
+      "target": 4,
+      "previous": "Common",
+      "rarity": "Rare",
+      "justification": "Meaningful Work/completion on several distinct days inside a week."
+    },
+    {
+      "id": "collection.n.5",
+      "name": "Monthly Rhythm",
+      "metric": "regularWeeks",
+      "target": 4,
+      "previous": "Rare",
+      "rarity": "Epic",
+      "justification": "Four consecutive weeks with at least three genuine active dates per week."
+    },
+    {
+      "id": "collection.n.6",
+      "name": "Work and Rest",
+      "metric": "balancedDays",
+      "target": 5,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Genuine earnings and authorized Breaks on distinct dates; five dates adds repetition."
+    },
+    {
+      "id": "collection.n.7",
+      "name": "Steady Finisher",
+      "metric": "finisherDaysWeek",
+      "target": 3,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Meaningful Work/completion on several distinct days inside a week."
+    },
+    {
+      "id": "collection.n.8",
+      "name": "Measured Progress",
+      "metric": "measuredGoal",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.n.9",
+      "name": "Schedule Keeper",
+      "metric": "sleepPreserved",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.n.10",
+      "name": "Back in Action",
+      "metric": "activityResume",
+      "target": 1,
+      "previous": "Legendary",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.1",
+      "name": "New Look",
+      "metric": "themeChanged",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.2",
+      "name": "Personal Touch",
+      "metric": "customAppearance",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.3",
+      "name": "Tunnel Vision",
+      "metric": "focusMode",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.4",
+      "name": "Numbers Person",
+      "metric": "dashboard",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.5",
+      "name": "Looking Back",
+      "metric": "taskHistory",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.6",
+      "name": "Finding What Matters",
+      "metric": "taskFilter",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.7",
+      "name": "Sorting Things Out",
+      "metric": "taskSort",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.8",
+      "name": "Order Restored",
+      "metric": "taskReorder",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.9",
+      "name": "Prepared for Anything",
+      "metric": "backup",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.o.10",
+      "name": "Schedule Apprentice",
+      "metric": "tutorial",
+      "target": 1,
+      "previous": "Legendary",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.1",
+      "name": "Tab Safari",
+      "metric": "allViews",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.2",
+      "name": "Future Me",
+      "metric": "futureCalendar",
+      "target": 1,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.3",
+      "name": "The Back Button Enthusiast",
+      "metric": "scheduleReturns",
+      "target": 5,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.4",
+      "name": "Accordion Enthusiast",
+      "metric": "accordions",
+      "target": 5,
+      "previous": "Common",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.5",
+      "name": "Time Wizard",
+      "metric": "dstCalendar",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.6",
+      "name": "The Great Escape",
+      "metric": "scheduleCancelled",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.7",
+      "name": "Palette Chameleon",
+      "metric": "themePreviews",
+      "target": 3,
+      "previous": "Rare",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.8",
+      "name": "Professional Explorer",
+      "metric": "explorer",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.9",
+      "name": "The Fine Print",
+      "metric": "achievementDetails",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Common",
+      "justification": "A finite setup, exploration, planning or recovery action. Existing technical validity conditions remain, but no unsupported long-term effort is assumed."
+    },
+    {
+      "id": "collection.p.10",
+      "name": "Collector's Collector",
+      "metric": "unlocked",
+      "target": 25,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Twenty-five distinct achievements require breadth; hidden visibility does not make this Legendary."
+    },
+    {
+      "id": "estimation.1",
+      "name": "Bullseye",
+      "metric": "accurate5",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "One eligible original prediction within a narrow 5% tolerance."
+    },
+    {
+      "id": "estimation.2",
+      "name": "Close Enough",
+      "metric": "accurate10",
+      "target": 1,
+      "previous": "Rare",
+      "rarity": "Rare",
+      "justification": "Locked original prediction within 10%; 25 eligible accurate tasks add sustained precision."
+    },
+    {
+      "id": "estimation.3",
+      "name": "Good Judgment",
+      "metric": "accurate15",
+      "target": 5,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Repeated eligible predictions or measured improvement. Fifty valid estimates alone do not imply Legendary accuracy."
+    },
+    {
+      "id": "estimation.4",
+      "name": "Learning Curve",
+      "metric": "accuracyImprovement",
+      "target": 1,
+      "previous": "Epic",
+      "rarity": "Rare",
+      "justification": "Repeated eligible predictions or measured improvement. Fifty valid estimates alone do not imply Legendary accuracy."
+    },
+    {
+      "id": "estimation.5",
+      "name": "Time Analyst",
+      "metric": "estimatedTasks",
+      "target": 50,
+      "previous": "Legendary",
+      "rarity": "Rare",
+      "justification": "Repeated eligible predictions or measured improvement. Fifty valid estimates alone do not imply Legendary accuracy."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 export interface TimerState {
+  scheduledPause?: import("../frontend/utils/activity-pause.ts").ScheduledPause;
   mode: "idle" | "working" | "breaking" | "paused" | "tracking_paused" | "off_duty";
   workStartTime: number | null;
   breakStartTime: number | null;
@@ -30,6 +31,7 @@ export interface SessionStats {
 }
 
 export interface TaskRecord {
+  estimation?: import("../frontend/utils/task-estimates.ts").TaskEstimate;
   canvas?: import("../frontend/utils/canvas-records.ts").CanvasLink;
   notes?:string|null;
   priority?:string|null;
@@ -75,6 +77,9 @@ export interface TaskFocusSegment {
 }
 
 export type ProductivityEventType =
+  | "scheduled_activity_paused"
+  | "scheduled_activity_resumed"
+  | "scheduled_activity_recovered"
   | "salah_started"
   | "salah_completed"
   | "subtasks_reordered"

@@ -3,7 +3,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { isTauri, invoke } from "@tauri-apps/api/core";
-import { ColdTurkeySection } from "../src/frontend/components/ColdTurkeySection.tsx";
+import { ColdTurkeySection } from "../src/frontend/components/LegacyColdTurkeySection.tsx";
 import { newSchoolStore, saveSchoolStore } from "../src/frontend/utils/school-youtube.ts";
 import type { ColdTurkeyInfo } from "../src/frontend/utils/cold-turkey-adapter.ts";
 

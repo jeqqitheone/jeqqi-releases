@@ -91,7 +91,7 @@ test("clicking a day saves a reminder, marks the day, and supports editing and r
 test("header owns both utility tiles and account controls while Focus belongs above the active task",()=>{
  const source=readFileSync("src/frontend/index.tsx","utf8"),header=source.slice(source.indexOf('<div className="main-header'),source.indexOf('<NotificationLane>'));
  expect(header.indexOf("<AccountControl")).toBeLessThan(header.indexOf("<SettingsLink"));expect(header.indexOf("<HelpText")).toBeLessThan(header.indexOf("<CheckInControl"));
- expect(header).toContain("<HeaderCalendar");expect(source.match(/<HeaderCalendar/g)).toHaveLength(1);expect(source).not.toContain("utility={showHeader?");expect(header).not.toContain('className="main-focus-control"');expect(source.indexOf('className="main-focus-control"')).toBeGreaterThan(source.indexOf('className="main-layout"'));
+ expect(header).toContain("<HeaderCalendar");expect(source.match(/<HeaderCalendar/g)).toHaveLength(1);expect(source).not.toContain("utility={showHeader?");expect(header).toContain('className="main-focus-control"');expect(source.indexOf('className="main-focus-control"')).toBeLessThan(source.indexOf('className="main-layout"'));
  expect(readFileSync("src/frontend/components/ProductivityHub.tsx","utf8")).not.toContain("{utility}");
  const css=readFileSync("src/frontend/components/header-utilities.css","utf8");expect(css).toContain("grid-template-rows:auto minmax(0,1fr) auto");expect(css).toContain(".header-settings svg");expect(css).toContain("flex: none");
 });

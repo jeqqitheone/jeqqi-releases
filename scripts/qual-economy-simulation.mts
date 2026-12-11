@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {previewReward,streakRate} from '../src/frontend/utils/rewards.ts';
+import {STREAK_MILESTONES,ACHIEVEMENTS} from '../src/frontend/utils/achievement-catalog.ts';
+const input={work:120,credit:40,originalExpectedEffort:10,currentExpectedEffort:1,completionEligible:true,accuracy:true,continuity:true,used:0};
+const rows=[0,30,180,365,730,1000,3650].map(days=>{const result=previewReward({...input,streak:days}),multiplier=1+streakRate(days);assert.equal(result.credit,40);assert(Math.abs(result.calculated-2*multiplier)<1e-12);assert(result.granted>=2&&result.granted<=3);return {days,ordinaryWorkCredit:40,completionDividend:1.2,accuracy:.4,continuity:.4,base:2,multiplier,bonus:result.granted};});
+let used=0;const daily=Array.from({length:12},(_,i)=>{const reward=previewReward({...input,streak:365,used});used+=reward.granted;assert(used<=5);return {task:i+1,granted:reward.granted,used};});assert.equal(used,5);assert.equal(daily[11].granted,0);
+const debt=[-10,-.5,0,10].map(before=>{const bonus=rows[3].bonus,debtRepaid=Math.min(bonus,Math.max(0,-before)),positiveAdded=bonus-debtRepaid;assert.equal(debtRepaid+positiveAdded,bonus);return {before,bonus,debtRepaid,positiveAdded,after:before+bonus};});
+const distribution=Object.fromEntries(['Common','Rare','Epic','Legendary'].map(r=>[r,ACHIEVEMENTS.filter(a=>a.rarity===r).length])),categories=Object.fromEntries([...new Set(ACHIEVEMENTS.map(a=>a.category))].map(c=>[c,ACHIEVEMENTS.filter(a=>a.category===c).length]));
+const report={description:'Pure synthetic formula simulation; no wallet or production records are read or written.',rows,daily,debt,milestones:STREAK_MILESTONES.map(a=>({id:a.id,days:a.target,minutes:a.rewardMinutes})),achievements:ACHIEVEMENTS.length,secrets:ACHIEVEMENTS.filter(a=>a.secret).length,distribution,categories};
+await writeFile('docs/economy-simulation.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({rows,dailyCap:used,achievements:report.achievements,secrets:report.secrets,distribution}));

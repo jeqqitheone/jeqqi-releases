@@ -1,0 +1,34 @@
+import { layoutEditingBuild } from "../utils/layout-tags.ts";
+import {useState,type CSSProperties} from 'react';
+import {ACCENTS,TIMERS,FRAMES,TOAST_STYLES,CELEBRATIONS,NOTIFICATION_SOUNDS} from '../utils/cosmetic-catalog.ts';
+import {COSMETIC_FEATURES,cosmeticAccess,cosmeticFeature,themeFeature,currentCosmeticUnlocks,cosmeticDefaults,type Cosmetics} from '../utils/cosmetics.ts';
+import {PRESETS,selectPreset,themeVariables,type Personalization} from '../utils/personalization.ts';
+import {previewNotificationSound} from '../utils/cosmetic-sounds.ts';
+type Kind='accent'|'timer'|'frame'|'toast'|'celebration'|'sound'|'theme';
+const groups:Record<Kind,readonly string[]>={accent:['',...Object.keys(ACCENTS)],theme:Object.keys(PRESETS),timer:TIMERS,frame:FRAMES,toast:TOAST_STYLES,celebration:CELEBRATIONS,sound:NOTIFICATION_SOUNDS};
+const labels:Record<Kind,string>={accent:'Accent presets',theme:'Complete themes',timer:'Timer decorations',frame:'Badge frames',toast:'Toast styles',celebration:'Celebration effects',sound:'Notification sounds'};
+export function CosmeticPreview({kind,value}:{kind:Kind;value:string}) {
+ const [soundError,setSoundError]=useState('');
+ const colors=kind==='theme'?PRESETS[value]:undefined;
+ return <div data-layout-id={layoutEditingBuild ? "cosmeticgallery-div-dc7283c3" : undefined} className="cosmetic-preview" data-preview-kind={kind} style={(colors?themeVariables(colors):kind==='accent'?{'--sample-accent':ACCENTS[value as keyof typeof ACCENTS]??'var(--dialog-accent)'}:{}) as CSSProperties}>
+  {kind==='accent'&&<span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-cec958ea" : undefined} className="accent-swatch">Aa</span>}
+  {kind==='theme'&&<div data-layout-id={layoutEditingBuild ? "cosmeticgallery-div-4515a301" : undefined} className="palette-preview"><strong data-layout-id={layoutEditingBuild ? "cosmeticgallery-strong-8ad345aa" : undefined}>J.E.Q.Q.I.</strong><span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-1723060c" : undefined}>Work</span><span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-5e433179" : undefined} className="palette-accent">Focus</span></div>}
+  {kind==='timer'&&<span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-fae1ae70" : undefined} className="timer-sample" data-timer-style={value}>25:00</span>}
+  {kind==='frame'&&<span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-e62a742d" : undefined} className="badge-sample" data-frame-style={value} aria-label="Achievement badge preview">★</span>}
+  {kind==='toast'&&<span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-3d35e69f" : undefined} className="toast-sample" data-toast-style={value}>Task complete</span>}
+  {kind==='celebration'&&<span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-49370059" : undefined} className="celebration-sample" data-celebration-style={value}>★ Well done</span>}
+  {kind==='sound'&&value==='Default'&&<span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-245e8792" : undefined}>Uses each event's default sound.</span>}
+  {kind==='sound'&&value!=='Default'&&<button data-layout-id={layoutEditingBuild ? "cosmeticgallery-button-4670b0e0" : undefined} type="button" onClick={()=>{setSoundError('');void previewNotificationSound(value as typeof NOTIFICATION_SOUNDS[number]).catch(()=>setSoundError('Sound could not play. Check your audio output.'));}}>Preview {value} sound</button>}
+ {soundError&&<small data-layout-id={layoutEditingBuild ? "cosmeticgallery-small-f41449bd" : undefined} role="alert">{soundError}</small>}
+ </div>;
+}
+export function CosmeticGallery({state,update}:{state:Personalization;update:(change:(s:Personalization)=>Personalization)=>void}) {
+ const [kind,setKind]=useState<Kind>('accent'),u=currentCosmeticUnlocks(),c=state.cosmetics??cosmeticDefaults();
+ const equip=(value:string)=>update(s=>kind==='theme'?selectPreset(s,value):({...s,theme:kind==='accent'?{...s.theme,enabled:true}:s.theme,cosmetics:{...(s.cosmetics??cosmeticDefaults()),[kind]:['','None'].includes(value)&&['accent','frame'].includes(kind)?null:value} as Cosmetics}));
+ const feature=(value:string)=>kind==='theme'?themeFeature(value):cosmeticFeature(kind,value);
+ return <details data-layout-id={layoutEditingBuild ? "cosmeticgallery-details-74efaf06" : undefined} className="cosmetic-controls"><summary data-layout-id={layoutEditingBuild ? "cosmeticgallery-summary-5d1502b0" : undefined}>Earned cosmetics</summary><div data-layout-id={layoutEditingBuild ? "cosmeticgallery-div-0af3e605" : undefined} className="cosmetic-gallery-toolbar"><label data-layout-id={layoutEditingBuild ? "cosmeticgallery-label-bccee494" : undefined}>Collection<select data-layout-id={layoutEditingBuild ? "cosmeticgallery-select-5c98f035" : undefined} aria-label="Cosmetic collection" value={kind} onChange={e=>setKind(e.target.value as Kind)}>{(Object.keys(groups) as Kind[]).map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label><span data-layout-id={layoutEditingBuild ? "cosmeticgallery-span-037b12fb" : undefined}>Preview any style. Equip earned styles.</span></div>
+  <div data-layout-id={layoutEditingBuild ? "cosmeticgallery-div-f29b3919" : undefined} className="cosmetic-gallery">{groups[kind].map(value=>{const f=feature(value),allowed=f===null||cosmeticAccess(state,u,f),requirement=f===null?'Included':COSMETIC_FEATURES.find(x=>x.id===f)!,selected=kind==='theme'?state.theme.preset===value:(c[kind]??({accent:'',timer:'Classic',frame:'None',toast:'Default',celebration:'None',sound:'Default'}[kind]))===value;return <article data-layout-id={layoutEditingBuild ? "cosmeticgallery-article-f38a1f7a" : undefined} className="cosmetic-option" key={value} data-cosmetic-option={kind+':'+value} data-unlocked={allowed}>
+   <CosmeticPreview kind={kind} value={value}/><strong data-layout-id={layoutEditingBuild ? "cosmeticgallery-strong-1e9aff3f" : undefined}>{value||'Theme accent'}</strong><small data-layout-id={layoutEditingBuild ? "cosmeticgallery-small-2d6b89a3" : undefined}>{typeof requirement==='string'?requirement:requirement.threshold!==null?`${requirement.threshold} achievements`:requirement.name} · {allowed?'Unlocked':'Locked'}</small><button data-layout-id={layoutEditingBuild ? "cosmeticgallery-button-035f0396" : undefined} type="button" disabled={!allowed||selected} onClick={()=>equip(value)}>{selected?'Equipped':`Equip ${value||'theme accent'}`}</button>
+  </article>;})}</div><label data-layout-id={layoutEditingBuild ? "cosmeticgallery-label-9c5e06f6" : undefined}>Notification volume<input data-layout-id={layoutEditingBuild ? "cosmeticgallery-input-b4caeb72" : undefined} aria-label="Notification volume" type="range" min="0" max="1" step="0.05" value={c.volume??.25} onChange={e=>{update(s=>({...s,cosmetics:{...(s.cosmetics??cosmeticDefaults()),volume:Number(e.target.value)}}));}}/></label>
+ </details>;
+}

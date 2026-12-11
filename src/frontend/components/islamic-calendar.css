@@ -2,6 +2,7 @@
 .calendar-month-overlay .overlay-header h2 { font-size:.9rem; }
 .calendar-month-overlay .overlay-content { padding:.6rem; }
 .calendar-hijri { font-size:.75rem; opacity:.85; }
+.calendar-widget { anchor-name:--calendar-card; }
 .calendar-month { min-width:0; }
 .calendar-month-heading { display:flex; align-items:center; gap:.25rem; margin-bottom:.3rem; }
 .calendar-month-heading > button { flex:none; min-inline-size:1.5rem; min-block-size:1.5rem; }
@@ -100,3 +101,6 @@ html body .calendar-month-overlay .calendar-grid > button[aria-pressed="true"] {
 .calendar-legend .calendar-marker { min-width:1rem; text-align:center; color:var(--dialog-text); }
 .islamic-event-card[data-event-tone] { border-inline-start:3px solid var(--calendar-event-ink); padding-inline-start:.6rem; }
 .calendar-navigation button { display:grid; place-items:center; padding:.2rem .4rem; min-height:2rem; min-width:2rem; border-radius:.3rem; font-family:inherit; font-size:.85rem; line-height:1.2; }
+@supports (top:anchor(--calendar-card bottom)) {
+ .calendar-month-overlay .overlay-panel { position:fixed; right:clamp(1rem,anchor(--calendar-card right,1rem),max(1rem,calc(100dvw - 45rem))); top:clamp(1rem,calc(anchor(--calendar-card bottom,0px) + .5rem),max(1rem,calc(100dvh - 22rem))); bottom:1rem; height:auto; }
+}

@@ -1,3 +1,4 @@
+import {installCosmeticProfile} from './cosmetic-fixture.ts';
 import React from "react";
 import { readFileSync } from "node:fs";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
@@ -98,3 +99,5 @@ test("the fire check-in has a compact hit target and shakes only with allowed mo
   expect(css).not.toContain("check-in-pop");
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[^}]*\.check-in-fire > span[^}]*animation: none !important/);
 });
+
+beforeEach(()=>installCosmeticProfile(188));

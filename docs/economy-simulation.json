@@ -1,0 +1,312 @@
+{
+  "description": "Pure synthetic formula simulation; no wallet or production records are read or written.",
+  "rows": [
+    {
+      "days": 0,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1,
+      "bonus": 2
+    },
+    {
+      "days": 30,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1.0017967638845033,
+      "bonus": 2.0035935277690067
+    },
+    {
+      "days": 180,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1.0607766303250343,
+      "bonus": 2.1215532606500687
+    },
+    {
+      "days": 365,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1.206549756020331,
+      "bonus": 2.413099512040662
+    },
+    {
+      "days": 730,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1.440676346893556,
+      "bonus": 2.881352693787112
+    },
+    {
+      "days": 1000,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1.490842180555633,
+      "bonus": 2.981684361111266
+    },
+    {
+      "days": 3650,
+      "ordinaryWorkCredit": 40,
+      "completionDividend": 1.2,
+      "accuracy": 0.4,
+      "continuity": 0.4,
+      "base": 2,
+      "multiplier": 1.5,
+      "bonus": 3
+    }
+  ],
+  "daily": [
+    {
+      "task": 1,
+      "granted": 2.413099512040662,
+      "used": 2.413099512040662
+    },
+    {
+      "task": 2,
+      "granted": 2.413099512040662,
+      "used": 4.826199024081324
+    },
+    {
+      "task": 3,
+      "granted": 0.1738009759186756,
+      "used": 5
+    },
+    {
+      "task": 4,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 5,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 6,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 7,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 8,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 9,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 10,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 11,
+      "granted": 0,
+      "used": 5
+    },
+    {
+      "task": 12,
+      "granted": 0,
+      "used": 5
+    }
+  ],
+  "debt": [
+    {
+      "before": -10,
+      "bonus": 2.413099512040662,
+      "debtRepaid": 2.413099512040662,
+      "positiveAdded": 0,
+      "after": -7.586900487959338
+    },
+    {
+      "before": -0.5,
+      "bonus": 2.413099512040662,
+      "debtRepaid": 0.5,
+      "positiveAdded": 1.9130995120406622,
+      "after": 1.9130995120406622
+    },
+    {
+      "before": 0,
+      "bonus": 2.413099512040662,
+      "debtRepaid": 0,
+      "positiveAdded": 2.413099512040662,
+      "after": 2.413099512040662
+    },
+    {
+      "before": 10,
+      "bonus": 2.413099512040662,
+      "debtRepaid": 0,
+      "positiveAdded": 2.413099512040662,
+      "after": 12.413099512040663
+    }
+  ],
+  "milestones": [
+    {
+      "id": "streak.3",
+      "days": 3,
+      "minutes": 0.25
+    },
+    {
+      "id": "streak.7",
+      "days": 7,
+      "minutes": 0.5
+    },
+    {
+      "id": "streak.14",
+      "days": 14,
+      "minutes": 0.75
+    },
+    {
+      "id": "streak.21",
+      "days": 21,
+      "minutes": 1
+    },
+    {
+      "id": "streak.30",
+      "days": 30,
+      "minutes": 1.25
+    },
+    {
+      "id": "streak.45",
+      "days": 45,
+      "minutes": 1.5
+    },
+    {
+      "id": "streak.60",
+      "days": 60,
+      "minutes": 2
+    },
+    {
+      "id": "streak.90",
+      "days": 90,
+      "minutes": 2.5
+    },
+    {
+      "id": "streak.120",
+      "days": 120,
+      "minutes": 3
+    },
+    {
+      "id": "streak.150",
+      "days": 150,
+      "minutes": 3.5
+    },
+    {
+      "id": "streak.180",
+      "days": 180,
+      "minutes": 4
+    },
+    {
+      "id": "streak.240",
+      "days": 240,
+      "minutes": 4.5
+    },
+    {
+      "id": "streak.300",
+      "days": 300,
+      "minutes": 5
+    },
+    {
+      "id": "streak.365",
+      "days": 365,
+      "minutes": 6
+    },
+    {
+      "id": "streak.500",
+      "days": 500,
+      "minutes": 8
+    },
+    {
+      "id": "streak.730",
+      "days": 730,
+      "minutes": 10
+    },
+    {
+      "id": "streak.1000",
+      "days": 1000,
+      "minutes": 15
+    },
+    {
+      "id": "streak.1095",
+      "days": 1095,
+      "minutes": 15
+    },
+    {
+      "id": "streak.1460",
+      "days": 1460,
+      "minutes": 16
+    },
+    {
+      "id": "streak.1825",
+      "days": 1825,
+      "minutes": 18
+    },
+    {
+      "id": "streak.2555",
+      "days": 2555,
+      "minutes": 20
+    },
+    {
+      "id": "streak.2920",
+      "days": 2920,
+      "minutes": 22
+    },
+    {
+      "id": "streak.3650",
+      "days": 3650,
+      "minutes": 25
+    }
+  ],
+  "achievements": 188,
+  "secrets": 6,
+  "distribution": {
+    "Common": 69,
+    "Rare": 56,
+    "Epic": 39,
+    "Legendary": 24
+  },
+  "categories": {
+    "Streak Milestones": 23,
+    "App Tenure": 10,
+    "Active Application Usage": 10,
+    "Lifetime Focused Work": 10,
+    "Single-Day Focus": 10,
+    "Work Session Patterns": 10,
+    "Efficiency": 10,
+    "Work:Break Ratios": 10,
+    "Lifetime Tasks": 10,
+    "Daily Task Accomplishments": 10,
+    "Planning and Estimation": 10,
+    "Subtasks and Projects": 10,
+    "Break Wallet and Economy": 10,
+    "Adaptive Schedule": 10,
+    "Sustainable Consistency": 10,
+    "Customization and Exploration": 10,
+    "Silly and Secret Achievements": 10,
+    "Estimation Accuracy": 5
+  }
+}

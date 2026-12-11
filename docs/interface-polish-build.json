@@ -1,0 +1,148 @@
+﻿{
+    "artifact":  {
+                     "path":  "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\cosmetics-polish-artifacts-20261113T161520Z\\jeqqi-dev-cosmetics-polish-20261113T161520Z.exe",
+                     "sha256":  "10194B4B828FE11572E37A68A0730AAF8BE622343A1E04F4E8B3C1929A2B2848",
+                     "bytes":  24665600,
+                     "identifier":  "com.jeqqi.desktop.dev",
+                     "updaterArtifacts":  false,
+                     "launched":  false,
+                     "signed":  false,
+                     "createdUtc":  "2026-11-13T16:19:35.2102234Z",
+                     "version":  "0.1.16",
+                     "amd64":  true,
+                     "authenticode":  false,
+                     "sourceFiles":  424,
+                     "sourceManifestSha256":  "6A67B7EE8E90F6976C050AAEF18D1B724C214C25813B413B0BDED04D344E0600",
+                     "sourceMismatches":  0
+                 },
+    "head":  "ad9f3793181e946e659beeaecd83c65da09dc2d1",
+    "uncommitted":  true,
+    "changedSourceFiles":  [
+                               "docs/element-layout-source-inventory.json",
+                               "quals/achievement-refinement.qual.ts",
+                               "quals/cosmetic-progression.qual.ts",
+                               "quals/element-inventory.qual.ts",
+                               "quals/reward-presentation.qual.tsx",
+                               "quals/ui-refinement.qual.tsx",
+                               "scripts/refresh-element-inventory.mts",
+                               "src/frontend/components/CosmeticControls.tsx",
+                               "src/frontend/components/cosmetics.css",
+                               "src/frontend/components/PersonalizationSettings.tsx",
+                               "src/frontend/components/ProductivityHub.tsx",
+                               "src/frontend/components/RewardSummary.tsx",
+                               "src/frontend/components/SalahPlanningPanel.tsx",
+                               "src/frontend/components/ScheduleGuide.tsx",
+                               "src/frontend/components/TaskCelebration.tsx",
+                               "src/frontend/components/task-surfaces.css",
+                               "src/frontend/components/ui-refinements.css",
+                               "src/frontend/components/WalletResetHelp.tsx",
+                               "src/frontend/hooks/usePersonalization.ts",
+                               "src/frontend/style.css",
+                               "src/frontend/utils/achievement-cosmetics.ts",
+                               "src/frontend/utils/achievements.ts",
+                               "src/frontend/utils/cosmetics.ts",
+                               "src/frontend/utils/legacy-cosmetics.ts",
+                               "src/frontend/utils/personalization.ts",
+                               "src/frontend/utils/presentation-events.ts",
+                               "src/frontend/utils/schedule-guide.ts"
+                           ],
+    "addedSourceFiles":  [
+                             "scripts/qual-task-names-rendered.mts",
+                             "scripts/qual-interface-production-exclusion.mts",
+                             "scripts/qual-interface-polish-rendered.mts",
+                             "scripts/qual-info-help-rendered.mts",
+                             "scripts/qual-cosmetic-effects-rendered.mts",
+                             "quals/interface-polish.qual.ts",
+                             "quals/interface-polish-baseline.json",
+                             "src/frontend/components/CosmeticGallery.tsx",
+                             "src/frontend/utils/task-name.ts",
+                             "src/frontend/utils/cosmetic-sounds.ts",
+                             "src/frontend/utils/cosmetic-catalog.ts",
+                             "src/frontend/components/TaskName.tsx"
+                         ],
+    "existingCommentsVerified":  27,
+    "controllerSourcesUnchanged":  41,
+    "accountingAndRegistryBaseline":  [
+                                          {
+                                              "path":  "src/frontend\\utils\\achievement-catalog.ts",
+                                              "sha256":  "6EA4F8C23DD71149240597A473430C123F9292DF3518F1762B2719FFF0ADC767"
+                                          },
+                                          {
+                                              "path":  "src/frontend\\utils\\activity-pause.ts",
+                                              "sha256":  "CCC7624E76FC4467F5D892179B83FF56685078F961540769703A36447B00038E"
+                                          },
+                                          {
+                                              "path":  "src/frontend\\utils\\debt-recovery.ts",
+                                              "sha256":  "50F1072EC162D2FDF918B6F0EDEAD194959043D061E26BCFD27D8EDA77FAA045"
+                                          },
+                                          {
+                                              "path":  "src/frontend\\utils\\rewards.ts",
+                                              "sha256":  "8963FB65511D1C89BB15D138B801952E6D9DA8D0662814CBCC41B4AAD0FFA838"
+                                          },
+                                          {
+                                              "path":  "src/frontend\\utils\\task-estimates.ts",
+                                              "sha256":  "E0278D4158BFC6D643EA2C0066E0C2602E0F491EA07A80C43FCC53374325C6B2"
+                                          },
+                                          {
+                                              "path":  "src/frontend\\utils\\wallet-reset.ts",
+                                              "sha256":  "C0A5BF7B55AADCEFFE17DA7B0D81DEA280B088DE3DEE57B7DC800F4EEC8863F9"
+                                          }
+                                      ],
+    "production":  {
+                       "version":  "0.1.15",
+                       "sha256":  "A7D54EFBC1BF3F8343E52932D928E407F7B4FA7C1ABD1076FF713A113CA5FF59",
+                       "process":  [
+                                       {
+                                           "Id":  13872,
+                                           "startedUtc":  "2026-11-12T15:52:25.0448929Z"
+                                       }
+                                   ],
+                       "profileRead":  false,
+                       "profileModified":  false
+                   },
+    "validation":  {
+                       "javascript":  {
+                                          "quals":  2889,
+                                          "files":  200,
+                                          "allPassed":  true,
+                                          "parallelHarnessTimeoutObserved":  true,
+                                          "isolatedResumeWorkQuals":  9,
+                                          "finalSerialFullRunPassed":  true
+                                      },
+                       "rust":  {
+                                    "quals":  78,
+                                    "passed":  true,
+                                    "nativeSourceUnchanged":  true
+                                },
+                       "renderedMatrix":  30,
+                       "cosmeticBoundaryProfiles":  20,
+                       "actualEffectsCases":  8,
+                       "globalHelpContexts":  52,
+                       "globalHelpIconInstances":  248,
+                       "additionalRenameModes":  4,
+                       "productionExclusionRoutes":  3,
+                       "typecheck":  true,
+                       "productionBuild":  true,
+                       "nativeGui":  false,
+                       "physicalAudio":  false,
+                       "language":  {
+                                        "passed":  true,
+                                        "changedFiles":  430,
+                                        "files":  1052,
+                                        "violations":  0
+                                    }
+                   },
+    "supersededCandidate":  "src-tauri/target/v0.1.16-candidate-20261113T132454Z",
+    "boundaries":  {
+                       "nativeLaunched":  false,
+                       "signed":  false,
+                       "installed":  false,
+                       "productionProfileRead":  false,
+                       "productionProfileModified":  false,
+                       "committed":  false,
+                       "published":  false,
+                       "realEnforcementActivated":  false,
+                       "realDataUploaded":  false
+                   },
+    "createdUtc":  "2026-11-13T16:30:03.735Z"
+}

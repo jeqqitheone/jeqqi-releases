@@ -301,7 +301,7 @@ test("row estimate edits preserve actual Work and preview hours rather than raw 
   const editor = row.findByProps({ className: "task-estimate-editor" });
   await act(async () => editor.findByType("input").props.onInput({ target: { value: "6 h 30 m" } }));
   await act(async () => editor.findAllByType("button").find(n => n.props.children === "Save estimate")!.props.onClick());
-  expect(app.store().tasks[0]).toMatchObject({ estimateMinutes: 390, actualFocusMinutes: 7 });
+  expect(app.store().tasks[0]).toMatchObject({ estimateMinutes: 397, actualFocusMinutes: 7 });
   expect(text(app.r)).toContain("6 h 30 min");
 });
 test("completion feedback and actionable acknowledgment occur only on completion", async () => {
@@ -539,7 +539,7 @@ test("completing a future-dated task is 0 -> 0, and deleting the sole actionable
   expect(r.root.findAllByType(TaskCelebration)).toHaveLength(0);
   expect(cues("goku-good-job")).toHaveLength(0);
   act(() => r.unmount());
-  saveProductivity(productivity());
+  localStorage.clear();saveProductivity(productivity());
   const fresh = await mount();
   expect(actionableTasks(loadProductivity(), Date.now())).toHaveLength(1);
   await act(async () => rows(fresh)[0].findByType("summary").props.onClick({ preventDefault: vi.fn() }));

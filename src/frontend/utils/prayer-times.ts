@@ -10,14 +10,16 @@ export const PRAYER_METHODS = {
   Dubai:"Dubai",MoonsightingCommittee:"Moonsighting Committee",Kuwait:"Kuwait",Qatar:"Qatar",Singapore:"Singapore",Tehran:"Tehran",Turkey:"Turkey",
 } as const;
 export interface PrayerSettings {
+  ishaLockTiming?: "entry" | "first_third";
   showTimes?: boolean; notificationsEnabled?: boolean; adhanEnabled?: boolean; adhanVolume?: number; mutedPrayers?: Record<SalahName,boolean>;
   enabled: boolean; location: string; latitude: number; longitude: number; timezone: string;
   method: keyof typeof PRAYER_METHODS; madhab: "Shafi" | "Hanafi"; highLatitude: "MiddleOfTheNight" | "SeventhOfTheNight" | "TwilightAngle";
   adjustments: Record<SalahName, number>; minimumMinutes: number; interventionMinutes: number; advanceMinutes: number[];
 }
 // Open-Meteo geocoding / GeoNames 4769125: Leesburg, Virginia. Resolved 2026-10-15.
-export const prayerDefaults = (): PrayerSettings => ({ enabled:false,location:"Leesburg, Virginia, United States",latitude:39.11566,longitude:-77.5636,timezone:"America/New_York",method:"NorthAmerica",madhab:"Shafi",highLatitude:"MiddleOfTheNight",adjustments:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},minimumMinutes:15,interventionMinutes:30,advanceMinutes:[] });
+export const prayerDefaults = (): PrayerSettings => ({ ishaLockTiming:"entry",enabled:false,location:"Leesburg, Virginia, United States",latitude:39.11566,longitude:-77.5636,timezone:"America/New_York",method:"NorthAmerica",madhab:"Shafi",highLatitude:"MiddleOfTheNight",adjustments:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},minimumMinutes:15,interventionMinutes:30,advanceMinutes:[] });
 export function validatePrayerSettings(value: PrayerSettings): void {
+  assertLocal(value.ishaLockTiming===undefined||["entry","first_third"].includes(value.ishaLockTiming));
   assertLocal(value.mutedPrayers===undefined||value.mutedPrayers!==null&&typeof value.mutedPrayers==="object"&&Object.keys(value.mutedPrayers).length===SALAHS.length&&SALAHS.every(name=>typeof value.mutedPrayers![name]==="boolean"));
   assertLocal(value.showTimes===undefined||typeof value.showTimes==="boolean");
   assertLocal(value.notificationsEnabled===undefined||typeof value.notificationsEnabled==="boolean");

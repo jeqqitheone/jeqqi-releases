@@ -2,9 +2,9 @@ import {parseAst} from "rolldown/parseAst";
 import {readFileSync,writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 const path="docs/element-layout-source-inventory.json",prior=JSON.parse(readFileSync(path,"utf8"));
-const additional=["AccountCloud","ConnectionsSettings","CanvasConnection","IslamicCalendar","CalendarSection","AssignmentSource","PrayerNotificationTest","PrayerNotificationDiagnostics","TaskOrderHistory","RecoverySettings","DebtOverview","BreakAnalyticsPanel","RecoveryExplanation"].map(name=>`src/frontend/components/${name}.tsx`);
+const additional=["ProductivityHub","CosmeticGallery","TaskName","Achievements","CosmeticControls","ProtectionAccess","ColdTurkeySection","AccountCloud","ConnectionsSettings","CanvasConnection","IslamicCalendar","CalendarSection","AssignmentSource","PrayerNotificationTest","PrayerNotificationDiagnostics","TaskOrderHistory","RecoverySettings","DebtOverview","BreakAnalyticsPanel","RecoveryExplanation","SettingsCategories","FocusModePreferences","FocusSessionHeading"].map(name=>`src/frontend/components/${name}.tsx`);
 const files=[...new Set<string>([...prior.map((row:{file:string})=>row.file),...additional])];
-const changed=[...additional,...["AccountControl","CalendarWidget","NotionConnection"].map(name=>`src/frontend/components/${name}.tsx`)];
+const changed=["src/frontend/index.tsx","src/frontend/settings.tsx",...additional,...["AccountControl","CalendarWidget","NotionConnection","SalahBar","PrayerSettings","PersonalizationSettings"].map(name=>`src/frontend/components/${name}.tsx`)];
 const excluded=new Set(["option","br","title","circle","path","line","defs","mask","rect","polyline"]);
 type Node={type:string;start:number;end:number;[key:string]:any};
 function walk(node:Node,visit:(node:Node,ancestors:Node[])=>void,ancestors:Node[]=[]){visit(node,ancestors);for(const value of Object.values(node)){const children=Array.isArray(value)?value:[value];for(const child of children)child&&typeof child==="object"&&typeof child.type==="string"&&walk(child,visit,[...ancestors,node]);}}

@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {join,resolve,basename} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const json=async(p:string)=>JSON.parse((await readFile(p,'utf8')).replace(/^\uFEFF/,'')),hash=async(p:string)=>createHash('sha256').update(await readFile(p)).digest('hex').toUpperCase();
+const log=async(p:string)=>{const b=await readFile(`src-tauri/target/${p}`);return b[0]===255&&b[1]===254?b.toString('utf16le'):b.toString('utf8');};
+const directory=(await readFile('src-tauri/target/ui-overhaul-artifact-path.txt','utf8')).replace(/^\uFEFF/,'').trim();assert(resolve(directory).startsWith(resolve('src-tauri/target')+'\\'));
+const artifact=await json(join(directory,'artifact.json')),sources=await json(join(directory,'source-hashes.json')),config=await json(join(directory,'dev-build-config.json'));
+assert.equal(artifact.identifier,'com.jeqqi.desktop.dev');assert.equal(config.identifier,artifact.identifier);assert.equal(config.bundle.createUpdaterArtifacts,false);assert.equal(`${config.mainBinaryName}.exe`,basename(artifact.path));assert.equal(artifact.signed,false);assert.equal(artifact.launched,false);assert.equal(artifact.updaterArtifacts,false);assert.equal(await hash(artifact.path),artifact.sha256);assert.equal(sources.length,382);
+for(const source of sources)assert.equal(await hash(source.path),source.sha256,source.path);
+const pe=await readFile(artifact.path);assert.equal(pe.subarray(0,2).toString(),'MZ');assert.equal(pe.readUInt16LE(pe.readUInt32LE(0x3c)+4),0x8664);
+const productionHash='91C40892245D405C58AA224B87E0E729F7D92D6B0A961D151619108FCB1B4661';assert.equal(await hash('C:/Users/jabib/AppData/Local/J.E.Q.Q.I/jeqqi.exe'),productionHash);const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim();assert.equal(head,'ad9f3793181e946e659beeaecd83c65da09dc2d1');
+const full=await log('schedule-corrections-final-full.log');assert(full.includes('2560 passed (2560)')&&full.includes('178 passed (178)')&&!full.includes(' FAIL '));assert((await log('schedule-corrections-rust.log')).includes('66 passed; 0 failed'));
+const evidence=[['schedule-corrections/source/results.json','results',5],['schedule-corrections/built/results.json','results',5],['visual-schedule/source/results.json','results',5],['header-utilities-alignment/source/results.json','results',13],['dashboard-interactions/built-dev-custom/results.json','results',3]] as const;
+for(const [path,key,count] of evidence){const e=await json(`src-tauri/target/${path}`);assert.equal(e[key].length,count,path);assert.deepEqual(e.errors,[],path);}
+const exclusions=await log('schedule-corrections-prod-exclusion.log');assert.equal((exclusions.match(/PASS Production/g)??[]).length,3);assert((await log('schedule-corrections-language.log')).includes('0 violations'));
+const baseline=await json('src-tauri/target/ui-overhaul-artifacts-20261106T144037Z/source-hashes.json'),prior=new Map(baseline.map((x:{path:string;sha256:string})=>[x.path,x.sha256])),changedSource=sources.filter((x:{path:string;sha256:string})=>prior.get(x.path)!==x.sha256).map((x:{path:string})=>x.path);
+assert(changedSource.every((p:string)=>!p.startsWith('src-tauri')&&!p.startsWith('src/shared')),'Native and shared accounting sources remain unchanged');
+await writeFile('src-tauri/target/schedule-corrections-validation.json',JSON.stringify({artifact,sourceFilesVerified:sources.length,sourceMismatches:0,changedSource,head,javascript:{passed:2560,files:178},rustPassed:66,rendered:{source:5,built:5,existingVisual:5,desktop:13,customHeader:3},production:{executableHash:productionHash,unchanged:true,profileOpened:false,profileWritten:false},nativeExecutableLaunched:false,realColdTurkey:false,cloudUploads:false,committed:false},null,2));
+console.log(JSON.stringify({artifact,sourceFilesVerified:sources.length,sourceMismatches:0,productionExecutableUnchanged:true,renderedEvidenceVerified:true},null,2));

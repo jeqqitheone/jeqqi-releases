@@ -1,0 +1,35 @@
+[package]
+name = "jeqqi-work-protection"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+qualification = []
+
+[[bin]]
+name = "jeqqi-cli-fixture"
+path = "src/bin/jeqqi-cli-fixture.rs"
+required-features = ["qualification"]
+
+[[test]]
+name = "cross_process"
+path = "tests/cross_process.rs"
+harness = false
+
+[[test]]
+name = "access_pipe"
+path = "tests/access_pipe.rs"
+harness = false
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "=0.10.9"
+tempfile = "=3.27.0"
+rand = "=0.9.5"
+zeroize = "=1.9.0"
+base64 = "=0.22.1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_Pipes", "Win32_System_IO", "Win32_System_Threading", "Win32_Storage_FileSystem", "Win32_System_Services", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Registry"] }

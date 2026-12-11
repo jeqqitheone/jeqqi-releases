@@ -11,7 +11,7 @@ vi.mock("react-dom/client", () => ({
 }));
 
 const sections = ["header", "stats", "breakFraction", "resetSession", "history", "helpText", "footer"];
-const defaults = [false, true, false, false, false, false, false];
+const defaults = [false, false, false, false, false, false, false];
 const renderers = new Set<ReactTestRenderer>();
 const listeners = new Map<string, (event: { key: string; newValue: string }) => void>();
 beforeEach(() => {

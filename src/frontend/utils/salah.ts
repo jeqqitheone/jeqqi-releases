@@ -8,6 +8,7 @@ import { manualWalletBalance } from "./manual-accounting.ts";
 import { validateProductivity, validateTimer } from "./accounting-validation.ts";
 import { prayerDay, prayerDate, prayerDefaults, prayerMutes, validatePrayerSettings, type PrayerOccurrence, type PrayerSettings, type SalahName } from "./prayer-times.ts";
 import { SALAH_RECENT_LIMIT,approvedSalahReminder,salahReminder,selectSalahReminder } from "./salah-reminders.ts";
+import {lockSchedule} from "./islamic-night.ts";
 
 export const SALAH_KEY = "jeqqi.salah";
 export interface SalahLock { occurrence: PrayerOccurrence; reminder?:string; startedAt: number; minimumUntil: number; settings: PrayerSettings; previous: TimerState; frozen: TimerState; store: ProductivityStore }
@@ -31,7 +32,7 @@ export function validateSalah(value: SalahState): void {
   value.active!==null && (validateTimer(value.active.previous),validateTimer(value.active.frozen),validateProductivity(value.active.store));
   assertLocal(value.active===null||value.active.frozen.mode==="tracking_paused"&&value.active.frozen.workStartTime===null&&value.active.frozen.breakStartTime===null&&value.active.occurrence!==null&&typeof value.active.occurrence==="object"&&value.active.occurrence.key===`${value.active.occurrence.date}:${value.active.occurrence.name}`&&Number.isFinite(value.active.occurrence.at));
 }
-export const loadSalah = (): SalahState => {const state:SalahState=JSON.parse(localStorage.getItem(SALAH_KEY)??JSON.stringify(salahDefaults()));validateSalah(state);return {...state,settings:{...state.settings,showTimes:state.settings.showTimes??state.settings.enabled,notificationsEnabled:state.settings.notificationsEnabled??state.settings.enabled,adhanEnabled:state.settings.adhanEnabled??true,adhanVolume:state.settings.adhanVolume??100}};};
+export const loadSalah = (): SalahState => {const state:SalahState=JSON.parse(localStorage.getItem(SALAH_KEY)??JSON.stringify(salahDefaults()));validateSalah(state);return {...state,settings:{...state.settings,ishaLockTiming:state.settings.ishaLockTiming??"entry",showTimes:state.settings.showTimes??state.settings.enabled,notificationsEnabled:state.settings.notificationsEnabled??state.settings.enabled,adhanEnabled:state.settings.adhanEnabled??true,adhanVolume:state.settings.adhanVolume??100}};};
 export const saveSalah = (state:SalahState) => {validateSalah(state);localStorage.setItem(SALAH_KEY,JSON.stringify(state));globalThis.window?.dispatchEvent?.(new Event("jeqqi-salah"));};
 export function toggleSalahMute(name:SalahName):void {
   const state=loadSalah(),mutedPrayers=prayerMutes(state.settings);
@@ -46,8 +47,9 @@ export function configureSalah(state:SalahState, settings:PrayerSettings, at:num
 }
 export function dueSalah(state:SalahState, at:number, observedSince:number):PrayerOccurrence|null {
   validateSalah(state);assertLocal(Number.isFinite(at)&&Number.isFinite(observedSince));
-  const times=prayerDay(state.settings,prayerDate(state.settings,at));
-  return state.settings.enabled&&state.active===null ? times.filter(prayer=>prayer.at<=at&&prayer.at>Math.max(state.configuredAt,observedSince)&&at-prayer.at<=state.settings.interventionMinutes*60000&&!state.handled.includes(prayer.key)).at(-1)??null : null;
+  const offsets=state.settings.ishaLockTiming==="first_third"?[-1,0]:[0];
+  const times=offsets.flatMap(offset=>lockSchedule(state.settings,prayerDate(state.settings,at,offset)).filter(trigger=>offset===0||trigger.catchUp));
+  return state.settings.enabled&&state.active===null ? times.filter(trigger=>trigger.at<=at&&trigger.at>Math.max(state.configuredAt,trigger.catchUp?-Infinity:observedSince)&&(trigger.catchUp?at<trigger.expiresAt:at<=trigger.expiresAt)&&!state.handled.includes(trigger.occurrence.key)).sort((a,b)=>a.at-b.at).at(-1)?.occurrence??null : null;
 }
 export function beginSalah(state:SalahState, store:ProductivityStore, previous:TimerState, occurrence:PrayerOccurrence, at:number):SalahState {
   validateSalah(state);assertLocal(state.active===null&&!state.handled.includes(occurrence.key)&&Number.isFinite(at));

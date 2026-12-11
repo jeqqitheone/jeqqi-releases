@@ -1,3 +1,5 @@
+import {SETTINGS_ANCESTRY} from "../utils/settings-ancestry.ts";
+import {sameSettings} from "../utils/semantic-equality.ts";
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import { weekStartsOn, type WeekStart } from "../utils/calendar.ts";
 import {loadState} from "../utils/state-persistence.ts";
@@ -27,15 +29,15 @@ export function WalletResetSettings({weekStart=weekStartsOn(loadProductivity())}
   const balance=timer===null?null:manualWalletBalance(loadProductivity(),breakBalanceAt(timer,now));
   const preview=balance!==null&&policy!==null?carryoverPreview(balance,policy):null;
   const custom=draft.type==="custom",weekly=["weekly","biweekly"].includes(draft.type),enabled=draft.type!=="never";
-  const dirty=(saved?JSON.stringify(draft)!==JSON.stringify(saved.schedule):draft.type!=="never")||JSON.stringify(policy)!==JSON.stringify(saved?.carryover??carryoverPolicy("balanced"));
+  const dirty=(saved?!sameSettings(draft,saved.schedule):draft.type!=="never")||!sameSettings(policy,saved?.carryover??carryoverPolicy("balanced"));
   const commit=()=>{
     assertLocal(policy!==null);const store=loadProductivity();
-    const sameSchedule=saved!==undefined&&JSON.stringify(draft)===JSON.stringify(saved.schedule);
+    const sameSchedule=saved!==undefined&&sameSettings(draft,saved.schedule);
     const next=sameSchedule&&store.walletReset?{...store,walletReset:{...store.walletReset,carryover:policy}}:configureWalletReset(store,makeResetSchedule(draft.type,Date.now(),draft),Date.now(),policy);
     saveProductivity(next);setSaved(next.walletReset);setDraft(next.walletReset!.schedule);setWeekdayExplicit(["weekly","biweekly"].includes(next.walletReset!.schedule.type));
   };
   // TODO: human review of specification-provided schedule labels and help; Save reuses existing UI copy.
-  return <form data-layout-id={layoutEditingBuild ? "wallet-reset-se-wallet-reset-set-c7117f" : undefined} className="wallet-reset-settings" onSubmit={event=>{
+  return <form data-layout-source-parent={layoutEditingBuild?SETTINGS_ANCESTRY.timer:undefined} data-layout-id={layoutEditingBuild ? "wallet-reset-se-wallet-reset-set-c7117f" : undefined} className="wallet-reset-settings" onSubmit={event=>{
     event.preventDefault();commit();
   }}>
     <div className="wallet-reset-title" data-layout-id={layoutEditingBuild ? "wallet-reset-se-wallet-reset-tit-70ee90" : undefined}><strong data-layout-id={layoutEditingBuild ? "wallet-reset-se-break-wallet-aut-977e1f" : undefined}>Break Wallet Auto-Reset</strong><InfoHelp label="Break Wallet Auto-Reset" text="Automatically expires unused positive Break Wallet credit on the schedule you choose. Break Debt is not cleared." layoutId={layoutEditingBuild ? "wallet-reset-se-info-help-8e3a59" : undefined}/></div>

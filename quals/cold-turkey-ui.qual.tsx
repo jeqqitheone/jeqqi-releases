@@ -2,7 +2,7 @@ import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { ColdTurkeySection } from "../src/frontend/components/ColdTurkeySection.tsx";
+import { ColdTurkeySection } from "../src/frontend/components/LegacyColdTurkeySection.tsx";
 import { coldTurkeyAdapter, coldTurkeyInfo, coldTurkeyDevControl } from "../src/frontend/utils/cold-turkey-adapter.ts";
 import { coldTurkeySettings, DEFAULT_COLD_TURKEY, saveColdTurkeySettings } from "../src/frontend/utils/cold-turkey-policy.ts";
 import { useColdTurkey } from "../src/frontend/hooks/useColdTurkey.ts";

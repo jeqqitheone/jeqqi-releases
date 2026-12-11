@@ -15,6 +15,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(T0);
   vi.stubGlobal("localStorage", new MemoryStorage());
+  vi.stubGlobal("sessionStorage", new MemoryStorage());
   // Browser/native quals use real Web Locks; this per-qual queue models them on Node versions without that API.
   const locks=new Map<string,Promise<unknown>>();
   vi.stubGlobal("navigator",Object.defineProperties(Object.create(globalThis.navigator??null),{locks:{value:{request:(name:string,callback:()=>unknown)=>{const next=(locks.get(name)??Promise.resolve()).then(callback);locks.set(name,next.then(()=>undefined,()=>undefined));return next;}},configurable:true}}));

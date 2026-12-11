@@ -1,3 +1,4 @@
+import {sameSettings} from "../utils/semantic-equality.ts";
 import { layoutEditingBuild } from "../utils/layout-tags.ts";
 import { useState } from "react";
 import { assertLocal } from "../utils/local-records.ts";
@@ -6,7 +7,7 @@ import { UnsavedNavigation } from "./UnsavedNavigation.tsx";
 export function ManualLocation({settings,onSelect}:{settings:PrayerSettings;onSelect:(patch:Partial<PrayerSettings>)=>void}) {
   const initial={location:settings.location,latitude:String(settings.latitude),longitude:String(settings.longitude),timezone:settings.timezone};
   const [draft,setDraft]=useState(initial),[error,setError]=useState(false),[saved,setSaved]=useState(initial);
-  const dirty=JSON.stringify(draft)!==JSON.stringify(saved);
+  const dirty=!sameSettings(draft,saved);
   const commit=()=>{assertLocal(Object.values(draft).every(value=>value.trim().length>0));onSelect({...draft,latitude:Number(draft.latitude),longitude:Number(draft.longitude)});setSaved(draft);setError(false);};
   // TODO: human review of the retained specification labels and Latin manual-location diagnostic.
   return <details data-layout-id={layoutEditingBuild ? "manual-location-details-a00948" : undefined}><summary data-layout-id={layoutEditingBuild ? "manual-location-coordinates-8c5d7e" : undefined}>Coordinates</summary><form data-layout-id={layoutEditingBuild ? "manual-location-coordinates-form-c16dcc" : undefined} aria-label="Coordinates form" onSubmit={event=>{event.preventDefault();try{commit();}catch{setError(true);}}}>

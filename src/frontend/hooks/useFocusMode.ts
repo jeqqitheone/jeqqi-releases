@@ -23,7 +23,7 @@ export interface UseFocusModeReturn {
 const DEFAULT_CONFIG: FocusModeConfig = {
   sections: {
     header: false,
-    stats: true,
+    stats: false,
     breakFraction: false,
     resetSession: false,
     history: false,
@@ -34,7 +34,7 @@ const DEFAULT_CONFIG: FocusModeConfig = {
 
 export const DEFAULT_YAML = `sections:
   header: false
-  stats: true
+  stats: false
   breakFraction: false
   resetSession: false
   history: false
@@ -105,8 +105,10 @@ export function useFocusMode(): UseFocusModeReturn {
         setEnabled(e.newValue === "true");
       }
     };
+    const refresh=()=>{const raw=getFocusModeConfig();if(raw){setRawYaml(raw);const parsed=parseConfig(raw);if(parsed)setConfig(parsed);}};
+    globalThis.addEventListener("jeqqi-focus-config",refresh);
     globalThis.addEventListener("storage", handler);
-    return () => globalThis.removeEventListener("storage", handler);
+    return () => {globalThis.removeEventListener("storage", handler);globalThis.removeEventListener("jeqqi-focus-config",refresh);};
   }, []);
 
   const toggle = useCallback(() => {

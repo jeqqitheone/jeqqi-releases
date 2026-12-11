@@ -1,0 +1,52 @@
+{
+  "artifact": {
+    "path": "C:\\Users\\jabib\\Documents\\thirdTimerDesktop\\src-tauri\\target\\economy-activity-artifacts-20261112T171318Z\\jeqqi-dev-economy-activity-20261112T171318Z.exe",
+    "sha256": "33A8CA6F9FA15BCC7B720FF29E99012033090DCF3F76C1675058501BD1783196",
+    "bytes": 24649728,
+    "identifier": "com.jeqqi.desktop.dev",
+    "updaterArtifacts": false,
+    "launched": false,
+    "signed": false,
+    "createdUtc": "2026-11-12T17:15:36.2137161Z"
+  },
+  "head": "ad9f3793181e946e659beeaecd83c65da09dc2d1",
+  "versionUnchanged": "0.1.15",
+  "sourceFilesVerified": 412,
+  "sourceMismatches": 0,
+  "controllerFilesUnchanged": 41,
+  "debtRecoverySourceUnchanged": true,
+  "typescript": true,
+  "productionBuild": true,
+  "productionExclusionRoutes": 3,
+  "javascript": {
+    "passed": 2742,
+    "files": 195,
+    "maxWorkers": 2
+  },
+  "rust": {
+    "passed": 74,
+    "lockedOfflineCheck": true
+  },
+  "rendered": {
+    "economyActivity": 5,
+    "dashboardInteractions": 3,
+    "scheduleUx": 4,
+    "scheduleCorrections": 5,
+    "devEconomyActivity": 5,
+    "devCustomDashboard": 3
+  },
+  "security": {
+    "npmVulnerabilities": 0,
+    "cargoVulnerabilities": 0,
+    "cargoWarnings": 5,
+    "cargoDatabaseFreshlyFetched": false
+  },
+  "nativeActivityAcceptance": false,
+  "activityLockAuthorized": false,
+  "productionProfileOpened": false,
+  "productionProfileWritten": false,
+  "productionLifecycleChanged": false,
+  "realColdTurkeyCommands": false,
+  "realCloudUploads": false,
+  "committed": false
+}
